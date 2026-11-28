@@ -464,7 +464,7 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   win, list first, else Claude + online check), `WineDB.correct` (online list + feed for other phones) and re-price.
 
 ## WHERE THINGS STAND (28 Nov, read this first if you are a new session)
-- SHIPPED 28 Nov ~20:15: run 95 started from `main` with EVERYTHING below (Ste Michelle/saints/placeNamed, founding years, price
+- SHIPPED 28 Nov 23:02: run 95 UPLOAD SUCCEEDED (TestFlight) from `main` with EVERYTHING below (Ste Michelle/saints/placeNamed, founding years, price
   makerFits/noRealProducer, stale shop prices replaced, fix_wines applied flag). A new session: confirm "Upload succeeded" in the
   latest build-ios.yml job log before telling the owner it is on TestFlight.
 - OPEN FOR THE NEXT SESSION: (1) owner pastes the branch worker (backend/cloudflare/worker.js) into Cloudflare and Deploys (adds
