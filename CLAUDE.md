@@ -464,7 +464,14 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   win, list first, else Claude + online check), `WineDB.correct` (online list + feed for other phones) and re-price.
 
 ## WHERE THINGS STAND (28 Nov, read this first if you are a new session)
-- SHIPPED 28 Nov 16:46: EVERYTHING in this file is on `main` and on TestFlight (run 94, upload succeeded), including every
+- SHIPPED 28 Nov ~20:15: run 95 started from `main` with EVERYTHING below (Ste Michelle/saints/placeNamed, founding years, price
+  makerFits/noRealProducer, stale shop prices replaced, fix_wines applied flag). A new session: confirm "Upload succeeded" in the
+  latest build-ios.yml job log before telling the owner it is on TestFlight.
+- OPEN FOR THE NEXT SESSION: (1) owner pastes the branch worker (backend/cloudflare/worker.js) into Cloudflare and Deploys (adds
+  /prices/export + /price/drop); then run fix-wines.yml mode `prices` (dry run), show the owner, then `drop-prices`. (2) Ashling Park
+  Estate South Downs Pinot Noir became Climat online (see below); the scanning phone should use "Not the right wine?".
+  (3) Keep fixing owner-reported mis-scans: add to tools/wine_fixes.json (no "applied"), run fix-wines `apply`, then set "applied": true.
+- (before) SHIPPED 28 Nov 16:46: EVERYTHING in this file is on `main` and on TestFlight (run 94, upload succeeded), including every
   "not on TestFlight yet" item below (Le Grand Noir/grape words, linking words, corrections feed, price links, cloud merge).
 - (earlier) SHIPPED 28 Nov 15:14: run 93.
 - Working branch of the app session: `claude/vibrant-ramanujan-g4uz35`. Previous TestFlight upload: run 92
