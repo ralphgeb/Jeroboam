@@ -187,6 +187,9 @@ final class PriceBook {
         return o
     }
 
+    /// The downloaded wine list is loaded (so "not in the list" means something).
+    var hasList: Bool { loadIfNeeded(); lock.lock(); defer { lock.unlock() }; return !rows.isEmpty }
+
     /// Reads the list and builds its search index now (in the background at launch), so the first scan does not wait for it.
     func warm() { loadIfNeeded() }
 

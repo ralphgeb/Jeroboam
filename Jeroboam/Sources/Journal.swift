@@ -249,6 +249,10 @@ final class JournalStore {
                let p = fresh, let old = b.price, abs(p.average - old.average) > 0.5 || p.url != old.url {
                 cellar[i].price = p
                 WineDB.shared.save(upgraded.fromDatabase == true ? upgraded : wine, price: p)
+            } else if fresh == nil, let src = b.price?.source, src.hasPrefix("Cheapest of") || src.hasPrefix("Shop price"),
+                      PriceBook.shared.hasList {
+                // the list no longer gives this wine a shop price: the old one was another house's wine (and its link)
+                cellar[i].price = PriceInfo.estimate(from: wine)
             }
         }
     }
