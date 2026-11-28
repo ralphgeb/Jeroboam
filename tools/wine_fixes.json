@@ -311,5 +311,22 @@
    "region": "Paso Robles, California",
    "country": "United States"
   }
+ },
+ {
+  "from": "le grand noir|pinot|",
+  "wine": {
+   "producer": "Climat",
+   "name": "Santa Maria Valley Pinot Noir",
+   "vintage": "",
+   "region": "Santa Maria Valley, California",
+   "country": "United States",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
  }
 ]

@@ -202,6 +202,18 @@ async function geminiModel(env, lite = false) {
   return flash[0] || null;
 }
 
+// the prices table keeps the shop link of each price (added once; older rows have none)
+let pricesReady = false;
+async function pricesColumns(env) {
+  if (pricesReady) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS jero_meta (k TEXT PRIMARY KEY, v TEXT)").run();
+  if (!(await env.DB.prepare("SELECT v FROM jero_meta WHERE k = 'prices_url_v1'").first())) {
+    try { await env.DB.prepare("ALTER TABLE prices ADD COLUMN url TEXT").run(); } catch (e) { /* already there */ }
+    await env.DB.prepare("INSERT OR REPLACE INTO jero_meta (k, v) VALUES ('prices_url_v1', '1')").run();
+  }
+  pricesReady = true;
+}
+
 // ---- corrections: a wrong wine and what it really is. Made in the app ("Not the right wine?"), on the owner's page or by
 // tools/fix_wines.py. Each one is kept in wine_fixes so every phone takes it in (GET /wine/fixes?since=<id>).
 function foldKey(s) {
@@ -281,7 +293,12 @@ async function adminScans(req, env) {
   if (!env.ADMIN_KEY) return reply({ error: "Add a secret called ADMIN_KEY to the worker (Settings > Variables), then reload." }, 503);
   if (req.headers.get("x-jero-admin") !== env.ADMIN_KEY) return reply({ error: "Wrong password." }, 401);
   const all = async (q) => { try { return (await env.DB.prepare(q).all()).results || []; } catch (e) { return []; } };
-  let wines = await all("SELECT key, name, producer, vintage, region, country, style, grapes, checked, scans, first_seen, last_seen FROM wines ORDER BY last_seen DESC LIMIT 5000");
+  try { await pricesColumns(env); } catch (e) {}
+  // each wine with the price phones found for it (the app keys prices by wine key + "|" + colour) and the shop's link
+  let wines = await all(`SELECT w.key, w.name, w.producer, w.vintage, w.region, w.country, w.style, w.grapes, w.checked, w.scans,
+      w.first_seen, w.last_seen, p.usd AS price_usd, p.source AS price_source, p.url AS price_url
+    FROM wines w LEFT JOIN prices p ON p.key = w.key || '|' || lower(COALESCE(w.style, '')) ORDER BY w.last_seen DESC LIMIT 5000`);
+  if (!wines.length) wines = await all("SELECT key, name, producer, vintage, region, country, style, grapes, checked, scans, first_seen, last_seen FROM wines ORDER BY last_seen DESC LIMIT 5000");
   if (!wines.length) wines = await all("SELECT name, producer, vintage, region, country, style, scans, first_seen, last_seen FROM wines ORDER BY last_seen DESC LIMIT 5000");
   const days = await all("SELECT day, COUNT(*) AS phones, SUM(scans) AS scans FROM scan_days GROUP BY day ORDER BY day DESC LIMIT 90");
   const phones = await all("SELECT COUNT(DISTINCT device) AS n FROM scan_days");
@@ -460,7 +477,8 @@ export default {
     if (req.method === "GET") {
       const key = clean(url.searchParams.get("key"), 300);
       if (!key) return json({ error: "key" }, 400);
-      const row = await env.DB.prepare("SELECT usd, low, high, source, rank, hits FROM prices WHERE key = ?").bind(key).first();
+      await pricesColumns(env);
+      const row = await env.DB.prepare("SELECT usd, low, high, source, rank, hits, url FROM prices WHERE key = ?").bind(key).first();
       if (!row) return json({ error: "none" }, 404);
       await env.DB.prepare("UPDATE prices SET hits = hits + 1 WHERE key = ?").bind(key).run();
       return json(row);
@@ -474,15 +492,17 @@ export default {
       const source = clean(b.source, 40) || "Estimate";
       const rank = rankOf(source);
       const low = Number(b.low) > 0 ? Number(b.low) : usd * 0.85, high = Number(b.high) > 0 ? Number(b.high) : usd * 1.2;
+      await pricesColumns(env);
       const existing = await env.DB.prepare("SELECT rank FROM prices WHERE key = ?").bind(key).first();
       // a better source replaces a worse one; an estimate never replaces a real price
       if (existing && existing.rank > rank) return json({ ok: true, kept: true });
       await env.DB.prepare(
-        `INSERT INTO prices (key, name, producer, vintage, usd, low, high, source, rank, hits, updated)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+        `INSERT INTO prices (key, name, producer, vintage, usd, low, high, source, rank, hits, updated, url)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
          ON CONFLICT(key) DO UPDATE SET usd = excluded.usd, low = excluded.low, high = excluded.high,
-           source = excluded.source, rank = excluded.rank, updated = excluded.updated`
-      ).bind(key, clean(b.name), clean(b.producer), clean(b.vintage, 12), usd, low, high, source, rank, Math.floor(Date.now() / 1000)).run();
+           source = excluded.source, rank = excluded.rank, updated = excluded.updated, url = COALESCE(excluded.url, url)`
+      ).bind(key, clean(b.name), clean(b.producer), clean(b.vintage, 12), usd, low, high, source, rank, Math.floor(Date.now() / 1000),
+             /^https?:\/\//.test(String(b.url || "")) ? clean(b.url, 500) : null).run();
       return json({ ok: true });
     }
     return json({ error: "method" }, 405);

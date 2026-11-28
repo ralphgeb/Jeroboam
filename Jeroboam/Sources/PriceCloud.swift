@@ -50,14 +50,15 @@ enum PriceCloud {
         guard let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
               let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let usd = (o["usd"] as? NSNumber)?.doubleValue, usd > 0 else { return nil }
         let low = (o["low"] as? NSNumber)?.doubleValue ?? usd * 0.85, high = (o["high"] as? NSNumber)?.doubleValue ?? usd * 1.2
-        return PriceInfo(average: usd, low: low, high: high, currency: "USD", source: (o["source"] as? String) ?? "Estimate", url: nil)
+        let url = (o["url"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+        return PriceInfo(average: usd, low: low, high: high, currency: "USD", source: (o["source"] as? String) ?? "Estimate", url: url)
     }
 
     /// Adds (or improves) the shared entry. Fire and forget.
     static func share(_ w: WineIdentity, price p: PriceInfo) {
         guard p.currency == "USD" || p.currency.isEmpty, p.average > 0 else { return }
         let body: [String: Any] = ["key": cloudKey(w), "name": w.name, "producer": w.producer, "vintage": w.vintage,
-                                   "usd": p.average, "low": p.low, "high": p.high, "source": p.source]
+                                   "usd": p.average, "low": p.low, "high": p.high, "source": p.source, "url": p.url ?? ""]
         guard let data = try? JSONSerialization.data(withJSONObject: body), let req = request("price", method: "POST", body: data) else { return }
         Task.detached(priority: .background) { _ = try? await URLSession.shared.data(for: req) }
     }
