@@ -491,3 +491,7 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   `PriceCloud.share` sends `url`; `/admin/scans` joins prices (key + "|" + style) -> `price_usd`, `price_source`, `price_url`, shown
   on halopro.xyz/jero (Price, Price from, Shop link). Needs the branch worker pasted again in Cloudflare. Older rows have no link.
   Climat Santa Maria Valley Pinot Noir (read as Le Grand Noir) corrected online. Not on TestFlight yet.
+- (28 Nov) Worker `POST /wine` merges the stored details with the new copy field by field (`mergeWineJSON`: the checked copy wins
+  where both have a value; fun fact, aromas, food, critics' scores, drinking window... are never lost to a thinner copy).
+  `/admin/scans` flattens each wine's json into aromas/palate/food/score/critics/drink_window/fun_fact/grape_percent and uses the
+  scan's own estimate when no price was shared; halopro.xyz/jero shows them. Corrected price list (fix_places) pushed to main.

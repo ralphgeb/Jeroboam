@@ -71,6 +71,26 @@ async function winesColumns(env) {
 }
 
 /// What a wine's JSON says about its grapes, for the readable columns.
+// Two copies of one wine's details: the better one (checked beats unchecked) wins field by field, and anything it leaves empty
+// (fun fact, aromas, food, critics' scores, drinking window...) is kept from the other, so the next person gets everything.
+function mergeWineJSON(oldText, newText, newWins) {
+  let o, n;
+  try { o = JSON.parse(oldText || "null"); } catch { o = null; }
+  try { n = JSON.parse(newText || "null"); } catch { n = null; }
+  if (!o || typeof o !== "object") return newText || oldText || null;
+  if (!n || typeof n !== "object") return oldText;
+  const [base, other] = newWins ? [n, o] : [o, n];
+  const empty = v => v === undefined || v === null || v === "" || v === 0 || (Array.isArray(v) && v.length === 0);
+  const out = { ...base };
+  for (const k of Object.keys(other)) {
+    if (k === "list_pick" || k === "confidence") continue;
+    if (k === "grape_percent" && !empty(base.grapes)) continue;   // percents belong to the grapes they came with
+    if (empty(out[k]) && !empty(other[k])) out[k] = other[k];
+  }
+  if (out.checked !== true && (o.checked === true || n.checked === true)) out.checked = true;
+  return JSON.stringify(out).slice(0, 8000);
+}
+
 function grapeColumns(text) {
   try {
     const w = JSON.parse(text || "{}");
@@ -296,8 +316,19 @@ async function adminScans(req, env) {
   try { await pricesColumns(env); } catch (e) {}
   // each wine with the price phones found for it (the app keys prices by wine key + "|" + colour) and the shop's link
   let wines = await all(`SELECT w.key, w.name, w.producer, w.vintage, w.region, w.country, w.style, w.grapes, w.checked, w.scans,
-      w.first_seen, w.last_seen, p.usd AS price_usd, p.source AS price_source, p.url AS price_url
+      w.first_seen, w.last_seen, w.json, p.usd AS price_usd, p.source AS price_source, p.url AS price_url
     FROM wines w LEFT JOIN prices p ON p.key = w.key || '|' || lower(COALESCE(w.style, '')) ORDER BY w.last_seen DESC LIMIT 5000`);
+  // the details phones found (aromas, palate, food, critics' scores, drinking window, fun fact) as plain columns
+  for (const w of wines) {
+    let d = {};
+    try { d = JSON.parse(w.json || "{}") || {}; } catch (e) {}
+    const list = v => Array.isArray(v) ? v.filter(Boolean).join(", ") : "";
+    w.aromas = list(d.tasting_notes); w.palate = d.palate || ""; w.food = list(d.food);
+    w.score = d.db_score || ""; w.critics = list(d.db_critics); w.drink_window = d.drink_window || ""; w.fun_fact = d.fun_fact || "";
+    w.grape_percent = Array.isArray(d.grape_percent) ? d.grape_percent.join(", ") : "";
+    if (!w.price_usd && d.price_low) { w.price_usd = d.price_high ? (d.price_low + d.price_high) / 2 : d.price_low; w.price_source = w.price_source || "Estimate (scan)"; }
+    delete w.json;
+  }
   if (!wines.length) wines = await all("SELECT key, name, producer, vintage, region, country, style, grapes, checked, scans, first_seen, last_seen FROM wines ORDER BY last_seen DESC LIMIT 5000");
   if (!wines.length) wines = await all("SELECT name, producer, vintage, region, country, style, scans, first_seen, last_seen FROM wines ORDER BY last_seen DESC LIMIT 5000");
   const days = await all("SELECT day, COUNT(*) AS phones, SUM(scans) AS scans FROM scan_days GROUP BY day ORDER BY day DESC LIMIT 90");
@@ -441,7 +472,12 @@ export default {
         if (!key || !clean(b.name)) return json({ error: "bad" }, 400);
         await winesColumns(env);
         const now = Math.floor(Date.now() / 1000);
-        const g = grapeColumns(b.json);
+        // keep every detail either copy has (the better copy wins where both have one)
+        const prev = await env.DB.prepare("SELECT json, checked FROM wines WHERE key = ?").bind(key).first();
+        const incoming = b.json ? String(b.json).slice(0, 8000) : null;
+        const newWins = grapeColumns(incoming).checked >= ((prev && prev.checked) || 0);
+        const merged = prev && prev.json ? mergeWineJSON(prev.json, incoming, newWins) : incoming;
+        const g = grapeColumns(merged);
         // a scan counts once: the app also sends the wine again after checking it, with "count": false (older builds send no flag)
         const add = b.count === false ? 0 : 1;
         // how many phones scan each day (the app's random install number; nothing else about the phone)
@@ -461,12 +497,12 @@ export default {
              sig = COALESCE(excluded.sig, sig),
              region = COALESCE(NULLIF(excluded.region, ''), region), country = COALESCE(NULLIF(excluded.country, ''), country),
              style = COALESCE(NULLIF(excluded.style, ''), style),
-             json = CASE WHEN excluded.checked >= COALESCE(checked, 0) THEN COALESCE(excluded.json, json) ELSE json END,
-             grapes = CASE WHEN excluded.checked >= COALESCE(checked, 0) THEN COALESCE(excluded.grapes, grapes) ELSE grapes END,
-             grape_percent = CASE WHEN excluded.checked >= COALESCE(checked, 0) THEN COALESCE(excluded.grape_percent, grape_percent) ELSE grape_percent END,
+             json = COALESCE(excluded.json, json),
+             grapes = COALESCE(excluded.grapes, grapes),
+             grape_percent = COALESCE(excluded.grape_percent, grape_percent),
              checked = MAX(COALESCE(checked, 0), excluded.checked)`
         ).bind(key, b.sig ? clean(b.sig, 300) : null, clean(b.name), clean(b.producer), clean(b.vintage, 12), clean(b.region), clean(b.country, 60),
-               clean(b.style, 20), b.json ? String(b.json).slice(0, 8000) : null, g.grapes, g.percent, g.checked, add, now, now, add).run();
+               clean(b.style, 20), merged, g.grapes, g.percent, g.checked, add, now, now, add).run();
         return json({ ok: true });
       }
       return json({ error: "method" }, 405);
