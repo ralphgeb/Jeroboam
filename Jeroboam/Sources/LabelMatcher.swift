@@ -60,7 +60,13 @@ struct LabelMatcher {
         var p = Self.core(producer, drop: placeWords, generic: Self.generic)
         // "Château Margaux" in Margaux: without its place the producer has no word left, so the place word is its name
         let placeNamed = p.isEmpty
-        if placeNamed { p = Self.core(producer, generic: Self.generic) }
+        // ...and then its whole name must be printed, common words included: "Columbia Winery" (in Columbia Valley) is not found by
+        // the word "Columbia" of a Chateau Ste Michelle label's "Columbia Valley"; "Château Margaux" still is (both words printed)
+        if placeNamed {
+            p = Self.core(producer, generic: Self.generic)
+            let full = Self.core(producer, generic: []).subtracting(Self.linking)
+            if full.count > p.count { p = full }
+        }
         // a producer whose only own words are grape or colour words ("Le Grand Noir" -> "noir") would be found in every "Pinot Noir"
         // label (a DAOU Pinot Noir became Le Grand Noir): it then needs its whole name, common words included
         if !p.isEmpty, p.isSubset(of: Self.grapeWords) {
@@ -404,17 +410,41 @@ struct LabelMatcher {
 
     /// The vintage printed on the label: the LATEST year between 1900 and next year standing on its own ("Since 1928 … 2022" is 2022;
     /// a founding year is always older than the wine).
-    static func vintage(_ lines: [String]) -> String {
+    /// Years that follow a founding word ("ESTD. 1967", "since 1928", "depuis 1880", "dal 1898"): never the vintage.
+    static let founding = ["estd", "est", "established", "since", "founded", "fondee", "fonde", "depuis", "dal", "desde", "seit",
+                           "gegrundet", "fundada", "fundado", "fondata", "fondato"]
+
+    static func years(_ lines: [String]) -> (vintages: [Int], founded: Set<Int>) {
         let next = Calendar.current.component(.year, from: Date()) + 1
-        var best = 0
+        var all: [Int] = [], founded = Set<Int>()
         for l in lines {
-            var run = ""
-            for ch in l + " " {
+            let low = l.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+            var run = "", before = ""
+            for ch in low + " " {
                 if ch.isASCII && ch.isNumber { run.append(ch); continue }
-                if run.count == 4, let y = Int(run), y >= 1900, y <= next { best = max(best, y) }
+                if run.count == 4, let y = Int(run), y >= 1900, y <= next {
+                    // the word just before the year (punctuation and spaces skipped)
+                    let prev = before.split(whereSeparator: { !$0.isLetter }).last.map(String.init) ?? ""
+                    if founding.contains(prev) { founded.insert(y) } else { all.append(y) }
+                }
+                if !run.isEmpty { before += run }
                 run = ""
+                before.append(ch)
             }
         }
+        return (all, founded)
+    }
+
+    static func vintage(_ lines: [String]) -> String {
+        let y = years(lines)
+        let best = y.vintages.max() ?? 0
         return best > 0 ? String(best) : ""
+    }
+
+    /// True when Claude's year is only a founding year on the label (Chateau Ste Michelle "ESTD. 1967" read as a 1967 vintage).
+    static func isFoundingYear(_ vintage: String, lines: [String]) -> Bool {
+        guard let v = Int(vintage) else { return false }
+        let y = years(lines)
+        return y.founded.contains(v) && !y.vintages.contains(v)
     }
 }

@@ -294,11 +294,15 @@ enum WineRecognizer {
             r.identity = tidy(r.identity)
             // "1928" from "since 1928" (Stellenrust): a year before 1950 or after next year is not trusted; the label's latest year is
             let next = Calendar.current.component(.year, from: Date()) + 1
-            if let y = Int(r.identity.vintage), y < 1950 || y > next { r.identity.vintage = LabelMatcher.vintage(lines) }
+            if let y = Int(r.identity.vintage), y < 1950 || y > next || LabelMatcher.isFoundingYear(r.identity.vintage, lines: lines) {
+                r.identity.vintage = LabelMatcher.vintage(lines)
+            }
             r.identity = await Task.detached(priority: .userInitiated) { [id = r.identity] in PriceBook.shared.overlay(withLabelTier(id, lines: lines)) }.value
             if var alt = r.alternative {
                 alt = tidy(alt)
-                if let y = Int(alt.vintage), y < 1950 || y > next { alt.vintage = LabelMatcher.vintage(lines) }
+                if let y = Int(alt.vintage), y < 1950 || y > next || LabelMatcher.isFoundingYear(alt.vintage, lines: lines) {
+                    alt.vintage = LabelMatcher.vintage(lines)
+                }
                 alt = await Task.detached(priority: .userInitiated) { [a = alt] in PriceBook.shared.overlay(withLabelTier(a, lines: lines)) }.value
                 r.alternative = sameWine(alt, r.identity) ? nil : alt
             }

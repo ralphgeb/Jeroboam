@@ -284,6 +284,23 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(m.match(lines: ["LE GRAND NOIR", "PINOT NOIR", "2018"])?.maker, "Le Grand Noir")
     }
 
+    func testPlaceWordIsNotAProducer() {
+        var m = LabelMatcher()
+        m.add(name: "Chardonnay", producer: "Columbia Winery", place: "Washington Columbia Valley", appellation: "Columbia Valley")
+        m.add(name: "Chateau Margaux", producer: "Chateau Margaux", place: "Bordeaux Margaux", appellation: "Margaux")
+        // a Chateau Ste Michelle label whose script name was not read: "Columbia Valley" is the place, not Columbia Winery
+        XCTAssertNil(m.match(lines: ["ESTD. 1967", "COLUMBIA VALLEY", "CHARDONNAY"]))
+        XCTAssertEqual(m.match(lines: ["COLUMBIA WINERY", "COLUMBIA VALLEY", "CHARDONNAY"])?.maker, "Columbia Winery")
+        XCTAssertEqual(m.match(lines: ["CHATEAU MARGAUX", "PREMIER GRAND CRU CLASSE", "MARGAUX", "2018"])?.maker, "Chateau Margaux")
+    }
+
+    func testFoundingYearIsNotAVintage() {
+        XCTAssertEqual(LabelMatcher.vintage(["ESTD. 1967", "COLUMBIA VALLEY", "CHARDONNAY"]), "")
+        XCTAssertTrue(LabelMatcher.isFoundingYear("1967", lines: ["ESTD.1967", "CHARDONNAY"]))
+        XCTAssertEqual(LabelMatcher.vintage(["Since 1928", "STELLENBOSCH", "2022"]), "2022")
+        XCTAssertFalse(LabelMatcher.isFoundingYear("2022", lines: ["Since 1928", "2022"]))
+    }
+
     func testLinkingWordsAreNotANAme() {
         var m = LabelMatcher()
         m.add(name: "Cassetta in Legno \"Antinori nel Chianti Classico\" - Antinori", producer: "Antinori", place: "Tuscany Chianti Classico", appellation: "Chianti Classico")
