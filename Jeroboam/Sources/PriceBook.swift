@@ -11,6 +11,8 @@ final class PriceBook {
         let size: Int
         let shops: Int
         let link: String
+        /// the producer as the list has it (its words must be in the wine we price: another house's wine of the same place is not it)
+        let maker: String
         let tokens: Set<String>
         let color: Int8      // 0 unknown, 1 red, 2 white, 3 rosé
         let detail: Detail?
@@ -116,7 +118,7 @@ final class PriceBook {
     func details(for w: WineIdentity) -> WineDetails? {
         loadIfNeeded()
         let q = Self.tokens(w.producer + " " + w.name)
-        guard q.count >= 2, !rows.isEmpty else { return nil }
+        guard q.count >= 2, !rows.isEmpty, !Self.noRealProducer(w) else { return nil }
         let want = Int(w.vintage.trimmingCharacters(in: .whitespaces))
         let wineColor = Self.color(of: w)
         let qTier = q.intersection(Self.tierWords)
@@ -128,7 +130,8 @@ final class PriceBook {
         for (_, posting) in rare where posting.count < 12_000 {
             for i in posting where seen.insert(i).inserted {
                 let r = rows[Int(i)]
-                guard let d = r.detail, q.isSubset(of: r.tokens), r.tokens.count - q.count <= 3, Self.linkHas(r, short) else { continue }
+                guard let d = r.detail, q.isSubset(of: r.tokens), r.tokens.count - q.count <= 3, Self.linkHas(r, short),
+                      Self.makerFits(r, q) else { continue }
                 // the same wine of another vintage still tells grapes, place and aromas (the list shares them between vintages); its score is not used
                 guard r.tokens.intersection(Self.tierWords) == qTier else { continue }
                 let dc: Int8 = d.colour == "r" ? 1 : (d.colour == "w" ? 2 : (d.colour == "p" ? 3 : 0))
@@ -150,6 +153,22 @@ final class PriceBook {
                            aromas: top.aromas, score: pick.same ? (scored?.score ?? top.score) : nil, scoreLink: pick.same ? (scored?.scoreLink ?? top.scoreLink) : nil,
                            percents: top.percents,
                            critics: pick.same ? (scored?.critics ?? top.critics) : [], criticLinks: pick.same ? (scored?.criticLinks ?? top.criticLinks) : [])
+    }
+
+    /// More than half of the list row's producer words are in the wine we look for (Château/Domaine…, "Ste" not counted).
+    /// "Drink Washington State" named by its place (Wahluke Slope) took another winery's Wahluke Slope red and its shop link.
+    private static func makerFits(_ r: Row, _ q: Set<String>) -> Bool {
+        let m = tokens(r.maker).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise).subtracting(LabelMatcher.saints)
+        return m.isEmpty || m.intersection(q).count * 2 > m.count
+    }
+
+    /// The producer is only a place ("Wahluke Slope" from Wahluke Slope, Washington) or missing: the list cannot tell which wine it is.
+    private static func noRealProducer(_ w: WineIdentity) -> Bool {
+        let all = tokens(w.producer)
+        let p = all.subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
+        if p.isEmpty { return all.isEmpty || all.isSubset(of: LabelMatcher.noise) }
+        // "Château Margaux" or "Columbia Winery" is a real house named after its place; a bare "Wahluke Slope" is only the place
+        return all.isDisjoint(with: LabelMatcher.generic) && p.isSubset(of: tokens(w.region + " " + w.country))
     }
 
     /// Puts what the database knows over what the model guessed, when (and only when) it is certainly this bottle.
@@ -203,7 +222,7 @@ final class PriceBook {
                                 critics: f.count > 18 ? f[18].split(separator: ";").map(String.init) : [],
                                 criticLinks: f.count > 19 ? f[19].split(separator: ";", omittingEmptySubsequences: false).map(String.init) : [])
             }
-            rows.append(Row(usd: usd, low: Double(f[5]) ?? 0, high: Double(f[6]) ?? 0, vintage: f[2], size: Int(f[3]) ?? 750, shops: Int(f[7]) ?? 1, link: f.count > 8 ? f[8] : "", tokens: toks, color: Self.color(of: f[0] + " " + f[1] + " " + (f.count > 8 ? f[8].replacingOccurrences(of: "-", with: " ") : "")), detail: detail))
+            rows.append(Row(usd: usd, low: Double(f[5]) ?? 0, high: Double(f[6]) ?? 0, vintage: f[2], size: Int(f[3]) ?? 750, shops: Int(f[7]) ?? 1, link: f.count > 8 ? f[8] : "", maker: f[1], tokens: toks, color: Self.color(of: f[0] + " " + f[1] + " " + (f.count > 8 ? f[8].replacingOccurrences(of: "-", with: " ") : "")), detail: detail))
             for t in toks { index[t, default: []].append(i) }
             labels.add(name: f[0], producer: f[1], place: f.count > 12 ? f[11] + " " + f[12] : "", appellation: f.count > 12 ? f[12] : "", row: i)
         }
@@ -216,7 +235,7 @@ final class PriceBook {
         loadIfNeeded()
         let q = Self.tokens(w.producer + " " + w.name)
         let wineColor = Self.color(of: w)
-        guard !q.isEmpty, !rows.isEmpty else { return nil }
+        guard !q.isEmpty, !rows.isEmpty, !Self.noRealProducer(w) else { return nil }
         let producerWords = Self.tokens(w.producer).subtracting(LabelMatcher.generic)
         let rare = q.compactMap { t in index[t].map { (t, $0) } }.sorted { $0.1.count < $1.1.count }.prefix(3)
         guard !rare.isEmpty else { return nil }
@@ -229,6 +248,7 @@ final class PriceBook {
                 // the producer's own words must be there: classification words alone ("Premier Grand Cru Classé") fit many
                 // châteaux (a misread "Château Nâteau" was priced as Château Canon)
                 if !producerWords.isEmpty && producerWords.isDisjoint(with: r.tokens) { continue }
+                if !Self.makerFits(r, q) { continue }
                 let matched = q.intersection(r.tokens).count
                 let coverage = Double(matched) / Double(q.count)
                 guard coverage >= 0.75, matched >= min(2, q.count), Self.linkHas(r, short) else { continue }

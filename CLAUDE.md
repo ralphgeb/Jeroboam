@@ -505,3 +505,7 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   re-ran the Climat fix on a NEW "le grand noir|pinot|" row (an Ashling Park Estate South Downs Pinot Noir, sig "ashling downs estate
   noir park pinot south"), which became Climat online; its label signature was dropped (Climat kept its own). The phone that scanned it
   gets Climat via the feed and should use "Not the right wine?".
+- (28 Nov) Wrong shop link/price for wines named by a place ("Drink Washington State" filed as producer "Wahluke Slope"): PriceBook rows keep
+  their producer (`Row.maker`); `price(for:)` and `details(for:)` need more than half of the row's producer words in the wine
+  (`makerFits`: generic/noise/saints not counted), and give nothing when the wine's producer is empty or only its place without a
+  Château/Winery/Domaine word (`noRealProducer`) — the estimate is shown instead.
