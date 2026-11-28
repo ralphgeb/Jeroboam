@@ -43,6 +43,10 @@ def main():
         w = json.loads(r.get("json") or "{}")
         current.setdefault(key(w), w)
     for f in fixes:
+        # a fix runs once: a later scan can make a row with the same wrong key for a different bottle (an Ashling Park Pinot Noir
+        # read as "Le Grand Noir Pinot" was turned into the earlier Climat fix's wine by a second apply)
+        if f.get("applied") and mode != "log":
+            continue
         if f["from"] not in current:
             # applied before the feed existed: the right wine as it is stored now goes out once more, so phones take it in
             if mode != "log" or f.get("to") not in current:

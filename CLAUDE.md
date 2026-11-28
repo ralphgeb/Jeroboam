@@ -501,3 +501,7 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   place (`placeNamed`: Columbia Winery in Columbia Valley) needs its whole name printed, generic words included; (2) `LabelMatcher.saints`
   (st/ste/saint/sainte…) are dropped from producer words (script labels lose "Ste"); (3) `LabelMatcher.years/founding`: a year after
   ESTD/est/since/founded/depuis/dal/desde/seit… is never the vintage (`isFoundingYear` also clears Claude's year). Online row fixed.
+- tools/fix_wines.py: entries with `"applied": true` are skipped by `apply` (set it on every entry once applied). Without it a second apply
+  re-ran the Climat fix on a NEW "le grand noir|pinot|" row (an Ashling Park Estate South Downs Pinot Noir, sig "ashling downs estate
+  noir park pinot south"), which became Climat online; its label signature was dropped (Climat kept its own). The phone that scanned it
+  gets Climat via the feed and should use "Not the right wine?".

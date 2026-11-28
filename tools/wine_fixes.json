@@ -15,7 +15,8 @@
    ],
    "grape_percent": null
   },
-  "to": "chateau desclans|whispering angel 20th vintage limited edition|2025"
+  "to": "chateau desclans|whispering angel 20th vintage limited edition|2025",
+  "applied": true
  },
  {
   "from": "antinori|nel chianti classico|2004",
@@ -33,7 +34,8 @@
    ],
    "grape_percent": null
   },
-  "to": "antinori|tignanello|2004"
+  "to": "antinori|tignanello|2004",
+  "applied": true
  },
  {
   "from": "wairau river|reserve marlborough sauvignon blanc|2025",
@@ -51,14 +53,16 @@
     100
    ]
   },
-  "to": "wairau cove|reserve sauvignon blanc|2025"
+  "to": "wairau cove|reserve sauvignon blanc|2025",
+  "applied": true
  },
  {
   "from": "chateau la croix de marbuzet|marbuzet|2014",
   "wine": {
    "name": "Château La Croix de Marbuzet"
   },
-  "to": "chateau la croix de marbuzet|chateau la croix de marbuzet|2014"
+  "to": "chateau la croix de marbuzet|chateau la croix de marbuzet|2014",
+  "applied": true
  },
  {
   "from": "el cuyo|mendoza malbec|2023",
@@ -76,7 +80,8 @@
     100
    ]
   },
-  "to": "trivento|golden reserve|2023"
+  "to": "trivento|golden reserve|2023",
+  "applied": true
  },
  {
   "from": "trivento|golden reserve|2023",
@@ -84,7 +89,8 @@
    "region": "Luján de Cuyo, Mendoza",
    "country": "Argentina"
   },
-  "to": "trivento|golden reserve|2023"
+  "to": "trivento|golden reserve|2023",
+  "applied": true
  },
  {
   "from": "trivento|reserve malbec|2026",
@@ -93,14 +99,16 @@
    "region": "Mendoza",
    "country": "Argentina"
   },
-  "to": "trivento|reserve malbec|2025"
+  "to": "trivento|reserve malbec|2025",
+  "applied": true
  },
  {
   "from": "stellenrust|stellenbosch pinotage|1928",
   "wine": {
    "vintage": ""
   },
-  "to": "stellenrust|stellenbosch pinotage|"
+  "to": "stellenrust|stellenbosch pinotage|",
+  "applied": true
  },
  {
   "from": "felix solis|mucho mas|unknown",
@@ -114,7 +122,8 @@
    ],
    "grape_percent": null
   },
-  "to": "felix solis|mucho mas|"
+  "to": "felix solis|mucho mas|",
+  "applied": true
  },
  {
   "from": "penfolds|koonunga hill shiraz|2024",
@@ -122,7 +131,8 @@
    "region": "South Eastern Australia",
    "country": "Australia"
   },
-  "to": "penfolds|koonunga hill shiraz|2024"
+  "to": "penfolds|koonunga hill shiraz|2024",
+  "applied": true
  },
  {
   "from": "chateau de la gardine|la pialade|2015",
@@ -138,7 +148,8 @@
    ],
    "grape_percent": null
   },
-  "to": "chateau rayas|la pialade|2015"
+  "to": "chateau rayas|la pialade|2015",
+  "applied": true
  },
  {
   "from": "chateau nateau|premier grand cru classe|2018",
@@ -157,7 +168,8 @@
    ],
    "grape_percent": null
   },
-  "to": "chateau margaux|chateau margaux|2018"
+  "to": "chateau margaux|chateau margaux|2018",
+  "applied": true
  },
  {
   "from": "haltett|faith|2025",
@@ -173,7 +185,8 @@
     100
    ]
   },
-  "to": "st hallett|faith shiraz|2025"
+  "to": "st hallett|faith shiraz|2025",
+  "applied": true
  },
  {
   "from": "armit wines|tenuta san guido sassicaia bolgheri sassicaia|2023",
@@ -181,7 +194,8 @@
    "producer": "Tenuta San Guido",
    "name": "Sassicaia"
   },
-  "to": "tenuta san guido|sassicaia|2023"
+  "to": "tenuta san guido|sassicaia|2023",
+  "applied": true
  },
  {
   "from": "guigal|cote rotie chateau dampuis|2016",
@@ -195,14 +209,16 @@
    ],
    "grape_percent": null
   },
-  "to": "guigal|cotes du rhone|2016"
+  "to": "guigal|cotes du rhone|2016",
+  "applied": true
  },
  {
   "from": "ixsir|el|2020",
   "wine": {
    "name": "El Ixsir"
   },
-  "to": "ixsir|el ixsir|2020"
+  "to": "ixsir|el ixsir|2020",
+  "applied": true
  },
  {
   "from": "concha y toro|casillero del diablo malbec|",
@@ -210,21 +226,24 @@
    "region": "Central Valley",
    "country": "Chile"
   },
-  "to": "concha y toro|casillero del diablo malbec|"
+  "to": "concha y toro|casillero del diablo malbec|",
+  "applied": true
  },
  {
   "from": "ornellaia|le serre nuove dell|2013",
   "wine": {
    "name": "Le Serre Nuove dell'Ornellaia"
   },
-  "to": "ornellaia|le serre nuove dellornellaia|2013"
+  "to": "ornellaia|le serre nuove dellornellaia|2013",
+  "applied": true
  },
  {
   "from": "isole e olena|cabernet sauvignon toscana|2016",
   "wine": {
    "name": "Collezione Privata Cabernet Sauvignon"
   },
-  "to": "isole e olena|collezione privata cabernet sauvignon|2016"
+  "to": "isole e olena|collezione privata cabernet sauvignon|2016",
+  "applied": true
  },
  {
   "from": "isole e olena|collezione privata|2016",
@@ -237,14 +256,16 @@
     100
    ]
   },
-  "to": "isole e olena|collezione privata cabernet sauvignon|2016"
+  "to": "isole e olena|collezione privata cabernet sauvignon|2016",
+  "applied": true
  },
  {
   "from": "chateau lynchbages|grand vin grand cru classe|2017",
   "wine": {
    "name": "Château Lynch-Bages"
   },
-  "to": "chateau lynchbages|chateau lynchbages|2017"
+  "to": "chateau lynchbages|chateau lynchbages|2017",
+  "applied": true
  },
  {
   "from": "campo viejo|reserva rioja|2019",
@@ -256,7 +277,8 @@
    ],
    "grape_percent": null
   },
-  "to": "campo viejo|reserva rioja|2019"
+  "to": "campo viejo|reserva rioja|2019",
+  "applied": true
  },
  {
   "from": "nicolas feuillatte|reserve exclusive rose champagne|",
@@ -269,7 +291,8 @@
    ],
    "grape_percent": null
   },
-  "to": "nicolas feuillatte|reserve exclusive rose champagne|"
+  "to": "nicolas feuillatte|reserve exclusive rose champagne|",
+  "applied": true
  },
  {
   "from": "famille perrin|la vieille ferme|2025",
@@ -286,7 +309,8 @@
    ],
    "grape_percent": null
   },
-  "to": "famille perrin|la vieille ferme blanc|2025"
+  "to": "famille perrin|la vieille ferme blanc|2025",
+  "applied": true
  },
  {
   "from": "le grand noir|pinot|2018",
@@ -303,14 +327,16 @@
    "grape_percent": [
     100
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "daou|soul of a lion|2020",
   "wine": {
    "region": "Paso Robles, California",
    "country": "United States"
-  }
+  },
+  "applied": true
  },
  {
   "from": "le grand noir|pinot|",
@@ -327,7 +353,8 @@
    "grape_percent": [
     100
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "columbia winery|chardonnay|1967",
@@ -344,6 +371,7 @@
    "grape_percent": [
     100
    ]
-  }
+  },
+  "applied": true
  }
 ]
