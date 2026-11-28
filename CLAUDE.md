@@ -462,3 +462,21 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   cards (producer above the name), tasting rows. "Not the right wine?" is also on the scan result (ScanFlow `correct`, before or
   after adding) and on every page of Everything you've scanned (`HistoryDetail.correct`); all use `WineRelook.lookUp` (typed names
   win, list first, else Claude + online check), `WineDB.correct` (online list + feed for other phones) and re-price.
+
+## WHERE THINGS STAND (28 Nov, read this first if you are a new session)
+- Working branch of the app session: `claude/vibrant-ramanujan-g4uz35` (NOT merged into `main` yet). Last TestFlight upload: run 92
+  (28 Nov 10:40). **Built and tested on the branch but NOT on main or TestFlight** (owner: hold until his next batch, ship when he
+  says "send it"): linking words (Tignanello), signature/list-pick rules + text shortcut needs the name (Whispering Angel),
+  grape-field cleanup, rosé never red, corrections feed (`WineFixes`), producer in compact lists, "Not the right wine?" on the scan
+  result + scanned-wines pages. To ship: merge the branch into `main` (fast-forward), run build-ios.yml with for_app_store=false,
+  confirm "Upload succeeded" in the job log.
+- **Owner still has to do (Cloudflare dashboard)**: (1) paste the branch's `backend/cloudflare/worker.js` and Deploy (it has
+  /admin/scans, /admin/fix, /wine/fix, /wine/fixes, the wine_fixes and scan_days tables); (2) add the secret `ADMIN_KEY`
+  (his own password) under the worker's Settings > Variables and Secrets. Check with check-proxy.yml (correction route line).
+- **After the worker is deployed**: run fix-wines.yml with mode `log` (workflow_dispatch input) so the 24 corrections made on 28 Nov
+  (tools/wine_fixes.json, each with its `to` key) are logged in the feed and phones take them into their journals.
+- halopro.xyz/jero (repo ralphgeb/FridgeCheck, default branch `claude/loving-carson-pfwq6a`, folder `jero/`): asks for the worker
+  address (the same as GitHub secret PRICE_DB_URL, e.g. https://<name>.<account>.workers.dev) + the ADMIN_KEY password.
+- Prices session: Black Market pack prices were fixed by the app session (fix_pack_prices.py); the owner may tell the prices Claude.
+- Open ideas not built: scored matcher with a real-scan test set (labels + right answers), live camera multi-frame reading,
+  "Is this right?" one-tap confirm after a scan, label fingerprints as a cross-check (39% right in the shop test).

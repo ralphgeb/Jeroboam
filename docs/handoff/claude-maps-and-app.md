@@ -229,3 +229,10 @@ exists on `claude/vibrant-ramanujan-g4uz35` (not on main/TestFlight yet) — ple
 - Black Market (NZ) six-pack prices flagged for the prices session (owner passes it on).
 - Tastings round (see CLAUDE.md "Tastings round"): tastings list switch, simpler tasting page, end-of-tasting comparison + cellar
   buttons, scan placeholders, corrected bottle re-priced.
+
+## 28 Nov afternoon
+- See CLAUDE.md "WHERE THINGS STAND (28 Nov)" for what is built but not shipped, the owner's Cloudflare steps (worker paste +
+  ADMIN_KEY) and the follow-up (fix-wines.yml mode `log`).
+- Done today: Black Market pack prices, Wairau/Marbuzet/Tignanello/Whispering Angel matcher fixes, 24 online-list corrections,
+  corrections feed to every phone, owner page halopro.xyz/jero (scans, phones per day, CSV, Fix button), tasting last page,
+  drinking-window chart per wine, badge colours, today's scans in the TestFlight cost line, producer in compact lists.
