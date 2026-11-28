@@ -497,3 +497,7 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   where both have a value; fun fact, aromas, food, critics' scores, drinking window... are never lost to a thinner copy).
   `/admin/scans` flattens each wine's json into aromas/palate/food/score/critics/drink_window/fun_fact/grape_percent and uses the
   scan's own estimate when no price was shared; halopro.xyz/jero shows them. Corrected price list (fix_places) pushed to main.
+- (28 Nov, after run 94) Chateau Ste Michelle Chardonnay scanned as "Columbia Winery Chardonnay 1967": (1) a producer named only by its
+  place (`placeNamed`: Columbia Winery in Columbia Valley) needs its whole name printed, generic words included; (2) `LabelMatcher.saints`
+  (st/ste/saint/sainte…) are dropped from producer words (script labels lose "Ste"); (3) `LabelMatcher.years/founding`: a year after
+  ESTD/est/since/founded/depuis/dal/desde/seit… is never the vintage (`isFoundingYear` also clears Claude's year). Online row fixed.

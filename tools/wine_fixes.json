@@ -328,5 +328,22 @@
     100
    ]
   }
+ },
+ {
+  "from": "columbia winery|chardonnay|1967",
+  "wine": {
+   "producer": "Chateau Ste. Michelle",
+   "name": "Columbia Valley Chardonnay",
+   "vintage": "",
+   "region": "Columbia Valley, Washington",
+   "country": "United States",
+   "style": "white",
+   "grapes": [
+    "Chardonnay"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
  }
 ]

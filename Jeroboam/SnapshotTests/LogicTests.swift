@@ -290,6 +290,8 @@ final class LogicTests: XCTestCase {
         m.add(name: "Chateau Margaux", producer: "Chateau Margaux", place: "Bordeaux Margaux", appellation: "Margaux")
         // a Chateau Ste Michelle label whose script name was not read: "Columbia Valley" is the place, not Columbia Winery
         XCTAssertNil(m.match(lines: ["ESTD. 1967", "COLUMBIA VALLEY", "CHARDONNAY"]))
+        m.add(name: "Chateau Ste Michelle Chardonnay", producer: "Chateau Ste. Michelle", place: "United States Columbia Valley", appellation: "Columbia Valley")
+        XCTAssertEqual(m.match(lines: ["ESTD. 1967", "Chateau", "Michelle", "COLUMBIA VALLEY", "CHARDONNAY"])?.maker, "Chateau Ste. Michelle")
         XCTAssertEqual(m.match(lines: ["COLUMBIA WINERY", "COLUMBIA VALLEY", "CHARDONNAY"])?.maker, "Columbia Winery")
         XCTAssertEqual(m.match(lines: ["CHATEAU MARGAUX", "PREMIER GRAND CRU CLASSE", "MARGAUX", "2018"])?.maker, "Chateau Margaux")
     }

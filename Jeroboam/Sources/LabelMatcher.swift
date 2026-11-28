@@ -44,6 +44,7 @@ struct LabelMatcher {
     static let bottler = ["mis en bouteille", "mise en bouteille", "bottled by", "bottled at", "produced and bottled", "imbottigliato",
                           "embotellado", "abgefullt", "erzeugerabfullung", "engarrafado", "eleve et mis", "elabore et mis",
                           "proprietaire a", "negociant a", "produced by", "prodotto da", "elaborado por"]
+    static let saints: Set<String> = ["st", "ste", "saint", "sainte", "sankt", "sta"]
     static let weak: Set<String> = ["grand", "reserve", "reserva", "riserva", "vieilles", "vignes", "rouge", "blanc", "blancs", "rose",
         "rosso", "bianco", "tinto", "blanco", "brut", "classico", "superiore", "selection", "special", "cuvee", "premier", "villages",
         "crianza", "estate", "old", "vines", "red", "white", "dry", "sec", "cru"]
@@ -67,6 +68,8 @@ struct LabelMatcher {
             let full = Self.core(producer, generic: []).subtracting(Self.linking)
             if full.count > p.count { p = full }
         }
+        // "Ste", "St", "Saint" are not a name of their own (and script labels lose them): "Chateau Ste Michelle" is found by "Michelle"
+        if !placeNamed, !p.subtracting(Self.saints).isEmpty { p.subtract(Self.saints) }
         // a producer whose only own words are grape or colour words ("Le Grand Noir" -> "noir") would be found in every "Pinot Noir"
         // label (a DAOU Pinot Noir became Le Grand Noir): it then needs its whole name, common words included
         if !p.isEmpty, p.isSubset(of: Self.grapeWords) {
