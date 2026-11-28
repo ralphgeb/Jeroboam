@@ -287,5 +287,22 @@
    "grape_percent": null
   },
   "to": "famille perrin|la vieille ferme blanc|2025"
+ },
+ {
+  "from": "le grand noir|pinot|2018",
+  "wine": {
+   "producer": "DAOU",
+   "name": "Pinot Noir",
+   "vintage": "2018",
+   "region": "Central Coast, California",
+   "country": "United States",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
  }
 ]

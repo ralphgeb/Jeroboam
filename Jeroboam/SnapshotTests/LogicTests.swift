@@ -277,6 +277,13 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(m.match(lines: ["CASTELLO DI AMA", "CHIANTI CLASSICO"])?.maker, "Castello di Ama")
     }
 
+    func testGrapeWordIsNotAProducer() {
+        var m = LabelMatcher()
+        m.add(name: "Le Grand Noir Pinot Noir (France)", producer: "Le Grand Noir", place: "Languedoc-Roussillon Limoux", appellation: "Limoux")
+        XCTAssertNil(m.match(lines: ["DAOU", "2018", "PINOT NOIR", "CENTRAL COAST"]))
+        XCTAssertEqual(m.match(lines: ["LE GRAND NOIR", "PINOT NOIR", "2018"])?.maker, "Le Grand Noir")
+    }
+
     func testLinkingWordsAreNotANAme() {
         var m = LabelMatcher()
         m.add(name: "Cassetta in Legno \"Antinori nel Chianti Classico\" - Antinori", producer: "Antinori", place: "Tuscany Chianti Classico", appellation: "Chianti Classico")

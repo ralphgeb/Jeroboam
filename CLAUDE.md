@@ -482,3 +482,5 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
 - Prices session: Black Market pack prices were fixed by the app session (fix_pack_prices.py); the owner may tell the prices Claude.
 - Open ideas not built: scored matcher with a real-scan test set (labels + right answers), live camera multi-frame reading,
   "Is this right?" one-tap confirm after a scan, label fingerprints as a cross-check (39% right in the shop test).
+- (28 Nov, after run 93) `LabelMatcher.grapeWords`: a producer whose own words are only grape/colour words ("Le Grand Noir" -> noir)
+  needs its whole name printed (a DAOU Pinot Noir became Le Grand Noir). Online list corrected (fix-wines apply). Not on TestFlight yet.

@@ -61,6 +61,12 @@ struct LabelMatcher {
         // "Château Margaux" in Margaux: without its place the producer has no word left, so the place word is its name
         let placeNamed = p.isEmpty
         if placeNamed { p = Self.core(producer, generic: Self.generic) }
+        // a producer whose only own words are grape or colour words ("Le Grand Noir" -> "noir") would be found in every "Pinot Noir"
+        // label (a DAOU Pinot Noir became Le Grand Noir): it then needs its whole name, common words included
+        if !p.isEmpty, p.isSubset(of: Self.grapeWords) {
+            let full = Self.core(producer, drop: placeWords, generic: []).subtracting(Self.linking)
+            if full.count > p.count { p = full }
+        }
         // small linking words ("nel", "della", "des", "the"…) are never a wine's name: a label's small print is full of them
         // (Tignanello's back text "nel cuore della Toscana" matched a gift box called "Antinori nel Chianti Classico")
         var own = Self.core(name, drop: PriceBook.tokens(producer).union(placeWords), generic: Self.nameGeneric).subtracting(Self.linking)
@@ -190,6 +196,13 @@ struct LabelMatcher {
                      name: name, maker: producer, row: 0, placeNamed: false)
         return longerName(x, lines) || scattered(x, lines)
     }
+
+    /// Words of grape and colour names, printed on countless labels: never enough on their own to name a producer.
+    static let grapeWords: Set<String> = ["pinot", "noir", "blanc", "gris", "grigio", "cabernet", "sauvignon", "franc", "merlot", "syrah",
+        "shiraz", "chardonnay", "riesling", "malbec", "grenache", "garnacha", "tempranillo", "sangiovese", "nebbiolo", "zinfandel",
+        "primitivo", "viognier", "chenin", "semillon", "muscat", "moscato", "gamay", "carmenere", "pinotage", "mourvedre", "cinsault",
+        "barbera", "rose", "rouge", "bianco", "rosso", "tinto", "blanco", "verdejo", "albarino", "vermentino", "montepulciano", "petit",
+        "verdot", "meunier", "gewurztraminer", "gruner", "veltliner", "noire", "nero", "negro"]
 
     /// Linking words of the wine languages: never part of a wine's own name.
     static let linking: Set<String> = ["nel", "nell", "nella", "nei", "negli", "della", "delle", "dello", "degli", "dei", "del",
