@@ -464,7 +464,8 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   win, list first, else Claude + online check), `WineDB.correct` (online list + feed for other phones) and re-price.
 
 ## WHERE THINGS STAND (28 Nov, read this first if you are a new session)
-- Working branch of the app session: `claude/vibrant-ramanujan-g4uz35` (NOT merged into `main` yet). Last TestFlight upload: run 92
+- SHIPPED 28 Nov 15:14: everything below is on `main` and on TestFlight (run 93, upload succeeded).
+- Working branch of the app session: `claude/vibrant-ramanujan-g4uz35`. Previous TestFlight upload: run 92
   (28 Nov 10:40). **Built and tested on the branch but NOT on main or TestFlight** (owner: hold until his next batch, ship when he
   says "send it"): linking words (Tignanello), signature/list-pick rules + text shortcut needs the name (Whispering Angel),
   grape-field cleanup, rosé never red, corrections feed (`WineFixes`), producer in compact lists, "Not the right wine?" on the scan
