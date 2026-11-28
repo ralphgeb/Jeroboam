@@ -484,3 +484,6 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   "Is this right?" one-tap confirm after a scan, label fingerprints as a cross-check (39% right in the shop test).
 - (28 Nov, after run 93) `LabelMatcher.grapeWords`: a producer whose own words are only grape/colour words ("Le Grand Noir" -> noir)
   needs its whole name printed (a DAOU Pinot Noir became Le Grand Noir). Online list corrected (fix-wines apply). Not on TestFlight yet.
+- `tools/prices/fix_places.py` (run after enrich_details.py, idempotent): "Bordeaux blends" from California/Italy/Australia filed as
+  Bordeaux, France get their real country/region (DAOU Soul of a Lion showed "Paso Robles, Bordeaux · France"); description words read
+  as places (Fully, Fino, Palette) are dropped unless the wine's name has them. 682 rows; app_wines.tsv.z rebuilt (on the branch).
