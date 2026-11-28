@@ -470,7 +470,8 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   grape-field cleanup, rosé never red, corrections feed (`WineFixes`), producer in compact lists, "Not the right wine?" on the scan
   result + scanned-wines pages. To ship: merge the branch into `main` (fast-forward), run build-ios.yml with for_app_store=false,
   confirm "Upload succeeded" in the job log.
-- **Owner still has to do (Cloudflare dashboard)**: (1) paste the branch's `backend/cloudflare/worker.js` and Deploy (it has
+- DONE 28 Nov 15:04: worker with the corrections feed deployed, ADMIN_KEY set, the 24 corrections logged (fix-wines `log`).
+- (was) **Owner still has to do (Cloudflare dashboard)**: (1) paste the branch's `backend/cloudflare/worker.js` and Deploy (it has
   /admin/scans, /admin/fix, /wine/fix, /wine/fixes, the wine_fixes and scan_days tables); (2) add the secret `ADMIN_KEY`
   (his own password) under the worker's Settings > Variables and Secrets. Check with check-proxy.yml (correction route line).
 - **After the worker is deployed**: run fix-wines.yml with mode `log` (workflow_dispatch input) so the 24 corrections made on 28 Nov
