@@ -425,6 +425,23 @@ export default {
       return json({ rows: results || [] });
     }
 
+    //   GET /prices/export?limit=5000 -> {"rows": [{"key","name","producer","vintage","usd","source","url"}]}  (tools/fix_wines.py)
+    if (url.pathname === "/prices/export") {
+      await pricesColumns(env);
+      const limit = Math.max(1, Math.min(20000, Number(url.searchParams.get("limit")) || 5000));
+      const { results } = await env.DB.prepare(
+        "SELECT key, name, producer, vintage, usd, source, url FROM prices ORDER BY updated DESC LIMIT ?").bind(limit).all();
+      return json({ rows: results || [] });
+    }
+    //   POST /price/drop {"keys": ["<price key>", ...]} -> removes shared prices found wrong (another house's wine and its link)
+    if (url.pathname === "/price/drop" && req.method === "POST") {
+      let b;
+      try { b = await req.json(); } catch { return json({ error: "json" }, 400); }
+      const keys = (Array.isArray(b.keys) ? b.keys : []).map(k => clean(k, 300)).filter(Boolean).slice(0, 500);
+      for (const k of keys) await env.DB.prepare("DELETE FROM prices WHERE key = ?").bind(k).run();
+      return json({ ok: true, dropped: keys.length });
+    }
+
     // ---- a wine corrected by hand in the app: drop the wrong wine, give its label signature, fingerprints and checks to the right one
     //   POST /wine/correct {"from": "<wrong key>", "to": "<corrected key>"}
     if (url.pathname === "/wine/correct" && req.method === "POST") {

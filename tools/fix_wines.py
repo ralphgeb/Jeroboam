@@ -4,6 +4,8 @@
   python3 tools/fix_wines.py apply           applies tools/wine_fixes.json through the worker (POST /wine/fix): the right wine
                                              keeps the wrong row's label signature, fingerprints and scans, and the fix is logged
                                              so every phone takes it in (WineFixes in the app)
+  python3 tools/fix_wines.py prices          shared shop prices whose shop link is another producer's wine (dry run)
+  python3 tools/fix_wines.py drop-prices     removes those prices (phones then use the list again, or the estimate)
 Env URL, KEY (the worker's address and app key; GitHub secrets PRICE_DB_URL / PRICE_DB_KEY)."""
 import json, os, sys, unicodedata, urllib.request
 
@@ -27,8 +29,38 @@ def key(w):
 def rows():
     return call("/wines/export?limit=5000")["rows"]
 
+GENERIC = set("chateau bodega bodegas weingut tenuta cantina estate estates winery wineries vineyard vineyards cellars family maison "
+              "casa vina vino vins wines wine domaine domaines the de du la le les des di del della da and st ste saint sainte".split())
+
+def wrong_link(r):
+    """A shop price whose link names another wine: the link's words hold none of the producer's own words (and say enough to tell)."""
+    src = r.get("source") or ""
+    if not (src.startswith("Shop price") or src.startswith("Cheapest of")):
+        return None
+    slug = fold((r.get("url") or "").rsplit("/", 1)[-1].replace("-", " ").replace("_", " "))
+    words = set(w for w in slug.split() if not w.isdigit())
+    if len(words) < 3:
+        return None                       # "/products/12345": the link cannot tell
+    prod = set(fold(r.get("producer")).split()) - GENERIC
+    if not prod:
+        return "no producer"
+    if not prod & words:
+        return "link is another producer's wine"
+    return None
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "list"
+    if mode in ("prices", "drop-prices"):
+        rs = call("/prices/export?limit=20000")["rows"]
+        bad = [(r, why) for r in rs for why in [wrong_link(r)] if why]
+        print(f"{len(rs)} shared prices, {len(bad)} with a wrong shop link")
+        for r, why in bad:
+            print(f"- {r['key']} | {r.get('source')} | ${r.get('usd')} | {r.get('url')} | {why}")
+        if mode == "drop-prices" and bad:
+            keys = [r["key"] for r, _ in bad]
+            for i in range(0, len(keys), 200):
+                print(call("/price/drop", {"keys": keys[i:i + 200]}))
+        return
     if mode == "list":
         rs = rows()
         print(f"{len(rs)} wines with a label signature")
