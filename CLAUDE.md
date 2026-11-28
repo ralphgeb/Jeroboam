@@ -487,3 +487,7 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
 - `tools/prices/fix_places.py` (run after enrich_details.py, idempotent): "Bordeaux blends" from California/Italy/Australia filed as
   Bordeaux, France get their real country/region (DAOU Soul of a Lion showed "Paso Robles, Bordeaux · France"); description words read
   as places (Fully, Fino, Palette) are dropped unless the wine's name has them. 682 rows; app_wines.tsv.z rebuilt (on the branch).
+- (28 Nov, after run 93) Cloud prices keep the shop link: worker `prices.url` column (added on first use, `jero_meta` prices_url_v1),
+  `PriceCloud.share` sends `url`; `/admin/scans` joins prices (key + "|" + style) -> `price_usd`, `price_source`, `price_url`, shown
+  on halopro.xyz/jero (Price, Price from, Shop link). Needs the branch worker pasted again in Cloudflare. Older rows have no link.
+  Climat Santa Maria Valley Pinot Noir (read as Le Grand Noir) corrected online. Not on TestFlight yet.
