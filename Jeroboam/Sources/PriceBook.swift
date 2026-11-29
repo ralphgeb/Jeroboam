@@ -308,14 +308,68 @@ final class PriceBook {
     /// nil when the list does not have it or the label could be two of its wines.
     func wine(fromLabel lines: [String]) -> WineIdentity? {
         loadIfNeeded()
-        guard !rows.isEmpty, let m = labels.match(lines: lines) else { return nil }
+        guard !rows.isEmpty, let m = labels.match(lines: lines), !labelDisagrees(m, lines: lines) else { return nil }
         return identity(of: m, lines: lines)
+    }
+
+    /// Grape names a label may print in large letters (synonyms share a key).
+    private static let printableGrapes: [String: String] = [
+        "pinot noir": "pinot noir", "spatburgunder": "pinot noir", "chardonnay": "chardonnay", "cabernet sauvignon": "cabernet sauvignon",
+        "merlot": "merlot", "syrah": "syrah", "shiraz": "syrah", "sauvignon blanc": "sauvignon blanc", "riesling": "riesling",
+        "malbec": "malbec", "tempranillo": "tempranillo", "sangiovese": "sangiovese", "nebbiolo": "nebbiolo", "grenache": "grenache",
+        "garnacha": "grenache", "zinfandel": "zinfandel", "primitivo": "zinfandel", "pinot grigio": "pinot gris", "pinot gris": "pinot gris",
+        "chenin blanc": "chenin blanc", "viognier": "viognier", "gamay": "gamay", "carmenere": "carmenere", "cabernet franc": "cabernet franc",
+        "gewurztraminer": "gewurztraminer", "gruner veltliner": "gruner veltliner", "albarino": "albarino", "pinotage": "pinotage",
+    ]
+    private static func foldText(_ s: String) -> String {
+        " " + s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+            .map { $0.isLetter ? $0 : " " }.reduce(into: "") { $0.append($1) }.split(separator: " ").joined(separator: " ") + " "
+    }
+    private static func grapeKeys(_ text: String) -> Set<String> {
+        let t = foldText(text)
+        var out = Set<String>()
+        for (name, key) in printableGrapes where t.contains(" " + name + " ") { out.insert(key) }
+        // "Sauvignon Blanc" also contains no "pinot"; but "Cabernet Sauvignon" must not count as Sauvignon Blanc and vice versa
+        return out
+    }
+
+    /// The label disagrees with this list wine: it says another colour ("Bourgogne BLANC… White Burgundy" is not a red; "Pinot Noir
+    /// RED Burgundy" is not a white) or prints a grape the wine is not made from. Then the list pick is not used (Claude decides).
+    private func labelDisagrees(_ m: LabelMatcher.Wine, lines: [String]) -> Bool {
+        let text = lines.joined(separator: " ")
+        let r = rows[Int(m.row)]
+        var rc = r.color
+        if let d = r.detail { switch d.colour { case "r": rc = 1; case "w": rc = 2; case "p": rc = 3; default: break } }
+        let lc = Self.labelColor(text)
+        if lc != 0, rc != 0, lc != rc { return true }
+        if let d = r.detail, !d.grapes.isEmpty {
+            let printed = Self.grapeKeys(text)
+            let mine = Self.grapeKeys(d.grapes.joined(separator: " , "))
+            if !printed.isEmpty, !mine.isEmpty, printed.isDisjoint(with: mine) { return true }
+        }
+        return false
+    }
+
+    /// The colour a label states outright (white/blanc/bianco…, red/rouge/rosso…, rosé…), never guessed from grape names; 0 if none
+    /// or both ("Blanc de Noirs" counts as white).
+    static func labelColor(_ text: String) -> Int8 {
+        let t = foldText(text)
+        if t.contains(" blanc de ") { return 2 }
+        let words = Set(t.split(separator: " ").map(String.init))
+        let w = !words.isDisjoint(with: whiteSure), r = !words.isDisjoint(with: redSure.subtracting(["noir", "nero"])), p = !words.isDisjoint(with: roseSure)
+        if w && !r && !p { return 2 }
+        if r && !w && !p { return 1 }
+        if p && !w && !r { return 3 }
+        return 0
     }
 
     /// Up to 10 wines of the list this label might be (sent to Claude as a help, never as the answer).
     /// The label itself rules this remembered wine out (see LabelMatcher.contradicts). Works before the list is loaded.
     func contradicts(_ w: WineIdentity, lines: [String]) -> Bool {
-        labels.contradicts(producer: w.producer, name: w.name, lines: lines)
+        if labels.contradicts(producer: w.producer, name: w.name, lines: lines) { return true }
+        // a remembered wine of another colour than the label states (a Bourgogne Blanc remembered as a red) is not used
+        let lc = Self.labelColor(lines.joined(separator: " ")), wc = Self.color(of: w)
+        return lc != 0 && wc != 0 && lc != wc
     }
 
     /// Words for the camera's second read of this label (see LabelMatcher.hints); empty before the list is loaded.
@@ -336,7 +390,7 @@ final class PriceBook {
 
     /// The shortlisted wine Claude picked, if the label supports it (else nil: Claude's own answer stands).
     func wine(fromPick m: LabelMatcher.Wine, lines: [String]) -> WineIdentity? {
-        guard labels.supports(m, lines: lines) else { return nil }
+        guard labels.supports(m, lines: lines), !labelDisagrees(m, lines: lines) else { return nil }
         return identity(of: m, lines: lines)
     }
 

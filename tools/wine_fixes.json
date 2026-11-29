@@ -373,5 +373,39 @@
    ]
   },
   "applied": true
+ },
+ {
+  "from": "comte de vogue|domaine georges de chambolle musigny|2010",
+  "wine": {
+   "producer": "Domaine Comte Georges de Vogüé",
+   "name": "Bourgogne Blanc",
+   "vintage": "2010",
+   "region": "Bourgogne, Burgundy",
+   "country": "France",
+   "style": "white",
+   "grapes": [
+    "Chardonnay"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
+ },
+ {
+  "from": "louis latour|bourgogne cote dor|",
+  "wine": {
+   "producer": "Louis Latour",
+   "name": "Bourgogne Pinot Noir",
+   "vintage": "",
+   "region": "Bourgogne, Burgundy",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
  }
 ]
