@@ -1239,10 +1239,6 @@ struct ScanFlow: View {
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
-            // an answer without a producer is the appellation only ("Barolo"): ask for the producer instead of pricing a generic wine
-            if identified, !checking, !added, wine.producer.trimmingCharacters(in: .whitespaces).isEmpty {
-                MissingProducerCard { editing = true }
-            }
             if identified && !added {
                 Button { editing = true } label: {
                     Label("Not the right wine? Correct its name", systemImage: "pencil").font(.system(size: 13, weight: .semibold))
@@ -2728,29 +2724,6 @@ struct VintagePickCard: View {
                 }
                 .buttonStyle(.plain)
             }
-        }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.wineSoft))
-    }
-}
-
-/// The scan found the wine (an appellation like Barolo) but no producer on the label.
-struct MissingProducerCard: View {
-    var onAdd: () -> Void
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "questionmark.circle.fill").font(.system(size: 22)).foregroundStyle(Palette.wine)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Who made it?").font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
-                Text("The producer isn't readable on this label, so this is only the appellation. Add the producer for the right wine and price.")
-                    .font(.system(size: 13)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 6)
-            Button(action: onAdd) {
-                Text("Add").font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Palette.onWine)
-                    .padding(.horizontal, 14).padding(.vertical, 8).background(Capsule().fill(Palette.wine))
-            }
-            .buttonStyle(.plain)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.wineSoft))
