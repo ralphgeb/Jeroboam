@@ -561,6 +561,27 @@ enum WineRecognizer {
         The photo is a wine label that prints no readable producer. What it shows: \(what). Search the web for this wine (the label's words and design, the appellation, the year) and find who makes it. Name a producer only if a page you found clearly states it for this wine; never guess from the region or the grape.
         Reply with only one JSON object and nothing else: {"found": true or false, "producer": "", "page": "address of the page"}
         """
+        // 1. Google image search (cheap): Claude only reads the titles it returns, and the producer must appear in one of them
+        let tv = Date()
+        if let (titles, ents) = await PriceCloud.vision(jpeg: jpeg) {
+            let list = (titles + ents.map { "entity: " + $0 }).prefix(20).joined(separator: "\n")
+            let vp = """
+            A wine label that prints no readable producer shows: \(what). A web image search for the label's photo returned:
+            \(list)
+            Name the producer only if these results clearly show who makes this wine (same wine, appellation or cuvée as the label). Never guess.
+            Reply with only one JSON object: {"found": true or false, "producer": ""}
+            """
+            if let (o, c) = await askJSON(prompt: vp, tools: nil, maxTokens: 300),
+               (o["found"] as? Bool) == true, let p = (o["producer"] as? String)?.trimmingCharacters(in: .whitespaces), p.count >= 3,
+               Search.fold(list).contains(Search.fold(p)) {
+                ScanClock.shared.add("Image search", since: tv)
+                var v = w
+                v.producer = p
+                return (PriceBook.shared.overlay(v), c)
+            }
+            ScanClock.shared.add("Image search (no producer)", since: tv)
+        }
+        // 2. fall back to a Claude web search with the picture
         let tools: [[String: Any]] = [["type": "web_search_20250305", "name": "web_search", "max_uses": 2]]
         guard let (obj, cost) = await askJSON(prompt: prompt, tools: tools, maxTokens: 700, jpeg: jpeg) else { return nil }
         guard (obj["found"] as? Bool) == true, let p = (obj["producer"] as? String)?.trimmingCharacters(in: .whitespaces), p.count >= 3 else { return (w, cost) }

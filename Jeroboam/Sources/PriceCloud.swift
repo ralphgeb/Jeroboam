@@ -31,6 +31,22 @@ enum PriceCloud {
         return r
     }
 
+    /// Google Cloud Vision web detection through Jero's server (route /vision): the pages, titles and names the web shows for this picture.
+    /// Nil when the server has no Vision key yet or the daily limit is reached.
+    static func vision(jpeg: Data) async -> (titles: [String], entities: [String])? {
+        guard var r = request("vision", method: "POST", body: try? JSONSerialization.data(withJSONObject: ["image": jpeg.base64EncodedString()])) else { return nil }
+        r.timeoutInterval = 8
+        r.setValue(installID, forHTTPHeaderField: "x-jero-device")
+        guard let (data, resp) = try? await URLSession.shared.data(for: r), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        let pages = (o["pages"] as? [[String: Any]] ?? []).compactMap { p -> String? in
+            let t = (p["title"] as? String) ?? ""
+            return t.isEmpty ? nil : t + " (" + ((p["url"] as? String) ?? "") + ")"
+        }
+        let ents = (o["entities"] as? [[String: Any]] ?? []).compactMap { $0["d"] as? String } + (o["guesses"] as? [String] ?? [])
+        return pages.isEmpty && ents.isEmpty ? nil : (pages, ents)
+    }
+
     /// A random number made on this phone the first time it is needed: it only lets the server count each phone's daily
     /// allowance. It says nothing about the person and is not linked to anything else.
     static var installID: String {

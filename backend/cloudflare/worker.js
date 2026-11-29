@@ -9,6 +9,8 @@
 //   GET  /claude/ping        -> {"ok": true, "key": true|false}: is the proxy set up? (costs nothing)
 //   POST /gemini {"prompt"}  -> Gemini with Google Search grounding (secret GEMINI_API_KEY), for the wine-check comparison
 //   GET  /gemini/ping        -> {"ok": true, "key": true|false}
+//   POST /vision {"image": base64 jpeg} -> Google Cloud Vision web detection (secret GOOGLE_VISION_KEY): page titles, urls, entities
+//   GET  /vision/ping        -> {"ok": true, "key": true|false}
 //
 // All of them need the header  x-jero-key: <API_KEY secret>.
 
@@ -201,6 +203,35 @@ async function gemini(req, env) {
   return new Response(text, { status: res.status, headers: { "content-type": "application/json", "x-gemini-model": model } });
 }
 
+// ---- Google Cloud Vision web detection (finds the pages that show this picture; the app reads their titles to name the wine).
+// Secret GOOGLE_VISION_KEY. At most VISION_DAILY_CALLS a day (default 300), counted in claude_usage (device 'vision').
+async function vision(req, env) {
+  if (!env.GOOGLE_VISION_KEY) return claudeError("The Vision key is not set up yet.", 503);
+  let b;
+  try { b = await req.json(); } catch { return claudeError("json", 400); }
+  const image = String(b && b.image || "");
+  if (image.length < 100 || image.length > 4000000) return claudeError("Not a Jero request.", 400);
+  await usage(env);
+  const d = day();
+  const row = await env.DB.prepare("SELECT calls FROM claude_usage WHERE day = ? AND device = 'vision'").bind(d).first();
+  if (row && row.calls >= Number(env.VISION_DAILY_CALLS || 300)) return claudeError("The daily image search limit is reached.", 429, "limit");
+  const res = await fetch("https://vision.googleapis.com/v1/images:annotate?key=" + encodeURIComponent(env.GOOGLE_VISION_KEY), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ requests: [{ image: { content: image }, features: [{ type: "WEB_DETECTION", maxResults: 10 }] }] }),
+  });
+  await env.DB.prepare(`INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, 'vision', 0, 1)
+                        ON CONFLICT(day, device) DO UPDATE SET calls = calls + 1`).bind(d).run();
+  if (!res.ok) return claudeError("Vision answered " + res.status, 502);
+  const j = await res.json();
+  const w = (j.responses && j.responses[0] && j.responses[0].webDetection) || {};
+  return json({
+    entities: (w.webEntities || []).filter((e) => e.description).slice(0, 10).map((e) => ({ d: clean(e.description, 80), s: e.score || 0 })),
+    guesses: (w.bestGuessLabels || []).slice(0, 3).map((g) => clean(g.label, 100)),
+    pages: (w.pagesWithMatchingImages || []).slice(0, 10).map((p) => ({ url: clean(p.url, 200), title: clean(p.pageTitle, 160) })),
+  });
+}
+
 // Google renames its models often: without GEMINI_MODEL, ask Google which models this key can use and take the current Flash
 // ("gemini-flash-latest" when offered, else the newest plain Flash that can generate content).
 async function geminiModel(env, lite = false) {
@@ -354,6 +385,11 @@ export default {
     if (url.pathname === "/gemini") {
       if (req.method !== "POST") return json({ error: "method" }, 405);
       return gemini(req, env);
+    }
+    if (url.pathname === "/vision/ping") return json({ ok: true, key: !!env.GOOGLE_VISION_KEY });
+    if (url.pathname === "/vision") {
+      if (req.method !== "POST") return json({ error: "method" }, 405);
+      return vision(req, env);
     }
     if (url.pathname === "/claude") {
       if (req.method !== "POST") return json({ error: "method" }, 405);
