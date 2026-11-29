@@ -94,7 +94,7 @@ private struct HistoryDetail: View {
                     .foregroundStyle(Palette.wine).padding(.top, -8).disabled(relooking)
                     if relooking { CheckingNote(text: "Looking it up again…") }
                     WineGlance(wine: entry.identity, price: entry.price)
-                    WineInfoCard(wine: entry.identity)
+                    WineInfoCard(wine: entry.identity, compact: true)
                     if let p = entry.price { PriceCard(price: p, wine: entry.identity) }
                     ScoreLinkCard(wine: entry.identity, score: entry.identity.dbScore, link: entry.identity.dbScoreLink)
                     Button {

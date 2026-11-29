@@ -705,10 +705,68 @@ struct WineInfoCard: View {
     let wine: WineIdentity
     /// The grapes and tasting notes are still being checked: their places show soft placeholders instead of popping in later.
     var checking = false
+    /// On a page that already shows the name, the producer, the tiles and the region map (a saved bottle): no repeated header, no tabs.
+    var compact = false
+    /// Offers a small vintage picker above the drinking-window graph when the label printed no year.
+    var onVintage: ((String) -> Void)? = nil
     @State private var tab = 0
     @State private var openGrape: Grape? = nil
 
     var body: some View {
+        if compact { compactBody } else { fullBody }
+    }
+
+    /// Grapes, vintage + drinking window, what is in the glass, the fun fact: one card, nothing the page already says.
+    private var compactBody: some View {
+        let w = wine
+        return VStack(alignment: .leading, spacing: 16) {
+            if checking && w.grapes.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    SkeletonBar(height: 38, radius: 12)
+                    SkeletonBar(width: 200, height: 38, radius: 12)
+                }
+            }
+            if !w.grapes.isEmpty { grapeChips(w.grapes, percent: w.grapePercent) }
+            if w.vintage.trimmingCharacters(in: .whitespaces).isEmpty, !checking, let pick = onVintage { VintageChip(onPick: pick) }
+            if let d = w.drinkWindow, !d.isEmpty { DrinkWindowChart(window: d, vintage: w.vintage) }
+            if !w.tastingNotes.isEmpty || !w.palate.isEmpty || !w.food.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("In the glass").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.inkSoft)
+                    if !w.tastingNotes.isEmpty {
+                        HStack(alignment: .top, spacing: 0) {
+                            ForEach(w.tastingNotes.prefix(5), id: \.self) { n in
+                                VStack(spacing: 5) {
+                                    FlavorIcon(aroma: n, size: 28)
+                                    Text(n).font(.system(size: 10.5)).multilineTextAlignment(.center).lineLimit(2)
+                                }
+                                .frame(maxWidth: .infinity)
+                            }
+                        }
+                    }
+                    if !w.palate.isEmpty { Text(w.palate).font(.system(size: 14.5)).foregroundStyle(Palette.ink.opacity(0.88)) }
+                    if !w.food.isEmpty { info("fork.knife", w.food.prefix(3).joined(separator: " · ")) }
+                }
+            }
+            if !w.funFact.isEmpty {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "sparkles").font(.system(size: 14)).foregroundStyle(Palette.wine).padding(.top, 2)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Did you know").font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.inkSoft)
+                        Text(w.funFact).font(.system(size: 14.5)).foregroundStyle(Palette.ink.opacity(0.9)).lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Palette.cardAlt))
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).fill(Palette.card))
+        .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(Palette.line.opacity(0.7), lineWidth: 0.5))
+    }
+
+    private var fullBody: some View {
         let w = wine
         let region = ContentStore.shared.regionMatching(w.region, country: w.country)
         VStack(alignment: .leading, spacing: 14) {
@@ -768,6 +826,7 @@ struct WineInfoCard: View {
                 }
                 if !w.grapes.isEmpty { grapeChips(w.grapes, percent: w.grapePercent).transition(.opacity) }
                 info("wineglass", w.style.capitalized)
+                if w.vintage.trimmingCharacters(in: .whitespaces).isEmpty, !checking, let pick = onVintage { VintageChip(onPick: pick) }
                 if let d = w.drinkWindow, !d.isEmpty { DrinkWindowChart(window: d, vintage: w.vintage) }
                 if !w.found {
                     Text("Best guess, so double-check the name.").font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.pink)
@@ -1229,15 +1288,19 @@ struct ScanFlow: View {
             if identified, let alt = alternative, !added {
                 WhichWineCard(current: wine, other: alt) { choose(alt) }
             }
-            if identified { WineInfoCard(wine: wine, checking: checking) }
-            // the label printed no year: pick the decade, then the year (it decides the price and the drinking window)
-            if identified, !checking, !added, wine.vintage.trimmingCharacters(in: .whitespaces).isEmpty {
-                VintagePickCard { y in
+            if identified {
+                WineInfoCard(wine: wine, checking: checking, onVintage: added ? nil : { y in
                     wine.vintage = y
                     price = nil
-                    Task { await findPrice() }
-                }
-                .transition(.opacity.combined(with: .move(edge: .top)))
+                    Task {
+                        async let priced: Void = findPrice()
+                        var probe = wine; probe.drinkWindow = nil
+                        let (e, c) = await WineRecognizer.enrich(probe, force: true)   // the drinking window follows the year
+                        journal.noteCost(c)
+                        if wine.vintage == y, let d = e.drinkWindow, !d.isEmpty { wine.drinkWindow = d }
+                        await priced
+                    }
+                })
             }
             if identified && !added {
                 Button { editing = true } label: {
@@ -2274,7 +2337,7 @@ struct CellarDetailView: View {
                     }
                     .padding(.horizontal, 14).padding(.vertical, 8)
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.card))
-                    WineInfoCard(wine: b.wine)
+                    WineInfoCard(wine: b.wine, compact: true, onVintage: { y in setVintage(y, on: b) })
                     ScoreLinkCard(wine: b.wine, score: b.wine.dbScore, link: b.wine.dbScoreLink)
                     Button(role: .destructive) { confirmDelete = true } label: {
                         Text("Remove from cellar").font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.wrong)
@@ -2343,6 +2406,25 @@ struct CellarDetailView: View {
 
     /// The bottle's price looked up again. After a correction the new wine's price replaces the old one even when nothing is
     /// found (the old one was the wrong wine's), and the bottle is read fresh from the journal so no other change is lost.
+    /// The label printed no year and one was chosen: the bottle is re-priced for that year and its drinking window follows it.
+    private func setVintage(_ y: String, on b: CellarBottle) {
+        var c = b
+        c.wine.vintage = y
+        c.wine.drinkWindow = nil
+        if c.price?.source != "You paid" { c.price = nil }
+        journal.upsert(c)
+        Task {
+            async let priced: Void = refresh(c, corrected: true)
+            let (e, cost) = await WineRecognizer.enrich(c.wine, force: true)
+            journal.noteCost(cost)
+            if var n = journal.cellar.first(where: { $0.id == b.id }), n.wine.vintage == y, let d = e.drinkWindow, !d.isEmpty {
+                n.wine.drinkWindow = d
+                journal.upsert(n)
+            }
+            await priced
+        }
+    }
+
     private func refresh(_ b: CellarBottle, corrected: Bool = false) async {
         pricing = true
         let (p, cost) = await WineRecognizer.averagePrice(for: b.wine)
@@ -2679,53 +2761,47 @@ struct CheckingNote: View {
     }
 }
 
-/// Shown when the label printed no year: four decades, then the ten years of the chosen decade (and NV).
-struct VintagePickCard: View {
+/// One small control for a missing vintage, right above the drinking-window graph: tap it, scroll the wheel to the year, set it.
+struct VintageChip: View {
     var onPick: (String) -> Void
-    @State private var decade: Int? = nil
-    private let decades = [1990, 2000, 2010, 2020]
+    @State private var open = false
+    @State private var year = Calendar.current.component(.year, from: Date()) - 5
     private var thisYear: Int { Calendar.current.component(.year, from: Date()) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("No year on the label").font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
-                Text("Pick its decade, then the year if you know it. The year sets the price and when to drink it.")
-                    .font(.system(size: 13)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
-            }
-            HStack(spacing: 8) {
-                ForEach(decades, id: \.self) { d in
-                    Button { Haptics.tap(); withAnimation(.smooth(duration: 0.25)) { decade = decade == d ? nil : d } } label: {
-                        Text("\(d)s").font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(decade == d ? Palette.onWine : Palette.ink)
-                            .frame(maxWidth: .infinity).frame(height: 40)
-                            .background(Capsule().fill(decade == d ? Palette.wine : Palette.cardAlt))
-                    }
-                    .buttonStyle(.plain)
+        HStack(spacing: 8) {
+            Text("No year on the label").font(.jero(size: 13)).foregroundStyle(Palette.inkSoft)
+            Spacer(minLength: 6)
+            Button { Haptics.tap(); open = true } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "calendar").font(.system(size: 11, weight: .semibold))
+                    Text("Add vintage").font(.jero(size: 13, weight: .semibold))
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .bold))
                 }
+                .foregroundStyle(Palette.wine)
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .background(Capsule().fill(Palette.wineSoft))
             }
-            if let d = decade {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
-                    ForEach(0..<10, id: \.self) { i in
-                        let y = d + i
-                        Button { onPick(String(y)) } label: {
-                            Text(String(y)).font(.system(size: 13.5, weight: .medium).monospacedDigit()).foregroundStyle(Palette.ink)
-                                .frame(maxWidth: .infinity).frame(height: 36)
-                                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Palette.card))
-                                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Palette.line.opacity(0.7), lineWidth: 0.5))
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(y > thisYear).opacity(y > thisYear ? 0.35 : 1)
-                    }
-                }
-                .transition(.opacity.combined(with: .move(edge: .top)))
-                Button { onPick("NV") } label: {
-                    Text("Non-vintage (NV)").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.wine)
-                }
-                .buttonStyle(.plain)
-            }
+            .buttonStyle(.plain)
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.wineSoft))
+        .sheet(isPresented: $open) {
+            VStack(spacing: 6) {
+                Text("Which vintage?").font(.jero(size: 16, weight: .semibold)).foregroundStyle(Palette.ink).padding(.top, 18)
+                Text("It sets the price and when to drink it.").font(.jero(size: 13)).foregroundStyle(Palette.inkSoft)
+                Picker("Vintage", selection: $year) {
+                    ForEach(Array((1950...thisYear).reversed()), id: \.self) { y in Text(String(y)).tag(y) }
+                }
+                .pickerStyle(.wheel).frame(height: 130)
+                Button { open = false; onPick(String(year)) } label: { Text("Set \(String(year))") }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .padding(.horizontal, Metrics.margin)
+                Button { open = false; onPick("NV") } label: {
+                    Text("Non-vintage (NV)").font(.jero(size: 13, weight: .semibold)).foregroundStyle(Palette.wine)
+                }
+                .buttonStyle(.plain).padding(.bottom, 8)
+            }
+            .presentationDetents([.height(360)])
+            .background(Palette.paper.ignoresSafeArea())
+        }
     }
 }
