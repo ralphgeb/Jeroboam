@@ -342,11 +342,40 @@ final class PriceBook {
         if let d = r.detail { switch d.colour { case "r": rc = 1; case "w": rc = 2; case "p": rc = 3; default: break } }
         let lc = Self.labelColor(text)
         if lc != 0, rc != 0, lc != rc { return true }
+        if Self.nameClashes(m.name, label: text) { return true }
         if let d = r.detail, !d.grapes.isEmpty {
             let printed = Self.grapeKeys(text)
             let mine = Self.grapeKeys(d.grapes.joined(separator: " , "))
             if !printed.isEmpty, !mine.isEmpty, printed.isDisjoint(with: mine) { return true }
         }
+        return false
+    }
+
+    /// The wine's name is ruled out by the label: (1) a word of its name is printed only inside a longer hyphenated place
+    /// ("Chambertin" only in GEVREY-Chambertin, "Musigny" only in CHAMBOLLE-Musigny): Chambertin Grand Cru is not a Gevrey-Chambertin,
+    /// Musigny is not a Bonnes-Mares; (2) the label says Premier Cru and the name Grand Cru, or the other way round.
+    static func nameClashes(_ name: String, label: String) -> Bool {
+        func fold(_ s: String) -> String { s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
+        let l = fold(label), n = fold(name)
+        func compounds(_ t: String) -> Set<String> {
+            guard let re = try? NSRegularExpression(pattern: "[a-z]+(?:[-‑][a-z]+)+") else { return [] }
+            let ns = t as NSString
+            return Set(re.matches(in: t, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range).replacingOccurrences(of: "‑", with: "-") })
+        }
+        let lc = compounds(l), nc = compounds(n)
+        var loose = l
+        for c in lc { loose = loose.replacingOccurrences(of: c, with: " ") }
+        let looseWords = Set(loose.split { !$0.isLetter }.map(String.init))
+        var nameLoose = n
+        for c in nc { nameLoose = nameLoose.replacingOccurrences(of: c, with: " ") }
+        for w in Set(nameLoose.split { !$0.isLetter }.map(String.init)) where w.count >= 5 && !looseWords.contains(w) {
+            // the word is on the label only as part of a compound the name doesn't have
+            if lc.contains(where: { $0.split(separator: "-").contains(Substring(w)) && !nc.contains($0) }) { return true }
+        }
+        let lPremier = l.contains("premier cru") || l.contains("1er cru"), lGrand = l.contains("grand cru")
+        let nPremier = n.contains("premier cru") || n.contains("1er cru"), nGrand = n.contains("grand cru")
+        if lPremier && !lGrand && nGrand && !nPremier { return true }
+        if lGrand && !lPremier && nPremier && !nGrand { return true }
         return false
     }
 
@@ -367,6 +396,7 @@ final class PriceBook {
     /// The label itself rules this remembered wine out (see LabelMatcher.contradicts). Works before the list is loaded.
     func contradicts(_ w: WineIdentity, lines: [String]) -> Bool {
         if labels.contradicts(producer: w.producer, name: w.name, lines: lines) { return true }
+        if Self.nameClashes(w.name, label: lines.joined(separator: " ")) { return true }
         // a remembered wine of another colour than the label states (a Bourgogne Blanc remembered as a red) is not used
         let lc = Self.labelColor(lines.joined(separator: " ")), wc = Self.color(of: w)
         return lc != 0 && wc != 0 && lc != wc

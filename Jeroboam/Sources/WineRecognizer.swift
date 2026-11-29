@@ -748,6 +748,8 @@ enum WineRecognizer {
     /// The label text alone settles it: Claude is sure, or (fairly sure and) the producer and the wine it names are printed on the label.
     static func textIsEnough(_ w: WineIdentity, label: String) -> Bool {
         guard w.found, !w.name.isEmpty else { return false }
+        // the label rules the name out (Chambertin read in GEVREY-Chambertin, Grand Cru for a Premier Cru label): the photo decides
+        if PriceBook.nameClashes(w.name, label: label) { return false }
         // a name made only of classification words ("Premier Grand Cru Classé") says nothing about which wine it is
         if chateauName(w) != w.name && !w.producer.isEmpty { return false }
         func words(_ s: String) -> [String] {
