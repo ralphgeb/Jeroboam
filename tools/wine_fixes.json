@@ -409,5 +409,39 @@
    ]
   },
   "applied": true
+ },
+ {
+  "from": "domaine g roumier|musigny grand cru|2016",
+  "wine": {
+   "producer": "Domaine Georges Roumier",
+   "name": "Bonnes-Mares Grand Cru",
+   "vintage": "2016",
+   "region": "Bonnes-Mares, Côte de Nuits, Burgundy",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
+ },
+ {
+  "from": "domaine henri rebourseau|chambertin grand cru|",
+  "wine": {
+   "producer": "Domaine Henri Rebourseau",
+   "name": "Gevrey-Chambertin Premier Cru",
+   "vintage": "",
+   "region": "Gevrey-Chambertin, Côte de Nuits, Burgundy",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
  }
 ]

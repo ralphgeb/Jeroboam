@@ -356,7 +356,15 @@ final class PriceBook {
     /// Musigny is not a Bonnes-Mares; (2) the label says Premier Cru and the name Grand Cru, or the other way round.
     static func nameClashes(_ name: String, label: String) -> Bool {
         func fold(_ s: String) -> String { s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
-        let l = fold(label), n = fold(name)
+        // Burgundy villages joined to their famous vineyard: the camera often drops the hyphen ("Chambolle Musigny")
+        func join(_ t: String) -> String {
+            var t = t
+            for v in ["gevrey", "chambolle", "morey", "vosne", "nuits", "puligny", "chassagne", "aloxe", "pernand", "savigny", "flagey", "auxey", "blagny"] {
+                t = t.replacingOccurrences(of: v + " ", with: v + "-")
+            }
+            return t
+        }
+        let l = join(fold(label)), n = join(fold(name))
         func compounds(_ t: String) -> Set<String> {
             guard let re = try? NSRegularExpression(pattern: "[a-z]+(?:[-‑][a-z]+)+") else { return [] }
             let ns = t as NSString
