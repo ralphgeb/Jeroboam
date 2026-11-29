@@ -235,6 +235,7 @@ enum WineRecognizer {
         var t = Date()
         let lines = await readText(image)   // read once: the same lines go to Claude below
         clock.add("Label", since: t)
+        lastLines = lines
         t = Date()
         let sig = WineDB.signature(lines)
         // a wine remembered for this label is used, unless the label rules it out (an older, wrong answer: "La Croix de Marbuzet"
@@ -378,7 +379,17 @@ enum WineRecognizer {
             // found in our list without its grapes (Claude never saw it): the fun fact, food, palate, drinking window and a missing
             // region are asked for at the same time as the online check, so the page fills in completely
             async let facts: (WineIdentity, Double)? = r0.identity.funFact.isEmpty ? enrich(r0.identity) : nil
-            var (w, cost, limited) = await verifyOnline(r0.identity)
+            // 1. Google Vision first (cheap): the web's matches for the label photo name the wine and often state its grapes
+            var w = r0.identity
+            var cost = 0.0
+            var limited = false
+            var visionGrapes = false
+            if let (vw, vc, ok) = await visionCheck(w) { w = vw; cost += vc; visionGrapes = ok }
+            // 2. the paid web check only when Vision did not settle the grapes
+            if !visionGrapes {
+                let (vw, vc, lim) = await verifyOnline(w)
+                w = vw; cost += vc; limited = lim
+            }
             // no producer on the label ("Barolo 2013"): search the web with the label's picture before settling for a generic wine
             let tp = Date()
             if let (f, c) = await findProducerOnline(w) { w = f; cost += c; ScanClock.shared.add("Producer search", since: tp) }
@@ -550,6 +561,84 @@ enum WineRecognizer {
 
     /// The label photo of the scan in progress (a small JPEG), for the online producer search.
     private static var lastPhoto: Data?
+    /// The label's words as read on the phone, for the same scan.
+    private static var lastLines: [String] = []
+
+    /// FIRST STEP for a wine our list does not hold: Google Vision finds the pages and pictures the web matches to this label photo.
+    /// Claude reads their titles and page text and looks at a few of the pictures, then says whether the guess is the same wine and
+    /// gives the producer, name, vintage, colour and (only when a page states them) the grapes and blend. A correction is accepted
+    /// only when the label's own words or the search results back it. Returns the wine, what it cost and whether the grapes are
+    /// now confirmed (then the paid web search is skipped).
+    static func visionCheck(_ w: WineIdentity) async -> (WineIdentity, Double, Bool)? {
+        guard w.found, w.fromDatabase != true, w.checked != true, !DailyBudget.reached, let jpeg = lastPhoto else { return nil }
+        let lines = lastLines
+        let tv = Date()
+        guard let (titles, ents, urls, imgs) = await PriceCloud.vision(jpeg: jpeg) else {
+            ScanClock.shared.add("Google Vision: no answer (not set up, limit or no matches)", since: tv)
+            return nil
+        }
+        async let pics = matchingPictures(imgs)
+        let pageText = await WebFacts.read(urls)
+        let looked = await pics
+        let list = (titles + ents.map { "entity: " + $0 }).prefix(20).joined(separator: "\n")
+        let results = list + (pageText.isEmpty ? "" : "\n\nPage text:\n" + pageText)
+        let guess = [w.producer, w.name, w.vintage, w.style, w.region, w.country].filter { !$0.isEmpty }.joined(separator: ", ")
+        let prompt = """
+        A wine label was photographed (the first picture). Its words as read: \(lines.joined(separator: " | ")).
+        Our first guess: \(guess.isEmpty ? "none" : guess).
+        A Google image search for the photo found these pages:
+        \(results)
+        The other pictures (if any) are images the web matched to it; look at their labels too.
+        Decide who made this exact wine and what it is, using only the label's words, the pictures and these results. Never guess from the region or the grape.
+        Say same=true if our guess is this wine. Otherwise give the right producer and wine name only when the results clearly show them for this label.
+        Give grapes and grape_percent only if the page text states them for this same wine (else [] ). style is one of red, white, rose, sparkling, fortified, sweet, orange (an orange or skin-contact wine is "orange").
+        Reply with only one JSON object: {"same": true or false, "producer": "", "name": "", "vintage": "", "style": "", "region": "", "country": "", "grapes": [], "grape_percent": []}
+        """
+        guard let (o, cost) = await askJSON(prompt: prompt, tools: nil, maxTokens: 700, jpeg: jpeg, more: looked) else {
+            ScanClock.shared.add("Google Vision: Claude gave no answer", since: tv)
+            return nil
+        }
+        let foldedLabel = Search.fold(lines.joined(separator: " "))
+        let foldedResults = Search.fold(results)
+        func words(_ s: String) -> [String] { Search.fold(s).split(separator: " ").map(String.init).filter { $0.count >= 4 } }
+        /// A name is backed when over half its long words are printed on the label or in at least the results.
+        func backed(_ s: String, label: Bool) -> Bool {
+            let ws = words(s); guard !ws.isEmpty else { return false }
+            let hay = label ? foldedLabel : foldedResults
+            return Double(ws.filter { hay.contains($0) }.count) / Double(ws.count) > 0.5
+        }
+        var v = w
+        var changed = false
+        let same = (o["same"] as? Bool) ?? true
+        func str(_ k: String) -> String { ((o[k] as? String) ?? "").trimmingCharacters(in: .whitespaces) }
+        let p = str("producer"), n = str("name")
+        if !same || v.producer.isEmpty {
+            if p.count >= 3, backed(p, label: true) || backed(p, label: false), p != v.producer { v.producer = p; changed = true }
+            if !same, n.count >= 3, backed(n, label: true) || backed(n, label: false), n != v.name { v.name = n; changed = true }
+        }
+        if v.vintage.isEmpty, str("vintage").count == 4, Int(str("vintage")) != nil { v.vintage = str("vintage"); changed = true }
+        let st = str("style").lowercased()
+        if ["red", "white", "rose", "sparkling", "fortified", "sweet", "orange"].contains(st), st != v.style.lowercased(), !same || v.style.isEmpty {
+            v.style = st; changed = true
+        }
+        if v.region.isEmpty, !str("region").isEmpty { v.region = str("region") }
+        if v.country.isEmpty, !str("country").isEmpty { v.country = str("country") }
+        // grapes only when the page text names them (the first grape must be in it) and the changed wine is still the guess's wine
+        let g = (o["grapes"] as? [String] ?? []).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        var grapesOK = false
+        if !g.isEmpty, !pageText.isEmpty, Search.fold(pageText).contains(Search.fold(g[0])) {
+            v.grapes = g
+            let pct = (o["grape_percent"] as? [NSNumber])?.map { $0.intValue } ?? []
+            v.grapePercent = pct.count == g.count && pct.reduce(0, +) == 100 ? pct : nil
+            v.checked = true
+            grapesOK = true
+        }
+        // another wine than the guess: the guess's grapes are not this wine's (the list may supply the right ones below)
+        if changed, !same, !grapesOK { v.grapes = []; v.grapePercent = nil }
+        if changed { v = PriceBook.shared.overlay(v) }
+        ScanClock.shared.add("Google Vision: " + (changed ? "corrected the wine" : (same ? "confirmed the wine" : "no better answer")) + (grapesOK ? ", grapes from pages" : ""), since: tv)
+        return (v, cost, grapesOK)
+    }
 
     /// The label prints no readable producer (an appellation alone: "Barolo 2013"): the wine is looked up on the web with the
     /// label's picture, its words, the appellation and the year, and the producer is taken only if a page names it for this wine.
@@ -561,39 +650,6 @@ enum WineRecognizer {
         The photo is a wine label that prints no readable producer. What it shows: \(what). Search the web for this wine (the label's words and design, the appellation, the year) and find who makes it. Name a producer only if a page you found clearly states it for this wine; never guess from the region or the grape.
         Reply with only one JSON object and nothing else: {"found": true or false, "producer": "", "page": "address of the page"}
         """
-        // 1. Google image search (cheap): Claude only reads the titles it returns, and the producer must appear in one of them
-        let tv = Date()
-        if let (titles, ents, urls, imgs) = await PriceCloud.vision(jpeg: jpeg) {
-            // the matching pages are opened (free): title plus the grape and taste sentences; and Claude looks at a few of the
-            // matching pictures next to the label photo (their bottles and labels often show the producer)
-            async let pics = matchingPictures(imgs)
-            let pageText = await WebFacts.read(urls)
-            let looked = await pics
-            let list = (titles + ents.map { "entity: " + $0 }).prefix(20).joined(separator: "\n") + (pageText.isEmpty ? "" : "\n\nPage text:\n" + pageText)
-            let vp = """
-            A wine label that prints no readable producer shows: \(what). A web image search for the label's photo returned:
-            \(list)
-            The first picture is the label photographed; the others (if any) are pictures the web matched to it. Look at their labels too.
-            Name the producer only if these results or those pictures clearly show who makes this wine (same wine, appellation or cuvée as the label). Never guess from the region.
-            Also give the wine's own name, the vintage and the grapes only if the page text states them for this same wine (else leave empty).
-            Reply with only one JSON object: {"found": true or false, "producer": "", "name": "", "vintage": "", "grapes": []}
-            """
-            if let (o, c) = await askJSON(prompt: vp, tools: nil, maxTokens: 500, jpeg: jpeg, more: looked),
-               (o["found"] as? Bool) == true, let p = (o["producer"] as? String)?.trimmingCharacters(in: .whitespaces), p.count >= 3,
-               (Search.fold(list).contains(Search.fold(p)) || !looked.isEmpty) {
-                ScanClock.shared.add("Google Vision: producer found", since: tv)
-                var v = w
-                v.producer = p
-                if v.vintage.isEmpty, let y = o["vintage"] as? String, y.count == 4, Int(y) != nil { v.vintage = y }
-                let g = (o["grapes"] as? [String] ?? []).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-                if v.grapes.isEmpty, !g.isEmpty, Search.fold(pageText).contains(Search.fold(g[0])) { v.grapes = g }
-                return (PriceBook.shared.overlay(v), c)
-            }
-            ScanClock.shared.add("Google Vision: no producer in results", since: tv)
-        } else {
-            ScanClock.shared.add("Google Vision: no answer (not set up, limit or no matches)", since: tv)
-        }
-        // 2. fall back to a Claude web search with the picture
         let tools: [[String: Any]] = [["type": "web_search_20250305", "name": "web_search", "max_uses": 2]]
         guard let (obj, cost) = await askJSON(prompt: prompt, tools: tools, maxTokens: 700, jpeg: jpeg) else { return nil }
         guard (obj["found"] as? Bool) == true, let p = (obj["producer"] as? String)?.trimmingCharacters(in: .whitespaces), p.count >= 3 else { return (w, cost) }
