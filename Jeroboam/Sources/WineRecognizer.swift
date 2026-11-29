@@ -563,20 +563,26 @@ enum WineRecognizer {
         """
         // 1. Google image search (cheap): Claude only reads the titles it returns, and the producer must appear in one of them
         let tv = Date()
-        if let (titles, ents) = await PriceCloud.vision(jpeg: jpeg) {
-            let list = (titles + ents.map { "entity: " + $0 }).prefix(20).joined(separator: "\n")
+        if let (titles, ents, urls) = await PriceCloud.vision(jpeg: jpeg) {
+            // the matching pages themselves are opened (free): title plus the grape and taste sentences
+            let pageText = await WebFacts.read(urls)
+            let list = (titles + ents.map { "entity: " + $0 }).prefix(20).joined(separator: "\n") + (pageText.isEmpty ? "" : "\n\nPage text:\n" + pageText)
             let vp = """
             A wine label that prints no readable producer shows: \(what). A web image search for the label's photo returned:
             \(list)
             Name the producer only if these results clearly show who makes this wine (same wine, appellation or cuvée as the label). Never guess.
-            Reply with only one JSON object: {"found": true or false, "producer": ""}
+            Also give the wine's own name, the vintage and the grapes only if the page text states them for this same wine (else leave empty).
+            Reply with only one JSON object: {"found": true or false, "producer": "", "name": "", "vintage": "", "grapes": []}
             """
-            if let (o, c) = await askJSON(prompt: vp, tools: nil, maxTokens: 300),
+            if let (o, c) = await askJSON(prompt: vp, tools: nil, maxTokens: 500),
                (o["found"] as? Bool) == true, let p = (o["producer"] as? String)?.trimmingCharacters(in: .whitespaces), p.count >= 3,
                Search.fold(list).contains(Search.fold(p)) {
                 ScanClock.shared.add("Image search", since: tv)
                 var v = w
                 v.producer = p
+                if v.vintage.isEmpty, let y = o["vintage"] as? String, y.count == 4, Int(y) != nil { v.vintage = y }
+                let g = (o["grapes"] as? [String] ?? []).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+                if v.grapes.isEmpty, !g.isEmpty, Search.fold(pageText).contains(Search.fold(g[0])) { v.grapes = g }
                 return (PriceBook.shared.overlay(v), c)
             }
             ScanClock.shared.add("Image search (no producer)", since: tv)

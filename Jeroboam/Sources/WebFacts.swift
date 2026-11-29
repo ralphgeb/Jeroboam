@@ -27,6 +27,31 @@ enum WebFacts {
         return String(out.prefix(4500))
     }
 
+    /// Reads the given pages (the ones an image search found): each one's title plus its grape and taste sentences, up to about 4,000 characters.
+    static func read(_ urls: [URL]) async -> String {
+        let list = urls.filter { u in
+            let h = (u.host ?? "").lowercased()
+            return u.scheme?.hasPrefix("http") == true && !skipHosts.contains(where: { h.contains($0) }) && !u.absoluteString.lowercased().hasSuffix(".pdf")
+        }.prefix(3)
+        let found = await withTaskGroup(of: (Int, String).self) { group -> [(Int, String)] in
+            for (i, u) in list.enumerated() {
+                group.addTask {
+                    guard let html = await fetch(u, timeout: 6) else { return (i, "") }
+                    var title = ""
+                    if let r = html.range(of: "<title[^>]*>([\\s\\S]*?)</title>", options: [.regularExpression, .caseInsensitive]) {
+                        title = plain(String(html[r])).trimmingCharacters(in: .whitespacesAndNewlines)
+                    }
+                    let body = await excerpt(of: u)
+                    return (i, title.isEmpty && body.isEmpty ? "" : "Source: \(u.host ?? "")\nTitle: \(title.prefix(160))\n\(body)\n\n")
+                }
+            }
+            var r: [(Int, String)] = []
+            for await x in group { r.append(x) }
+            return r.sorted { $0.0 < $1.0 }
+        }
+        return String(found.map(\.1).joined().prefix(4000))
+    }
+
     /// First few result links from DuckDuckGo's plain HTML page (no account, no fee).
     private static func searchResults(_ q: String) async -> [URL] {
         var c = URLComponents(string: "https://html.duckduckgo.com/html/")!

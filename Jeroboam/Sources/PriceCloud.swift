@@ -33,7 +33,7 @@ enum PriceCloud {
 
     /// Google Cloud Vision web detection through Jero's server (route /vision): the pages, titles and names the web shows for this picture.
     /// Nil when the server has no Vision key yet or the daily limit is reached.
-    static func vision(jpeg: Data) async -> (titles: [String], entities: [String])? {
+    static func vision(jpeg: Data) async -> (titles: [String], entities: [String], urls: [URL])? {
         guard var r = request("vision", method: "POST", body: try? JSONSerialization.data(withJSONObject: ["image": jpeg.base64EncodedString()])) else { return nil }
         r.timeoutInterval = 8
         r.setValue(installID, forHTTPHeaderField: "x-jero-device")
@@ -43,8 +43,9 @@ enum PriceCloud {
             let t = (p["title"] as? String) ?? ""
             return t.isEmpty ? nil : t + " (" + ((p["url"] as? String) ?? "") + ")"
         }
+        let urls = (o["pages"] as? [[String: Any]] ?? []).compactMap { ($0["url"] as? String).flatMap(URL.init(string:)) }
         let ents = (o["entities"] as? [[String: Any]] ?? []).compactMap { $0["d"] as? String } + (o["guesses"] as? [String] ?? [])
-        return pages.isEmpty && ents.isEmpty ? nil : (pages, ents)
+        return pages.isEmpty && ents.isEmpty ? nil : (pages, ents, urls)
     }
 
     /// A random number made on this phone the first time it is needed: it only lets the server count each phone's daily
