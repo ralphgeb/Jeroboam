@@ -563,20 +563,24 @@ enum WineRecognizer {
         """
         // 1. Google image search (cheap): Claude only reads the titles it returns, and the producer must appear in one of them
         let tv = Date()
-        if let (titles, ents, urls) = await PriceCloud.vision(jpeg: jpeg) {
-            // the matching pages themselves are opened (free): title plus the grape and taste sentences
+        if let (titles, ents, urls, imgs) = await PriceCloud.vision(jpeg: jpeg) {
+            // the matching pages are opened (free): title plus the grape and taste sentences; and Claude looks at a few of the
+            // matching pictures next to the label photo (their bottles and labels often show the producer)
+            async let pics = matchingPictures(imgs)
             let pageText = await WebFacts.read(urls)
+            let looked = await pics
             let list = (titles + ents.map { "entity: " + $0 }).prefix(20).joined(separator: "\n") + (pageText.isEmpty ? "" : "\n\nPage text:\n" + pageText)
             let vp = """
             A wine label that prints no readable producer shows: \(what). A web image search for the label's photo returned:
             \(list)
-            Name the producer only if these results clearly show who makes this wine (same wine, appellation or cuvée as the label). Never guess.
+            The first picture is the label photographed; the others (if any) are pictures the web matched to it. Look at their labels too.
+            Name the producer only if these results or those pictures clearly show who makes this wine (same wine, appellation or cuvée as the label). Never guess from the region.
             Also give the wine's own name, the vintage and the grapes only if the page text states them for this same wine (else leave empty).
             Reply with only one JSON object: {"found": true or false, "producer": "", "name": "", "vintage": "", "grapes": []}
             """
-            if let (o, c) = await askJSON(prompt: vp, tools: nil, maxTokens: 500),
+            if let (o, c) = await askJSON(prompt: vp, tools: nil, maxTokens: 500, jpeg: jpeg, more: looked),
                (o["found"] as? Bool) == true, let p = (o["producer"] as? String)?.trimmingCharacters(in: .whitespaces), p.count >= 3,
-               Search.fold(list).contains(Search.fold(p)) {
+               (Search.fold(list).contains(Search.fold(p)) || !looked.isEmpty) {
                 ScanClock.shared.add("Google Vision: producer found", since: tv)
                 var v = w
                 v.producer = p
@@ -599,10 +603,28 @@ enum WineRecognizer {
         return (v, cost)
     }
 
+    /// Up to four of the pictures the web matched to the label, downloaded here and made small (a few seconds at most).
+    private static func matchingPictures(_ urls: [URL]) async -> [Data] {
+        await withTaskGroup(of: (Int, Data?).self) { group -> [Data] in
+            for (i, u) in urls.prefix(6).enumerated() {
+                group.addTask {
+                    var r = URLRequest(url: u); r.timeoutInterval = 4
+                    guard let (d, resp) = try? await URLSession.shared.data(for: r), (resp as? HTTPURLResponse)?.statusCode == 200,
+                          d.count < 4_000_000, let img = UIImage(data: d), img.size.width >= 120 else { return (i, nil) }
+                    return (i, small(img, maxSide: 640))
+                }
+            }
+            var out: [(Int, Data)] = []
+            for await (i, d) in group { if let d { out.append((i, d)) } }
+            return out.sorted { $0.0 < $1.0 }.prefix(4).map(\.1)
+        }
+    }
+
     /// One Claude call that must answer with a JSON object. Returns the object and what the call cost (also counted against today's allowance).
-    private static func askJSON(prompt: String, tools: [[String: Any]]?, maxTokens: Int, jpeg: Data? = nil) async -> ([String: Any], Double)? {
-        let content: Any = jpeg.map { [["type": "image", "source": ["type": "base64", "media_type": "image/jpeg", "data": $0.base64EncodedString()]] as [String: Any],
-                                      ["type": "text", "text": prompt] as [String: Any]] } ?? prompt
+    private static func askJSON(prompt: String, tools: [[String: Any]]?, maxTokens: Int, jpeg: Data? = nil, more: [Data] = []) async -> ([String: Any], Double)? {
+        let pics = (jpeg.map { [$0] } ?? []) + more
+        let content: Any = pics.isEmpty ? prompt : pics.map { ["type": "image", "source": ["type": "base64", "media_type": "image/jpeg", "data": $0.base64EncodedString()]] as [String: Any] }
+                                                    + [["type": "text", "text": prompt] as [String: Any]]
         var body: [String: Any] = ["model": model, "max_tokens": maxTokens, "messages": [["role": "user", "content": content]],
                                    "thinking": noThinking, "output_config": ["effort": "low"]]
         if let tools { body["tools"] = tools }
@@ -880,8 +902,7 @@ enum WineRecognizer {
     }
 
     /// Downscale so the image costs roughly 1,000–1,500 input tokens.
-    private static func small(_ image: UIImage) -> Data? {
-        let maxSide: CGFloat = 1024   // enough to read a label; fewer image tokens and a quicker upload than 1,400
+    private static func small(_ image: UIImage, maxSide: CGFloat = 1024) -> Data? {
         let s = min(1, maxSide / max(image.size.width, image.size.height))
         let size = CGSize(width: image.size.width * s, height: image.size.height * s)
         // scale 1: real pixels (the renderer's default is the screen's 3x, which sent photos three times too big)

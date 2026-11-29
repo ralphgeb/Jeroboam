@@ -32,7 +32,7 @@ enum WebFacts {
         let list = urls.filter { u in
             let h = (u.host ?? "").lowercased()
             return u.scheme?.hasPrefix("http") == true && !skipHosts.contains(where: { h.contains($0) }) && !u.absoluteString.lowercased().hasSuffix(".pdf")
-        }.prefix(3)
+        }.prefix(5)
         let found = await withTaskGroup(of: (Int, String).self) { group -> [(Int, String)] in
             for (i, u) in list.enumerated() {
                 group.addTask {

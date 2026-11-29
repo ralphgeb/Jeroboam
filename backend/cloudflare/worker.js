@@ -228,6 +228,8 @@ async function vision(req, env) {
   return json({
     entities: (w.webEntities || []).filter((e) => e.description).slice(0, 10).map((e) => ({ d: clean(e.description, 80), s: e.score || 0 })),
     guesses: (w.bestGuessLabels || []).slice(0, 3).map((g) => clean(g.label, 100)),
+    images: [...(w.fullMatchingImages || []), ...(w.partialMatchingImages || []), ...(w.visuallySimilarImages || [])]
+      .map((i) => clean(i.url, 300)).filter((u) => u.startsWith("http")).slice(0, 8),
     pages: (w.pagesWithMatchingImages || []).slice(0, 10).map((p) => ({ url: clean(p.url, 200), title: clean(p.pageTitle, 160) })),
   });
 }
