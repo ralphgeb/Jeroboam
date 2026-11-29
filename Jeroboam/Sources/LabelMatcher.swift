@@ -396,7 +396,12 @@ struct LabelMatcher {
     /// country or brackets ("Bread & Butter - Chardonnay - California" -> "Chardonnay").
     static func displayName(_ w: Wine) -> String {
         var s = w.name
-        if let q = s.range(of: "\"[^\"]+\"", options: .regularExpression) { s = String(s[q]).replacingOccurrences(of: "\"", with: "") }
+        if let q = s.range(of: "\"[^\"]+\"", options: .regularExpression) {
+            let quoted = String(s[q]).replacingOccurrences(of: "\"", with: "")
+            // a quoted house name that holds the producer's own word ("Joseph Faiveley" for Domaine Faiveley) is the maker's brand, not the wine:
+            // drop it and keep what the shop says around it ("Bourgogne Pinot Noir")
+            if PriceBook.tokens(quoted).contains(where: { w.producer.contains($0) }) { s.removeSubrange(q) } else { s = quoted }
+        }
         s = s.replacingOccurrences(of: "\\([^)]*\\)", with: " ", options: .regularExpression)
         if !w.maker.isEmpty { s = s.replacingOccurrences(of: w.maker, with: " ", options: [.caseInsensitive, .diacriticInsensitive]) }
         let parts = s.components(separatedBy: CharacterSet(charactersIn: ",:–—")).flatMap { $0.components(separatedBy: " - ") }

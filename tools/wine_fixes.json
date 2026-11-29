@@ -499,5 +499,38 @@
    ]
   },
   "applied": true
+ },
+ {
+  "from": "domaine faiveley|joseph|",
+  "wine": {
+   "producer": "Joseph Faiveley",
+   "name": "Bourgogne Pinot Noir",
+   "vintage": "",
+   "region": "Bourgogne, Burgundy",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
+ },
+ {
+  "from": "perrin|famille cotes du rhone reserve|2017",
+  "wine": {
+   "producer": "Famille Perrin",
+   "name": "Les Chapouins",
+   "vintage": "2017",
+   "region": "Châteauneuf-du-Pape, Rhône Valley",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Grenache",
+    "Syrah",
+    "Mourvèdre"
+   ]
+  }
  }
 ]
