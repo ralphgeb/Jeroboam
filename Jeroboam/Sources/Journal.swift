@@ -766,7 +766,7 @@ struct WineInfoCard: View {
         .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(Palette.line.opacity(0.7), lineWidth: 0.5))
     }
 
-    private var fullBody: some View {
+    @ViewBuilder private var fullBody: some View {
         let w = wine
         let region = ContentStore.shared.regionMatching(w.region, country: w.country)
         VStack(alignment: .leading, spacing: 14) {
