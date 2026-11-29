@@ -547,7 +547,8 @@
    "grapes": [
     "Tempranillo"
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "vina gonzalez bastias|naranjo|",
@@ -568,6 +569,7 @@
     40,
     20
    ]
-  }
+  },
+  "applied": true
  }
 ]
