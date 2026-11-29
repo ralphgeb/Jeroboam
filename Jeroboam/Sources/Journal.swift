@@ -1317,6 +1317,7 @@ struct ScanFlow: View {
         let mine = run
         let shownName = wine.name
         checking = r0.pending != nil
+        let hadProducer = !wine.producer.trimmingCharacters(in: .whitespaces).isEmpty
         async let priced: Void = findPrice()
         let r = await WineRecognizer.finish(r0)
         journal.noteCost(r.costUSD)
@@ -1329,6 +1330,8 @@ struct ScanFlow: View {
         WineDB.shared.noteScan(w, image: image)
         noted = true
         await priced
+        // the online search found the producer: the price is looked up again for the right wine
+        if !hadProducer, !wine.producer.trimmingCharacters(in: .whitespaces).isEmpty { await findPrice() }
         ScanClock.shared.finish(wine: wine.name)   // TestFlight: Settings > TestFlight > Scan timings
     }
 

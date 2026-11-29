@@ -230,6 +230,7 @@ enum WineRecognizer {
     /// Who the bottle is, as fast as possible: the phone's database, else the shared online list and Claude side by side
     /// (the list gets a short head start, since a hit there is free). The online check of a new wine is left to `finish`.
     static func identifyFast(image: UIImage) async throws -> RecognitionResult {
+        lastPhoto = small(image)   // kept for the online producer search (see findProducerOnline)
         let clock = ScanClock.shared
         var t = Date()
         let lines = await readText(image)   // read once: the same lines go to Claude below
@@ -378,6 +379,9 @@ enum WineRecognizer {
             // region are asked for at the same time as the online check, so the page fills in completely
             async let facts: (WineIdentity, Double)? = r0.identity.funFact.isEmpty ? enrich(r0.identity) : nil
             var (w, cost, limited) = await verifyOnline(r0.identity)
+            // no producer on the label ("Barolo 2013"): search the web with the label's picture before settling for a generic wine
+            let tp = Date()
+            if let (f, c) = await findProducerOnline(w) { w = f; cost += c; ScanClock.shared.add("Producer search", since: tp) }
             if let (e, c) = await facts {
                 cost += c
                 if w.funFact.isEmpty { w.funFact = e.funFact }
@@ -544,9 +548,33 @@ enum WineRecognizer {
         return named.isEmpty ? nil : (named, nil)
     }
 
+    /// The label photo of the scan in progress (a small JPEG), for the online producer search.
+    private static var lastPhoto: Data?
+
+    /// The label prints no readable producer (an appellation alone: "Barolo 2013"): the wine is looked up on the web with the
+    /// label's picture, its words, the appellation and the year, and the producer is taken only if a page names it for this wine.
+    /// One paid search (about 1 cent, inside the daily allowance).
+    static func findProducerOnline(_ w: WineIdentity) async -> (WineIdentity, Double)? {
+        guard w.found, w.producer.trimmingCharacters(in: .whitespaces).isEmpty, !DailyBudget.reached, let jpeg = lastPhoto else { return nil }
+        let what = [w.name, w.vintage, w.region, w.country].filter { !$0.isEmpty }.joined(separator: ", ")
+        let prompt = """
+        The photo is a wine label that prints no readable producer. What it shows: \(what). Search the web for this wine (the label's words and design, the appellation, the year) and find who makes it. Name a producer only if a page you found clearly states it for this wine; never guess from the region or the grape.
+        Reply with only one JSON object and nothing else: {"found": true or false, "producer": "", "page": "address of the page"}
+        """
+        let tools: [[String: Any]] = [["type": "web_search_20250305", "name": "web_search", "max_uses": 2]]
+        guard let (obj, cost) = await askJSON(prompt: prompt, tools: tools, maxTokens: 700, jpeg: jpeg) else { return nil }
+        guard (obj["found"] as? Bool) == true, let p = (obj["producer"] as? String)?.trimmingCharacters(in: .whitespaces), p.count >= 3 else { return (w, cost) }
+        var v = w
+        v.producer = p
+        v = PriceBook.shared.overlay(v)
+        return (v, cost)
+    }
+
     /// One Claude call that must answer with a JSON object. Returns the object and what the call cost (also counted against today's allowance).
-    private static func askJSON(prompt: String, tools: [[String: Any]]?, maxTokens: Int) async -> ([String: Any], Double)? {
-        var body: [String: Any] = ["model": model, "max_tokens": maxTokens, "messages": [["role": "user", "content": prompt]],
+    private static func askJSON(prompt: String, tools: [[String: Any]]?, maxTokens: Int, jpeg: Data? = nil) async -> ([String: Any], Double)? {
+        let content: Any = jpeg.map { [["type": "image", "source": ["type": "base64", "media_type": "image/jpeg", "data": $0.base64EncodedString()]] as [String: Any],
+                                      ["type": "text", "text": prompt] as [String: Any]] } ?? prompt
+        var body: [String: Any] = ["model": model, "max_tokens": maxTokens, "messages": [["role": "user", "content": content]],
                                    "thinking": noThinking, "output_config": ["effort": "low"]]
         if let tools { body["tools"] = tools }
         do {
