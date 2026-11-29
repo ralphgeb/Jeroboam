@@ -577,7 +577,7 @@ enum WineRecognizer {
             if let (o, c) = await askJSON(prompt: vp, tools: nil, maxTokens: 500),
                (o["found"] as? Bool) == true, let p = (o["producer"] as? String)?.trimmingCharacters(in: .whitespaces), p.count >= 3,
                Search.fold(list).contains(Search.fold(p)) {
-                ScanClock.shared.add("Image search", since: tv)
+                ScanClock.shared.add("Google Vision: producer found", since: tv)
                 var v = w
                 v.producer = p
                 if v.vintage.isEmpty, let y = o["vintage"] as? String, y.count == 4, Int(y) != nil { v.vintage = y }
@@ -585,7 +585,9 @@ enum WineRecognizer {
                 if v.grapes.isEmpty, !g.isEmpty, Search.fold(pageText).contains(Search.fold(g[0])) { v.grapes = g }
                 return (PriceBook.shared.overlay(v), c)
             }
-            ScanClock.shared.add("Image search (no producer)", since: tv)
+            ScanClock.shared.add("Google Vision: no producer in results", since: tv)
+        } else {
+            ScanClock.shared.add("Google Vision: no answer (not set up, limit or no matches)", since: tv)
         }
         // 2. fall back to a Claude web search with the picture
         let tools: [[String: Any]] = [["type": "web_search_20250305", "name": "web_search", "max_uses": 2]]
