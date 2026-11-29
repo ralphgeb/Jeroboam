@@ -569,6 +569,9 @@ enum WineRecognizer {
     /// gives the producer, name, vintage, colour and (only when a page states them) the grapes and blend. A correction is accepted
     /// only when the label's own words or the search results back it. Returns the wine, what it cost and whether the grapes are
     /// now confirmed (then the paid web search is skipped).
+    /// Google Cloud Vision Web Detection: $3.50 per 1,000 images (the first 1,000 a month are free).
+    static let visionUSD = 0.0035
+
     static func visionCheck(_ w: WineIdentity) async -> (WineIdentity, Double, Bool)? {
         guard w.found, w.fromDatabase != true, w.checked != true, !DailyBudget.reached, let jpeg = lastPhoto else { return nil }
         let lines = lastLines
@@ -577,6 +580,9 @@ enum WineRecognizer {
             ScanClock.shared.add("Google Vision: no answer (not set up, limit or no matches)", since: tv)
             return nil
         }
+        // Google bills Web Detection at $3.50 per 1,000 images after the first 1,000 a month: every call is counted at the full price
+        // (the free thousand is a bonus, not something the daily allowance relies on)
+        DailyBudget.add(visionUSD)
         async let pics = matchingPictures(imgs)
         let pageText = await WebFacts.read(urls)
         let looked = await pics
@@ -596,7 +602,7 @@ enum WineRecognizer {
         """
         guard let (o, cost) = await askJSON(prompt: prompt, tools: nil, maxTokens: 700, jpeg: jpeg, more: looked) else {
             ScanClock.shared.add("Google Vision: Claude gave no answer", since: tv)
-            return nil
+            return (w, visionUSD, false)
         }
         let foldedLabel = Search.fold(lines.joined(separator: " "))
         let foldedResults = Search.fold(results)
@@ -637,7 +643,7 @@ enum WineRecognizer {
         if changed, !same, !grapesOK { v.grapes = []; v.grapePercent = nil }
         if changed { v = PriceBook.shared.overlay(v) }
         ScanClock.shared.add("Google Vision: " + (changed ? "corrected the wine" : (same ? "confirmed the wine" : "no better answer")) + (grapesOK ? ", grapes from pages" : ""), since: tv)
-        return (v, cost, grapesOK)
+        return (v, cost + visionUSD, grapesOK)
     }
 
     /// The label prints no readable producer (an appellation alone: "Barolo 2013"): the wine is looked up on the web with the
