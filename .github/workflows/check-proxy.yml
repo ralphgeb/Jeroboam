@@ -37,3 +37,23 @@ jobs:
           python3 -c "import json;d=json.load(open('out.json'));print('model:',d.get('model'),'| answer:',''.join(c.get('text','') for c in d.get('content',[])),'| error:',d.get('error'))"
           [ "$code" = 200 ] || { echo "::error::The proxy answered $code"; exit 1; }
           echo "The Claude proxy works. Set the repo variable CLAUDE_PROXY_READY=true so the next build uses it (and carries no Anthropic key)."
+      - name: Image search (Google Vision) route
+        run: |
+          code=$(curl -s -o vping.json -w "%{http_code}" -H "x-jero-key: $KEY" "$URL/vision/ping")
+          echo "vision ping: HTTP $code $(cat vping.json)"
+          [ "$code" = 200 ] || { echo "::error::The worker has no /vision route: paste the new worker.js and Deploy"; exit 1; }
+          grep -q '"key":true' vping.json || { echo "::error::The worker has no GOOGLE_VISION_KEY secret yet"; exit 1; }
+          # one real call with a small blank picture (statuses only)
+          python3 - <<'PY'
+          import base64, json, struct, zlib
+          w = h = 64
+          raw = b"".join(b"\x00" + b"\xff\xff\xff" * w for _ in range(h))
+          def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+          json.dump({"image": base64.b64encode(png).decode()}, open("vbody.json", "w"))
+          PY
+          code=$(curl -s -o vout.json -w "%{http_code}" -X POST -H "x-jero-key: $KEY" -H "x-jero-device: 00000000-0000-0000-0000-0000000c4ec4" \
+                 -H "content-type: application/json" -d @vbody.json "$URL/vision")
+          echo "vision call: HTTP $code $(head -c 300 vout.json)"
+          [ "$code" = 200 ] || { echo "::error::Image search answered $code (see the line above)"; exit 1; }
+          echo "Google Vision image search works."
