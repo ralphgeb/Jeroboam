@@ -515,7 +515,8 @@
    "grape_percent": [
     100
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "perrin|famille cotes du rhone reserve|2017",
@@ -531,6 +532,7 @@
     "Syrah",
     "Mourvèdre"
    ]
-  }
+  },
+  "applied": true
  }
 ]
