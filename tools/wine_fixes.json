@@ -461,7 +461,8 @@
    "grape_percent": [
     100
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "sancerre|chateau de sancerre|2023",
@@ -478,7 +479,8 @@
    "grape_percent": [
     100
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "domaine louis latour|domaine louis latour grand cru|",
@@ -495,6 +497,7 @@
    "grape_percent": [
     100
    ]
-  }
+  },
+  "applied": true
  }
 ]
