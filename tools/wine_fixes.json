@@ -534,5 +534,40 @@
    ]
   },
   "applied": true
+ },
+ {
+  "from": "bodegas valpiedra|valpiedra reserva|2014",
+  "wine": {
+   "producer": "Finca Valpiedra",
+   "name": "Cantos de Valpiedra",
+   "vintage": "2014",
+   "region": "Rioja",
+   "country": "Spain",
+   "style": "red",
+   "grapes": [
+    "Tempranillo"
+   ]
+  }
+ },
+ {
+  "from": "vina gonzalez bastias|naranjo|",
+  "wine": {
+   "producer": "Viña González Bastías",
+   "name": "Naranjo",
+   "vintage": "",
+   "region": "Maule Valley, Central Valley",
+   "country": "Chile",
+   "style": "orange",
+   "grapes": [
+    "Muscat",
+    "Torrontés",
+    "País"
+   ],
+   "grape_percent": [
+    40,
+    40,
+    20
+   ]
+  }
  }
 ]
