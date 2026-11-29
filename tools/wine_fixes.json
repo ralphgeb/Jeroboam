@@ -389,7 +389,8 @@
    "grape_percent": [
     100
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "louis latour|bourgogne cote dor|",
@@ -406,6 +407,7 @@
    "grape_percent": [
     100
    ]
-  }
+  },
+  "applied": true
  }
 ]
