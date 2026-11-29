@@ -425,7 +425,8 @@
    "grape_percent": [
     100
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "domaine henri rebourseau|chambertin grand cru|",
@@ -434,6 +435,58 @@
    "name": "Gevrey-Chambertin Premier Cru",
    "vintage": "",
    "region": "Gevrey-Chambertin, Côte de Nuits, Burgundy",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "sancerre|chateau de sancerre|",
+  "wine": {
+   "producer": "Millet-Roger",
+   "name": "Sancerre",
+   "vintage": "",
+   "region": "Sancerre, Loire Valley",
+   "country": "France",
+   "style": "white",
+   "grapes": [
+    "Sauvignon Blanc"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
+ },
+ {
+  "from": "sancerre|chateau de sancerre|2023",
+  "wine": {
+   "producer": "",
+   "name": "Sancerre",
+   "vintage": "2023",
+   "region": "Sancerre, Loire Valley",
+   "country": "France",
+   "style": "white",
+   "grapes": [
+    "Sauvignon Blanc"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
+ },
+ {
+  "from": "domaine louis latour|domaine louis latour grand cru|",
+  "wine": {
+   "producer": "Louis Latour",
+   "name": "Corton Clos de la Vigne au Saint Grand Cru",
+   "vintage": "",
+   "region": "Corton, Côte de Beaune, Burgundy",
    "country": "France",
    "style": "red",
    "grapes": [

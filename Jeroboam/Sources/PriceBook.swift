@@ -404,6 +404,20 @@ final class PriceBook {
     /// The label itself rules this remembered wine out (see LabelMatcher.contradicts). Works before the list is loaded.
     func contradicts(_ w: WineIdentity, lines: [String]) -> Bool {
         if labels.contradicts(producer: w.producer, name: w.name, lines: lines) { return true }
+        let label = Self.tokens(lines.joined(separator: " "))
+        // a producer that is only a place ("Sancerre", for three different Sancerre labels) is nobody's wine
+        if !w.producer.isEmpty, Self.noRealProducer(w) { return true }
+        // a remembered wine of this producer whose own name is not on this label is another wine (Domaine Louis Latour Grand Cru
+        // for a Corton label): the label must print the wine's own words, or - for a name of classification words only - its place
+        let nameWords = Self.tokens(w.name).subtracting(Self.tokens(w.producer)).subtracting(LabelMatcher.nameGeneric)
+            .subtracting(LabelMatcher.linking).subtracting(LabelMatcher.noise)
+        let strong = nameWords.subtracting(LabelMatcher.weak)
+        if !strong.isEmpty {
+            if !strong.isSubset(of: label) { return true }
+        } else if let first = w.region.split(separator: ",").first {
+            let place = Self.tokens(String(first)).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
+            if !place.isEmpty, place.isDisjoint(with: label) { return true }
+        }
         if Self.nameClashes(w.name, label: lines.joined(separator: " ")) { return true }
         // a remembered wine of another colour than the label states (a Bourgogne Blanc remembered as a red) is not used
         let lc = Self.labelColor(lines.joined(separator: " ")), wc = Self.color(of: w)
