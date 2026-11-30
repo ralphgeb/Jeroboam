@@ -311,8 +311,16 @@ final class PriceBook {
     func wine(fromLabel lines: [String]) -> WineIdentity? {
         loadIfNeeded()
         guard !rows.isEmpty, let m = labels.match(lines: lines), !labelDisagrees(m, lines: lines) else { return nil }
-        return identity(of: m, lines: lines)
+        let id = identity(of: m, lines: lines)
+        // a producer that is only a landscape word ("The Valley") is on every Napa Valley / Walla Walla Valley label: never settles it
+        let core = Self.tokens(id.producer).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
+        if !core.isEmpty, core.isSubset(of: Self.landscapeWords) { return nil }
+        return id
     }
+
+    /// Words a producer's name can be made only of when it is really just a place or a landscape.
+    private static let landscapeWords: Set<String> = ["valley", "hills", "hill", "river", "creek", "ridge", "mountain", "mountains", "coast",
+        "island", "lake", "bay", "vale", "slope", "springs", "canyon", "flats", "station", "napa", "sonoma"]
 
     /// Grape names a label may print in large letters (synonyms share a key).
     private static let printableGrapes: [String: String] = [

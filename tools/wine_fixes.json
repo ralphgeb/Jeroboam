@@ -622,5 +622,37 @@
    ]
   },
   "applied": true
+ },
+ {
+  "from": "chateau papeclement|chateau cru classe de graves pessacleognan ac|2000",
+  "wine": {
+   "producer": "Château Pape Clément",
+   "name": "Château Pape Clément",
+   "vintage": "2000",
+   "region": "Pessac-Léognan, Graves, Bordeaux",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot"
+   ]
+  }
+ },
+ {
+  "from": "chave|domaine jeanlouis|2014",
+  "wine": {
+   "producer": "Domaine Jean-Louis Chave",
+   "name": "Hermitage",
+   "vintage": "2014",
+   "region": "Hermitage, Rhône Valley",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Syrah"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
  }
 ]

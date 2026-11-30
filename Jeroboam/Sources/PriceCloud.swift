@@ -28,6 +28,7 @@ enum PriceCloud {
     static func claudeRequest() -> URLRequest? {
         guard setting("JeroClaudeProxy") == "1", var r = request("claude", method: "POST") else { return nil }
         r.setValue(installID, forHTTPHeaderField: "x-jero-device")
+        if Distribution.isTestFlight { r.setValue("1", forHTTPHeaderField: "x-jero-tf") }   // the worker gives TestFlight phones the higher allowance
         return r
     }
 
