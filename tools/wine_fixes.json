@@ -636,7 +636,8 @@
     "Cabernet Sauvignon",
     "Merlot"
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "chave|domaine jeanlouis|2014",
@@ -653,6 +654,7 @@
    "grape_percent": [
     100
    ]
-  }
+  },
+  "applied": true
  }
 ]
