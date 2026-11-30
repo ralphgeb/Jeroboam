@@ -692,5 +692,22 @@
    ]
   },
   "applied": true
+ },
+ {
+  "from": "1881 napa|cabernet|2015",
+  "wine": {
+   "producer": "Heitz Cellar",
+   "name": "Napa Valley Cabernet Sauvignon",
+   "vintage": "2015",
+   "region": "Napa Valley, California",
+   "country": "United States",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
  }
 ]
