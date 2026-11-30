@@ -1177,6 +1177,7 @@ extension WineRecognizer {
             let usage = json["usage"] as? [String: Any] ?? [:]
             let cost = Double(usage["input_tokens"] as? Int ?? 0) * 0.10 / 1_000_000 + Double(usage["output_tokens"] as? Int ?? 0) * 0.50 / 1_000_000
             DailyBudget.add(cost)
+            ScanClock.shared.addCost("Claude (price search)", cost)
             let text = (json["content"] as? [[String: Any]] ?? []).compactMap { $0["text"] as? String }.joined()
             guard let o = text.firstIndex(of: "{"), let c = text.lastIndex(of: "}"), o < c,
                   let obj = try? JSONSerialization.jsonObject(with: Data(text[o...c].utf8)) as? [String: Any] else { return (nil, cost) }
