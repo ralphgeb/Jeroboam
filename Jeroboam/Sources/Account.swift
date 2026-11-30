@@ -528,6 +528,7 @@ final class JournalCloud {
         var sentAfter = sentNow
         var deletedAfter = deletedSent
         // small batches: each request carries photos, and CloudKit limits the size of one request
+        var retry: [CKRecord] = []   // "Atomic failure" (CKError 22): refused only because another record of its batch was
         var start = 0
         while start < max(records.count, toDelete.count) {
             let saves = Array(records[min(start, records.count)..<min(start + 50, records.count)])
@@ -536,7 +537,9 @@ final class JournalCloud {
             for (id, result) in r.saveResults {
                 switch result {
                 case .success: sentAfter[id.recordName] = prints[id.recordName]
-                case .failure(let e): refused.count += 1; if refused.first == nil { refused.first = Self.describe(e) }
+                case .failure(let e):
+                    if (e as? CKError)?.code == .batchRequestFailed, let rec = saves.first(where: { $0.recordID == id }) { retry.append(rec) }
+                    else { refused.count += 1; if refused.first == nil { refused.first = Self.describe(e) } }
                 }
             }
             for (id, result) in r.deleteResults {
@@ -546,6 +549,16 @@ final class JournalCloud {
                 }
             }
             start += 50
+        }
+        // the refused-for-company records go one by one: the good ones are saved, and the one with a real problem names it
+        for rec in retry {
+            let r = try await db.modifyRecords(saving: [rec], deleting: [], savePolicy: .allKeys, atomically: false)
+            for (id, result) in r.saveResults {
+                switch result {
+                case .success: sentAfter[id.recordName] = prints[id.recordName]
+                case .failure(let e): refused.count += 1; if refused.first == nil { refused.first = Self.describe(e) + " [" + id.recordName.prefix(8) + "]" }
+                }
+            }
         }
         sent = sentAfter
         deletedSent = deletedAfter
