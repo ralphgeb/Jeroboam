@@ -511,6 +511,25 @@ enum WineRecognizer {
         """
         var total = 0.0
         var v = w
+        // 0. a text search (Brave, through our server; shared and kept per query, so the next phone's search of this wine is free):
+        // Claude reads the titles and descriptions it returns
+        let tb = Date()
+        if !DailyBudget.reached {
+            let query = [wine, w.region, "grapes blend"].filter { !$0.isEmpty }.joined(separator: " ")
+            if let (text, billed, n) = await PriceCloud.webSearch(query) {
+                if billed { total += braveUSD; DailyBudget.add(braveUSD); ScanClock.shared.addCost("Brave search", braveUSD) }
+                ScanClock.shared.add("Brave search: \(n) results" + (billed ? "" : " (shared, free)"), since: tb)
+                let tr = Date()
+                let prompt = "Wine: \(wine)\(place).\nBelow are web search results (titles, addresses and descriptions). Report only what they say about this exact wine; never fill gaps from memory.\n\n\(text)\n\n" + format
+                if let (obj, cost) = await askJSON(prompt: prompt, tools: nil, maxTokens: 1200) {
+                    total += cost
+                    ScanClock.shared.add("Brave reading", since: tr)
+                    if apply(obj, to: &v) { v.checked = true; return (v, total, false) }
+                }
+            } else {
+                ScanClock.shared.add("Brave search: no answer (not set up, limit or no results)", since: tb)
+            }
+        }
         // 1. free pages, read by Claude without tools
         let shopURL = await Task.detached(priority: .userInitiated) { PriceBook.shared.price(for: w)?.url }.value ?? WineDB.shared.entry(for: w)?.price?.url
         let clock = ScanClock.shared
@@ -627,6 +646,8 @@ enum WineRecognizer {
     /// now confirmed (then the paid web search is skipped).
     /// Google Cloud Vision Web Detection: $3.50 per 1,000 images (the first 1,000 a month are free).
     static let visionUSD = 0.0035
+    /// Brave Search: $5 per 1,000 searches (the monthly free credit is not subtracted).
+    static let braveUSD = 0.005
 
     static func visionCheck(_ w: WineIdentity) async -> (WineIdentity, Double, Bool)? {
         guard w.found, w.fromDatabase != true, w.checked != true, !DailyBudget.reached, let jpeg = lastPhoto else { return nil }

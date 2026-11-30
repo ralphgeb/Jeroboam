@@ -50,6 +50,23 @@ enum PriceCloud {
         return pages.isEmpty && ents.isEmpty ? nil : (pages, ents, urls, imgs)
     }
 
+    /// A web search through Jero's server (route /search, Brave): the top results' titles, addresses and descriptions as plain text.
+    /// `billed` is true when Brave was really asked; a shared answer from an earlier search of the same wine is free. Nil when the
+    /// server has no search key yet, the daily limit is reached or nothing was found.
+    static func webSearch(_ q: String) async -> (text: String, billed: Bool, count: Int)? {
+        guard var r = request("search", method: "POST", body: try? JSONSerialization.data(withJSONObject: ["q": q])) else { return nil }
+        r.timeoutInterval = 8
+        r.setValue(installID, forHTTPHeaderField: "x-jero-device")
+        guard let (data, resp) = try? await URLSession.shared.data(for: r), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let res = o["results"] as? [[String: Any]], !res.isEmpty else { return nil }
+        let text = res.enumerated().map { i, x -> String in
+            let extra = (x["extra"] as? [String] ?? []).joined(separator: " ")
+            return "\(i + 1). \(x["title"] as? String ?? "")\n\(x["url"] as? String ?? "")\n\(x["description"] as? String ?? "") \(extra)"
+        }.joined(separator: "\n\n")
+        return (text, !((o["cached"] as? Bool) ?? false), res.count)
+    }
+
     /// A random number made on this phone the first time it is needed: it only lets the server count each phone's daily
     /// allowance. It says nothing about the person and is not linked to anything else.
     static var installID: String {

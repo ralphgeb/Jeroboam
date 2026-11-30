@@ -85,6 +85,7 @@ final class ScanClock: @unchecked Sendable {
             else if l.hasPrefix("claude") { stage = "Claude" }
             else if l.hasPrefix("known wine") { stage = "Known wine ✓" }
             else if l.hasPrefix("grapes by rule") { stage = "Grapes by rule" }
+            else if l.hasPrefix("brave") { stage = "Brave search" }
             else if l.hasPrefix("free pages") || l.hasPrefix("reading pages") { stage = "Free pages" }
             else if l.hasPrefix("paid search") { stage = "Paid search" }
             else if l.hasPrefix("producer search") { stage = "Producer web search" }

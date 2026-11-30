@@ -11,6 +11,8 @@
 //   GET  /gemini/ping        -> {"ok": true, "key": true|false}
 //   POST /vision {"image": base64 jpeg} -> Google Cloud Vision web detection (secret GOOGLE_VISION_KEY): page titles, urls, entities
 //   GET  /vision/ping        -> {"ok": true, "key": true|false}
+//   POST /search {"q"}       -> Brave web search (secret BRAVE_API_KEY): top results (title, url, description); answers are kept 30 days per query and shared
+//   GET  /search/ping        -> {"ok": true, "key": true|false}
 //
 // All of them need the header  x-jero-key: <API_KEY secret>.
 
@@ -237,6 +239,40 @@ async function vision(req, env) {
   });
 }
 
+// ---- Brave web search (text). Secret BRAVE_API_KEY. Each query's answer is kept 30 days in D1 (web_cache) and shared: the next phone that asks
+// the same thing gets it free (`cached: true`). At most BRAVE_DAILY_CALLS real Brave calls a day (default 400), counted in claude_usage (device 'brave').
+async function braveSearch(req, env) {
+  if (!env.BRAVE_API_KEY) return claudeError("The search key is not set up yet.", 503);
+  let b;
+  try { b = await req.json(); } catch { return claudeError("json", 400); }
+  const q = clean(b && b.q, 220).trim();
+  if (q.length < 4) return claudeError("Not a Jero request.", 400);
+  await usage(env);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS web_cache (k TEXT PRIMARY KEY, json TEXT, created INTEGER)").run();
+  const k = q.toLowerCase().replace(/\s+/g, " ");
+  const now = Math.floor(Date.now() / 1000);
+  const row = await env.DB.prepare("SELECT json, created FROM web_cache WHERE k = ?").bind(k).first();
+  if (row && now - row.created < 30 * 86400) { try { return json({ ...JSON.parse(row.json), cached: true }); } catch {} }
+  const d = day();
+  const used = await env.DB.prepare("SELECT calls FROM claude_usage WHERE day = ? AND device = 'brave'").bind(d).first();
+  if (used && used.calls >= Number(env.BRAVE_DAILY_CALLS || 400)) return claudeError("The daily web search limit is reached.", 429, "limit");
+  const res = await fetch("https://api.search.brave.com/res/v1/web/search?count=6&q=" + encodeURIComponent(q), {
+    headers: { "x-subscription-token": env.BRAVE_API_KEY, accept: "application/json" },
+  });
+  await env.DB.prepare(`INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, 'brave', 0, 1)
+                        ON CONFLICT(day, device) DO UPDATE SET calls = calls + 1`).bind(d).run();
+  if (!res.ok) return claudeError("Search answered " + res.status, 502);
+  const j = await res.json();
+  const strip = (t) => String(t || "").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").trim();
+  const results = ((j.web && j.web.results) || []).slice(0, 6).map((r) => ({
+    title: clean(strip(r.title), 160), url: clean(r.url, 200), description: clean(strip(r.description), 400),
+    extra: (r.extra_snippets || []).slice(0, 2).map((x) => clean(strip(x), 300)),
+  }));
+  const out = { results };
+  if (results.length) await env.DB.prepare("INSERT OR REPLACE INTO web_cache (k, json, created) VALUES (?, ?, ?)").bind(k, JSON.stringify(out), now).run();
+  return json({ ...out, cached: false });
+}
+
 // Google renames its models often: without GEMINI_MODEL, ask Google which models this key can use and take the current Flash
 // ("gemini-flash-latest" when offered, else the newest plain Flash that can generate content).
 async function geminiModel(env, lite = false) {
@@ -392,6 +428,11 @@ export default {
       return gemini(req, env);
     }
     if (url.pathname === "/vision/ping") return json({ ok: true, key: !!env.GOOGLE_VISION_KEY });
+    if (url.pathname === "/search/ping") return json({ ok: true, key: !!env.BRAVE_API_KEY });
+    if (url.pathname === "/search") {
+      if (req.method !== "POST") return json({ error: "method" }, 405);
+      return braveSearch(req, env);
+    }
     if (url.pathname === "/vision") {
       if (req.method !== "POST") return json({ error: "method" }, 405);
       return vision(req, env);

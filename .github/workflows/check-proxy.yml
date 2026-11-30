@@ -58,3 +58,15 @@ jobs:
           python3 -c "import json;d=json.load(open('vout.json'));print('fields:',sorted(d));print('entities:',len(d.get('entities',[])),'| pages:',len(d.get('pages',[])),'| matching pictures:',len(d.get('images',[])) if 'images' in d else 'NOT IN ANSWER (old worker)')"
           [ "$code" = 200 ] || { echo "::error::Image search answered $code (see the line above)"; exit 1; }
           echo "Google Vision image search works."
+      - name: Web search (Brave) route
+        run: |
+          code=$(curl -s -o sping.json -w "%{http_code}" -H "x-jero-key: $KEY" "$URL/search/ping")
+          echo "search ping: HTTP $code $(cat sping.json)"
+          [ "$code" = 200 ] || { echo "::error::The worker has no /search route: paste the new worker.js and Deploy"; exit 1; }
+          grep -q '"key":true' sping.json || { echo "::error::The worker has no BRAVE_API_KEY secret yet"; exit 1; }
+          code=$(curl -s -o sout.json -w "%{http_code}" -X POST -H "x-jero-key: $KEY" -H "x-jero-device: 00000000-0000-0000-0000-0000000c4ec4" \
+                 -H "content-type: application/json" -d '{"q":"Heitz Cellar Napa Valley Cabernet Sauvignon grapes blend"}' "$URL/search")
+          echo "search call: HTTP $code"
+          python3 -c "import json;d=json.load(open('sout.json'));r=d.get('results',[]);print('results:',len(r),'| cached:',d.get('cached'));print('first:',(r[0]['title'] if r else None))"
+          [ "$code" = 200 ] || { echo "::error::Search answered $code"; exit 1; }
+          echo "Brave search works."
