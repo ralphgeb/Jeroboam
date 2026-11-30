@@ -1142,6 +1142,9 @@ extension WineRecognizer {
         let shop = await Task.detached(priority: .userInitiated) { PriceBook.shared.price(for: w) }.value
         let listSaysNo = shop == nil && PriceBook.shared.hasList
         func stale(_ p: PriceInfo) -> Bool { listSaysNo && (p.source.hasPrefix("Shop price") || p.source.hasPrefix("Cheapest of")) }
+        // the list's own match for this exact wine comes first: a stored price may be left over from another wine (a corrected bottle
+        // used to keep the wrong wine's price and shop link)
+        if let p = shop { WineDB.shared.save(w, price: p); return (p, 0) }
         if let p = WineDB.shared.entry(for: w)?.price, !p.source.hasPrefix("Average of"), !stale(p) { return (p, 0) }
         // 2. the shop price list (about 70,000 wines, with the cheapest shop's link) comes first, then the shared list online
         // (a price someone's phone had to search for), then the Great wines list, then the model's own estimate

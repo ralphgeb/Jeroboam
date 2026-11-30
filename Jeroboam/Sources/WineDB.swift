@@ -155,7 +155,8 @@ final class WineDB {
             store.removed = gone
         }
         store.removed?[nk] = nil         // the corrected wine is wanted, even if it was removed once before
-        var e = store.wines[nk] ?? Entry(identity: new, price: was?.price)
+        // the old wine's price (and its shop link) belonged to the wrong wine: the corrected one is priced afresh
+        var e = store.wines[nk] ?? Entry(identity: new, price: nil)
         e.identity = new
         e.lastSeen = Date(); e.scans = (was?.scans ?? 1)
         e.thumb = e.thumb ?? was?.thumb
