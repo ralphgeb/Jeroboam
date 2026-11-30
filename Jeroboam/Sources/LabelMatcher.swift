@@ -403,12 +403,18 @@ struct LabelMatcher {
             if PriceBook.tokens(quoted).contains(where: { w.producer.contains($0) }) { s.removeSubrange(q) } else { s = quoted }
         }
         s = s.replacingOccurrences(of: "\\([^)]*\\)", with: " ", options: .regularExpression)
-        if !w.maker.isEmpty { s = s.replacingOccurrences(of: w.maker, with: " ", options: [.caseInsensitive, .diacriticInsensitive]) }
+        var makerRemoved = false
+        if !w.maker.isEmpty {
+            let before = s
+            s = s.replacingOccurrences(of: w.maker, with: " ", options: [.caseInsensitive, .diacriticInsensitive])
+            makerRemoved = s != before
+        }
         let parts = s.components(separatedBy: CharacterSet(charactersIn: ",:–—")).flatMap { $0.components(separatedBy: " - ") }
         let kept = parts.map { p -> String in
             p.split(separator: " ").filter { word in
                 let t = word.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased().filter { $0.isLetter || $0.isNumber }
-                return !(noise.contains(t) || w.producer.contains(t))
+                // the maker's phrase is already gone: a producer word left inside the name belongs to it ("Les Forts de Latour")
+                return !(noise.contains(t) || t == "ch" || (!makerRemoved && w.producer.contains(t)))
             }.joined(separator: " ")
         }.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " -'\u{2019}")) }
          .filter { part in !PriceBook.tokens(part).isDisjoint(with: w.own) }

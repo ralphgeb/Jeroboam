@@ -231,6 +231,7 @@ enum WineRecognizer {
     /// (the list gets a short head start, since a hit there is free). The online check of a new wine is left to `finish`.
     static func identifyFast(image: UIImage) async throws -> RecognitionResult {
         lastPhoto = small(image)   // kept for the online producer search (see findProducerOnline)
+        lastVision = nil; visionTask = nil; evidenceText = ""
         let clock = ScanClock.shared
         var t = Date()
         let lines = await readText(image)   // read once: the same lines go to Claude below
@@ -271,7 +272,19 @@ enum WineRecognizer {
             if let w = await cloud.value { return cloudResult(w, sig: sig) }
             throw RecognizerError.limit
         }
+        // Google Vision FIRST: the pages and pictures the web matches to this photo are read before Claude is asked, and Claude gets them
+        var visionBilled = false
+        if let jpeg = lastPhoto, !DailyBudget.reached {
+            let vt = Task { await gatherVision(jpeg) }
+            visionTask = vt
+            if let vd = await firstOfVision(vt, within: 7) {
+                lastVision = vd; evidenceText = vd.evidence; visionBilled = true
+            } else {
+                Task { if await vt.value != nil { DailyBudget.add(visionUSD) } }   // late: still counted
+            }
+        }
         // the list is slow today: ask Claude now, and take whichever answers first
+        t = Date()
         let claude = Task { try await identifyFresh(image: image, lines: lines) }
         let winner = await withTaskGroup(of: Answer.self) { group -> Answer in
             group.addTask { if let w = await cloud.value { return .cloud(w) }; return .nothing }
@@ -290,8 +303,11 @@ enum WineRecognizer {
         switch winner {
         case .cloud(let w):
             claude.cancel()
+            if visionBilled { DailyBudget.add(visionUSD) }
             return cloudResult(w, sig: sig)
         case .claude(var r):
+            ScanClock.shared.addCost("Claude (reading the label)", r.costUSD)
+            if visionBilled { r.extraUSD += visionUSD; ScanClock.shared.addCost("Google Vision", visionUSD) }
             DailyBudget.add(r.costUSD)
             r.identity = tidy(r.identity)
             // "1928" from "since 1928" (Stellenrust): a year before 1950 or after next year is not trusted; the label's latest year is
@@ -561,8 +577,47 @@ enum WineRecognizer {
 
     /// The label photo of the scan in progress (a small JPEG), for the online producer search.
     private static var lastPhoto: Data?
+    /// What Google Vision found for this scan's photo (gathered BEFORE Claude is asked, so Claude can read it).
+    struct VisionData {
+        var list: String          // page titles and entity names
+        var pageText: String      // grape / taste sentences from the matched pages
+        var pictures: [Data]      // a few matched pictures, small
+        var results: String { list + (pageText.isEmpty ? "" : "\n\nPage text:\n" + pageText) }
+        var evidence: String {
+            "A Google image search for this exact photo found these pages. Use them to find who made the wine and what it is, but the label's own words win if they disagree, and never take a producer from a page that shows a different wine:\n" + String(results.prefix(3000))
+        }
+    }
+    private static var lastVision: VisionData?
+    private static var visionTask: Task<VisionData?, Never>?
+    private static var evidenceText = ""
     /// The label's words as read on the phone, for the same scan.
     private static var lastLines: [String] = []
+
+    /// Google Vision web detection for the photo, plus the matched pages' text and a few matched pictures. Nil when Vision has nothing.
+    private static func gatherVision(_ jpeg: Data) async -> VisionData? {
+        let tv = Date()
+        guard let (titles, ents, urls, imgs) = await PriceCloud.vision(jpeg: jpeg) else {
+            ScanClock.shared.add("Google Vision: no answer (not set up, limit or no matches)", since: tv)
+            return nil
+        }
+        async let pics = matchingPictures(imgs)
+        let pageText = await WebFacts.read(urls)
+        let looked = await pics
+        let list = (titles + ents.map { "entity: " + $0 }).prefix(20).joined(separator: "\n")
+        ScanClock.shared.add("Google Vision: \(titles.count) pages, \(looked.count) pictures", since: tv)
+        return VisionData(list: list, pageText: pageText, pictures: looked)
+    }
+
+    /// The Vision data if it is ready within `seconds`, else nil (the task keeps running).
+    private static func firstOfVision(_ task: Task<VisionData?, Never>, within seconds: Double) async -> VisionData? {
+        await withTaskGroup(of: VisionData??.self) { group in
+            group.addTask { .some(await task.value) }
+            group.addTask { try? await Task.sleep(nanoseconds: UInt64(seconds * 1e9)); return .none }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first ?? nil
+        }
+    }
 
     /// FIRST STEP for a wine our list does not hold: Google Vision finds the pages and pictures the web matches to this label photo.
     /// Claude reads their titles and page text and looks at a few of the pictures, then says whether the guess is the same wine and
@@ -574,20 +629,14 @@ enum WineRecognizer {
 
     static func visionCheck(_ w: WineIdentity) async -> (WineIdentity, Double, Bool)? {
         guard w.found, w.fromDatabase != true, w.checked != true, !DailyBudget.reached, let jpeg = lastPhoto else { return nil }
+        var data = lastVision
+        if data == nil, let vt = visionTask { data = await vt.value }
+        guard let vd = data else { return nil }     // Vision had nothing (its own timing line says why)
         let lines = lastLines
         let tv = Date()
-        guard let (titles, ents, urls, imgs) = await PriceCloud.vision(jpeg: jpeg) else {
-            ScanClock.shared.add("Google Vision: no answer (not set up, limit or no matches)", since: tv)
-            return nil
-        }
-        // Google bills Web Detection at $3.50 per 1,000 images after the first 1,000 a month: every call is counted at the full price
-        // (the free thousand is a bonus, not something the daily allowance relies on)
-        DailyBudget.add(visionUSD)
-        async let pics = matchingPictures(imgs)
-        let pageText = await WebFacts.read(urls)
-        let looked = await pics
-        let list = (titles + ents.map { "entity: " + $0 }).prefix(20).joined(separator: "\n")
-        let results = list + (pageText.isEmpty ? "" : "\n\nPage text:\n" + pageText)
+        let looked = vd.pictures
+        let pageText = vd.pageText
+        let results = vd.results
         let guess = [w.producer, w.name, w.vintage, w.style, w.region, w.country].filter { !$0.isEmpty }.joined(separator: ", ")
         let prompt = """
         A wine label was photographed (the first picture). Its words as read: \(lines.joined(separator: " | ")).
@@ -601,8 +650,8 @@ enum WineRecognizer {
         Reply with only one JSON object: {"same": true or false, "producer": "", "name": "", "vintage": "", "style": "", "region": "", "country": "", "grapes": [], "grape_percent": []}
         """
         guard let (o, cost) = await askJSON(prompt: prompt, tools: nil, maxTokens: 700, jpeg: jpeg, more: looked) else {
-            ScanClock.shared.add("Google Vision: Claude gave no answer", since: tv)
-            return (w, visionUSD, false)
+            ScanClock.shared.add("Google Vision check: Claude gave no answer", since: tv)
+            return (w, 0, false)
         }
         let foldedLabel = Search.fold(lines.joined(separator: " "))
         let foldedResults = Search.fold(results)
@@ -642,8 +691,8 @@ enum WineRecognizer {
         // another wine than the guess: the guess's grapes are not this wine's (the list may supply the right ones below)
         if changed, !same, !grapesOK { v.grapes = []; v.grapePercent = nil }
         if changed { v = PriceBook.shared.overlay(v) }
-        ScanClock.shared.add("Google Vision: " + (changed ? "corrected the wine" : (same ? "confirmed the wine" : "no better answer")) + (grapesOK ? ", grapes from pages" : ""), since: tv)
-        return (v, cost + visionUSD, grapesOK)
+        ScanClock.shared.add("Google Vision check: " + (changed ? "corrected the wine" : (same ? "confirmed the wine" : "no better answer")) + (grapesOK ? ", grapes from pages" : ""), since: tv)
+        return (v, cost, grapesOK)
     }
 
     /// The label prints no readable producer (an appellation alone: "Barolo 2013"): the wine is looked up on the web with the
@@ -701,6 +750,7 @@ enum WineRecognizer {
             let cost = Double(usage["input_tokens"] as? Int ?? 0) * 0.10 / 1_000_000
                 + Double(usage["output_tokens"] as? Int ?? 0) * 0.50 / 1_000_000 + Double(searches) * searchUSD
             DailyBudget.add(cost)
+            ScanClock.shared.addCost(tools == nil ? "Claude (checks)" : "Claude (paid web search)", cost)
             let text = (json["content"] as? [[String: Any]] ?? []).filter { ($0["type"] as? String) == "text" }.compactMap { $0["text"] as? String }.joined()
             guard let o = text.lastIndex(of: "{"), let c = text.lastIndex(of: "}"), o < c,
                   let obj = try? JSONSerialization.jsonObject(with: Data(text[o...c].utf8)) as? [String: Any] else { return ([:], cost) }
@@ -739,6 +789,7 @@ enum WineRecognizer {
             + (w.grapes.isEmpty ? "" : ". Grapes: " + w.grapes.joined(separator: ", "))
         guard let r = try? await call(content: [["type": "text", "text": "The user typed this wine: " + about]]) else { return (w, 0) }
         DailyBudget.add(r.costUSD)
+        ScanClock.shared.addCost("Claude (fun fact & food)", r.costUSD)
         var o = w
         let c = r.identity
         o.funFact = c.funFact
@@ -830,7 +881,7 @@ enum WineRecognizer {
         // words the camera probably misread are named for Claude ("RESENE" is probably RESERVE)
         let slipText = slips.isEmpty ? "" : "\n\nProbable camera misreads: "
             + slips.map { "\($0.key.uppercased()) = \($0.value.uppercased())" }.sorted().joined(separator: ", ")
-        let listText = shortlistText(shortlist) + slipText
+        let listText = shortlistText(shortlist) + slipText + (evidenceText.isEmpty ? "" : "\n\n" + evidenceText)
         guard let text = usefulText(lines) else {
             guard let jpeg = small(image) else { throw RecognizerError.badResponse }
             var r = try await call(content: imageContent(jpeg, extra: listText.isEmpty ? nil : listText))

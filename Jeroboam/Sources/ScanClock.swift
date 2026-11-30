@@ -9,9 +9,18 @@ final class ScanClock: @unchecked Sendable {
     private let lock = NSLock()
     private var steps: [(String, Double)] = []
     private var began = Date()
+    private var costs: [(String, Double)] = []
 
     /// A new scan: forget the last one's steps.
-    func start() { lock.lock(); steps = []; began = Date(); lock.unlock() }
+    func start() { lock.lock(); steps = []; costs = []; began = Date(); lock.unlock() }
+
+    /// What a step cost in dollars (Claude calls, the Google Vision image search); the same name adds up.
+    func addCost(_ name: String, _ usd: Double) {
+        guard usd > 0 else { return }
+        lock.lock()
+        if let i = costs.firstIndex(where: { $0.0 == name }) { costs[i].1 += usd } else { costs.append((name, usd)) }
+        lock.unlock()
+    }
 
     /// One finished step, timed from `since`.
     func add(_ name: String, since: Date) {
@@ -24,6 +33,10 @@ final class ScanClock: @unchecked Sendable {
         var date: Date
         var wine: String
         var steps: String
+        /// The route the scan took, in plain words (older records have none).
+        var path: String? = nil
+        /// What the scan cost, by part (older records have none).
+        var cost: String? = nil
     }
     private static let key = "jero.scanTimings"
 
@@ -38,7 +51,7 @@ final class ScanClock: @unchecked Sendable {
         guard Distribution.isTestFlight else { return }
         let line = summary()
         guard !line.isEmpty else { return }
-        let list = [Record(date: Date(), wine: wine.isEmpty ? "Unknown wine" : wine, steps: line)] + Self.records
+        let list = [Record(date: Date(), wine: wine.isEmpty ? "Unknown wine" : wine, steps: line, path: path(), cost: costLine())] + Self.records
         if let d = try? JSONEncoder().encode(Array(list.prefix(30))) { UserDefaults.standard.set(d, forKey: Self.key) }
     }
 
@@ -51,6 +64,43 @@ final class ScanClock: @unchecked Sendable {
         var changed = false
         for i in list.indices where list[i].wine == old { list[i].wine = new + " (corrected from " + old + ")"; changed = true }
         if changed, let d = try? JSONEncoder().encode(list) { UserDefaults.standard.set(d, forKey: key) }
+    }
+
+    /// The route in plain words, in order: "Read label → Our list ✗ → Google Vision → Claude → Free pages → Price".
+    func path() -> String {
+        lock.lock(); defer { lock.unlock() }
+        var out: [String] = []
+        for (n, _) in steps {
+            let l = n.lowercased()
+            let stage: String?
+            if l == "label" { stage = "Read label" }
+            else if l.hasPrefix("found on phone") { stage = "Phone memory ✓" }
+            else if l.hasPrefix("our wine list") { stage = "Our list ✓" }
+            else if l.hasPrefix("list (not found)") { stage = "Our list ✗" }
+            else if l.hasPrefix("cloud list") { stage = "Cloud list ✓" }
+            else if l.hasPrefix("google vision check") { stage = "Vision check" }
+            else if l.hasPrefix("google vision") { stage = "Google Vision" }
+            else if l.hasPrefix("claude") { stage = "Claude" }
+            else if l.hasPrefix("known wine") { stage = "Known wine ✓" }
+            else if l.hasPrefix("grapes by rule") { stage = "Grapes by rule" }
+            else if l.hasPrefix("free pages") || l.hasPrefix("reading pages") { stage = "Free pages" }
+            else if l.hasPrefix("paid search") { stage = "Paid search" }
+            else if l.hasPrefix("producer search") { stage = "Producer web search" }
+            else if l.hasPrefix("fun fact") { stage = "Fun fact" }
+            else if l == "price" { stage = "Price" }
+            else { stage = nil }
+            if let st = stage, out.last != st { out.append(st) }
+        }
+        return out.joined(separator: " → ")
+    }
+
+    /// "Claude (reading the label) 0.05¢ · Google Vision 0.35¢ · total 0.40¢"
+    func costLine() -> String {
+        lock.lock(); defer { lock.unlock() }
+        guard !costs.isEmpty else { return "" }
+        func cents(_ usd: Double) -> String { String(format: "%.2f¢", usd * 100) }
+        let total = costs.reduce(0) { $0 + $1.1 }
+        return (costs.map { "\($0.0) \(cents($0.1))" } + ["total " + cents(total)]).joined(separator: " · ")
     }
 
     /// "Label 0.6 s · Lookup 0.8 s · Claude 2.9 s · … · total 9.4 s"
@@ -83,8 +133,18 @@ struct ScanTimingsView: View {
                                 Spacer(minLength: 6)
                                 Text(r.date.formatted(date: .abbreviated, time: .shortened)).font(.system(size: 11.5)).foregroundStyle(Palette.inkFaint)
                             }
-                            Text(r.steps.replacingOccurrences(of: " · ", with: "\n"))
-                                .font(.system(size: 12.5).monospacedDigit()).foregroundStyle(Palette.inkSoft).textSelection(.enabled)
+                            if let p = r.path, !p.isEmpty {
+                                Text(p).font(.jero(size: 13.5, weight: .semibold)).foregroundStyle(Palette.wine)
+                            }
+                            if let c = r.cost, !c.isEmpty {
+                                Text(c.replacingOccurrences(of: " · ", with: "\n")).font(.system(size: 12.5).monospacedDigit()).foregroundStyle(Palette.ink)
+                            }
+                            DisclosureGroup("Every step, with its time") {
+                                Text(r.steps.replacingOccurrences(of: " · ", with: "\n"))
+                                    .font(.system(size: 12.5).monospacedDigit()).foregroundStyle(Palette.inkSoft).textSelection(.enabled)
+                                    .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
+                            }
+                            .font(.jero(size: 12.5, weight: .medium)).foregroundStyle(Palette.inkSoft)
                         }
                         .padding(14).frame(maxWidth: .infinity, alignment: .leading).cardStyle(padding: 0)
                     }

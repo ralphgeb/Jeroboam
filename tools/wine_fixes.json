@@ -571,5 +571,53 @@
    ]
   },
   "applied": true
+ },
+ {
+  "from": "chateau latour|ch les forts de|2020",
+  "wine": {
+   "producer": "Château Latour",
+   "name": "Les Forts de Latour",
+   "vintage": "2020",
+   "region": "Pauillac, Bordeaux",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot"
+   ]
+  }
+ },
+ {
+  "from": "bonneau|chateauneufdupape celestins|",
+  "wine": {
+   "producer": "Henri Bonneau",
+   "name": "Réserve des Célestins",
+   "vintage": "",
+   "region": "Châteauneuf-du-Pape, Rhône Valley",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Grenache",
+    "Mourvèdre",
+    "Counoise"
+   ]
+  }
+ },
+ {
+  "from": "1881 napa|cabernet|2001",
+  "wine": {
+   "producer": "Heitz Cellar",
+   "name": "Trailside Vineyard Cabernet Sauvignon",
+   "vintage": "2001",
+   "region": "Rutherford, Napa Valley",
+   "country": "United States",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
  }
 ]
