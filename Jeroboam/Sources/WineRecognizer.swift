@@ -516,7 +516,7 @@ enum WineRecognizer {
         let clock = ScanClock.shared
         var t = Date()
         let pages = await WebFacts.pages(for: wine + " " + w.region, shopURL: shopURL)
-        clock.add(pages.isEmpty ? "Free pages (none)" : "Free pages", since: t)
+        clock.add(pages.isEmpty ? "Free pages (none: \(WebFacts.lastPagesReport))" : "Free pages (\(WebFacts.lastPagesReport))", since: t)
         if !pages.isEmpty {
             t = Date()
             defer { clock.add("Reading pages", since: t) }
@@ -602,10 +602,10 @@ enum WineRecognizer {
             return nil
         }
         async let pics = matchingPictures(imgs)
-        let pageText = await WebFacts.read(urls)
+        let (pageText, pageReport) = await WebFacts.read(urls)
         let looked = await pics
         let list = (titles + ents.map { "entity: " + $0 }).prefix(20).joined(separator: "\n")
-        ScanClock.shared.add("Google Vision: \(titles.count) pages, \(looked.count) pictures", since: tv)
+        ScanClock.shared.add("Google Vision: \(titles.count) pages found, \(looked.count) pictures; reading them: \(pageReport)", since: tv)
         return VisionData(list: list, pageText: pageText, pictures: looked)
     }
 
@@ -647,7 +647,7 @@ enum WineRecognizer {
         The other pictures (if any) are images the web matched to it; look at their labels too.
         Decide who made this exact wine and what it is, using only the label's words, the pictures and these results. Never guess from the region or the grape.
         Say same=true if our guess is this wine. Otherwise give the right producer and wine name only when the results clearly show them for this label.
-        Give grapes and grape_percent only if the page text states them for this same wine (else [] ). style is one of red, white, rose, sparkling, fortified, sweet, orange (an orange or skin-contact wine is "orange").
+        Give grapes and grape_percent only if the page titles, descriptions or text state them for this same wine (else [] ). style is one of red, white, rose, sparkling, fortified, sweet, orange (an orange or skin-contact wine is "orange").
         Reply with only one JSON object: {"same": true or false, "producer": "", "name": "", "vintage": "", "style": "", "region": "", "country": "", "grapes": [], "grape_percent": []}
         """
         guard let (o, cost) = await askJSON(prompt: prompt, tools: nil, maxTokens: 700, jpeg: jpeg, more: looked) else {
@@ -682,7 +682,7 @@ enum WineRecognizer {
         // grapes only when the page text names them (the first grape must be in it) and the changed wine is still the guess's wine
         let g = (o["grapes"] as? [String] ?? []).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         var grapesOK = false
-        if !g.isEmpty, !pageText.isEmpty, Search.fold(pageText).contains(Search.fold(g[0])) {
+        if !g.isEmpty, Search.fold(results).contains(Search.fold(g[0])) {
             v.grapes = g
             let pct = (o["grape_percent"] as? [NSNumber])?.map { $0.intValue } ?? []
             v.grapePercent = pct.count == g.count && pct.reduce(0, +) == 100 ? pct : nil
