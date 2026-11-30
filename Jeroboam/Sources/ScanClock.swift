@@ -37,6 +37,8 @@ final class ScanClock: @unchecked Sendable {
         var path: String? = nil
         /// What the scan cost, by part (older records have none).
         var cost: String? = nil
+        /// What the scan cost in dollars (Claude calls + Google Vision); nil on records made before this was kept.
+        var totalUSD: Double? = nil
     }
     private static let key = "jero.scanTimings"
 
@@ -51,7 +53,7 @@ final class ScanClock: @unchecked Sendable {
         guard Distribution.isTestFlight else { return }
         let line = summary()
         guard !line.isEmpty else { return }
-        let list = [Record(date: Date(), wine: wine.isEmpty ? "Unknown wine" : wine, steps: line, path: path(), cost: costLine())] + Self.records
+        let list = [Record(date: Date(), wine: wine.isEmpty ? "Unknown wine" : wine, steps: line, path: path(), cost: costLine(), totalUSD: costTotal())] + Self.records
         if let d = try? JSONEncoder().encode(Array(list.prefix(30))) { UserDefaults.standard.set(d, forKey: Self.key) }
     }
 
@@ -94,6 +96,12 @@ final class ScanClock: @unchecked Sendable {
         return out.joined(separator: " → ")
     }
 
+    /// The scan's whole cost in dollars (0 when nothing was paid for: a phone, list or cloud hit).
+    func costTotal() -> Double {
+        lock.lock(); defer { lock.unlock() }
+        return costs.reduce(0) { $0 + $1.1 }
+    }
+
     /// "Claude (reading the label) 0.05¢ · Google Vision 0.35¢ · total 0.40¢"
     func costLine() -> String {
         lock.lock(); defer { lock.unlock() }
@@ -117,6 +125,13 @@ struct ScanTimingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var records = ScanClock.records
 
+    /// "0.62¢", "$1.20", "Free" (nothing paid for) or "–" (a scan from before costs were kept).
+    private static func money(_ usd: Double?) -> String {
+        guard let usd else { return "–" }
+        if usd <= 0 { return "Free" }
+        return usd >= 1 ? String(format: "$%.2f", usd) : String(format: "%.2f¢", usd * 100)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -131,7 +146,12 @@ struct ScanTimingsView: View {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(r.wine).font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                                 Spacer(minLength: 6)
-                                Text(r.date.formatted(date: .abbreviated, time: .shortened)).font(.system(size: 11.5)).foregroundStyle(Palette.inkFaint)
+                                VStack(alignment: .trailing, spacing: 1) {
+                                    // what this scan cost, big, before the card is opened
+                                    Text(Self.money(r.totalUSD)).font(.jero(size: 22, weight: .bold).monospacedDigit())
+                                        .foregroundStyle((r.totalUSD ?? 0) > 0 ? Palette.wine : Palette.inkFaint)
+                                    Text(r.date.formatted(date: .abbreviated, time: .shortened)).font(.system(size: 11)).foregroundStyle(Palette.inkFaint)
+                                }
                             }
                             if let p = r.path, !p.isEmpty {
                                 Text(p).font(.jero(size: 13.5, weight: .semibold)).foregroundStyle(Palette.wine)
