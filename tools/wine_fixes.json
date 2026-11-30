@@ -656,5 +656,22 @@
    ]
   },
   "applied": true
+ },
+ {
+  "from": "the valley|sauvignon blanc|2018",
+  "wine": {
+   "producer": "Onda",
+   "name": "Cabernet Sauvignon",
+   "vintage": "2018",
+   "region": "Napa Valley, California",
+   "country": "United States",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
  }
 ]
