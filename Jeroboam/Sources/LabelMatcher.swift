@@ -392,6 +392,36 @@ struct LabelMatcher {
         return prev[b.count]
     }
 
+    /// Words that only say the colour: "Hermitage Rouge" and "Hermitage Blanc" are one name apart by colour alone.
+    static let colourWords: Set<String> = ["red", "white", "rose", "rouge", "blanc", "blancs", "rosso", "bianco", "tinto", "blanco", "rosado", "rosato", "noir"]
+
+    /// The name's words without colour words, packaging and noise: equal for the red and the white of the same wine.
+    static func nameKey(_ s: String) -> Set<String> {
+        PriceBook.tokens(s).subtracting(colourWords).subtracting(noise).filter { !$0.allSatisfy(\.isNumber) }
+    }
+
+    /// Other list wines of the same house with the same name apart from the colour ("Chave Hermitage Rouge" for "… Blanc").
+    func colourTwins(of m: Wine) -> [Wine] {
+        let words = m.producer.isEmpty ? PriceBook.tokens(m.maker) : m.producer
+        guard let key = words.min(by: { (byMaker[$0]?.count ?? Int.max) < (byMaker[$1]?.count ?? Int.max) }), let idx = byMaker[key] else { return [] }
+        let mine = Self.nameKey(m.name)
+        guard !mine.isEmpty else { return [] }
+        return idx.prefix(800).map { wines[Int($0)] }.filter { $0.row != m.row && Self.nameKey($0.name) == mine }
+    }
+
+    /// The row's producer field is only a surname ("Chave") while its name starts with the whole house ("Domaine Jean Louis Chave, Hermitage"):
+    /// the producer is then the whole leading phrase, so its first names are not taken for the wine's name.
+    static func fullMaker(_ w: Wine) -> String {
+        guard !w.maker.isEmpty else { return w.maker }
+        let fold: (String) -> String = { $0.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
+        let lead = (w.name.components(separatedBy: CharacterSet(charactersIn: ",:–—")).first ?? "").components(separatedBy: " - ").first ?? ""
+        let l = fold(lead).trimmingCharacters(in: .whitespaces), mk = fold(w.maker).trimmingCharacters(in: .whitespaces)
+        guard l.count > mk.count, l.hasSuffix(mk), lead.split(separator: " ").count <= 6 else { return w.maker }
+        let first = l.split(separator: " ").first.map(String.init) ?? ""
+        guard ["domaine", "domaines", "chateau", "maison", "bodegas", "bodega", "weingut", "tenuta", "cantina", "clos", "casa"].contains(first) else { return w.maker }
+        return lead.trimmingCharacters(in: .whitespaces)
+    }
+
     /// The wine's name as a person would write it: the quoted part when the shop quotes it, without the producer, packaging,
     /// country or brackets ("Bread & Butter - Chardonnay - California" -> "Chardonnay").
     static func displayName(_ w: Wine) -> String {
@@ -419,7 +449,16 @@ struct LabelMatcher {
         }.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " -'\u{2019}")) }
          .filter { part in !PriceBook.tokens(part).isDisjoint(with: w.own) }
         let out = kept.joined(separator: " ").replacingOccurrences(of: "  ", with: " ").trimmingCharacters(in: .whitespaces)
-        return out.isEmpty ? w.name : out
+        if !out.isEmpty { return out }
+        // a wine named only by its appellation ("Hermitage"): its first part without the maker, colour words and noise
+        for p in parts {
+            let alt = p.split(separator: " ").filter { word in
+                let t = word.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased().filter { $0.isLetter || $0.isNumber }
+                return !t.isEmpty && !noise.contains(t) && t != "ch" && !colourWords.contains(t)
+            }.joined(separator: " ").trimmingCharacters(in: CharacterSet(charactersIn: " -'\u{2019}"))
+            if !alt.isEmpty { return alt }
+        }
+        return w.name
     }
 
     /// The vintage printed on the label: the LATEST year between 1900 and next year standing on its own ("Since 1928 … 2022" is 2022;

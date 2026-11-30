@@ -840,7 +840,7 @@ enum WineRecognizer {
         guard producer.hasPrefix("chateau") || producer.hasPrefix("ch.") || producer.hasPrefix("clos ") || producer.hasPrefix("domaine") else { return w.name }
         let boiler: Set<String> = ["grand", "vin", "cru", "crus", "classe", "classes", "premier", "1er", "deuxieme", "troisieme",
                                    "quatrieme", "cinquieme", "5eme", "bourgeois", "exceptionnel", "superieur", "superieure", "de", "du",
-                                   "en", "b", "a", "appellation", "controlee", "aoc", "mis", "bouteille", "au", "chateau", "the", "red", "wine"]
+                                   "en", "b", "a", "appellation", "controlee", "aoc", "ac", "aop", "ap", "dop", "igp", "doc", "docg", "mis", "bouteille", "au", "chateau", "the", "red", "wine"]
         let place = Set(fold(w.region + " " + w.country).split { !$0.isLetter && !$0.isNumber }.map(String.init))
         let words = fold(w.name).split { !$0.isLetter && !$0.isNumber }.map(String.init)
         let own = words.filter { !boiler.contains($0) && !place.contains($0) && !producer.contains($0) }

@@ -352,6 +352,16 @@ final class PriceBook {
         if let d = r.detail { switch d.colour { case "r": rc = 1; case "w": rc = 2; case "p": rc = 3; default: break } }
         let lc = Self.labelColor(text)
         if lc != 0, rc != 0, lc != rc { return true }
+        // the label prints no colour and the list holds this wine in another colour too (Chave Hermitage Rouge / Blanc): a list row cannot
+        // say which one the bottle is, so Vision and Claude (who see the photo) decide
+        if lc == 0, rc != 0 {
+            for t in labels.colourTwins(of: m) {
+                let tr = rows[Int(t.row)]
+                var tc = tr.color
+                if let d = tr.detail { switch d.colour { case "r": tc = 1; case "w": tc = 2; case "p": tc = 3; default: break } }
+                if tc != 0, tc != rc { return true }
+            }
+        }
         if Self.nameClashes(m.name, label: text) { return true }
         if let d = r.detail, !d.grapes.isEmpty {
             let printed = Self.grapeKeys(text)
@@ -459,8 +469,10 @@ final class PriceBook {
     private func identity(of m: LabelMatcher.Wine, lines: [String]) -> WineIdentity {
         var w = WineIdentity.empty
         w.found = true; w.confidence = "high"; w.fromDatabase = true
-        w.producer = m.maker
-        w.name = LabelMatcher.displayName(m)
+        let house = LabelMatcher.fullMaker(m)
+        w.producer = house
+        let named = house == m.maker ? m : LabelMatcher.Wine(producer: m.producer, own: m.own, place: m.place, name: m.name, maker: house, row: m.row, placeNamed: m.placeNamed)
+        w.name = LabelMatcher.displayName(named)
         w.vintage = LabelMatcher.vintage(lines)
         let r = rows[Int(m.row)]
         if let d = r.detail {
