@@ -240,6 +240,8 @@ final class PriceBook {
         let wineColor = Self.color(of: w)
         guard !q.isEmpty, !rows.isEmpty, !Self.noRealProducer(w) else { return nil }
         let producerWords = Self.tokens(w.producer).subtracting(LabelMatcher.generic)
+        // estate words (Cellar, Vineyard, Estate…) a shop may leave out do not count against a match
+        let qc: Set<String> = { let c = q.subtracting(LabelMatcher.generic); return c.count >= 2 ? c : q }()
         let rare = q.compactMap { t in index[t].map { (t, $0) } }.sorted { $0.1.count < $1.1.count }.prefix(3)
         guard !rare.isEmpty else { return nil }
         let short = Self.shortNameWords(w)
@@ -252,9 +254,9 @@ final class PriceBook {
                 // châteaux (a misread "Château Nâteau" was priced as Château Canon)
                 if !producerWords.isEmpty && producerWords.isDisjoint(with: r.tokens) { continue }
                 if !Self.makerFits(r, q) { continue }
-                let matched = q.intersection(r.tokens).count
-                let coverage = Double(matched) / Double(q.count)
-                guard coverage >= 0.75, matched >= min(2, q.count), Self.linkHas(r, short) else { continue }
+                let matched = qc.intersection(r.tokens).count
+                let coverage = Double(matched) / Double(qc.count)
+                guard coverage >= 0.75, matched >= min(2, qc.count), Self.linkHas(r, short) else { continue }
                 // a Reserva and a Gran Reserva (or a Grand Cru and a plain village wine) are different wines, whatever the price
                 let qTier = q.intersection(Self.tierWords), rTier = r.tokens.intersection(Self.tierWords)
                 if qTier.isEmpty ? !rTier.isDisjoint(with: Self.topTierWords) : qTier != rTier { continue }

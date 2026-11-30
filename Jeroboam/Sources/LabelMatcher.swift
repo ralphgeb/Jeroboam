@@ -30,11 +30,11 @@ struct LabelMatcher {
     private var seen = Set<String>()
 
     static let generic: Set<String> = ["chateau", "bodega", "bodegas", "weingut", "tenuta", "cantina", "estate", "winery", "vineyard",
-        "vineyards", "cellars", "family", "maison", "casa", "vina", "vino", "vins", "wines", "red", "white", "rose", "rosso", "bianco",
+        "vineyards", "cellars", "cellar", "family", "maison", "casa", "vina", "vino", "vins", "wines", "red", "white", "rose", "rosso", "bianco",
         "rouge", "blanc", "tinto", "blanco", "reserve", "reserva", "riserva", "grand", "vin", "france", "italy", "spain", "doc", "docg",
         "aoc", "igt", "appellation", "controlee", "origine", "protegee", "denominazione", "product", "produit", "bottled", "san", "the", "finca", "fincas", "quinta", "herdade", "cascina", "podere", "fattoria", "masseria", "azienda", "agricola", "castello", "schloss", "tenute", "cantine", "vinedos", "bodegues", "celler"]
     static let nameGeneric: Set<String> = ["chateau", "bodega", "bodegas", "weingut", "tenuta", "cantina", "estate", "winery", "vineyard",
-        "vineyards", "cellars", "family", "maison", "casa", "vina", "vino", "vins", "wines", "vin", "appellation", "controlee",
+        "vineyards", "cellars", "cellar", "family", "maison", "casa", "vina", "vino", "vins", "wines", "vin", "appellation", "controlee",
         "origine", "protegee", "denominazione", "product", "produit", "bottled", "the", "finca", "fincas", "quinta", "herdade", "cascina", "podere", "fattoria", "masseria", "azienda", "agricola", "castello", "schloss", "tenute", "cantine", "vinedos", "bodegues", "celler"]
     static let noise: Set<String> = ["magnum", "jeroboam", "half", "bottle", "bottles", "case", "gift", "box", "astuccio", "cassetta",
         "legno", "coffret", "etui", "italy", "france", "spain", "portugal", "germany", "austria", "usa", "california", "australia",
