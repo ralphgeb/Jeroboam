@@ -73,7 +73,8 @@ struct RecognitionResult {
 /// Every phone gets a small daily allowance for wines the databases don't know yet (those need a web check, which costs money).
 /// Wines already in the phone's or the shared database are free and never count.
 enum DailyBudget {
-    static let limitUSD = 0.10
+    /// $0.20 a day per phone in the App Store; $0.50 in TestFlight builds (more testing, and Vision costs 0.35 cent a scan).
+    static var limitUSD: Double { Distribution.isTestFlight ? 0.50 : 0.20 }
     private static let testKey = "jero.testLimit"
     /// TestFlight switch (Settings) to see what happens when the limit is reached.
     static var testLimit: Bool {

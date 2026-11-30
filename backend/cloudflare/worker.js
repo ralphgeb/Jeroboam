@@ -22,7 +22,7 @@ const clean = (v, n = 120) => String(v ?? "").slice(0, n);
 // ---- Claude proxy
 // The Anthropic key lives only here (secret ANTHROPIC_API_KEY), never in the app. Only Jero-shaped requests go through:
 // always Claude Haiku, short answers, at most two web searches (and only wine-price sites when the app names domains),
-// and a daily spending cap per phone (DEVICE_DAILY_USD, default 0.15) and for everyone together (GLOBAL_DAILY_USD, default 5).
+// and a daily spending cap per phone (DEVICE_DAILY_USD, default 0.5) and for everyone together (GLOBAL_DAILY_USD, default 5).
 const MODEL = "claude-haiku-5-5";
 const PRICE_SITES = ["wine-searcher.com", "cellartracker.com"];
 const SEARCH_USD = 0.01;
@@ -150,7 +150,7 @@ async function claude(req, env) {
 
   await usage(env);
   const d = day();
-  const perDevice = Number(env.DEVICE_DAILY_USD || 0.15), all = Number(env.GLOBAL_DAILY_USD || 5);
+  const perDevice = Number(env.DEVICE_DAILY_USD || 0.5), all = Number(env.GLOBAL_DAILY_USD || 5);
   if ((await spent(env, d, device)) >= perDevice) return claudeError("Today's allowance is used up.", 429, "limit");
   if ((await spent(env, d, "*")) >= all) return claudeError("Jero's daily limit is reached. Try again tomorrow.", 429, "limit");
 
