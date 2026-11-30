@@ -674,5 +674,22 @@
    ]
   },
   "applied": true
+ },
+ {
+  "from": "onda|cabernet sauvignon|2018",
+  "wine": {
+   "producer": "Dana Estates",
+   "name": "Onda Cabernet Sauvignon",
+   "vintage": "2018",
+   "region": "Napa Valley, California",
+   "country": "United States",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
  }
 ]
