@@ -54,6 +54,7 @@ jobs:
           PY
           code=$(curl -s -o vout.json -w "%{http_code}" -X POST -H "x-jero-key: $KEY" -H "x-jero-device: 00000000-0000-0000-0000-0000000c4ec4" \
                  -H "content-type: application/json" -d @vbody.json "$URL/vision")
-          echo "vision call: HTTP $code $(head -c 300 vout.json)"
+          echo "vision call: HTTP $code"
+          python3 -c "import json;d=json.load(open('vout.json'));print('fields:',sorted(d));print('entities:',len(d.get('entities',[])),'| pages:',len(d.get('pages',[])),'| matching pictures:',len(d.get('images',[])) if 'images' in d else 'NOT IN ANSWER (old worker)')"
           [ "$code" = 200 ] || { echo "::error::Image search answered $code (see the line above)"; exit 1; }
           echo "Google Vision image search works."
