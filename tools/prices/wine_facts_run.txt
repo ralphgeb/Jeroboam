@@ -1,0 +1,2 @@
+# smoke = a ~130 request sample, full = everything. Pushing this file starts .github/workflows/wine_facts.yml
+smoke
