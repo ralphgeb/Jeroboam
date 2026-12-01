@@ -408,7 +408,7 @@ enum WineRecognizer {
             if let (vw, vc, ok) = await visionCheck(w) { w = vw; cost += vc; visionGrapes = ok }
             // 2. the paid web check only when Vision did not settle the grapes
             if !visionGrapes {
-                let (vw, vc, lim) = await verifyOnline(w, paid: false)
+                let (vw, vc, lim) = await verifyOnline(w)
                 w = vw; cost += vc; limited = lim
             }
             // no producer on the label ("Barolo 2013"): search the web with the label's picture before settling for a generic wine

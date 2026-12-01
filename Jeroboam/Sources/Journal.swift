@@ -1205,7 +1205,6 @@ struct ScanFlow: View {
     @State private var price: PriceInfo? = nil
     @State private var pricing = false
     @State private var checking = false   // the bottle is shown; its grapes and notes are being checked
-    @State private var verifying = false  // "Check grapes online" is running
     @State private var quantity = 1
     @State private var added = false
     @State private var tasteNow = false
@@ -1310,13 +1309,7 @@ struct ScanFlow: View {
                 .foregroundStyle(Palette.wine).padding(.top, -6)
                 .sheet(isPresented: $editing) { EditWineSheet(wine: wine) { typed in correct(typed) } }
             }
-            if checking || verifying { CheckingNote().transition(.opacity) }
-            if identified && !checking && !verifying && wine.fromDatabase != true && wine.checked != true && wine.grapes.isEmpty {
-                Button { checkGrapesOnline() } label: {
-                    Label("Check grapes online", systemImage: "magnifyingglass").font(.system(size: 13, weight: .semibold))
-                }
-                .foregroundStyle(Palette.wine).padding(.top, -6)
-            }
+            if checking { CheckingNote().transition(.opacity) }
             // what to expect in the glass, before deciding to add it (waits for checked grapes: a guess is never shown); until then a
             // placeholder of the same size holds its place, so nothing jumps when the check ends
             if identified && checking { ProfileSkeleton().transition(.opacity) }
@@ -1399,26 +1392,6 @@ struct ScanFlow: View {
         // the online search found the producer: the price is looked up again for the right wine
         if !hadProducer, !wine.producer.trimmingCharacters(in: .whitespaces).isEmpty { await findPrice() }
         ScanClock.shared.finish(wine: wine.name)   // TestFlight: Settings > TestFlight > Scan timings
-    }
-
-    /// The grapes of a wine nobody has confirmed yet: one web search (about a cent) on request, never automatic.
-    private func checkGrapesOnline() {
-        verifying = true
-        let was = wine
-        Haptics.tap()
-        Task {
-            let (v, cost, _) = await WineRecognizer.verifyOnline(was, paid: true)
-            journal.noteCost(cost)
-            verifying = false
-            guard wine.name == was.name else { return }
-            if !v.grapes.isEmpty { wine.grapes = v.grapes; wine.grapePercent = v.grapePercent }
-            if !v.tastingNotes.isEmpty { wine.tastingNotes = v.tastingNotes }
-            if wine.region.isEmpty { wine.region = v.region }
-            if wine.country.isEmpty { wine.country = v.country }
-            wine.checked = v.checked
-            WineDB.shared.save(wine)
-            PriceCloud.shareWine(wine)
-        }
     }
 
     /// "Not the right wine?" on the result: the typed names are looked up again (list, else Claude and the online check), the
