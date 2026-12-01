@@ -2320,9 +2320,11 @@ struct CellarDetailView: View {
                     Button { tasting = true } label: { Label("Taste this bottle", systemImage: "wineglass") }
                         .buttonStyle(PrimaryButtonStyle())
                     if relooking { CheckingNote(text: "Looking up \(b.title) again…") }
-                    WineGlance(wine: b.wine, price: b.price, points: b.roughRating, pointsAreGuess: true, pricing: pricing)
+                    WineGlance(wine: b.wine, price: b.price, points: b.roughRating, pointsAreGuess: true, pricing: pricing, showMap: false)
+                    WineInfoCard(wine: b.wine, compact: true, onVintage: { y in setVintage(y, on: b) })
                     // body, acidity, tannin… expected from its grapes and place; your own marks beside them once you have tasted it
                     BottleProfileCard(wine: b.wine, tasting: journal.entries.first { WineDB.key($0.wine) == WineDB.key(b.wine) })
+                    RegionMapCard(wine: b.wine)
                     PriceCard(price: b.price, loading: pricing, quantity: b.quantity, wine: b.wine) { Task { await refresh(b) } }
                     PaidField(paidUSD: Binding(get: { b.paidUSD }, set: { v in var c = b; c.setPaid(v); journal.upsert(c) }))
                     if let paid = b.paidTotal, b.value > 0 {
@@ -2345,7 +2347,6 @@ struct CellarDetailView: View {
                     }
                     .padding(.horizontal, 14).padding(.vertical, 8)
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.card))
-                    WineInfoCard(wine: b.wine, compact: true, onVintage: { y in setVintage(y, on: b) })
                     ScoreLinkCard(wine: b.wine, score: b.wine.dbScore, link: b.wine.dbScoreLink)
                     Button(role: .destructive) { confirmDelete = true } label: {
                         Text("Remove from cellar").font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.wrong)
