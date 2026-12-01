@@ -419,6 +419,22 @@ enum WineRecognizer {
                 if w.region.isEmpty { w.region = e.region }
                 if w.country.isEmpty { w.country = e.country }
             }
+            // the fun fact was written before the grapes were checked: if it names a grape the wine does not have, write it again
+            if !w.grapes.isEmpty, !w.funFact.isEmpty {
+                let fact = Search.fold(w.funFact)
+                let own = Set(w.grapes.map { Search.fold($0) })
+                let clash = ContentStore.shared.library.grapes.contains { g in
+                    let n = Search.fold(g.name)
+                    return n.count >= 5 && !own.contains(n) && fact.contains(n)
+                        && !own.contains { $0.contains(n) || n.contains($0) }
+                }
+                if clash {
+                    var u = w; u.funFact = ""
+                    let (e, c) = await enrich(u, force: true)
+                    cost += c
+                    w.funFact = e.funFact
+                }
+            }
             r.identity = w; r.extraUSD = cost; r.limited = limited
             WineDB.shared.save(r.identity, signature: sig)
             if !limited { PriceCloud.shareWine(r.identity, sig: sig) }   // an unchecked wine is not shared
@@ -678,7 +694,7 @@ enum WineRecognizer {
         \(results)
         The other pictures (if any) are images the web matched to it; look at their labels too.
         Decide who made this exact wine and what it is, using only the label's words, the pictures and these results. Never guess from the region or the grape.
-        Say same=true if our guess is this wine. Otherwise give the right producer and wine name only when the results clearly show them for this label.
+        Say same=true if our guess is this wine. Otherwise give the right producer and wine name only when the results clearly show them for this label. If our guess has no producer, also give the producer (the winery that made it) whenever the label or results show it, even when same=true.
         Give grapes and grape_percent only if the page titles, descriptions or text state them for this same wine (else [] ). style is one of red, white, rose, sparkling, fortified, sweet, orange (an orange or skin-contact wine is "orange").
         Reply with only one JSON object: {"same": true or false, "producer": "", "name": "", "vintage": "", "style": "", "region": "", "country": "", "grapes": [], "grape_percent": []}
         """
@@ -1199,7 +1215,7 @@ extension WineRecognizer {
 
     /// One short question, no tools: about $0.0002.
     private static func quickEstimate(for w: WineIdentity) async -> (PriceInfo?, Double) {
-        guard isAvailable, !w.name.isEmpty, !DailyBudget.reached else { return (nil, 0) }
+        guard isAvailable, !w.name.isEmpty, !w.producer.isEmpty, !DailyBudget.reached else { return (nil, 0) }
         let wine = [w.producer, w.name, w.vintage].filter { !$0.isEmpty }.joined(separator: " ")
         let body: [String: Any] = [
             "model": model, "max_tokens": 400, "thinking": noThinking, "output_config": ["effort": "low"],
@@ -1225,7 +1241,7 @@ extension WineRecognizer {
     }
 
     private static func livePrice(for w: WineIdentity) async -> (PriceInfo?, Double) {
-        guard isAvailable, !w.name.isEmpty else { return (PriceInfo.estimate(from: w), 0) }
+        guard isAvailable, !w.name.isEmpty, !w.producer.isEmpty else { return (PriceInfo.estimate(from: w), 0) }
         let wine = [w.producer, w.name, w.vintage].filter { !$0.isEmpty }.joined(separator: " ")
         let prompt = """
         Find the current average retail price of one 750 ml bottle of this wine: \(wine)\(w.region.isEmpty ? "" : " (" + w.region + ")").
