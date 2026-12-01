@@ -7,6 +7,27 @@ How the price list is built: `content/prices/README.md`. Short version in `CLAUD
 
 ---
 
+## 1 Dec 2026: aromas, food pairings, fun facts
+
+Ralph asked for: at least 3 aromas per wine, food pairings, and a real "fun fact" (winery / wine / region) like the app's scan screen shows.
+
+- **Aromas (rules, `tools/prices/pairings.py`, called from `enrich_details.py`):** a wine with fewer than 3 aromas is topped up to 4 from its
+  appellation / style, then its grapes (grapes.yaml), then its colour; only words of the aroma wheel. The shop's own aromas stay first;
+  `aromas_source` says "... + typical". Wines with <3 aromas: 62,300 -> only those with no colour and no grapes left.
+- **Colour guess:** a wine with no colour gets one only when its name is plainly red-only / white-only (Chambertin, Aligoté ...).
+- **Food (`food` column of wine_details.csv, up to 4 dishes):** style lists for sparkling / sweet / fortified / rosé / orange; for red and
+  white the region's dishes first (Chianti -> pizza, bistecca ...), then the grape's (grapes.yaml), then generic ones.
+- **Fun facts:** `tools/prices/wine_facts.py` + `wine_facts.yml` (Haiku 5.5 batch, ~$3 for everything) was tried on a 130 request
+  sample (report on the `wine-facts` branch, smoke/): NOT good enough. Haiku never says "certain", writes dull "founded in 18xx" lines,
+  contradicts itself between two bottlings and invents details (Pol Roger, Joseph Drouhin, Laurent-Perrier rosé). The full run was
+  NOT started. Open decision with Ralph (hand-written facts for the top places/producers, a stronger model on a capped set, or grape
+  facts only). `build_app_wines.py` already reads content/prices/facts/{labels,producers,places}.tsv when they exist.
+- **App file format (for the app session):** two new columns at the END of each wine row: 20 = food (`;` separated), 21 = fun fact id
+  (`f12`, empty if none). The facts themselves are stored once each at the end of the file as lines `#fact<TAB>f12<TAB>text` (fewer than
+  8 columns, so the current `PriceBook` parser skips them). Fallback order per wine: its own fact, its winery's, its place's, its main
+  grape's (grapes.yaml `fact`, 66 hand-written ones). Not wired into the app yet: `PriceBook.Detail` needs `food` and `fact`, and the
+  scan's `.enrich` Claude call can skip food / fun fact when the list has them.
+
 ## 27 Nov 2026 (evening): Black Market cases, colours, Tesco and Waitrose Cellar (202,756 rows)
 
 - **Black Market prices were case prices** (the app session's note; ~10,500 wines 6x, ~1,500 12x too high, e.g. Trivento Reserve

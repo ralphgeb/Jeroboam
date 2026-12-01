@@ -8,6 +8,7 @@ Run:   python3 tools/prices/enrich_details.py <shop-data dir> [<score-pages dir>
 Place names come from shop tags first, then content/regions.yaml (+ the list below) matched in the name, then in the
 description. Notes are generated from the facts found (not copied); `details_link` opens the shop page with the full text.
 Scores are read from shop pages that quote them; `score_links` lists those pages."""
+import pairings
 import csv, json, os, re, sys, glob, unicodedata, statistics as S, collections as C
 import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -100,6 +101,7 @@ GRAPE_RX = re.compile(r'\b(' + '|'.join(sorted(map(re.escape, GRAPES), key=len, 
 # ---------- aromas ----------
 ar = yaml.safe_load(open(os.path.join(ROOT, 'content/aromas.yaml')))
 AROMA = {fold(it): it for t in ar for c in t['categories'] for it in c['items']}
+VOCAB = {it for t in ar for c in t['categories'] for it in c['items']}   # the app's aroma wheel: the only words pairings.py may add
 for a, b in {'cassis':'Blackcurrant','black currant':'Blackcurrant','red currant':'Redcurrant','cherries':'Cherry','cherry':'Cherry','morello cherry':'Black cherry','sour cherry':'Red cherry','plum':'Plum','plums':'Plum','citrus':'Citrus','orange':'Orange peel','tangerine':'Orange peel','blood orange':'Blood orange','cocoa':'Chocolate','dark chocolate':'Chocolate','espresso':'Coffee','mocha':'Coffee','graphite':'Graphite','pencil lead':'Graphite','pencil shavings':'Graphite','iodine':'Saline','sea spray':'Saline','salinity':'Saline','salty':'Saline','oyster shell':'Saline','tar':'Tar','rose petal':'Rose','rose petals':'Rose','violets':'Violet','herbs':'Dried herbs','sage':'Sage','rosemary':'Rosemary','bay leaf':'Bay leaf','tea':'Tea','black tea':'Tea','olive':'Olive','olives':'Olive','iron':'Iron','ginger':'Ginger','cinnamon':'Cinnamon','anise':'Anise','star anise':'Anise','menthol':'Mint','pine':'Pine','beeswax':'Beeswax','lanolin':'Wet wool','honeyed':'Honey','licorice':'Liquorice','pepper':'Black pepper','peppery':'Black pepper','tobacco leaf':'Tobacco','cigar box':'Cedar','cedarwood':'Cedar','toasty':'Toast','smoky':'Smoke','nutty':'Hazelnut','almonds':'Almond','brioche':'Brioche','lemon curd':'Lemon','lemons':'Lemon','limes':'Lime','apples':'Green apple','apple':'Green apple','pears':'Pear','peaches':'Peach','apricots':'Apricot','raspberries':'Raspberry','strawberries':'Strawberry','blackberries':'Blackberry','blueberries':'Blueberry','figs':'Fig','minerality':'Wet stones','mineral':'Wet stones','flinty':'Flint','gunflint':'Flint','earthy':'Earth','mushrooms':'Mushroom','truffles':'Truffle','leathery':'Leather','gamey':'Game','game':'Game','violet':'Violet','jasmine':'Jasmine','white flowers':'Blossom','floral':'Blossom','elderflower':'Elderflower','grapefruit':'Grapefruit','pineapple':'Pineapple','passionfruit':'Passion fruit','lychees':'Lychee','marmalade':'Marmalade','caramel':'Caramel','toffee':'Toffee','walnuts':'Walnut','hazelnuts':'Hazelnut','vanilla':'Vanilla','spice':'Sweet spice','spices':'Sweet spice','baking spice':'Sweet spice','clove':'Cloves','dried fruit':'Dried fruit','raisins':'Raisin','petrol':'Petrol','kerosene':'Petrol','smoke':'Smoke','forest floor':'Forest floor','underbrush':'Forest floor','sous bois':'Forest floor','garrigue':'Garrigue','thyme':'Thyme','lavender':'Lavender','honeysuckle':'Honeysuckle'}.items():
     AROMA.setdefault(fold(a), b)
 AROMA_RX = re.compile(r'\b(' + '|'.join(sorted(map(re.escape, AROMA), key=len, reverse=True)) + r')\b')
@@ -332,8 +334,8 @@ def main():
                     elif 80 <= v <= 100: d.setdefault(name, (v, ''))
                 if d: PAGE[p['url']] = d
         print('product pages with scores', len(PAGE))
-    cols = ['wine','producer','vintage','size_ml','color','country','region','appellation','grapes','grape_blend','blend_source','aromas','aromas_source','notes','avg_score','scores','score_links','details_link','score_sources']
-    w = csv.DictWriter(open(P + 'wine_details.csv', 'w', newline=''), fieldnames=cols)
+    cols = ['wine','producer','vintage','size_ml','color','country','region','appellation','grapes','grape_blend','blend_source','aromas','aromas_source','food','avg_score','scores','score_links','details_link','score_sources']
+    w = csv.DictWriter(open(P + 'wine_details.csv', 'w', newline=''), fieldnames=cols, extrasaction='ignore')
     w.writeheader(); stats = C.Counter(); ROWS = []
     for r in csv.DictReader(open(P + 'wine_prices.csv')):
         urls = [u.split(': ', 1)[1] for u in r['links'].split(' ; ') if ': ' in u]
@@ -440,6 +442,9 @@ def main():
         if not row['color'] and gl: row['color'] = color_of('', gl)
         if not row['aromas'] and gl and gl[0] in GRAPE_INFO:
             row['aromas'] = ', '.join(GRAPE_INFO[gl[0]]['aromas'][:6]); row['aromas_source'] = f'typical for {gl[0]}'
+        if not row['color']: row['color'] = pairings.guess_colour(row)     # only for plainly red-only / white-only names
+        pairings.top_up(row, gl, GRAPE_INFO, VOCAB)          # at least 3 aromas
+        row['food'] = pairings.food(row, gl, GRAPE_INFO)     # up to 4 dishes
         if gl and gl[0] in GRAPE_INFO and not any(x in row['_style'] for x in ('full-bodied', 'medium-bodied', 'light-bodied')):
             gi = GRAPE_INFO[gl[0]]; lv = {1: 'light', 2: 'medium-', 3: 'medium', 4: 'medium+', 5: 'full'}
             extra = []

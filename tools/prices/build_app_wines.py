@@ -4,11 +4,16 @@
  name, producer, vintage, size_ml, usd, low_usd, high_usd, shops, cheapest_link,
  colour (r/w/p/s/o or empty), country, region, appellation, grapes (; separated), aromas (; separated), score (0-100 or empty), score_link,
  grape percents (; separated, same order as the grapes, empty when unknown),
- critics (; separated 'Wine Advocate 96', 'Jancis Robinson 17/20'), critic links (; separated, same order: the shop page quoting each score)
+ critics (; separated 'Wine Advocate 96', 'Jancis Robinson 17/20'), critic links (; separated, same order: the shop page quoting each score),
+ food pairings (; separated, up to 4), fun fact id ('f12', or empty)
+The fun facts are stored once each at the end of the file, one per line: '#fact<TAB>f12<TAB>text' (a line with fewer than 8 columns, so
+older apps skip it). A wine takes its own fact, else its winery's, else its place's, else its main grape's
+(content/prices/facts/{labels,producers,places}.tsv from wine_facts.py, content/grapes.yaml).
 Joins content/prices/wine_prices.csv with content/prices/wine_details.csv row by row (same wine/producer/vintage/size).
 Run: python3 tools/prices/build_app_wines.py"""
 import csv, os, re, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import factkeys as K
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 csv.field_size_limit(10**9)
 PRICES = os.path.join(ROOT, "content/prices/wine_prices.csv")
@@ -32,6 +37,35 @@ def size_from_name(name):
 COL = {"red": "r", "white": "w", "rose": "p", "rosé": "p", "sparkling": "s", "orange": "o", "fortified": "f", "sweet": "d", "dessert": "d"}
 clean = lambda s: (s or "").replace("\t", " ").replace("\n", " ").replace("\r", " ").strip()
 def semi(s): return ";".join(x.strip() for x in re.split(r"[;,|/]", s or "") if x.strip())
+
+def load_facts(name):
+    f = os.path.join(ROOT, "content/prices/facts", name)
+    out = {}
+    if os.path.exists(f):
+        for line in open(f, encoding="utf-8"):
+            k, _, fact = line.rstrip("\n").split("\t")
+            out[k] = fact
+    return out
+FACT_LABEL, FACT_PRODUCER, FACT_PLACE = load_facts("labels.tsv"), load_facts("producers.tsv"), load_facts("places.tsv")
+import yaml
+FACT_GRAPE = {g["name"]: g["fact"] for g in yaml.safe_load(open(os.path.join(ROOT, "content/grapes.yaml"), encoding="utf-8")) if g.get("fact")}
+fact_ids, fact_kinds = {}, {}
+def fact_id(text, kind):
+    if text not in fact_ids:
+        fact_ids[text] = "f" + format(len(fact_ids), "x")
+    fact_kinds[kind] = fact_kinds.get(kind, 0) + 1
+    return fact_ids[text]
+def fact_for(r, d, grapes):
+    t = FACT_LABEL.get(K.label_key(r["producer"], r["wine"]))
+    if t: return fact_id(t, "wine")
+    t = FACT_PRODUCER.get(K.producer_key(r["producer"])) if r["producer"] else None
+    if t: return fact_id(t, "winery")
+    c, rg, ap = d.get("country", ""), d.get("region", ""), d.get("appellation", "")
+    for k in ((c, rg, ap), (c, rg, ""), (c, "", "")) if c else ():
+        t = FACT_PLACE.get(K.place_key(*k))
+        if t: return fact_id(t, "place")
+    t = FACT_GRAPE.get(grapes[0]) if grapes else None
+    return fact_id(t, "grape") if t else ""
 
 dets = {}
 with open(DETAILS, newline="", encoding="utf-8") as f:
@@ -75,10 +109,14 @@ with open(PRICES, newline="", encoding="utf-8") as f:
         row = [clean(r["wine"]), clean(r["producer"]), clean(r["vintage"]), str(size), f"{usd:.0f}", f"{lo:.0f}", f"{hi:.0f}", clean(r["shops_count"]),
                clean(r.get("cheapest_link")).replace("https://", "", 1),
                COL.get((d.get("color") or "").strip().lower(), ""), clean(d.get("country")), clean(d.get("region")), clean(d.get("appellation")),
-               gr, semi(clean(d.get("aromas"))), sc, slink, pct, crits, clinks]
-        if any(row[9:]): withd += 1
+               gr, semi(clean(d.get("aromas"))), sc, slink, pct, crits, clinks,
+               ";".join(x.strip() for x in clean(d.get("food")).split(";") if x.strip()),
+               fact_for(r, d, [g for g in gr.split(";") if g])]
+        if any(row[9:20]): withd += 1
         out.append("\t".join(row))
         n += 1
+out += [f"#fact\t{i}\t{clean(t)}" for t, i in fact_ids.items()]
+print("fun facts:", len(fact_ids), "different, used by wine / winery / place / grape =", fact_kinds)
 text = "\n".join(out) + "\n"
 c = zlib.compressobj(9, zlib.DEFLATED, -15)
 blob = c.compress(text.encode("utf-8")) + c.flush()

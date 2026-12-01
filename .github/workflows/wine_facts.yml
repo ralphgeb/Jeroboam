@@ -32,7 +32,9 @@ jobs:
         id: m
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::error::The ANTHROPIC_API_KEY repository secret is not set"; exit 1; fi
-          MODE=$(grep -v '^#' tools/prices/wine_facts_run.txt | grep . | head -1)
+          LINE=$(grep -v '^#' tools/prices/wine_facts_run.txt | grep . | head -1)
+          MODE=$(echo "$LINE" | awk '{print $1}'); MAXREQ=$(echo "$LINE" | awk '{print $2}')
+          echo "maxreq=$MAXREQ" >> "$GITHUB_OUTPUT"
           case "$MODE" in smoke|full) ;; *) echo "wine_facts_run.txt has no mode (smoke or full): nothing to do"; echo "mode=" >> "$GITHUB_OUTPUT"; exit 0;; esac
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
       - name: Facts
@@ -41,8 +43,7 @@ jobs:
           pip install -q anthropic
           MODE="${{ steps.m.outputs.mode }}"
           OUT="out/$MODE"; mkdir -p "$OUT"
-          ARG=""; [ "$MODE" = smoke ] && ARG=smoke
-          python3 tools/prices/wine_facts.py build "$OUT" $ARG
+          python3 tools/prices/wine_facts.py build "$OUT" "$MODE" "${{ steps.m.outputs.maxreq }}"
           python3 tools/prices/wine_facts.py generate "$OUT"
           python3 tools/prices/wine_facts.py verify "$OUT"
           python3 tools/prices/wine_facts.py write "$OUT"

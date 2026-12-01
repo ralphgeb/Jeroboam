@@ -3,7 +3,7 @@
 written by Claude Haiku 5.5 through the Message Batches API (half price) and then fact-checked by a second Haiku pass.
 Runs on a GitHub runner (.github/workflows/wine_facts.yml; key = the ANTHROPIC_API_KEY repository secret).
 
-  python3 tools/prices/wine_facts.py build    <out> [smoke]   requests.jsonl (no API call; smoke = a ~130 request sample)
+  python3 tools/prices/wine_facts.py build    <out> [smoke|full [max]]  requests.jsonl (no API call; smoke = a ~130 request sample; max = cap on the number of requests)
   python3 tools/prices/wine_facts.py generate <out>           batch 1: write the facts
   python3 tools/prices/wine_facts.py verify   <out>           batch 2: check them (true / false / unsure, and is it really fun)
   python3 tools/prices/wine_facts.py write    <out>           labels.tsv, producers.tsv, places.tsv + report.md
@@ -48,7 +48,7 @@ VER_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["ver
               "properties": {"verdict": {"type": "string", "enum": ["true", "false", "unsure"]}, "fun": {"type": "boolean"}}}
 
 
-def build(out, smoke=False):
+def build(out, smoke=False, max_req=None):
     os.makedirs(out, exist_ok=True)
     det = {}
     for r in csv.DictReader(open(DETAILS, encoding="utf-8")):
@@ -89,6 +89,11 @@ def build(out, smoke=False):
         name = ", ".join(x for x in (a, r, c) if x)
         reqs.append({"id": "w:" + k, "kind": "place", "name": name, "n": 3 - sum(1 for x in (r, a) if x),
                      "user": f"Subject: the wine place \"{name}\"" + (" (an appellation / vineyard area)" if a else " (a wine region)" if r else " (a wine country)")})
+    if max_req and len(reqs) > max_req:      # budget: places first, then the winery / wine with the most bottles and shops
+        places_ = [r for r in reqs if r["kind"] == "place"]
+        rest = sorted((r for r in reqs if r["kind"] != "place"), key=lambda r: -r["n"])
+        reqs = places_ + rest[: max_req - len(places_)]
+        print(f"budget cap: {max_req} requests kept (the least known wineries and wines are left out)")
     kinds = Counter(r["kind"] for r in reqs)
     print("requests", dict(kinds))
     if smoke:            # a quick sample to read before spending on everything: famous + obscure of each kind
@@ -206,7 +211,7 @@ def write(out):
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "build": build(sys.argv[2], len(sys.argv) > 3 and sys.argv[3] == "smoke")
+    if cmd == "build": build(sys.argv[2], len(sys.argv) > 3 and sys.argv[3] == "smoke", int(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[4] else None)
     elif cmd == "generate": generate(sys.argv[2])
     elif cmd == "verify": verify(sys.argv[2])
     elif cmd == "write": write(sys.argv[2])
