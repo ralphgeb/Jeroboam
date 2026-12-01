@@ -247,6 +247,13 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
 - Removed: the `*_shopify_new.csv` companion files and their workflow (wrong shops, importer producers, copied descriptions) and the old per-source
   CSVs (`us_wine_shops`, `europe_wine_shops`, `more_wine_shops*`; all re-harvested). Non-Shopify English wineries live in `sources/other_shops.csv`.
 
+- **Aromas, food, fun facts (1 Dec 2026):** `tools/prices/pairings.py` (called by enrich_details.py) tops every wine up to >= 3 aromas (shop aromas first, then
+  appellation / grape / colour; only aroma-wheel words) and writes up to 4 food pairings (`food` column). Fun facts are hand-written in
+  `content/wine_facts.yaml` (a Haiku batch test was not good enough) -> `tools/prices/build_manual_facts.py` -> `content/prices/facts/*.tsv`;
+  a wine gets its winery's fact, else its place's, else its grape's. `app_wines.tsv.z` has two new columns at the end of each wine row
+  (20 = food `;`-separated, 21 = fact id) and the facts once each as `#fact<TAB>id<TAB>text` lines at the end. The app does not read them yet.
+  `wine_details.csv` no longer writes `notes` (GitHub's 100 MB file limit).
+
 ## Aromas from the wine list
 - `wine_details.csv` uses 134 aroma words. Wheel families in content/aromas.yaml carry `also: [...]` (Cherry, Citrus, Plum, Graphite,
   Iron, Olive, Tea, Anise, Sage, Rosemary, Pine, Bay leaf, Cinnamon, Ginger, Tar, Jasmine, Dried fruit, Beeswax, Blood orange):

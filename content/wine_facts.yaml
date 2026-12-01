@@ -206,6 +206,31 @@ places:
   - {country: Germany, region: Nahe, fact: "The Nahe region is known for a wide range of soils, from volcanic rock to slate and sandstone, within a short distance."}
   - {country: United States, region: Napa Valley, fact: "Napa has more than 400 wineries on a valley floor barely 5 miles wide at its widest point."}
   - {country: New Zealand, region: Marlborough, fact: "Cloudy Bay's first Sauvignon Blanc, in 1985, sold out so fast that it helped make Marlborough famous worldwide."}
+  # ---- batch 3: the biggest places that had only a region or country fact
+  - {country: Italy, region: Piedmont, appellation: Langhe, fact: "The Langhe, Roero and Monferrato hills of Piedmont became a UNESCO World Heritage landscape in 2014."}
+  - {country: Italy, region: Veneto, fact: "Veneto makes more wine than any other Italian region, roughly a fifth of the country's total."}
+  - {country: Germany, region: Pfalz, fact: "The Deutsche Weinstraße through the Pfalz, opened in 1935, was the first wine route in Germany."}
+  - {country: South Africa, region: Stellenbosch, fact: "Stellenbosch, founded in 1679, is the second-oldest town in South Africa and the heart of its wine country."}
+  - {country: France, region: Burgundy, appellation: Batard-Montrachet, fact: "Bâtard-Montrachet's name means 'bastard': the vineyard lies right beside Montrachet, spread over both Puligny and Chassagne."}
+  - {country: Germany, region: Baden, fact: "Baden's Kaiserstuhl is an extinct volcano and Germany's warmest wine area."}
+  - {country: France, region: Bordeaux, appellation: Médoc, fact: "Médoc is said to come from the Latin 'in medio aquae', 'in the middle of the waters', between the Gironde and the Atlantic."}
+  - {country: South Africa, region: Swartland, fact: "Swartland means 'black land', named after the dark renosterbos bush that once covered it."}
+  - {country: France, region: Burgundy, appellation: Corton, fact: "Corton is the only red grand cru on the Côte de Beaune."}
+  - {country: France, region: Burgundy, appellation: La Romanee, fact: "La Romanée, at less than one hectare, is the smallest appellation in France."}
+  - {country: France, region: Burgundy, appellation: Morey-Saint-Denis, fact: "Clos de Tart, a grand cru in Morey-Saint-Denis, has had only four owners since the 12th century."}
+  - {country: France, region: Burgundy, appellation: Marsannay, fact: "Marsannay is the only Burgundy appellation allowed to make rosé."}
+  - {country: France, region: Burgundy, appellation: Musigny, fact: "Musigny is a red-wine grand cru, but one estate makes a tiny amount of white Musigny from Chardonnay, among Burgundy's rarest wines."}
+  - {country: Italy, region: Tuscany, appellation: Rosso di Montalcino, fact: "Rosso di Montalcino, often called 'baby Brunello', is made from the same Sangiovese grapes but released sooner and at a lower price."}
+  - {country: Italy, region: Lombardy, appellation: Valtellina, fact: "Valtellina's steep Nebbiolo terraces in the Alps are held up by some 2,500 kilometres of dry-stone walls."}
+  - {country: United States, region: Mendocino, fact: "Mendocino has one of the highest shares of organic vineyards of any California wine county."}
+  - {country: Australia, region: Yarra Valley, fact: "The Yarra Valley's first vineyard was planted in 1838."}
+  - {country: Italy, region: Piedmont, appellation: Asti & Moscato d'Asti, fact: "Moscato d'Asti is lightly fizzy and only about 5% alcohol, one of the lightest wines in the world."}
+  - {country: Italy, region: Piedmont, appellation: Dolcetto d'Alba, fact: "Dolcetto means 'little sweet one', but the wine is dry; the name refers to the sweet grapes."}
+  - {country: New Zealand, region: Gisborne, fact: "Gisborne is one of the first cities in the world to see the sunrise each day."}
+  - {country: Italy, region: Tuscany, appellation: Super Tuscan, fact: "'Super Tuscan' was coined by journalists in the 1980s for Tuscan wines that broke the appellation rules yet outshone those that followed them."}
+  - {country: France, region: Rhône Valley, appellation: Tavel & Lirac, fact: "Tavel is France's only appellation devoted entirely to rosé."}
+  - {country: Italy, region: Veneto, appellation: Valdobbiadene, fact: "The steep Prosecco hills of Conegliano and Valdobbiadene, picked entirely by hand, became a UNESCO World Heritage site in 2019."}
+  - {country: Portugal, region: Douro, appellation: Tawny, fact: "The 10, 20, 30 or 40 on a tawny Port label is the average age of the blend, not the age of any single wine in it."}
 
 producers:
   # ---- Burgundy
@@ -494,3 +519,13 @@ producers:
     fact: "Gaja's Darmagi, a Cabernet from Barbaresco, is named after his father's reaction to the planting: 'what a pity' (darmagi in Piedmontese)."
   - names: ["Penfolds"]
     fact: "In 2001 Penfolds Grange was declared a South Australian Heritage Icon."
+  - names: ["Prunotto"]
+    fact: "Prunotto, founded in 1904, was bought by the Antinori family in 1994."
+  - names: ["Domaine Bruno Clair"]
+    fact: "Bruno Clair owns a large part of Clos Saint-Jacques, a Gevrey-Chambertin premier cru that many rank with the grand crus."
+  - names: ["Huet"]
+    fact: "Domaine Huet turned to biodynamics in 1990, among the first in the Loire."
+  - names: ["Banfi"]
+    fact: "Castello Banfi was founded in Montalcino in 1978 by the Mariani brothers, the importers who had made Riunite Lambrusco America's best-selling imported wine."
+  - names: ["Château Léoville-Las Cases", "Chateau Leoville Las Cases", "Château Léoville Las Cases"]
+    fact: "The walled vineyard of Léoville-Las Cases lies right next to Château Latour."
