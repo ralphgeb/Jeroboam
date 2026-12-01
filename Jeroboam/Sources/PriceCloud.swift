@@ -126,6 +126,17 @@ enum PriceCloud {
         return w
     }
 
+    /// Another vintage of this same wine that someone already checked online (its grapes are known), or nil.
+    static func checkedSibling(of w: WineIdentity) async -> WineIdentity? {
+        let base = WineDB.keyBase(w)
+        guard !base.hasPrefix("|"), let req = request("wine", query: [URLQueryItem(name: "sib", value: base)]),
+              let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let j = o["json"] as? String,
+              let x = try? JSONDecoder().decode(WineIdentity.self, from: Data(j.utf8)), !x.grapes.isEmpty, x.vintage != w.vintage,
+              w.style.isEmpty || x.style.isEmpty || w.style.lowercased() == x.style.lowercased() else { return nil }
+        return x
+    }
+
     /// Counts one more scan of this wine and keeps its details. Only the wine itself goes out: no photo, no name, no device or account.
     /// `count`: true only for the one call per scan (`WineDB.noteScan`); the same wine sent again after its check updates it without
     /// counting a second scan.

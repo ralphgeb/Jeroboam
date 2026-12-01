@@ -238,6 +238,23 @@ final class WineDB {
         return store.wines[Self.key(w)]
     }
 
+    /// The key without its vintage: producer|name.
+    static func keyBase(_ w: WineIdentity) -> String { key(w).split(separator: "|", omittingEmptySubsequences: false).dropLast().joined(separator: "|") }
+
+    /// Another vintage of this same wine that was already checked here (grapes known): its grapes serve this vintage too.
+    func checkedSibling(of w: WineIdentity) -> WineIdentity? {
+        let base = Self.keyBase(w)
+        guard !base.hasPrefix("|") else { return nil }          // no producer: nothing to compare
+        lock.lock(); defer { lock.unlock() }
+        for e in store.wines.values {
+            let x = e.identity
+            guard x.vintage != w.vintage, !x.grapes.isEmpty, x.checked == true || x.fromDatabase == true, Self.keyBase(x) == base,
+                  w.style.isEmpty || x.style.isEmpty || w.style.lowercased() == x.style.lowercased() else { continue }
+            return x
+        }
+        return nil
+    }
+
     // MARK: saving
 
     func save(_ w: WineIdentity, price: PriceInfo? = nil, signature: String? = nil) {

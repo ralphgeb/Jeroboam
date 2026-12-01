@@ -15,11 +15,11 @@ enum WebFacts {
     static func pages(for query: String, shopURL: String?) async -> String {
         var urls: [URL] = []
         if let s = shopURL, let u = URL(string: s), u.scheme?.hasPrefix("http") == true { urls.append(u) }
-        let (found0, searchNote) = await searchResults(query + " grape variety")
-        urls += found0
+        // (the DuckDuckGo search that used to add more pages is gone: on every scan its page had no result links. Brave and the
+        // pages an image search finds do that job now; only a shop page we already know is read here)
         var seen = Set<String>()
         let list = Array(urls.filter { seen.insert($0.absoluteString).inserted }.prefix(4))
-        guard !list.isEmpty else { lastPagesReport = "search found 0 links" + (searchNote.isEmpty ? "" : " (" + searchNote + ")"); return "" }
+        guard !list.isEmpty else { lastPagesReport = "no shop page known"; return "" }
         let found = await withTaskGroup(of: (Int, String, String, String).self) { group -> [(Int, String, String, String)] in
             for (i, u) in list.enumerated() {
                 group.addTask {
@@ -79,26 +79,6 @@ enum WebFacts {
         for b in bad { counts[b, default: 0] += 1 }
         let why = counts.sorted { $0.value > $1.value }.map { $0.value > 1 ? "\($0.key) ×\($0.value)" : $0.key }.joined(separator: ", ")
         return "\(tried) pages: \(ok) read, \(bad.count) without text (\(why))"
-    }
-
-    /// First few result links from DuckDuckGo's plain HTML page (no account, no fee), and a note when it gave none.
-    private static func searchResults(_ q: String) async -> ([URL], String) {
-        var c = URLComponents(string: "https://html.duckduckgo.com/html/")!
-        c.queryItems = [URLQueryItem(name: "q", value: q)]
-        guard let url = c.url else { return ([], "bad address") }
-        let (html0, st) = await fetchStatus(url, timeout: 6)
-        guard let html = html0 else { return ([], "search page: " + st) }
-        guard let re = try? NSRegularExpression(pattern: "uddg=([^&\"']+)") else { return ([], "") }
-        var out: [URL] = []
-        let ns = html as NSString
-        for m in re.matches(in: html, range: NSRange(location: 0, length: ns.length)) {
-            guard let raw = ns.substring(with: m.range(at: 1)).removingPercentEncoding, let u = URL(string: raw),
-                  u.scheme?.hasPrefix("http") == true, let host = u.host?.lowercased(),
-                  !skipHosts.contains(where: { host.contains($0) }), !raw.lowercased().hasSuffix(".pdf") else { continue }
-            out.append(u)
-            if out.count >= 4 { break }
-        }
-        return (out, out.isEmpty ? "search page had no result links" : "")
     }
 
     /// The page's HTML and a short word for how it went ("ok", "HTTP 403", "no answer", "too big").

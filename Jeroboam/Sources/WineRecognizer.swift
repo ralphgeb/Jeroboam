@@ -501,6 +501,15 @@ enum WineRecognizer {
             v.grapes = c.grapes; v.grapePercent = c.percent; v.checked = true
             return (v, 0, false)
         }
+        // the same wine in another year, already checked here or online: grapes hardly change between vintages
+        let ts = Date()
+        if let sib = WineDB.shared.checkedSibling(of: w) ?? (await PriceCloud.checkedSibling(of: w)) {
+            ScanClock.shared.add("Grapes from another vintage (\(sib.vintage.isEmpty ? "n/a" : sib.vintage))", since: ts)
+            var v = w
+            v.grapes = sib.grapes; v.grapePercent = sib.grapePercent; v.checked = true
+            if v.style.isEmpty { v.style = sib.style }
+            return (v, 0, false)
+        }
         guard isAvailable else { return (w, 0, false) }
         let wine = [w.producer, w.name, w.vintage].filter { !$0.isEmpty }.joined(separator: " ")
         let place = w.region.isEmpty ? "" : " (" + w.region + ")"

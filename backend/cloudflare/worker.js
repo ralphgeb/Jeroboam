@@ -557,6 +557,13 @@ export default {
 
     if (url.pathname === "/wine") {
       if (req.method === "GET") {
+        // ?sib=producer|name : another vintage of the same wine that was checked online (its grapes are known)
+        const sib = clean(url.searchParams.get("sib"), 300);
+        if (sib) {
+          const like = sib.replace(/[\\%_]/g, "\\$&") + "|%";
+          const row = await env.DB.prepare("SELECT json FROM wines WHERE key LIKE ? ESCAPE '\\' AND checked = 1 AND grapes IS NOT NULL AND grapes <> '' ORDER BY scans DESC LIMIT 1").bind(like).first();
+          return row && row.json ? json({ json: row.json }) : json({ error: "none" }, 404);
+        }
         const sig = clean(url.searchParams.get("sig"), 300), key = clean(url.searchParams.get("key"), 300);
         if (!sig && !key) return json({ error: "key" }, 400);
         const row = sig
