@@ -61,6 +61,21 @@ def main():
             for i in range(0, len(keys), 200):
                 print(call("/price/drop", {"keys": keys[i:i + 200]}))
         return
+    if mode == "estimates":
+        rs = call("/prices/export?limit=20000")["rows"]
+        est = [r for r in rs if (r.get("source") or "Estimate").startswith("Estimate") or not r.get("url")]
+        print(f"{len(rs)} shared prices, {len(est)} are estimates or have no shop link")
+        for r in est:
+            print(f"- {r['key']} || {r.get('producer')} | {r.get('name')} | {r.get('vintage')} | ${r.get('usd')} | {r.get('source')}")
+        return
+    if mode == "setprices":
+        fx = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "price_fixes.json")))
+        for f in fx:
+            try:
+                print("set:", f["key"], call("/price", f))
+            except Exception as e:
+                print("failed:", f["key"], e)
+        return
     if mode == "list":
         rs = rows()
         print(f"{len(rs)} wines with a label signature")

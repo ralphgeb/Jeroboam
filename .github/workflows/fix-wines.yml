@@ -3,7 +3,7 @@ name: Fix wrong wines in the online list
 on:
   workflow_dispatch:
     inputs:
-      mode: { description: "list, apply (new fixes), log (resend earlier fixes), prices (wrong shop links, dry run) or drop-prices", default: "list" }
+      mode: { description: "list, apply (new fixes), log (resend earlier fixes), prices (wrong shop links, dry run), drop-prices, estimates (list) or setprices (tools/price_fixes.json)", default: "list" }
   push:
     branches: ["claude/**"]
     paths: [".github/workflows/fix-wines.yml", "tools/fix_wines.py", "tools/wine_fixes.json"]
