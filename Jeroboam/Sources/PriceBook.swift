@@ -320,7 +320,12 @@ final class PriceBook {
 
     /// Words a producer's name can be made only of when it is really just a place or a landscape.
     private static let landscapeWords: Set<String> = ["valley", "hills", "hill", "river", "creek", "ridge", "mountain", "mountains", "coast",
-        "island", "lake", "bay", "vale", "slope", "springs", "canyon", "flats", "station", "napa", "sonoma"]
+        "island", "lake", "bay", "vale", "slope", "springs", "canyon", "flats", "station", "napa", "sonoma",
+        // places that name American wine areas (a label printing "Willamette Valley" is not "Willamette Valley Vineyards")
+        "willamette", "chehalem", "dundee", "yamhill", "carlton", "eola", "amity", "mcminnville", "ribbon", "umpqua", "rogue", "applegate",
+        "columbia", "yakima", "walla", "carneros", "russian", "anderson", "alexander", "dry", "paso", "robles", "edna", "lodi", "livermore",
+        "monterey", "santa", "barbara", "ynez", "lucia", "highlands", "mendocino", "finger", "lakes", "hood", "oregon", "washington",
+        "california", "central", "coast", "north", "south", "oakville", "rutherford", "stags", "leap", "howell", "spring", "diamond"]
 
     /// Grape names a label may print in large letters (synonyms share a key).
     private static let printableGrapes: [String: String] = [

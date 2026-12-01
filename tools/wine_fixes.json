@@ -1008,5 +1008,41 @@
    ]
   },
   "applied": true
+ },
+ {
+  "from": "domaine leflaive|domaine leflaive grand cru|",
+  "wine": {
+   "producer": "Domaine Leflaive",
+   "name": "Bâtard-Montrachet Grand Cru",
+   "vintage": "",
+   "region": "Bâtard-Montrachet, Puligny-Montrachet, Côte de Beaune, Burgundy",
+   "country": "France",
+   "style": "white",
+   "grapes": [
+    "Chardonnay"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
+ },
+ {
+  "from": "willamette valley vineyards|pinot noir estate|2020",
+  "wine": {
+   "producer": "McCollum Vineyards",
+   "name": "Heritage 91 Pinot Noir",
+   "vintage": "2018",
+   "region": "Chehalem Mountains, Willamette Valley, Oregon",
+   "country": "United States",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ],
+   "fun_fact": "This Pinot Noir comes from the Chehalem Mountains, one of the Willamette Valley's best-known sub-regions in Oregon.",
+   "drink_window": "2024–2030"
+  }
  }
 ]

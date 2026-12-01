@@ -1093,7 +1093,7 @@ enum WineRecognizer {
     (for example "López de Heredia Viña Tondonia"). If you can name the producer or the wine, set found=true and give your best guess, \
     lowering confidence when unsure. \
     name is the wine's own name exactly as the label prints it (the cuvée, vineyard or appellation, for example "Delicado" or "Tondonia Reserva"), \
-    never a grape or style you invented; producer is the winery on the label (for example "Ximénez-Spínola"). \
+    never a grape or style you invented. On Burgundy-style labels the name is the vineyard or village plus its rank as printed (\"Bâtard-Montrachet Grand Cru\", \"Chassagne-Montrachet Premier Cru Les Vergers\"), never the rank alone (\"Grand Cru\"); region is that same place (Bâtard-Montrachet is in Puligny-Montrachet), not a neighbouring one. producer is the winery on the label (for example "Ximénez-Spínola"). \
     Read the largest words on the label first and do not replace them with a better-known wine. \
     Some labels do not print the producer in large type (Château Rayas's "La Pialade" shows only La Pialade and Côtes du Rhône): \
     if you know which estate makes the named wine, give that estate as producer; if you do not, leave producer empty and set \
