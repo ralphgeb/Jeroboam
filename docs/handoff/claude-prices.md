@@ -17,11 +17,14 @@ Ralph asked for: at least 3 aromas per wine, food pairings, and a real "fun fact
 - **Colour guess:** a wine with no colour gets one only when its name is plainly red-only / white-only (Chambertin, Aligoté ...).
 - **Food (`food` column of wine_details.csv, up to 4 dishes):** style lists for sparkling / sweet / fortified / rosé / orange; for red and
   white the region's dishes first (Chianti -> pizza, bistecca ...), then the grape's (grapes.yaml), then generic ones.
-- **Fun facts:** `tools/prices/wine_facts.py` + `wine_facts.yml` (Haiku 5.5 batch, ~$3 for everything) was tried on a 130 request
-  sample (report on the `wine-facts` branch, smoke/): NOT good enough. Haiku never says "certain", writes dull "founded in 18xx" lines,
-  contradicts itself between two bottlings and invents details (Pol Roger, Joseph Drouhin, Laurent-Perrier rosé). The full run was
-  NOT started. Open decision with Ralph (hand-written facts for the top places/producers, a stronger model on a capped set, or grape
-  facts only). `build_app_wines.py` already reads content/prices/facts/{labels,producers,places}.tsv when they exist.
+- **Fun facts:** Haiku 5.5 (batch, `tools/prices/wine_facts.py` + `wine_facts.yml`, ~$3 for everything) was tried on a 130 request sample
+  (report on the `wine-facts` branch, smoke/): NOT good enough. It never says "certain", writes dull "founded in 18xx" lines,
+  contradicts itself between two bottlings and invents details (Pol Roger, Joseph Drouhin, Laurent-Perrier rosé). The full run was not
+  started (Ralph had allowed up to $3.5). Instead the facts are HAND-WRITTEN in `content/wine_facts.yaml` (places: countries, regions,
+  appellations; producers: a list of famous names) and turned into `content/prices/facts/{places,producers}.tsv` by
+  `tools/prices/build_manual_facts.py`. Only well-documented facts; a legend is said to be one. To add more, append to the YAML, run
+  build_manual_facts.py then build_app_wines.py. Today: ~150 places + ~145 producer names -> 95% of the wines have a fact
+  (winery's, else place's, else the grape's from grapes.yaml).
 - **App file format (for the app session):** two new columns at the END of each wine row: 20 = food (`;` separated), 21 = fun fact id
   (`f12`, empty if none). The facts themselves are stored once each at the end of the file as lines `#fact<TAB>f12<TAB>text` (fewer than
   8 columns, so the current `PriceBook` parser skips them). Fallback order per wine: its own fact, its winery's, its place's, its main
