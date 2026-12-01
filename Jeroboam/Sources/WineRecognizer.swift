@@ -503,7 +503,9 @@ enum WineRecognizer {
         }
         // the same wine in another year, already checked here or online: grapes hardly change between vintages
         let ts = Date()
-        if let sib = WineDB.shared.checkedSibling(of: w) ?? (await PriceCloud.checkedSibling(of: w)) {
+        var sibling = WineDB.shared.checkedSibling(of: w)
+        if sibling == nil { sibling = await PriceCloud.checkedSibling(of: w) }
+        if let sib = sibling {
             ScanClock.shared.add("Grapes from another vintage (\(sib.vintage.isEmpty ? "n/a" : sib.vintage))", since: ts)
             var v = w
             v.grapes = sib.grapes; v.grapePercent = sib.grapePercent; v.checked = true
