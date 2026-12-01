@@ -93,7 +93,7 @@ def main():
         print(f"{len(rs)} wines with a label signature")
         for r in rs:
             w = json.loads(r.get("json") or "{}")
-            print(f"- {key(w)} || label: {r.get('sig')} || {w.get('region')}, {w.get('country')} | {w.get('style')} | "
+            print(f"- {key(w)}{' [DB key: ' + r['key'] + ']' if r.get('key') and r.get('key') != key(w) else ''} || label: {r.get('sig')} || {w.get('region')}, {w.get('country')} | {w.get('style')} | "
                   f"grapes {w.get('grapes')} | list {w.get('from_database')} | checked {w.get('checked')}")
             print("   vintage %s | pct %s | notes %s | palate %s | food %s | fact %s | window %s | score %s %s" % (
                 w.get('vintage'), w.get('grape_percent'), w.get('tasting_notes'), w.get('palate'), w.get('food'),
