@@ -688,7 +688,8 @@
     "Rich pasta sauces"
    ],
    "fun_fact": "Cantina del Conte's Barolo Riserva is 100% Nebbiolo, and its first vintage was released in the year the producer's grandson graduated from oenology school."
-  }
+  },
+  "applied": true
  },
  {
   "from": "borgogno|barolo fossati|2011",
@@ -703,7 +704,8 @@
    ],
    "palate": "Full-bodied, with ripe, upfront fruit that shows the warmth of the 2011 vintage, and firm, spicy tannins.",
    "fun_fact": "Borgogno's Fossati matures for four years in large 4,500-litre Slovenian oak casks, then six months in bottle."
-  }
+  },
+  "applied": true
  },
  {
   "from": "champagne ayala|brut majeur champagne|",
@@ -727,7 +729,8 @@
    ],
    "palate": "Balanced, fresh and precise, with a lemony, mineral finish.",
    "fun_fact": "Ayala's Brut Majeur is led by Chardonnay (about 55%), spends about three years on the lees and is dosed at 6 g/L."
-  }
+  },
+  "applied": true
  },
  {
   "from": "chateau lynchmoussas|5e cru classe pauillac|",
@@ -740,14 +743,16 @@
     "Pencil lead"
    ],
    "fun_fact": "Lynch-Moussas belongs to the Castéja family, owners of Batailley and the négociant Borie-Manoux, and its second wine Les Hauts de Lynch-Moussas first appeared in 2001."
-  }
+  },
+  "applied": true
  },
  {
   "from": "|forster musenhang rulander spatlese|1976",
   "wine": {
    "palate": "Rich, ripe and honeyed, from a 1976 vintage that gave very ripe, rich German wines.",
    "fun_fact": "Forster Musenhang is a vineyard in Forst rated a second growth in the 1828 Bavarian classification of the Pfalz."
-  }
+  },
+  "applied": true
  },
  {
   "from": "chateau hautbergey|chateau hautbergey|2016",
@@ -761,7 +766,8 @@
     "Prune"
    ],
    "palate": "Robust blackberry and blackcurrant fruit with earthy, firm tannins that need food and time."
-  }
+  },
+  "applied": true
  },
  {
   "from": "arietta|quartet|2020",
@@ -773,7 +779,8 @@
     "Salmon"
    ],
    "fun_fact": "In 2020 Arietta's Quartet puts Merlot just ahead of Cabernet Sauvignon, with the Merlot and Cabernet Franc coming from Hudson Vineyard in Carneros."
-  }
+  },
+  "applied": true
  },
  {
   "from": "envinate|palo blanco|2024",
@@ -789,13 +796,15 @@
    ],
    "palate": "Lively and intense, with bright acidity, a creamy texture and a long salty, mineral finish.",
    "fun_fact": "Palo Blanco is a zone in Los Realejos, Tenerife, with dark basalt soils under sand, long regarded as a grand cru for Listán Blanco (Palomino); Envínate is a project of four friends who met studying winegrowing in Alicante."
-  }
+  },
+  "applied": true
  },
  {
   "from": "harlan estate|harlan estate|",
   "wine": {
    "fun_fact": "Bill Harlan founded Harlan Estate in 1984 on 240 acres in the western hills of Oakville; its first vintage was 1990, but the first wine was not sold until 1996."
-  }
+  },
+  "applied": true
  },
  {
   "from": "tenuta dellornellaia|la tensione|2016",
@@ -809,7 +818,8 @@
    ],
    "palate": "Refined, solid tannins and bright, juicy acidity around layers of black fruit.",
    "fun_fact": "La Tensione is the 2016 Vendemmia d'Artista edition of Ornellaia, carrying artwork by Shirin Neshat."
-  }
+  },
+  "applied": true
  },
  {
   "from": "krug|grande cuvee brut champagne in 170eme|",
@@ -832,55 +842,64 @@
    ],
    "palate": "Rich, ample and expressive.",
    "fun_fact": "Krug's Grande Cuvée 170ème Édition blends 195 wines from 12 different years, built on the 2014 harvest, with reserve wines making up 45%."
-  }
+  },
+  "applied": true
  },
  {
   "from": "gaja|alteni di brassica langhe|2019",
   "wine": {
    "fun_fact": "Gaja planted the first Alteni di Brassica vineyard in 1983 in Barbaresco; the name comes from the small stone walls (alteni) around the plots and the yellow brassica flowers in spring."
-  }
+  },
+  "applied": true
  },
  {
   "from": "ken forrester wines|the fmc|",
   "wine": {
    "fun_fact": "FMC officially stands for Forrester Meinert Chenin, a wine first made in 2000 by Ken Forrester with winemaker Martin Meinert."
-  }
+  },
+  "applied": true
  },
  {
   "from": "ixsir|el ixsir|2020",
   "wine": {
    "region": "Batroun, Mount Lebanon",
    "fun_fact": "Ixsir's name comes from the Arabic word for elixir, and the winery was founded in 2008 just outside Batroun in north Lebanon."
-  }
+  },
+  "applied": true
  },
  {
   "from": "duchessalia|duchessalia|2022",
   "wine": {
    "fun_fact": "Barbaresco is 100% Nebbiolo from the communes of Barbaresco, Neive, Treiso and San Rocco Seno d'Elvio, and must age at least 26 months, nine of them in wood."
-  }
+  },
+  "applied": true
  },
  {
   "from": "gerla|brunello di montalcino la|2006",
   "wine": {
    "fun_fact": "Brunello di Montalcino is 100% Sangiovese and must age five years before release, at least two of them in oak; a Riserva waits six."
-  }
+  },
+  "applied": true
  },
  {
   "from": "ceretto|barolo|2018",
   "wine": {
    "fun_fact": "Barolo is 100% Nebbiolo and must age at least 38 months before release, including 18 months in wood."
-  }
+  },
+  "applied": true
  },
  {
   "from": "heitz cellar|marthas vineyard|2018",
   "wine": {
    "fun_fact": "Heitz Cellar has bottled Martha's Vineyard in Oakville as its own single-vineyard Cabernet since the 1966 vintage."
-  }
+  },
+  "applied": true
  },
  {
   "from": "heitz cellar|trailside vineyard cabernet sauvignon|2001",
   "wine": {
    "fun_fact": "Trailside Vineyard is a Rutherford single-vineyard Cabernet from Heitz Cellar, made alongside its better-known Martha's Vineyard from Oakville."
-  }
+  },
+  "applied": true
  }
 ]
