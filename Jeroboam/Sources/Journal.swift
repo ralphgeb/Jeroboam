@@ -902,6 +902,24 @@ struct WineInfoCard: View {
 }
 
 /// Average price with its source.
+/// A Wine-Searcher search for this bottle: the winery AND the wine's name (a bare "Chardonnay" finds nothing useful), then the vintage.
+/// Producer words that the wine's name already holds are not repeated; the region and country stay out.
+enum WineSearcherLink {
+    static func url(for w: WineIdentity) -> URL? {
+        func words(_ s: String) -> [String] {
+            s.folding(options: .diacriticInsensitive, locale: .current).lowercased()
+                .components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
+        }
+        let name = words(w.name)
+        guard !name.isEmpty else { return nil }
+        let have = Set(name)
+        let maker = words(w.producer).filter { !have.contains($0) }
+        let slug = (maker + name).joined(separator: "+")
+        let v = w.vintage.trimmingCharacters(in: .whitespaces)
+        return URL(string: "https://www.wine-searcher.com/find/" + slug + (v.count == 4 ? "/" + v : ""))
+    }
+}
+
 struct PriceCard: View {
     let price: PriceInfo?
     var loading = false
@@ -915,13 +933,7 @@ struct PriceCard: View {
             return (url, "Cheapest found: " + host.replacingOccurrences(of: "www.", with: ""))
         }
         guard let w = wine else { return nil }
-        // only the wine's name and the vintage: extra words (producer, region, country) make Wine-Searcher find nothing
-        let words = w.name
-        guard !words.isEmpty else { return nil }
-        let slug = words.folding(options: .diacriticInsensitive, locale: .current).lowercased()
-            .components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }.joined(separator: "+")
-        let v = w.vintage.trimmingCharacters(in: .whitespaces)
-        guard let url = URL(string: "https://www.wine-searcher.com/find/" + slug + (v.count == 4 ? "/" + v : "")) else { return nil }
+        guard let url = WineSearcherLink.url(for: w) else { return nil }
         return (url, "Compare prices on Wine-Searcher")
     }
 
@@ -1012,11 +1024,7 @@ struct ScoreLinkCard: View {
     }
     /// Wine-Searcher lists the critics' scores of a wine for free.
     private var searchURL: URL? {
-        let slug = wine.name.folding(options: .diacriticInsensitive, locale: .current).lowercased()
-            .components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }.joined(separator: "+")
-        guard !slug.isEmpty else { return nil }
-        let v = wine.vintage.trimmingCharacters(in: .whitespaces)
-        return URL(string: "https://www.wine-searcher.com/find/" + slug + (v.count == 4 ? "/" + v : ""))
+        WineSearcherLink.url(for: wine)
     }
     /// ("Wine Advocate", "96", page quoting it) for every critic the wine database knows.
     private var critics: [(name: String, score: String, url: URL?)] {
