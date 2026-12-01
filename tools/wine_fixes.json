@@ -726,19 +726,5 @@
    "fun_fact": "Idda is Angelo Gaja's Sicilian project on Mount Etna, made with Alberto Graci from high volcanic vineyards."
   },
   "applied": true
- },
- {
-  "from": "de nariz|edicion limitada|",
-  "wine": {
-   "producer": "De Nariz",
-   "name": "Edición Limitada",
-   "vintage": "",
-   "region": "Yecla",
-   "country": "Spain",
-   "style": "red",
-   "grapes": [
-    "Monastrell"
-   ]
-  }
  }
 ]
