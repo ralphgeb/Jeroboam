@@ -70,3 +70,16 @@ jobs:
           python3 -c "import json;d=json.load(open('sout.json'));r=d.get('results',[]);print('results:',len(r),'| cached:',d.get('cached'));print('first:',(r[0]['title'] if r else None))"
           [ "$code" = 200 ] || { echo "::error::Search answered $code"; exit 1; }
           echo "Brave search works."
+      - name: Label photo storage (R2)
+        run: |
+          pip install -q pillow
+          python3 - <<'PY'
+          import os
+          from PIL import Image
+          Image.frombytes("RGB", (120, 120), os.urandom(120 * 120 * 3)).save("t.jpg", quality=70)
+          PY
+          code=$(curl -s -o pout.json -w "%{http_code}" -X POST -H "x-jero-key: $KEY" -H "x-jero-device: 00000000-0000-0000-0000-0000000c4ec4" \
+                 -H "content-type: image/jpeg" --data-binary @t.jpg "$URL/photo?key=check-proxy-test")
+          echo "photo call: HTTP $code $(cat pout.json)"
+          [ "$code" = 200 ] || { echo "::error::Photo storage answered $code (see the line above)"; exit 1; }
+          echo "Label photo storage works."
