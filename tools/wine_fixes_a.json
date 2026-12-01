@@ -1,0 +1,640 @@
+[
+ {
+  "from": "ca del bosco|cuvee prestige edizione 48|",
+  "wine": {
+   "tasting_notes": [
+    "Apple",
+    "Pear",
+    "Almond",
+    "Brioche",
+    "Peach",
+    "Citrus"
+   ],
+   "palate": "Extra brut with lively acidity, a mineral streak and a generous, creamy mousse.",
+   "food": [
+    "Oysters",
+    "Sushi",
+    "Fried seafood",
+    "Soft cheese"
+   ],
+   "fun_fact": "Ca' del Bosco's Cuvée Prestige Edizione 48 is a non-vintage Franciacorta built mostly on 2023 wines with older reserve wines, and it spends at least two years on the lees."
+  }
+ },
+ {
+  "from": "alvar de dios|las vidres|",
+  "wine": {
+   "tasting_notes": [
+    "Wet stones",
+    "Mineral"
+   ],
+   "palate": "Stony, vibrant and textural, with a lovely mouthfeel and lots of freshness.",
+   "food": [
+    "Grilled fish",
+    "Seafood",
+    "Roast chicken"
+   ],
+   "fun_fact": "Las Vidres comes from a tiny walled vineyard of Doña Blanca in Villadepera, just a few miles from the Portuguese border, on slate soils."
+  }
+ },
+ {
+  "from": "dana estates|onda cabernet sauvignon|2018",
+  "wine": {
+   "tasting_notes": [
+    "Blackcurrant",
+    "Plum",
+    "Dark chocolate",
+    "Graphite",
+    "Vanilla"
+   ],
+   "palate": "Fresh and polished, with cassis and plum fruit, graphite minerality and fine-grained tannins.",
+   "food": [
+    "Grilled ribeye",
+    "Lamb chops",
+    "Aged cheddar"
+   ],
+   "fun_fact": "Onda is Dana Estates' second wine, blended from several vineyards including Lotus, while the Lotus Vineyard Cabernet is bottled on its own."
+  }
+ },
+ {
+  "from": "ixsir|altitudes|",
+  "wine": {
+   "tasting_notes": [
+    "Blackcurrant",
+    "Black cherry",
+    "Plum",
+    "Spice",
+    "Smoke"
+   ],
+   "palate": "Dark-fruited, warm and spicy, with firm structure and a smoky edge.",
+   "fun_fact": "Ixsir's Altitudes red is a Cabernet-led blend from Batroun in Lebanon that also draws on Caladoc, Syrah and Tempranillo, with the mix changing by vintage."
+  }
+ },
+ {
+  "from": "a rousseau|clos de beze grand cru chambertin|",
+  "wine": {
+   "region": "Gevrey-Chambertin, Côte de Nuits, Burgundy",
+   "country": "France",
+   "tasting_notes": [
+    "Blackberry",
+    "Plum",
+    "Licorice",
+    "Rose",
+    "Truffle",
+    "Spice"
+   ],
+   "palate": "Deep and silky, with dark fruit, savory smoke and earth, and fine, long tannins.",
+   "fun_fact": "Rousseau's Clos de Bèze comes from two parcels, including the Petit Clos de Bèze, on shallow limestone soils; Armand Rousseau himself judged it more refined than his Chambertin."
+  }
+ },
+ {
+  "from": "craggy range|te muna road vineyard|2020",
+  "wine": {
+   "region": "Martinborough, Wairarapa",
+   "country": "New Zealand",
+   "tasting_notes": [
+    "Lavender",
+    "Dark cherry",
+    "Sweet spice",
+    "Cranberry",
+    "Strawberry"
+   ],
+   "palate": "Perfumed and silky, with firm acidity and density behind red cherry and herb, forest-floor accents.",
+   "fun_fact": "Craggy Range's Te Muna Road Vineyard is in Martinborough, in the Wairarapa, where cool, windy conditions suit Pinot Noir; the wine is known for its dried lavender and garrigue perfume."
+  }
+ },
+ {
+  "from": "cloudy bay|chardonnay|2023",
+  "wine": {
+   "palate": "Medium-bodied with vibrant acidity, ripe citrus, apricot and greengage, and a vein of minerality.",
+   "food": [
+    "Seafood",
+    "Soft cheese",
+    "Cream sauces",
+    "Roast chicken"
+   ],
+   "fun_fact": "Cloudy Bay is best known for Marlborough Sauvignon Blanc, and its Chardonnay is the quieter, more textured white of the range."
+  }
+ },
+ {
+  "from": "famille perrin|la vieille ferme blanc|2025",
+  "wine": {
+   "tasting_notes": [
+    "Citrus",
+    "White flowers",
+    "Lemon",
+    "White peach",
+    "Green apple"
+   ],
+   "palate": "Dry, light and fresh, with citrus and white-flower aromas and a light saline note on the finish.",
+   "food": [
+    "Shrimp",
+    "Scallops",
+    "Grilled chicken",
+    "Cured meats"
+   ],
+   "drink_window": "Drink now",
+   "fun_fact": "La Vieille Ferme is made by the Perrin family of Château de Beaucastel, and this Luberon white blends Grenache Blanc, Bourboulenc, Ugni Blanc and Vermentino."
+  }
+ },
+ {
+  "from": "maison boutinot|edalise|2023",
+  "wine": {
+   "grapes": [
+    "Grenache",
+    "Cinsault",
+    "Rolle"
+   ],
+   "grape_percent": [
+    75,
+    20,
+    5
+   ],
+   "tasting_notes": [
+    "White peach",
+    "Redcurrant",
+    "Mandarin",
+    "Orange blossom"
+   ],
+   "palate": "Pale salmon, dry and fresh, with red berry and peachy fruit and a citrusy lift.",
+   "food": [
+    "Salads",
+    "Grilled fish",
+    "Charcuterie"
+   ],
+   "fun_fact": "Boutinot's Edalise blend changes a little each vintage as they trial varieties; Grenache from coastal sites gives red berry fruit, from rockier limestone it gives white peach."
+  }
+ },
+ {
+  "from": "des tourelles|claret bordeaux|",
+  "wine": {
+   "grapes": [
+    "Merlot",
+    "Cabernet Sauvignon"
+   ],
+   "tasting_notes": [
+    "Dark cherry",
+    "Violet",
+    "Blackcurrant",
+    "Plum"
+   ],
+   "palate": "Fruity and soft, with ripe cherry and plum and a bright finish.",
+   "food": [
+    "Roast chicken",
+    "Burgers",
+    "Hard cheese"
+   ]
+  }
+ },
+ {
+  "from": "henri bonneau|reserve des celestins|",
+  "wine": {
+   "tasting_notes": [
+    "Black raspberry",
+    "Leather",
+    "Earth",
+    "Floral",
+    "Mocha"
+   ],
+   "palate": "Intensely concentrated black fruit, firm and slow to open; it needs hours in the glass.",
+   "fun_fact": "Henri Bonneau's Réserve des Célestins is Grenache-led (roughly 85–90%), is not made every year, and is usually made with whole bunches, not destemmed."
+  }
+ },
+ {
+  "from": "guigal|cotes du rhone|2016",
+  "wine": {
+   "tasting_notes": [
+    "Red berries",
+    "Black berries",
+    "Black pepper",
+    "Garrigue",
+    "Cherry",
+    "Licorice"
+   ],
+   "palate": "Spiced red and black fruit with pepper and garrigue, getting darker with olive and licorice as it opens.",
+   "fun_fact": "Guigal's Côtes du Rhône is unusual for the appellation: it is built on Syrah, blended from about 80 growers and aged 18 months in barrel."
+  }
+ },
+ {
+  "from": "domaine henri rebourseau|gevreychambertin premier cru|",
+  "wine": {
+   "fun_fact": "Domaine Henri Rebourseau is a Gevrey-Chambertin estate whose range runs from village wine to Premier Crus such as Fonteny and Les Perrières and a Chambertin Grand Cru."
+  }
+ },
+ {
+  "from": "domaine georges roumier|bonnesmares grand cru|2016",
+  "wine": {
+   "tasting_notes": [
+    "Dark berries",
+    "Cherry",
+    "Violet",
+    "Earth",
+    "Graphite"
+   ],
+   "palate": "Atypically firm for Bonnes-Mares, with dark berry fruit and a graphite note on the finish; it needs time.",
+   "drink_window": "2026–2045",
+   "fun_fact": "Roumier's 2016 Bonnes-Mares came from the estate's smallest crop since 1971 after spring frost, and blends parcels on both the white and red soils of the vineyard."
+  }
+ },
+ {
+  "from": "maison louis latour|volnay|2020",
+  "wine": {
+   "tasting_notes": [
+    "Morello cherry",
+    "Mocha",
+    "Spice",
+    "Black tea"
+   ],
+   "palate": "Ample and suave, with cherry and spice and good tannins on the finish.",
+   "fun_fact": "Louis Latour's Volnay grows on limestone and clay soils and is aged 10 to 12 months in oak, only 15% of it new."
+  }
+ },
+ {
+  "from": "climat|santa maria valley pinot noir|",
+  "wine": {
+   "fun_fact": "Santa Maria Valley runs east to west, so cool Pacific air funnels straight along it, giving its Pinot Noir brisk acidity."
+  }
+ },
+ {
+  "from": "daou|soul of a lion|2020",
+  "wine": {
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Cabernet Franc",
+    "Petit Verdot"
+   ],
+   "grape_percent": [
+    80,
+    13,
+    7
+   ],
+   "tasting_notes": [
+    "Blackberry",
+    "Black cherry",
+    "Leather",
+    "Dark chocolate",
+    "Graphite"
+   ],
+   "palate": "Medium to full-bodied, with ripe black fruit, mineral and iron notes and structured tannins.",
+   "fun_fact": "The 2020 marks the tenth anniversary of DAOU's Soul of a Lion, made only from estate fruit and aged 22 months in new French oak."
+  }
+ },
+ {
+  "from": "groot phesantekraal|chardonnay|",
+  "wine": {
+   "region": "Durbanville, Western Cape",
+   "fun_fact": "Groot Phesantekraal is a Durbanville estate in the Cape Town winelands, and its wines are made by winemaker Richard Schroeder."
+  }
+ },
+ {
+  "from": "colgin ix|estate napa valley|2019",
+  "wine": {
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Cabernet Franc",
+    "Merlot",
+    "Petit Verdot"
+   ],
+   "tasting_notes": [
+    "Blackcurrant",
+    "Plum",
+    "Menthol",
+    "Tar",
+    "Charcoal"
+   ],
+   "palate": "Mineral and polished, with dark fruit, crushed-rock character and herbal lift.",
+   "fun_fact": "Colgin's IX Estate Red comes from the estate vineyard on Pritchard Hill, and in 2019 the late ripening pushed picking into the third week of October."
+  }
+ },
+ {
+  "from": "giacomo conterno|barolo cerretta|",
+  "wine": {
+   "tasting_notes": [
+    "Raspberry",
+    "Plum",
+    "Leather",
+    "Truffle",
+    "Dark cherry",
+    "Rose"
+   ],
+   "palate": "Powerful and concentrated, tight and nervous when young, with grippy tannins and a sweet texture.",
+   "fun_fact": "Giacomo Conterno's Cerretta comes from Serralunga d'Alba, and the wine matures for at least 40 months in large casks."
+  }
+ },
+ {
+  "from": "domaine des lambrays|morey st denis les loups|",
+  "wine": {
+   "region": "Morey-Saint-Denis, Côte de Nuits, Burgundy",
+   "tasting_notes": [
+    "Plum",
+    "Dark cherry",
+    "Rose",
+    "Clove",
+    "Spice"
+   ],
+   "palate": "Lively with silky tannins, plum and dark cherry fruit and a floral lift.",
+   "fun_fact": "Les Loups is a Morey-Saint-Denis premier cru blended from several plots, introduced as part of the upgrading of Clos des Lambrays, the largest solely-owned grand cru in the Côte de Nuits."
+  }
+ },
+ {
+  "from": "domaine comte georges de vogue|bourgogne blanc|2010",
+  "wine": {
+   "tasting_notes": [
+    "Wet stones",
+    "Spice",
+    "Apricot"
+   ],
+   "palate": "Generous and rounded, with a spicy, wet-stone character.",
+   "food": [
+    "Roast chicken",
+    "Lobster",
+    "Creamy risotto"
+   ],
+   "fun_fact": "De Vogüé's Bourgogne Blanc is declassified Musigny Blanc, made from vines too young for Grand Cru status."
+  }
+ },
+ {
+  "from": "chateau angelus|premier grand cru classe b saintemilion grand cru|2010",
+  "wine": {
+   "fun_fact": "Château Angélus was a Premier Grand Cru Classé B from 1996 and was promoted to A in the 2012 Saint-Émilion classification; its 2010 was made while still ranked B."
+  }
+ },
+ {
+  "from": "louis latour|corton clos de la vigne au saint grand cru|",
+  "wine": {
+   "tasting_notes": [
+    "Blackberry",
+    "Black cherry",
+    "Blackcurrant",
+    "Mocha",
+    "Licorice"
+   ],
+   "palate": "Cherry and licorice with nutmeg spice, and structured, silky tannins.",
+   "fun_fact": "The Latour family's connection with the Clos de la Vigne au Saint in Corton began in 1738, and the vineyard has stayed in the family ever since."
+  }
+ },
+ {
+  "from": "domaine de la romaneeconti|corton grand cru prince florent de merode|2011",
+  "wine": {
+   "tasting_notes": [
+    "Red fruit",
+    "Wet stones",
+    "Spice"
+   ],
+   "palate": "Fresh red fruit with a mineral, wet-stone nose and a light touch of spice.",
+   "fun_fact": "DRC's Corton comes from its 2008 lease of the old Prince Florent de Mérode holding in Corton."
+  }
+ },
+ {
+  "from": "louis latour|bourgogne pinot noir|",
+  "wine": {
+   "tasting_notes": [
+    "Cherry",
+    "Blackcurrant",
+    "Licorice",
+    "Raspberry",
+    "Spice"
+   ],
+   "palate": "Round and fresh, with cherry fruit, silky tannins and a soft finish.",
+   "food": [
+    "Grilled meat",
+    "Mature cheese",
+    "Roast turkey"
+   ]
+  }
+ },
+ {
+  "from": "domaine ferret|la marechaude|",
+  "wine": {
+   "fun_fact": "Domaine Ferret farms 17 parcels in Vergisson, the Pouilly-Fuissé village beneath the Roche de Vergisson, where La Maréchaude is one of the best-known climats."
+  }
+ },
+ {
+  "from": "burguet|gevrey chambertin mes favorites vieilles vignes|2022",
+  "wine": {
+   "tasting_notes": [
+    "Cherry",
+    "Raspberry",
+    "Blackberry",
+    "Floral notes"
+   ],
+   "palate": "Focused and pure, with bright cherry fruit and a tight, mineral palate.",
+   "fun_fact": "Burguet's Mes Favorites Vieilles Vignes blends old-vine Pinot Noir from about thirty parcels across seven Gevrey-Chambertin lieux-dits, fermented with wild yeasts."
+  }
+ },
+ {
+  "from": "hundred acre|hundred acre|2021",
+  "wine": {
+   "fun_fact": "Hundred Acre makes its Cabernets from several small Napa sites, including Kayli Morgan in St. Helena, Ark on Howell Mountain and Few and Far Between in Calistoga."
+  }
+ },
+ {
+  "from": "famille perrin|les chapouins|2017",
+  "wine": {
+   "tasting_notes": [
+    "Black cherry",
+    "Kirsch",
+    "Truffle",
+    "Raspberry",
+    "Pepper"
+   ],
+   "palate": "Raspberry fruit with a little pepper, and earthy truffle and undergrowth notes.",
+   "food": [
+    "Game",
+    "Truffles",
+    "Mushrooms"
+   ],
+   "fun_fact": "Les Chapouins is a single-plot Châteauneuf-du-Pape from Famille Perrin, grown on a small vineyard of less than a hectare in the north of the appellation."
+  }
+ },
+ {
+  "from": "felix solis|mucho mas|",
+  "wine": {
+   "region": "Valdepeñas",
+   "country": "Spain",
+   "grapes": [
+    "Tempranillo",
+    "Grenache",
+    "Syrah"
+   ],
+   "grape_percent": [
+    70,
+    20,
+    10
+   ],
+   "tasting_notes": [
+    "Cherry",
+    "Violet",
+    "Vanilla",
+    "Cinnamon",
+    "Blackberry",
+    "Pepper"
+   ],
+   "palate": "Soft and easy-drinking, with ripe dark cherry and berry fruit, a touch of sweetness and a little oak.",
+   "fun_fact": "Félix Solís is a family company from Valdepeñas, founded in 1952 and now run by its third generation, and Mucho Más blends grapes from several areas, mainly Valdepeñas and Toro."
+  }
+ },
+ {
+  "from": "gordon ramsay|intenso rosso|nonvintage",
+  "wine": {
+   "region": "Tuscany and Abruzzo",
+   "country": "Italy",
+   "grapes": [
+    "Sangiovese",
+    "Montepulciano",
+    "Merlot"
+   ],
+   "grape_percent": [
+    50,
+    30,
+    20
+   ],
+   "tasting_notes": [
+    "Blueberry",
+    "Blackberry",
+    "Cherry",
+    "Plum",
+    "Vanilla"
+   ],
+   "palate": "Soft, velvety and succulent, with fresh red and black fruit and a touch of spice.",
+   "food": [
+    "Grilled steak",
+    "Tomato ragù"
+   ],
+   "fun_fact": "Intenso Rosso is a cross-regional Italian red blending Tuscan and Abruzzo grapes, made with winemaker Alberto Antonini."
+  }
+ },
+ {
+  "from": "chateau ksara|chateau ksara reserve du couvent|2008",
+  "wine": {
+   "grapes": [
+    "Syrah",
+    "Cabernet Franc",
+    "Cabernet Sauvignon"
+   ]
+  }
+ },
+ {
+  "from": "bargylus|bargylus grand vin de syrie|2014",
+  "wine": {
+   "fun_fact": "Domaine de Bargylus is run by the Saadé family on limestone, clay and flint slopes in Latakia, at roughly 900 to 990 metres facing the Mediterranean; its first wine was released in 2006."
+  }
+ },
+ {
+  "from": "antinori|tignanello|2004",
+  "wine": {
+   "grape_percent": [
+    85,
+    10,
+    5
+   ],
+   "fun_fact": "Tignanello's first vintage was 1971, white grapes left the blend in 1975, and the Sangiovese, Cabernet Sauvignon and Cabernet Franc blend has been used since 1982."
+  }
+ },
+ {
+  "from": "beaulieu vineyard|bv reserve tapestry|2018",
+  "wine": {
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot",
+    "Petit Verdot",
+    "Malbec",
+    "Cabernet Franc"
+   ],
+   "grape_percent": [
+    78,
+    8,
+    8,
+    5,
+    1
+   ],
+   "tasting_notes": [
+    "Blackcurrant",
+    "Plum",
+    "Tobacco",
+    "Chocolate",
+    "Eucalyptus"
+   ],
+   "palate": "Dark currant and plum fruit with tobacco leaf, chocolate and spicy oak lingering on the finish.",
+   "fun_fact": "The 2018 Tapestry blends 78% Cabernet Sauvignon with Merlot, Petit Verdot, Malbec and Cabernet Franc, and spent about 22 months in French oak, around 60% of it new."
+  }
+ },
+ {
+  "from": "chateau batailley|chateau batailley grand cru|2021",
+  "wine": {
+   "tasting_notes": [
+    "Blackcurrant",
+    "Licorice",
+    "Cedar",
+    "Chocolate",
+    "Orange zest"
+   ],
+   "palate": "Red berries and cassis with lively acidity, fine tannins and a mineral, salty character.",
+   "fun_fact": "Château Batailley is a Fifth Growth of 1855 that has belonged to the Borie family since 1932 and is run today by the Castéja family of the négociant Borie-Manoux."
+  }
+ },
+ {
+  "from": "clos dubreuil|clos dubreuil|2015",
+  "wine": {
+   "tasting_notes": [
+    "Blackcurrant",
+    "Blackberry",
+    "Mocha",
+    "Violet"
+   ],
+   "palate": "Fresh and racy, with concentrated juicy cassis and a mineral finish."
+  }
+ },
+ {
+  "from": "calvet|prestige bordeaux merlot cabernet sauvignon|2024",
+  "wine": {
+   "tasting_notes": [
+    "Blueberry",
+    "Plum",
+    "Vanilla",
+    "Spice",
+    "Blackberry"
+   ],
+   "food": [
+    "Duck confit",
+    "Roast beef",
+    "Meat in sauce"
+   ],
+   "fun_fact": "Calvet was founded by Jean-Marie Calvet in 1818, set up in Bordeaux in the 1820s, and is now owned by Grands Chais de France."
+  }
+ },
+ {
+  "from": "domaine jean grivot|vosne romanee|2021",
+  "wine": {
+   "tasting_notes": [
+    "Cherry",
+    "Plum",
+    "Red berries",
+    "White pepper"
+   ],
+   "palate": "Reserved and mineral, medium-bodied with a firm tannic grip and a peppery finish.",
+   "fun_fact": "Jean Grivot's village Vosne-Romanée is blended from 12 parcels across seven lieux-dits."
+  }
+ },
+ {
+  "from": "domaine jeanlouis chave|hermitage|2014",
+  "wine": {
+   "tasting_notes": [
+    "Berries",
+    "Tobacco",
+    "Forest floor",
+    "Graphite",
+    "Dark cherry",
+    "Pepper"
+   ],
+   "palate": "Polished, refined and textural, with a long graphite finish.",
+   "drink_window": "2020–2040",
+   "fun_fact": "Chave's 2014 Hermitage was judged very impressive for the vintage, with a long graphite finish; Vinous gave it 95 points."
+  }
+ },
+ {
+  "from": "albert bichot|gevrey chambertin|",
+  "wine": {
+   "fun_fact": "Albert Bichot is a Beaune house whose estates include Domaine du Pavillon in the Côte de Beaune and Domaine du Clos Frantin, which holds Échezeaux and Clos de Vougeot."
+  }
+ }
+]
