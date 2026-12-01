@@ -181,7 +181,7 @@ struct PlacementQuizView: View {
         let level = levels[index]
         return VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Button { onFinish(nil) } label: { Image(systemName: "xmark").font(.system(size: 16, weight: .medium)).foregroundStyle(Palette.inkSoft) }
+                Button { onFinish(nil) } label: { Image(systemName: "xmark").font(.system(size: 16, weight: .medium)).foregroundStyle(Palette.inkSoft) }.accessibilityLabel("Close")
                     .accessibilityLabel("Close")
                 GeometryReader { g in
                     ZStack(alignment: .leading) {

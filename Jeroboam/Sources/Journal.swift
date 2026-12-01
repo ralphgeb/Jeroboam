@@ -1187,8 +1187,9 @@ struct FlowHeader: View {
         HStack(spacing: 14) {
             Button(action: onClose) {
                 Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
             }
+            .accessibilityLabel("Close")
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Palette.line).frame(height: 4)
