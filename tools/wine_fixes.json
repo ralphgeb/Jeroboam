@@ -1024,7 +1024,8 @@
    "grape_percent": [
     100
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "willamette valley vineyards|pinot noir estate|2020",
@@ -1043,6 +1044,7 @@
    ],
    "fun_fact": "This Pinot Noir comes from the Chehalem Mountains, one of the Willamette Valley's best-known sub-regions in Oregon.",
    "drink_window": "2024–2030"
-  }
+  },
+  "applied": true
  }
 ]
