@@ -518,3 +518,12 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   Château/Winery/Domaine word (`noRealProducer`) — the estimate is shown instead.
 - Worker `GET /prices/export` + `POST /price/drop {keys}` (app key); fix-wines.yml modes `prices` (dry run) / `drop-prices` remove shared
   shop prices whose link slug has none of the producer's own words (`wrong_link` in tools/fix_wines.py). Needs the branch worker pasted.
+
+## Apple review round (1 Dec)
+- Paywall: when the product loads, `PlusSheet.storeOffer` = Apple's `SubscriptionStoreView` (name, length, price, renewal terms,
+  Restore Purchases, privacy + terms links; Guideline 3.1.2), our comparison table as marketing content. The custom offer + test
+  checkout only shows when the product does not load (TestFlight test checkout; App Store copies say the store can't be reached).
+- AI consent (Guideline 5.1.2(i)): `AIConsent` (`jero.aiConsent`, off until agreed). `WineRecognizer.isAvailable` needs it; the
+  capture screen shows `AIConsentCard` (Allow + privacy link) until agreed; Settings > Identify wines with AI switches it.
+- Full-width photos use `Color.clear.frame(height:).overlay { Image… scaledToFill }.clipped()`: a bare scaledToFill image made
+  the whole page wider than the screen (sideways sliding cards).

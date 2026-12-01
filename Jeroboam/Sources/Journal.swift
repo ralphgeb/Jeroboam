@@ -1286,7 +1286,7 @@ struct ScanFlow: View {
 
     @ViewBuilder private var result: some View {
         if let img = image {
-            Image(uiImage: img).resizable().scaledToFill().frame(height: 200).frame(maxWidth: .infinity).clipped()
+            Color.clear.frame(height: 200).frame(maxWidth: .infinity).overlay { Image(uiImage: img).resizable().scaledToFill() }.clipped()
                 .clipShape(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
         }
         details
@@ -1639,7 +1639,7 @@ struct TastingFlow: View {
     private var identifyStep: some View {
         VStack(alignment: .leading, spacing: 18) {
             if let img = photo {
-                Image(uiImage: img).resizable().scaledToFill().frame(height: 220).frame(maxWidth: .infinity).clipped()
+                Color.clear.frame(height: 220).frame(maxWidth: .infinity).overlay { Image(uiImage: img).resizable().scaledToFill() }.clipped()
                     .blur(radius: blind ? 14 : 0)
                     .clipShape(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
                     .overlay {

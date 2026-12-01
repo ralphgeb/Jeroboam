@@ -83,7 +83,7 @@ private struct HistoryDetail: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if let d = entry.thumb, let img = UIImage(data: d) {
-                        Image(uiImage: img).resizable().scaledToFill().frame(height: 220).frame(maxWidth: .infinity).clipped()
+                        Color.clear.frame(height: 220).frame(maxWidth: .infinity).overlay { Image(uiImage: img).resizable().scaledToFill() }.clipped()
                             .clipShape(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
                     }
                     ScreenHeader(eyebrow: "Scanned " + (entry.lastSeen ?? entry.saved).formatted(date: .long, time: .omitted),
