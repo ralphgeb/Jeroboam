@@ -1,2 +1,2 @@
-# smoke = a ~130 request sample, full = everything. Pushing this file starts .github/workflows/wine_facts.yml
-smoke
+# smoke = a ~130 request sample, full = everything (optionally "full 50000" to cap the requests). Pushing this file starts .github/workflows/wine_facts.yml.
+# Left empty on purpose: the Haiku test (1 Dec 2026) was not good enough, the facts are hand-written in content/wine_facts.yaml.

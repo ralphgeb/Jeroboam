@@ -272,7 +272,7 @@ producers:
   - names: ["Chateau Mouton Rothschild", "Château Mouton Rothschild"]
     fact: "Since 1945 each Mouton Rothschild label has featured art by a famous artist, from Picasso and Chagall to Warhol."
   - names: ["Petrus", "Pétrus"]
-    fact: "Pétrus has no grand château: its 11 hectares of Merlot sit around a modest farmhouse, and the wine is among the most expensive in the world."
+    fact: "Pétrus has no grand château: its 11 hectares, nearly all Merlot, sit around a modest farmhouse, and the wine is among the most expensive in the world."
   - names: ["Château Cheval Blanc", "Chateau Cheval Blanc"]
     fact: "More than half of Cheval Blanc's vineyard is planted with Cabernet Franc, rare for Saint-Émilion, where most estates use Merlot."
   - names: ["Chateau Figeac", "Château Figeac"]
