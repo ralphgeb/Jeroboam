@@ -129,7 +129,8 @@ enum WineRecognizer {
 
     /// Claude is reached through Jero's own server (backend/cloudflare, route /claude), which holds the Anthropic key: the key is
     /// not in the app. A build without the server (old setup, local testing) can still call Anthropic with a key in the build.
-    static var isAvailable: Bool { PriceCloud.claudeRequest() != nil || apiKey != nil }
+    /// Set up in this build AND allowed by the person (AIConsent): nothing about a label leaves the phone before they agree.
+    static var isAvailable: Bool { AIConsent.granted && (PriceCloud.claudeRequest() != nil || apiKey != nil) }
 
     static func claudeRequest(timeout: TimeInterval) -> URLRequest? {
         var req: URLRequest

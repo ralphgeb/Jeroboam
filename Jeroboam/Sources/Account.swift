@@ -608,6 +608,7 @@ struct AccountCard: View {
     @State private var erasing = false
     @State private var syncing = false
     @AppStorage("jero.sharePhotos") private var sharePhotos = false
+    @AppStorage(AIConsent.key) private var aiAllowed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -631,6 +632,16 @@ struct AccountCard: View {
                 }
                 Spacer(minLength: 8)
                 Toggle("Share label photos", isOn: $sharePhotos).labelsHidden().tint(Palette.wine)
+            }
+            HStack(spacing: 12) {
+                Image(systemName: "sparkles").font(.system(size: 22)).foregroundStyle(Palette.wine).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Identify wines with AI").font(.jero(size: 16, weight: .semibold)).foregroundStyle(Palette.ink)
+                    Text(AIConsent.explanation)
+                        .font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Toggle("Identify wines with AI", isOn: $aiAllowed).labelsHidden().tint(Palette.wine)
             }
             HStack(spacing: 10) {
                 if account.syncEnabled {

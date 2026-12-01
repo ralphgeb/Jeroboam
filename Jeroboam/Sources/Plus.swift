@@ -326,19 +326,23 @@ struct PlusSheet: View {
     enum Step { case offer, paying, done }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                if step == .done {
-                    welcome.transition(.opacity.combined(with: .scale(scale: 0.96)))
-                } else {
-                    offer.padding(.horizontal, 20).padding(.top, 22).transition(.opacity)
+        Group {
+            if step == .done {
+                welcome.transition(.opacity.combined(with: .scale(scale: 0.96)))
+            } else if plus.product != nil {
+                // the App Store's own subscription sheet: Apple shows the name, length and price, the renewal terms, Restore
+                // Purchases and the policy links exactly as App Review expects (Guideline 3.1.2)
+                storeOffer.transition(.opacity)
+            } else {
+                ScrollView {
+                    offer.padding(.horizontal, 20).padding(.top, 22).padding(.bottom, 14)
                 }
+                .scrollBounceBehavior(.basedOnSize)
+                .transition(.opacity)
             }
-            .padding(.bottom, 14)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .background(Palette.paper.ignoresSafeArea())
-        .presentationDetents([.height(590)])
+        .presentationDetents(plus.product != nil && step != .done ? [.large] : [.height(590)])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(28)
         .animation(.smooth(duration: 0.35), value: step)
@@ -359,6 +363,63 @@ struct PlusSheet: View {
         }
     }
 
+    static let privacyURL = URL(string: "https://ralphgeb.github.io/Jeroboam/privacy.html")!
+    static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+
+    /// What Plus adds, above Apple's subscribe button.
+    private var comparison: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                Spacer()
+                Text("Jero").frame(width: 62)
+                Text("Plus").foregroundStyle(Palette.wine).frame(width: 62)
+            }
+            .font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.inkSoft)
+            .padding(.horizontal, 14).frame(height: 34)
+            row("Your starting level", free: true, plus: true)
+            row("Other levels and guidebooks", free: false, plus: true)
+            row("Practice quizzes", free: true, plus: true)
+            row("Atlas: France", free: true, plus: true)
+            row("Atlas: every other country", free: false, plus: true)
+            row("Journal, cellar and blind tastings", free: false, plus: true)
+            row("Great wines to try", free: false, plus: true)
+        }
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.card))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.line.opacity(0.6), lineWidth: 0.5))
+    }
+
+    private var storeOffer: some View {
+        SubscriptionStoreView(productIDs: [Plus.productID]) {
+            VStack(spacing: 14) {
+                Text(reason ?? "Unlock the whole cellar.")
+                    .font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                comparison
+                if let note {
+                    Text(note).font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).multilineTextAlignment(.center)
+                }
+            }
+            .padding(.horizontal, 20).padding(.top, 22)
+        }
+        .subscriptionStoreControlStyle(.buttons)
+        .storeButton(.visible, for: .restorePurchases)
+        .subscriptionStorePolicyDestination(url: Self.privacyURL, for: .privacyPolicy)
+        .subscriptionStorePolicyDestination(url: Self.termsURL, for: .termsOfService)
+        .tint(Palette.bordeaux)
+        .onInAppPurchaseCompletion { _, result in
+            switch result {
+            case .success(.success(let verification)):
+                if case .verified(let t) = verification { await t.finish(); welcomeThenClose(fromStore: true) }
+                else { note = "The App Store couldn\u{2019}t confirm the purchase." }
+            case .success(.pending): note = "Waiting for approval. Plus turns on as soon as it\u{2019}s approved."
+            case .success(.userCancelled): break
+            case .failure(let e): note = e.localizedDescription
+            @unknown default: break
+            }
+        }
+        .onChange(of: plus.active) { _, on in if on && step != .done { welcomeThenClose(fromStore: true) } }   // Restore Purchases
+    }
+
     private var offer: some View {
         VStack(spacing: 14) {
             VStack(spacing: 4) {
@@ -366,24 +427,7 @@ struct PlusSheet: View {
                     .font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            VStack(spacing: 0) {
-                HStack(spacing: 0) {
-                    Spacer()
-                    Text("Jero").frame(width: 62)
-                    Text("Plus").foregroundStyle(Palette.wine).frame(width: 62)
-                }
-                .font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.inkSoft)
-                .padding(.horizontal, 14).frame(height: 34)
-                row("Your starting level", free: true, plus: true)
-                row("Other levels and guidebooks", free: false, plus: true)
-                row("Practice quizzes", free: true, plus: true)
-                row("Atlas: France", free: true, plus: true)
-                row("Atlas: every other country", free: false, plus: true)
-                row("Journal, cellar and blind tastings", free: false, plus: true)
-                row("Great wines to try", free: false, plus: true)
-            }
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.card))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.line.opacity(0.6), lineWidth: 0.5))
+            comparison
 
             Button(action: subscribe) {
                 ZStack {
@@ -406,7 +450,7 @@ struct PlusSheet: View {
             HStack(spacing: 16) {
                 Button("Restore Purchases") { restore() }.disabled(step == .paying)
                 Button("Privacy Policy") { showPrivacy = true }
-                Link("Terms of Use", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                Link("Terms of Use", destination: Self.termsURL)
             }
             .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(Palette.inkSoft)
