@@ -87,8 +87,9 @@ def main():
         w = json.loads(r.get("json") or "{}")
         if not w.get("name") or (ONLY and ONLY not in key(w)):
             continue
-        have = [n for n in (w.get("tasting_notes") or []) if n]
-        if len(have) < WANT_MIN:
+        allnotes = [n for n in (w.get("tasting_notes") or []) if n]
+        have = [n for n in allnotes if len(n) <= 24 and len(n.split()) <= 3]      # real aroma words, not sentences
+        if len(have) < WANT_MIN or len(have) != len(allnotes):
             todo.append((w, have))
     print(f"{len(rows)} wines, {len(todo)} with fewer than {WANT_MIN} aromas")
     done = bad = 0
