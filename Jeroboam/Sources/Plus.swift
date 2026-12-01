@@ -69,8 +69,14 @@ enum Distribution {
 
     // MARK: App Store
 
+    /// The subscription from the App Store, tried a few times: the first request often fails on a slow or just-woken connection,
+    /// and App Review rejected Ahead (Guideline 2.1(b)) when its Plus button stayed grey because the product hadn't loaded.
     func loadProduct() async {
-        if product == nil { product = try? await Product.products(for: [Self.productID]).first }
+        for attempt in 0..<3 {
+            if product != nil { return }
+            if attempt > 0 { try? await Task.sleep(for: .seconds(1.5)) }
+            product = try? await Product.products(for: [Self.productID]).first
+        }
     }
 
     enum Outcome: Equatable { case bought, cancelled, pending, failed(String) }
@@ -432,7 +438,7 @@ struct PlusSheet: View {
             Button(action: subscribe) {
                 ZStack {
                     if step == .paying { ProgressView().tint(.white) }
-                    else { Text("Subscribe · \(plus.price)/month").font(.jero(size: 16.5, weight: .semibold)) }
+                    else { Text(plus.product.map { "Subscribe · \($0.displayPrice)/month" } ?? "Subscribe to Jero Plus").font(.jero(size: 16.5, weight: .semibold)) }
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity).frame(height: 52)
@@ -485,7 +491,7 @@ struct PlusSheet: View {
                 // Plus without a real purchase (if the App Store can't be reached it says so and lets you try again)
                 if Distribution.isTestFlight { showCheckout = true } else {
                     step = .offer
-                    note = "The App Store can\u{2019}t be reached right now. Check your connection and try again."
+                    note = "Jero Plus couldn\u{2019}t be loaded from the App Store. Check your internet connection and try again."
                 }
                 return
             }
