@@ -61,6 +61,15 @@ def main():
             for i in range(0, len(keys), 200):
                 print(call("/price/drop", {"keys": keys[i:i + 200]}))
         return
+    if mode in ("caskcartel", "drop-caskcartel"):
+        rs = call("/prices/export?limit=20000")["rows"]
+        cc = [r for r in rs if "caskcartel" in (r.get("url") or "").lower()]
+        print(f"{len(rs)} shared prices, {len(cc)} from CaskCartel")
+        for r in cc:
+            print(f"- {r['key']} | ${r.get('usd')} | {r.get('url')}")
+        if mode == "drop-caskcartel" and cc:
+            print(call("/price/drop", {"keys": [r["key"] for r in cc]}))
+        return
     if mode == "estimates":
         rs = call("/prices/export?limit=20000")["rows"]
         est = [r for r in rs if (r.get("source") or "Estimate").startswith("Estimate") or not r.get("url")]
