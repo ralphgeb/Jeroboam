@@ -78,7 +78,10 @@ def main():
             print(f"- {r['key']} || {r.get('producer')} | {r.get('name')} | {r.get('vintage')} | ${r.get('usd')} | {r.get('source')}")
         return
     if mode == "setprices":
-        fx = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "price_fixes.json")))
+        import glob
+        fx = []
+        for fn in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "price_fixes*.json"))):
+            fx += json.load(open(fn))
         for f in fx:
             try:
                 print("set:", f["key"], call("/price", f))
@@ -93,7 +96,11 @@ def main():
             print(f"- {key(w)} || label: {r.get('sig')} || {w.get('region')}, {w.get('country')} | {w.get('style')} | "
                   f"grapes {w.get('grapes')} | list {w.get('from_database')} | checked {w.get('checked')}")
         return
-    fixes = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "wine_fixes.json")))
+    import glob
+    here = os.path.dirname(os.path.abspath(__file__))
+    fixes = []
+    for fn in sorted(glob.glob(os.path.join(here, "wine_fixes*.json"))):
+        fixes += json.load(open(fn))
     current = {}
     for r in rows():
         w = json.loads(r.get("json") or "{}")
