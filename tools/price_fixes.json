@@ -1,5 +1,82 @@
 [
- {"key":"herdade do esporao|esporao reserva|2022|red","usd":27,"low":24,"high":30,"source":"Shop price","url":"https://pjwine.com/products/esporao-reserva-tinto-2022"},
- {"key":"pepe mendoza|el veneno monastrell||red","usd":28,"low":24,"high":30,"source":"Shop price","url":"https://www.gourmethunters.com/en_US/Pepe+Mendoza+El+Veneno+2024"},
- {"key":"bodegas valpiedra|valpiedra reserva|2014|red","usd":33,"low":26,"high":36,"source":"Shop price","url":"https://www.laithwaites.co.uk/product/finca-valpiedra-reserva-rioja-2014/1818314"}
+ {
+  "key": "herdade do esporao|esporao reserva|2022|red",
+  "usd": 27,
+  "low": 24,
+  "high": 30,
+  "source": "Shop price",
+  "url": "https://pjwine.com/products/esporao-reserva-tinto-2022"
+ },
+ {
+  "key": "pepe mendoza|el veneno monastrell||red",
+  "usd": 28,
+  "low": 24,
+  "high": 30,
+  "source": "Shop price",
+  "url": "https://www.gourmethunters.com/en_US/Pepe+Mendoza+El+Veneno+2024"
+ },
+ {
+  "key": "bodegas valpiedra|valpiedra reserva|2014|red",
+  "usd": 33,
+  "low": 26,
+  "high": 36,
+  "source": "Shop price",
+  "url": "https://www.laithwaites.co.uk/product/finca-valpiedra-reserva-rioja-2014/1818314"
+ },
+ {
+  "key": "ridge vineyards|monte bello|2012|red",
+  "usd": 300,
+  "low": 225,
+  "high": 335,
+  "source": "Shop price",
+  "url": "https://www.saratogawine.com/product/ridge-cabernet-sauvignon-monte-bello-2012-750ml/"
+ },
+ {
+  "key": "tenuta san guido|sassicaia|varies by year|red",
+  "usd": 300,
+  "low": 240,
+  "high": 400,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/sangiovese/sassicaia/p/2126238777"
+ },
+ {
+  "key": "chateau angelus|premier grand cru classe b saintemilion grand cru|2010|red",
+  "usd": 550,
+  "low": 415,
+  "high": 700,
+  "source": "Shop price",
+  "url": "https://www.saratogawine.com/?p=425505"
+ },
+ {
+  "key": "chateau rayas|cotes du rhone la pialade|2015|red",
+  "usd": 215,
+  "low": 200,
+  "high": 260,
+  "source": "Shop price",
+  "url": "https://sommselect.com/products/is2203-lplde15cdr-750"
+ },
+ {
+  "key": "montevertine|le pergole torte|2020|red",
+  "usd": 245,
+  "low": 225,
+  "high": 295,
+  "source": "Shop price",
+  "url": "https://bottlebarn.com/products/2020-montevertine-le-pergole-torte-toscana"
+ },
+ {
+  "key": "marchesi antinori|tignanello|2020|red",
+  "usd": 190,
+  "low": 175,
+  "high": 210,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/sangiovese/antinori-tignanello/p/2126232507"
+ },
+ {
+  "key": "caymus vineyards|special selection cabernet sauvignon|2019|red",
+  "usd": 218,
+  "low": 197,
+  "high": 230,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/cabernet-sauvignon/caymus-cabernet-special-selection/p/187860750"
+ }
 ]
