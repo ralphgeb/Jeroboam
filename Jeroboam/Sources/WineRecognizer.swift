@@ -565,8 +565,16 @@ enum WineRecognizer {
         let shopURL = await Task.detached(priority: .userInitiated) { PriceBook.shared.price(for: w)?.url }.value ?? WineDB.shared.entry(for: w)?.price?.url
         let clock = ScanClock.shared
         var t = Date()
-        let pages = await WebFacts.pages(for: wine + " " + w.region, shopURL: shopURL)
-        clock.add(pages.isEmpty ? "Free pages (none: \(WebFacts.lastPagesReport))" : "Free pages (\(WebFacts.lastPagesReport))", since: t)
+        var pages = await WebFacts.pages(for: wine + " " + w.region, shopURL: shopURL)
+        var report = WebFacts.lastPagesReport
+        // the pages Brave found are read here too (free): their text states the grapes more often than the snippets did
+        let braveURLs = PriceCloud.lastSearchURLs.prefix(4).compactMap { URL(string: $0) }
+        if !braveURLs.isEmpty {
+            let (bText, bReport) = await WebFacts.read(Array(braveURLs))
+            if !bText.isEmpty { pages += (pages.isEmpty ? "" : "\n\n") + bText }
+            report += "; Brave pages: " + bReport
+        }
+        clock.add(pages.isEmpty ? "Free pages (none: \(report))" : "Free pages (\(report))", since: t)
         if !pages.isEmpty {
             t = Date()
             defer { clock.add("Reading pages", since: t) }

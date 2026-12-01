@@ -54,13 +54,18 @@ enum PriceCloud {
     /// A web search through Jero's server (route /search, Brave): the top results' titles, addresses and descriptions as plain text.
     /// `billed` is true when Brave was really asked; a shared answer from an earlier search of the same wine is free. Nil when the
     /// server has no search key yet, the daily limit is reached or nothing was found.
+    /// The addresses of the last search's results (the pages are read for free when the snippets do not settle the grapes).
+    static var lastSearchURLs: [String] = []
+
     static func webSearch(_ q: String) async -> (text: String, billed: Bool, count: Int)? {
+        lastSearchURLs = []
         guard var r = request("search", method: "POST", body: try? JSONSerialization.data(withJSONObject: ["q": q])) else { return nil }
         r.timeoutInterval = 8
         r.setValue(installID, forHTTPHeaderField: "x-jero-device")
         guard let (data, resp) = try? await URLSession.shared.data(for: r), (resp as? HTTPURLResponse)?.statusCode == 200,
               let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let res = o["results"] as? [[String: Any]], !res.isEmpty else { return nil }
+        lastSearchURLs = res.compactMap { $0["url"] as? String }
         let text = res.enumerated().map { i, x -> String in
             let extra = (x["extra"] as? [String] ?? []).joined(separator: " ")
             return "\(i + 1). \(x["title"] as? String ?? "")\n\(x["url"] as? String ?? "")\n\(x["description"] as? String ?? "") \(extra)"
