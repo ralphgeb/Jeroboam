@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 
 struct ProfileView: View {
     @Environment(GameProgress.self) private var progress
@@ -21,6 +22,7 @@ struct ProfileView: View {
     @State private var showExtraAtlas = false
     @State private var settingsOpen = false
     @State private var showCredits = false
+    @State private var manageSubscription = false
     @State private var showScanTimings = false
     @State private var showPrintCheck = false
     @State private var showFreezes = false
@@ -103,6 +105,7 @@ struct ProfileView: View {
             .plusSheetHost()
             .sheet(isPresented: $showExtraAtlas) { ExtraAtlasView() }
             .sheet(isPresented: $showCredits) { CreditsView() }
+            .manageSubscriptionsSheet(isPresented: $manageSubscription)
             .sheet(isPresented: $showScanTimings) { ScanTimingsView() }
             .sheet(isPresented: $showPrintCheck) { FingerprintCheckView() }
             .sheet(isPresented: $showFreezes) { StreakFreezeSheet().presentationDetents([.medium, .large]) }
@@ -353,6 +356,17 @@ struct ProfileView: View {
                         .tint(Palette.wine)
                     }
                     Hairline()
+                    // the subscription, as Apple asks: manage or restore it, and the privacy policy and terms of use
+                    if Plus.shared.active {
+                        linkRow("Manage subscription") { manageSubscription = true }
+                    } else {
+                        linkRow("Restore purchases") { Task { _ = await Plus.shared.restore() } }
+                    }
+                    Hairline()
+                    Link(destination: PlusSheet.privacyURL) { linkLabel("Privacy policy", external: true) }
+                    Hairline()
+                    Link(destination: PlusSheet.termsURL) { linkLabel("Terms of use", external: true) }
+                    Hairline()
                     Button { showCredits = true } label: {
                         HStack {
                             Text("Map and photo credits").font(.jero(size: 16)).foregroundStyle(Palette.ink)
@@ -371,6 +385,19 @@ struct ProfileView: View {
                 .padding(.horizontal, 14)
             }
         }
+    }
+
+    private func linkLabel(_ title: String, external: Bool = false) -> some View {
+        HStack {
+            Text(title).font(.jero(size: 16)).foregroundStyle(Palette.ink)
+            Spacer()
+            Image(systemName: external ? "arrow.up.right" : "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.inkFaint)
+        }
+        .padding(.vertical, 14).contentShape(Rectangle())
+    }
+
+    private func linkRow(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { linkLabel(title) }.buttonStyle(.plain)
     }
 
     private func hourString(_ h: Int) -> String {
