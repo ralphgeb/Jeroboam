@@ -710,5 +710,20 @@
    ]
   },
   "applied": true
+ },
+ {
+  "from": "|idda|",
+  "wine": {
+   "producer": "Gaja & Graci",
+   "name": "Idda Etna Bianco",
+   "vintage": "",
+   "region": "Etna, Sicily",
+   "country": "Italy",
+   "style": "white",
+   "grapes": [
+    "Carricante"
+   ],
+   "fun_fact": "Idda is Angelo Gaja's Sicilian project on Mount Etna, made with Alberto Graci from high volcanic vineyards."
+  }
  }
 ]
