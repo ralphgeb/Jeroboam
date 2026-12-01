@@ -734,7 +734,8 @@
     "Merlot",
     "Cabernet Franc"
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "chateau lynchmoussas|5e cru classe pauillac|",
@@ -743,56 +744,65 @@
     "Cabernet Sauvignon",
     "Merlot"
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "antinori|tignanello|2003",
   "wine": {
    "region": "Toscana IGT, Tuscany"
-  }
+  },
+  "applied": true
  },
  {
   "from": "antinori|tignanello|2004",
   "wine": {
    "region": "Toscana IGT, Tuscany"
-  }
+  },
+  "applied": true
  },
  {
   "from": "antinori|solaia|2012",
   "wine": {
    "region": "Toscana IGT, Tuscany"
-  }
+  },
+  "applied": true
  },
  {
   "from": "tenuta san guido|le difese|2021",
   "wine": {
    "region": "Bolgheri, Tuscany"
-  }
+  },
+  "applied": true
  },
  {
   "from": "chateau pavie macquin famille corremacquin|chateau pavie macquin|2012",
   "wine": {
    "region": "Saint-Émilion Grand Cru, Bordeaux"
-  }
+  },
+  "applied": true
  },
  {
   "from": "chateau hautbergey|chateau hautbergey|2016",
   "wine": {
    "region": "Pessac-Léognan, Bordeaux"
-  }
+  },
+  "applied": true
  },
  {
   "from": "chateau batailley|chateau batailley grand cru|2021",
   "wine": {
    "region": "Pauillac, Bordeaux"
-  }
+  },
+  "applied": true
  },
  {
   "from": "ixsir|altitudes|",
   "wine": {
    "region": "Batroun, Mount Lebanon",
    "country": "Lebanon"
-  }
+  },
+  "applied": true
  },
  {
   "from": "chateau desclans|whispering angel|2025",
@@ -804,7 +814,8 @@
     "Cinsault",
     "Vermentino"
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "krug|grande cuvee brut champagne in 170eme|",
@@ -814,61 +825,70 @@
     "Pinot Noir",
     "Pinot Meunier"
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "masseto|toscana|2015",
   "wine": {
    "region": "Bolgheri, Tuscany"
-  }
+  },
+  "applied": true
  },
  {
   "from": "tenuta dellornellaia|la tensione|2016",
   "wine": {
    "region": "Bolgheri, Tuscany"
-  }
+  },
+  "applied": true
  },
  {
   "from": "dunn|napa cabernet sauvignon howell mountain|1992",
   "wine": {
    "region": "Howell Mountain, Napa Valley, California",
    "country": "United States"
-  }
+  },
+  "applied": true
  },
  {
   "from": "heitz cellar|marthas vineyard|2018",
   "wine": {
    "region": "Oakville, Napa Valley, California",
    "country": "United States"
-  }
+  },
+  "applied": true
  },
  {
   "from": "silver oak|cabernet sauvignon|",
   "wine": {
    "region": "Alexander Valley, Sonoma County, California",
    "country": "United States"
-  }
+  },
+  "applied": true
  },
  {
   "from": "caymus vineyards|special selection cabernet sauvignon|2019",
   "wine": {
    "region": "Rutherford, Napa Valley, California",
    "country": "United States"
-  }
+  },
+  "applied": true
  },
  {
   "from": "sylvain mosnier|petit chablis|",
   "wine": {
    "region": "Petit Chablis, Chablis, Burgundy",
    "country": "France"
-  }
+  },
+  "applied": true
  },
  {
   "from": "louis jadot|maconvillage|",
   "wine": {
    "region": "Mâcon-Villages, Mâconnais, Burgundy",
    "country": "France"
-  }
+  },
+  "applied": true
  },
  {
   "from": "chateau pontetcanet pauillac|chateau pontetcanet|2006",
@@ -879,7 +899,8 @@
     "Cabernet Franc",
     "Petit Verdot"
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "chateau pichon longueville comtesse de lalande|chateau pichon longueville comtesse de lalande grand cru|2010",
@@ -890,25 +911,29 @@
     "Cabernet Franc",
     "Petit Verdot"
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "domaine de la romaneeconti|richebourg|2006",
   "wine": {
    "region": "Richebourg, Vosne-Romanée, Burgundy"
-  }
+  },
+  "applied": true
  },
  {
   "from": "domaine de la romaneeconti|corton grand cru prince florent de merode|2011",
   "wine": {
    "region": "Corton, Côte de Beaune, Burgundy"
-  }
+  },
+  "applied": true
  },
  {
   "from": "domaine de la romaneeconti|romaneestvivant|1999",
   "wine": {
    "region": "Romanée-Saint-Vivant, Vosne-Romanée, Burgundy"
-  }
+  },
+  "applied": true
  },
  {
   "from": "cloudy bay|chardonnay|2023",
@@ -919,7 +944,8 @@
    "grape_percent": [
     100
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "bea|paolo sagrantino di montefalco cerrete|2019",
@@ -931,21 +957,24 @@
    "grape_percent": [
     100
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "finca cq|bruma del estrecho de marin|",
   "wine": {
    "region": "Jumilla, Murcia",
    "country": "Spain"
-  }
+  },
+  "applied": true
  },
  {
   "from": "envinate|palo blanco|2024",
   "wine": {
    "region": "Ycoden-Daute-Isora, Tenerife, Canary Islands",
    "country": "Spain"
-  }
+  },
+  "applied": true
  },
  {
   "from": "miraflores|tamira|2023",
@@ -956,7 +985,8 @@
     "Palomino"
    ],
    "style": "white"
-  }
+  },
+  "applied": true
  },
  {
   "from": "alvar de dios|las vidres|",
@@ -967,7 +997,8 @@
    "grapes": [
     "Doña Blanca"
    ]
-  }
+  },
+  "applied": true
  },
  {
   "from": "bodegas ximenezspinola|delicado|nv",
@@ -975,6 +1006,7 @@
    "grapes": [
     "Pedro Ximénez"
    ]
-  }
+  },
+  "applied": true
  }
 ]
