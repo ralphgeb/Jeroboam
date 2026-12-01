@@ -346,6 +346,16 @@
  {
   "from": "bodegas vega sicilia|valbuena 5o|2010",
   "wine": {
+   "producer": "Bodegas Vega Sicilia",
+   "name": "Valbuena 5º",
+   "vintage": "2010",
+   "region": "Ribera del Duero",
+   "country": "Spain",
+   "style": "red",
+   "grapes": [
+    "Tempranillo",
+    "Merlot"
+   ],
    "tasting_notes": [
     "clove",
     "pepper",
@@ -355,11 +365,14 @@
     "redcurrant"
    ],
    "palate": "Full-bodied and powerful, with keen tannins and a long, structured finish.",
+   "food": [
+    "Roast lamb",
+    "Grilled steak",
+    "Aged manchego"
+   ],
    "drink_window": "2018–2030",
-   "fun_fact": "The 2010 was the first Valbuena vinified in Vega Sicilia's new winery, plot by plot after a soil study.",
-   "name": "Valbuena 5º"
-  },
-  "applied": true
+   "fun_fact": "The 2010 was the first Valbuena vinified in Vega Sicilia's new winery, plot by plot after a soil study."
+  }
  },
  {
   "from": "chateau mouton rothschild|chateau mouton rothschild|1993",
@@ -1089,31 +1102,5 @@
    "fun_fact": "Decanter has called Le Pergole Torte one of Italy's most consistent wines; it is 100% Sangiovese from the estate's best fruit, vinified in cement and aged in French oak and then cask."
   },
   "applied": true
- },
- {
-  "from": "|valbuena 5o|",
-  "wine": {
-   "producer": "Bodegas Vega Sicilia",
-   "name": "Valbuena 5º",
-   "vintage": "2010",
-   "region": "Ribera del Duero",
-   "country": "Spain",
-   "style": "red",
-   "grapes": [
-    "Tempranillo",
-    "Merlot"
-   ],
-   "tasting_notes": [
-    "clove",
-    "pepper",
-    "chocolate",
-    "plum",
-    "cedar",
-    "redcurrant"
-   ],
-   "palate": "Full-bodied and powerful, with keen tannins and a long, structured finish.",
-   "drink_window": "2018–2030",
-   "fun_fact": "The 2010 was the first Valbuena vinified in Vega Sicilia's new winery, plot by plot after a soil study."
-  }
  }
 ]
