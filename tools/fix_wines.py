@@ -95,6 +95,9 @@ def main():
             w = json.loads(r.get("json") or "{}")
             print(f"- {key(w)} || label: {r.get('sig')} || {w.get('region')}, {w.get('country')} | {w.get('style')} | "
                   f"grapes {w.get('grapes')} | list {w.get('from_database')} | checked {w.get('checked')}")
+            print("   vintage %s | pct %s | notes %s | palate %s | food %s | fact %s | window %s | score %s %s" % (
+                w.get('vintage'), w.get('grape_percent'), w.get('tasting_notes'), w.get('palate'), w.get('food'),
+                w.get('fun_fact'), w.get('drink_window'), w.get('db_score'), w.get('db_critics')))
         return
     import glob
     here = os.path.dirname(os.path.abspath(__file__))
