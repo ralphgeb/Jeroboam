@@ -726,5 +726,255 @@
    "fun_fact": "Idda is Angelo Gaja's Sicilian project on Mount Etna, made with Alberto Graci from high volcanic vineyards."
   },
   "applied": true
+ },
+ {
+  "from": "chateau montaiguillon|montagne saintemilion|2021",
+  "wine": {
+   "grapes": [
+    "Merlot",
+    "Cabernet Franc"
+   ]
+  }
+ },
+ {
+  "from": "chateau lynchmoussas|5e cru classe pauillac|",
+  "wine": {
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot"
+   ]
+  }
+ },
+ {
+  "from": "antinori|tignanello|2003",
+  "wine": {
+   "region": "Toscana IGT, Tuscany"
+  }
+ },
+ {
+  "from": "antinori|tignanello|2004",
+  "wine": {
+   "region": "Toscana IGT, Tuscany"
+  }
+ },
+ {
+  "from": "antinori|solaia|2012",
+  "wine": {
+   "region": "Toscana IGT, Tuscany"
+  }
+ },
+ {
+  "from": "tenuta san guido|le difese|2021",
+  "wine": {
+   "region": "Bolgheri, Tuscany"
+  }
+ },
+ {
+  "from": "chateau pavie macquin famille corremacquin|chateau pavie macquin|2012",
+  "wine": {
+   "region": "Saint-Émilion Grand Cru, Bordeaux"
+  }
+ },
+ {
+  "from": "chateau hautbergey|chateau hautbergey|2016",
+  "wine": {
+   "region": "Pessac-Léognan, Bordeaux"
+  }
+ },
+ {
+  "from": "chateau batailley|chateau batailley grand cru|2021",
+  "wine": {
+   "region": "Pauillac, Bordeaux"
+  }
+ },
+ {
+  "from": "ixsir|altitudes|",
+  "wine": {
+   "region": "Batroun, Mount Lebanon",
+   "country": "Lebanon"
+  }
+ },
+ {
+  "from": "chateau desclans|whispering angel|2025",
+  "wine": {
+   "region": "Côtes de Provence, Provence",
+   "country": "France",
+   "grapes": [
+    "Grenache",
+    "Cinsault",
+    "Vermentino"
+   ]
+  }
+ },
+ {
+  "from": "krug|grande cuvee brut champagne in 170eme|",
+  "wine": {
+   "grapes": [
+    "Chardonnay",
+    "Pinot Noir",
+    "Pinot Meunier"
+   ]
+  }
+ },
+ {
+  "from": "masseto|toscana|2015",
+  "wine": {
+   "region": "Bolgheri, Tuscany"
+  }
+ },
+ {
+  "from": "tenuta dellornellaia|la tensione|2016",
+  "wine": {
+   "region": "Bolgheri, Tuscany"
+  }
+ },
+ {
+  "from": "dunn|napa cabernet sauvignon howell mountain|1992",
+  "wine": {
+   "region": "Howell Mountain, Napa Valley, California",
+   "country": "United States"
+  }
+ },
+ {
+  "from": "heitz cellar|marthas vineyard|2018",
+  "wine": {
+   "region": "Oakville, Napa Valley, California",
+   "country": "United States"
+  }
+ },
+ {
+  "from": "silver oak|cabernet sauvignon|",
+  "wine": {
+   "region": "Alexander Valley, Sonoma County, California",
+   "country": "United States"
+  }
+ },
+ {
+  "from": "caymus vineyards|special selection cabernet sauvignon|2019",
+  "wine": {
+   "region": "Rutherford, Napa Valley, California",
+   "country": "United States"
+  }
+ },
+ {
+  "from": "sylvain mosnier|petit chablis|",
+  "wine": {
+   "region": "Petit Chablis, Chablis, Burgundy",
+   "country": "France"
+  }
+ },
+ {
+  "from": "louis jadot|maconvillage|",
+  "wine": {
+   "region": "Mâcon-Villages, Mâconnais, Burgundy",
+   "country": "France"
+  }
+ },
+ {
+  "from": "chateau pontetcanet pauillac|chateau pontetcanet|2006",
+  "wine": {
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot",
+    "Cabernet Franc",
+    "Petit Verdot"
+   ]
+  }
+ },
+ {
+  "from": "chateau pichon longueville comtesse de lalande|chateau pichon longueville comtesse de lalande grand cru|2010",
+  "wine": {
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot",
+    "Cabernet Franc",
+    "Petit Verdot"
+   ]
+  }
+ },
+ {
+  "from": "domaine de la romaneeconti|richebourg|2006",
+  "wine": {
+   "region": "Richebourg, Vosne-Romanée, Burgundy"
+  }
+ },
+ {
+  "from": "domaine de la romaneeconti|corton grand cru prince florent de merode|2011",
+  "wine": {
+   "region": "Corton, Côte de Beaune, Burgundy"
+  }
+ },
+ {
+  "from": "domaine de la romaneeconti|romaneestvivant|1999",
+  "wine": {
+   "region": "Romanée-Saint-Vivant, Vosne-Romanée, Burgundy"
+  }
+ },
+ {
+  "from": "cloudy bay|chardonnay|2023",
+  "wine": {
+   "grapes": [
+    "Chardonnay"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
+ },
+ {
+  "from": "bea|paolo sagrantino di montefalco cerrete|2019",
+  "wine": {
+   "region": "Montefalco Sagrantino, Umbria",
+   "grapes": [
+    "Sagrantino"
+   ],
+   "grape_percent": [
+    100
+   ]
+  }
+ },
+ {
+  "from": "finca cq|bruma del estrecho de marin|",
+  "wine": {
+   "region": "Jumilla, Murcia",
+   "country": "Spain"
+  }
+ },
+ {
+  "from": "envinate|palo blanco|2024",
+  "wine": {
+   "region": "Ycoden-Daute-Isora, Tenerife, Canary Islands",
+   "country": "Spain"
+  }
+ },
+ {
+  "from": "miraflores|tamira|2023",
+  "wine": {
+   "region": "Jerez (Sanlúcar de Barrameda), Andalusia",
+   "country": "Spain",
+   "grapes": [
+    "Palomino"
+   ],
+   "style": "white"
+  }
+ },
+ {
+  "from": "alvar de dios|las vidres|",
+  "wine": {
+   "region": "Arribes del Duero (Villadepera), Castilla y León",
+   "country": "Spain",
+   "style": "white",
+   "grapes": [
+    "Doña Blanca"
+   ]
+  }
+ },
+ {
+  "from": "bodegas ximenezspinola|delicado|nv",
+  "wine": {
+   "grapes": [
+    "Pedro Ximénez"
+   ]
+  }
  }
 ]
