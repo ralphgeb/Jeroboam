@@ -96,7 +96,7 @@ final class WineDB {
         DailyBudget.countScan()
         PriceCloud.shareWine(w, count: true)   // counted anonymously (once per scan), so we can see what people scan
         DispatchQueue.main.async { CloudSync.shared.journalChanged() }   // the scan list is backed up to iCloud with the journal
-        if let image { LabelPrint.share(image, for: w) }   // the label's fingerprint, for picture matching later (numbers, not the photo)
+        if let image { LabelPrint.share(image, for: w); PriceCloud.sharePhoto(image, for: w) }   // the label's fingerprint, for picture matching later (numbers, not the photo)
         let small: Data? = image.flatMap { img in
             let side = max(img.size.width, img.size.height)
             let k = min(1, 240 / max(1, side))

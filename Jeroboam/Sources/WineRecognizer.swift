@@ -275,7 +275,11 @@ enum WineRecognizer {
         }
         // Google Vision FIRST: the pages and pictures the web matches to this photo are read before Claude is asked, and Claude gets them
         var visionBilled = false
-        if let jpeg = lastPhoto, !DailyBudget.reached {
+        // a clearly read label (many real words) does not need the web image search (0.35 c): Claude and Brave settle it
+        let longWords = Set(Search.fold(lines.joined(separator: " ")).split(separator: " ").filter { $0.count >= 4 })
+        let clearLabel = longWords.count >= 10
+        if clearLabel { ScanClock.shared.add("Google Vision skipped (label text is clear)", since: Date()) }
+        if let jpeg = lastPhoto, !DailyBudget.reached, !clearLabel {
             let vt = Task { await gatherVision(jpeg) }
             visionTask = vt
             if let vd = await firstOfVision(vt, within: 7) {
@@ -404,7 +408,7 @@ enum WineRecognizer {
             if let (vw, vc, ok) = await visionCheck(w) { w = vw; cost += vc; visionGrapes = ok }
             // 2. the paid web check only when Vision did not settle the grapes
             if !visionGrapes {
-                let (vw, vc, lim) = await verifyOnline(w)
+                let (vw, vc, lim) = await verifyOnline(w, paid: false)
                 w = vw; cost += vc; limited = lim
             }
             // no producer on the label ("Barolo 2013"): search the web with the label's picture before settling for a generic wine
@@ -508,7 +512,7 @@ enum WineRecognizer {
     /// Checks a wine the database doesn't know. First the cheap way: read the shop page we already know and a few
     /// search-result pages ourselves (free), and let Claude read only that text (a fraction of a cent, no tools).
     /// Only when those pages don't settle the grapes is one paid web search used. Whatever stays unconfirmed is Claude's guess.
-    static func verifyOnline(_ w: WineIdentity) async -> (WineIdentity, Double, Bool) {
+    static func verifyOnline(_ w: WineIdentity, paid: Bool = true) async -> (WineIdentity, Double, Bool) {
         guard w.found, !w.name.isEmpty, w.fromDatabase != true else { return (w, 0, false) }
         // grapes that are certain without looking anything up: the appellation's law, or the grape printed on the label
         if let c = certainGrapes(w) {
@@ -572,6 +576,8 @@ enum WineRecognizer {
                 if apply(obj, to: &v) { v.checked = true; return (v, total, false) }
             }
         }
+        // a scan never pays for the web search by itself: the grapes stay hidden and the page offers "Check grapes online"
+        if !paid { return (hideUnchecked(w), total, false) }
         // 2. one paid search, only if today's allowance allows it
         // the paid search is what the daily allowance protects: without it nothing about this wine has been checked, so its grapes and notes stay hidden
         if DailyBudget.reached { return (hideUnchecked(w), total, true) }

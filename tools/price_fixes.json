@@ -494,5 +494,53 @@
   "high": 100,
   "source": "Shop price",
   "url": "https://bottlebarn.com/collections/red-wine/products/2019-le-ragnaie-brunello-di-montalcino"
+ },
+ {
+  "key": "maison boutinot|edalise|2023|rose",
+  "usd": 20,
+  "low": 17,
+  "high": 25,
+  "source": "Shop price",
+  "url": "https://boutinot.com/wines/maison-boutinot-cuvee-edalise-cotes-de-provence-rose/"
+ },
+ {
+  "key": "domaine taupenotmerme|corton rognet grand cru|2017|red",
+  "usd": 185,
+  "low": 150,
+  "high": 200,
+  "source": "Shop price",
+  "url": "https://www.saratogawine.com/product/domaine-taupenot-merme-corton-grand-cru-le-rognet-et-corton-2017-750ml/"
+ },
+ {
+  "key": "chateau duhartmilon domaines barons de rothschild  lafite|chateau duhartmilon grand cru classe|2021|red",
+  "usd": 75,
+  "low": 70,
+  "high": 83,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/bordeaux-blend/chateau-duhart-milon-pauillac/p/25621750"
+ },
+ {
+  "key": "lopez de heredia|vina bosconia|2012|red",
+  "usd": 42,
+  "low": 35,
+  "high": 45,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/red-blend/lopez-de-heredia-bosconia-reserva/p/113893750"
+ },
+ {
+  "key": "tenuta san francesco|tredici|2025|white",
+  "usd": 25,
+  "low": 22,
+  "high": 29,
+  "source": "Shop price",
+  "url": "https://www.princetoncorkscrew.com/wines/Tenuta-San-Francesco-Tramonti-2023-w99972051q"
+ },
+ {
+  "key": "tredici|tredici costa damalfi bianco|2025|white",
+  "usd": 25,
+  "low": 22,
+  "high": 29,
+  "source": "Shop price",
+  "url": "https://www.princetoncorkscrew.com/wines/Tenuta-San-Francesco-Tramonti-2023-w99972051q"
  }
 ]

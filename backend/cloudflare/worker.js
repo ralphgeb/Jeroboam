@@ -129,6 +129,16 @@ async function usage(env) {
   ).run();
 }
 
+// Per-service counters for the owner's page: day, service (claude, claude_web, vision, brave), calls, free (cached) calls and dollars.
+async function countUse(env, service, { calls = 1, cached = 0, usd = 0 } = {}) {
+  try {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS service_use (day TEXT NOT NULL, service TEXT NOT NULL, calls INTEGER NOT NULL DEFAULT 0, cached INTEGER NOT NULL DEFAULT 0, usd REAL NOT NULL DEFAULT 0, PRIMARY KEY (day, service))").run();
+    await env.DB.prepare(`INSERT INTO service_use (day, service, calls, cached, usd) VALUES (?, ?, ?, ?, ?)
+                          ON CONFLICT(day, service) DO UPDATE SET calls = calls + excluded.calls, cached = cached + excluded.cached, usd = usd + excluded.usd`)
+      .bind(day(), service, calls, cached, usd).run();
+  } catch (e) { /* counting never blocks a request */ }
+}
+
 async function spent(env, d, device) {
   const row = await env.DB.prepare("SELECT usd FROM claude_usage WHERE day = ? AND device = ?").bind(d, device).first();
   return row ? row.usd : 0;
@@ -171,6 +181,8 @@ async function claude(req, env) {
     const searches = (u.server_tool_use && u.server_tool_use.web_search_requests) || 0;
     const usd = (u.input_tokens || 0) * 0.10 / 1e6 + (u.output_tokens || 0) * 0.50 / 1e6 + searches * SEARCH_USD;
     if (usd > 0) await addSpend(env, d, device, usd);
+    await countUse(env, "claude", { usd: usd - searches * SEARCH_USD });
+    if (searches) await countUse(env, "claude_web", { calls: searches, usd: searches * SEARCH_USD });
   } catch {}
   return new Response(text, { status: res.status, headers: { "content-type": "application/json" } });
 }
@@ -227,6 +239,7 @@ async function vision(req, env) {
   });
   await env.DB.prepare(`INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, 'vision', 0, 1)
                         ON CONFLICT(day, device) DO UPDATE SET calls = calls + 1`).bind(d).run();
+  await countUse(env, "vision", { usd: 0.0035 });
   if (!res.ok) return claudeError("Vision answered " + res.status, 502);
   const j = await res.json();
   const w = (j.responses && j.responses[0] && j.responses[0].webDetection) || {};
@@ -252,7 +265,7 @@ async function braveSearch(req, env) {
   const k = q.toLowerCase().replace(/\s+/g, " ");
   const now = Math.floor(Date.now() / 1000);
   const row = await env.DB.prepare("SELECT json, created FROM web_cache WHERE k = ?").bind(k).first();
-  if (row && now - row.created < 30 * 86400) { try { return json({ ...JSON.parse(row.json), cached: true }); } catch {} }
+  if (row && now - row.created < 30 * 86400) { try { const hit = { ...JSON.parse(row.json), cached: true }; await countUse(env, "brave", { calls: 0, cached: 1 }); return json(hit); } catch {} }
   const d = day();
   const used = await env.DB.prepare("SELECT calls FROM claude_usage WHERE day = ? AND device = 'brave'").bind(d).first();
   if (used && used.calls >= Number(env.BRAVE_DAILY_CALLS || 400)) return claudeError("The daily web search limit is reached.", 429, "limit");
@@ -261,6 +274,7 @@ async function braveSearch(req, env) {
   });
   await env.DB.prepare(`INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, 'brave', 0, 1)
                         ON CONFLICT(day, device) DO UPDATE SET calls = calls + 1`).bind(d).run();
+  await countUse(env, "brave", { usd: 0.005 });
   if (!res.ok) return claudeError("Search answered " + res.status, 502);
   const j = await res.json();
   const strip = (t) => String(t || "").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").trim();
@@ -407,16 +421,63 @@ async function adminScans(req, env) {
   const phones = await all("SELECT COUNT(DISTINCT device) AS n FROM scan_days");
   const ai = await all("SELECT day, COUNT(*) AS phones, SUM(calls) AS calls, ROUND(SUM(usd), 4) AS usd FROM claude_usage WHERE device != 'gemini' GROUP BY day ORDER BY day DESC LIMIT 90");
   const aiPhones = await all("SELECT COUNT(DISTINCT device) AS n FROM claude_usage WHERE device != 'gemini'");
-  return reply({ wines, days, phones: (phones[0] || {}).n || 0, ai, aiPhones: (aiPhones[0] || {}).n || 0, at: Math.floor(Date.now() / 1000) });
+  const services = await all("SELECT day, service, calls, cached, ROUND(usd, 4) AS usd FROM service_use ORDER BY day DESC, service LIMIT 400");
+  return reply({ wines, days, services, phones: (phones[0] || {}).n || 0, ai, aiPhones: (aiPhones[0] || {}).n || 0, at: Math.floor(Date.now() / 1000) });
+}
+
+// ---- Label photos (opt-in in the app: Settings > "Share label photos"). Needs an R2 bucket bound as PHOTOS; without it the route says so.
+//   POST /photo?key=<wine key>  (header x-jero-device, body = JPEG, at most 400 KB) -> {"ok": true, "id"}
+//   GET  /admin/photos  (ADMIN_KEY) -> list; GET /admin/photo?id=  (ADMIN_KEY) -> the JPEG
+async function photoTable(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, wine_key TEXT, device TEXT, day TEXT, bytes INTEGER, created INTEGER)").run();
+}
+async function savePhoto(req, env) {
+  if (!env.PHOTOS) return json({ error: "Photo storage is not set up (bind an R2 bucket named PHOTOS)." }, 503);
+  const device = String(req.headers.get("x-jero-device") || "").slice(0, 64);
+  if (!/^[0-9A-Fa-f-]{20,64}$/.test(device)) return json({ error: "device" }, 400);
+  const buf = await req.arrayBuffer();
+  if (buf.byteLength < 2000 || buf.byteLength > 400000) return json({ error: "size" }, 400);
+  const b = new Uint8Array(buf);
+  if (!(b[0] === 0xFF && b[1] === 0xD8)) return json({ error: "Not a JPEG." }, 400);
+  await photoTable(env);
+  const d = day();
+  const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM photos WHERE day = ? AND device = ?").bind(d, device).first();
+  if (n && n.n >= 20) return json({ error: "limit" }, 429);
+  const tot = await env.DB.prepare("SELECT COALESCE(SUM(bytes), 0) AS s FROM photos").first();
+  if (tot && tot.s > Number(env.PHOTOS_MAX_MB || 8000) * 1e6) return json({ error: "full" }, 507);
+  const id = d + "/" + crypto.randomUUID() + ".jpg";
+  await env.PHOTOS.put(id, buf, { httpMetadata: { contentType: "image/jpeg" } });
+  const wk = clean(new URL(req.url).searchParams.get("key"), 300);
+  await env.DB.prepare("INSERT INTO photos (id, wine_key, device, day, bytes, created) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(id, wk, device, d, buf.byteLength, Math.floor(Date.now() / 1000)).run();
+  await countUse(env, "photos", { usd: 0 });
+  return json({ ok: true, id });
+}
+async function adminPhotos(req, env, path) {
+  const ADMIN = { "access-control-allow-origin": "*", "access-control-allow-headers": "x-jero-admin, content-type", "access-control-allow-methods": "GET, OPTIONS" };
+  if (req.method === "OPTIONS") return new Response(null, { headers: ADMIN });
+  if (!env.ADMIN_KEY || req.headers.get("x-jero-admin") !== env.ADMIN_KEY) return new Response(JSON.stringify({ error: "Wrong password." }), { status: 401, headers: { "content-type": "application/json", ...ADMIN } });
+  if (!env.PHOTOS) return new Response(JSON.stringify({ error: "Photo storage is not set up." }), { status: 503, headers: { "content-type": "application/json", ...ADMIN } });
+  await photoTable(env);
+  if (path === "/admin/photo") {
+    const o = await env.PHOTOS.get(new URL(req.url).searchParams.get("id") || "");
+    if (!o) return new Response("none", { status: 404, headers: ADMIN });
+    return new Response(o.body, { headers: { "content-type": "image/jpeg", ...ADMIN } });
+  }
+  const { results } = await env.DB.prepare("SELECT id, wine_key, day, bytes FROM photos ORDER BY created DESC LIMIT 500").all();
+  const tot = await env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS s FROM photos").first();
+  return new Response(JSON.stringify({ photos: results || [], count: tot.n, bytes: tot.s }), { headers: { "content-type": "application/json", ...ADMIN } });
 }
 
 export default {
   async fetch(req, env, ctx) {
+    if (new URL(req.url).pathname === "/admin/photos" || new URL(req.url).pathname === "/admin/photo") return adminPhotos(req, env, new URL(req.url).pathname);
     if (new URL(req.url).pathname === "/admin/scans") return adminScans(req, env);
     if (new URL(req.url).pathname === "/admin/fix") return adminFix(req, env, ctx);
     if (req.headers.get("x-jero-key") !== env.API_KEY) return json({ error: "no" }, 401);
     const url = new URL(req.url);
 
+    if (url.pathname === "/photo" && req.method === "POST") return savePhoto(req, env);
     if (url.pathname === "/claude/ping") return json({ ok: true, key: !!env.ANTHROPIC_API_KEY });
     if (url.pathname === "/gemini/ping") {
       const model = env.GEMINI_API_KEY ? (env.GEMINI_MODEL || (await geminiModel(env))) : null;

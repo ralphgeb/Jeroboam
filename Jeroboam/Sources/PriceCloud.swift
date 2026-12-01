@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// The shared price list online (backend/cloudflare): asked first, and told about every price this phone had to find.
 /// Quiet when it is not set up (no address in the build) or offline. Only a wine's name, producer, vintage and price go out.
@@ -153,6 +154,25 @@ enum PriceCloud {
     }
 
     /// A label's visual fingerprint for the wine it turned out to be (`LabelPrint`). Anonymous: the wine's key and numbers only.
+    /// Only when the owner of the phone switched on Settings > Share label photos (off by default): a small JPEG of the label, with the wine's key.
+    static func sharePhoto(_ image: UIImage, for w: WineIdentity) {
+        guard UserDefaults.standard.bool(forKey: "jero.sharePhotos"), w.found, !w.name.isEmpty else { return }
+        let key = WineDB.key(w)
+        Task.detached(priority: .background) {
+            let side = max(image.size.width, image.size.height)
+            let k = min(1, 900 / max(1, side))
+            let size = CGSize(width: image.size.width * k, height: image.size.height * k)
+            let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1; fmt.opaque = true
+            let small = UIGraphicsImageRenderer(size: size, format: fmt).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+            guard let jpeg = small.jpegData(compressionQuality: 0.6), jpeg.count < 400_000,
+                  var req = request("photo", query: [URLQueryItem(name: "key", value: key)], method: "POST", body: jpeg) else { return }
+            req.setValue("image/jpeg", forHTTPHeaderField: "content-type")
+            req.setValue(installID, forHTTPHeaderField: "x-jero-device")
+            req.timeoutInterval = 20
+            _ = try? await URLSession.shared.data(for: req)
+        }
+    }
+
     static func sharePrint(key: String, print: Data, revision: Int, count: Int) {
         let body: [String: Any] = ["key": key, "rev": revision, "dims": count, "vec": print.base64EncodedString()]
         guard let data = try? JSONSerialization.data(withJSONObject: body), let req = request("print", method: "POST", body: data) else { return }

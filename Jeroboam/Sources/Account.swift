@@ -607,6 +607,7 @@ struct AccountCard: View {
     @State private var confirmErase = false
     @State private var erasing = false
     @State private var syncing = false
+    @AppStorage("jero.sharePhotos") private var sharePhotos = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -620,6 +621,16 @@ struct AccountCard: View {
                 }
                 Spacer(minLength: 8)
                 Toggle("Sync with iCloud", isOn: $account.syncEnabled).labelsHidden().tint(Palette.wine)
+            }
+            HStack(spacing: 12) {
+                Image(systemName: "photo.on.rectangle.angled").font(.system(size: 22)).foregroundStyle(Palette.wine).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Share label photos").font(.jero(size: 16, weight: .semibold)).foregroundStyle(Palette.ink)
+                    Text("Off by default. When on, a small copy of each bottle label you scan helps build a shared wine database. It is not linked to you.")
+                        .font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Toggle("Share label photos", isOn: $sharePhotos).labelsHidden().tint(Palette.wine)
             }
             HStack(spacing: 10) {
                 if account.syncEnabled {
