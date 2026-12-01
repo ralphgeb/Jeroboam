@@ -40,3 +40,15 @@ jobs:
                     f"processing={a['processingState']} expired={a['expired']} "
                     f"encryption={a.get('usesNonExemptEncryption')} "
                     f"internal={det.get('internalBuildState')} external={det.get('externalBuildState')}")
+          # Jero Plus in App Store Connect (read-only): App Review rejects a paywall whose product doesn't load (Ahead, 2.1(b)),
+          # which happens while the subscription is MISSING_METADATA (no review screenshot, no price, no localization)
+          try:
+              groups = get(f"apps/{app['id']}/subscriptionGroups", include="subscriptions", limit="10")
+              for s in groups.get("included", []):
+                  if s["type"] == "subscriptions":
+                      a = s["attributes"]
+                      print(f"subscription {a.get('productId')}: state={a.get('state')} period={a.get('subscriptionPeriod')} name={a.get('name')}")
+              if not groups.get("included"):
+                  print("subscription: none found in App Store Connect")
+          except Exception as e:
+              print("subscription check failed:", e)
