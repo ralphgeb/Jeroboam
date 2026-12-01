@@ -13,18 +13,22 @@ OUT = os.path.join(ROOT, "content/prices/facts")
 d = yaml.safe_load(open(os.path.join(ROOT, "content/wine_facts.yaml"), encoding="utf-8"))
 os.makedirs(OUT, exist_ok=True)
 
-places = {}
+places, producers = {}, {}        # key -> (name, [facts]); the same place or winery listed again adds another fact (a wine picks one by a stable hash)
+def add(table, key, name, fact):
+    n, facts = table.setdefault(key, (name, []))
+    if fact not in facts: facts.append(fact)
 for p in d["places"]:
-    places[K.place_key(p.get("country", ""), p.get("region", ""), p.get("appellation", ""))] = (", ".join(x for x in (p.get("appellation"), p.get("region"), p.get("country")) if x), p["fact"])
-producers = {}
+    add(places, K.place_key(p.get("country", ""), p.get("region", ""), p.get("appellation", "")),
+        ", ".join(x for x in (p.get("appellation"), p.get("region"), p.get("country")) if x), p["fact"])
 for p in d["producers"]:
     for n in p["names"]:
-        producers[K.producer_key(n)] = (n, p["fact"])
+        add(producers, K.producer_key(n), n, p["fact"])
 for fn, table in (("places.tsv", places), ("producers.tsv", producers)):
     with open(os.path.join(OUT, fn), "w", encoding="utf-8") as f:
-        for k, (n, fact) in sorted(table.items()):
-            f.write(f"{k}\t{n}\t{fact}\n")
-    print(fn, len(table))
+        for k, (n, facts) in sorted(table.items()):
+            for fact in facts:
+                f.write(f"{k}\t{n}\t{fact}\n")
+    print(fn, len(table), "keys,", sum(len(v[1]) for v in table.values()), "facts")
 
 # coverage over the wine list
 n = hit_prod = hit_place = both = 0

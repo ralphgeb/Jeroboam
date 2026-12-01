@@ -44,7 +44,7 @@ def load_facts(name):
     if os.path.exists(f):
         for line in open(f, encoding="utf-8"):
             k, _, fact = line.rstrip("\n").split("\t")
-            out[k] = fact
+            out.setdefault(k, []).append(fact)
     return out
 FACT_LABEL, FACT_PRODUCER, FACT_PLACE = load_facts("labels.tsv"), load_facts("producers.tsv"), load_facts("places.tsv")
 import yaml
@@ -55,15 +55,18 @@ def fact_id(text, kind):
         fact_ids[text] = "f" + format(len(fact_ids), "x")
     fact_kinds[kind] = fact_kinds.get(kind, 0) + 1
     return fact_ids[text]
+def pick(facts, seed):      # one of several facts, the same one for every vintage and size of a wine
+    return facts[zlib.crc32(seed.encode("utf-8")) % len(facts)]
 def fact_for(r, d, grapes):
-    t = FACT_LABEL.get(K.label_key(r["producer"], r["wine"]))
-    if t: return fact_id(t, "wine")
+    seed = K.label_key(r["producer"], r["wine"])
+    t = FACT_LABEL.get(seed)
+    if t: return fact_id(pick(t, seed), "wine")
     t = FACT_PRODUCER.get(K.producer_key(r["producer"])) if r["producer"] else None
-    if t: return fact_id(t, "winery")
+    if t: return fact_id(pick(t, seed), "winery")
     c, rg, ap = d.get("country", ""), d.get("region", ""), d.get("appellation", "")
     for k in ((c, rg, ap), (c, rg, ""), (c, "", "")) if c else ():
         t = FACT_PLACE.get(K.place_key(*k))
-        if t: return fact_id(t, "place")
+        if t: return fact_id(pick(t, seed), "place")
     t = FACT_GRAPE.get(grapes[0]) if grapes else None
     return fact_id(t, "grape") if t else ""
 
