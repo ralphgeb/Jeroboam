@@ -1,0 +1,1028 @@
+[
+ {
+  "from": "paul wallace family wines|reflection chardonnay|",
+  "wine": {
+   "region": "Elgin, Western Cape",
+   "country": "South Africa",
+   "tasting_notes": [
+    "lemon",
+    "lime",
+    "green apple",
+    "brioche"
+   ],
+   "palate": "Dry and fresh with citrus and orchard fruit, lively acidity, a creamy texture and a mineral finish.",
+   "food": [
+    "seafood",
+    "oysters",
+    "roast chicken"
+   ],
+   "fun_fact": "Reflection is Paul Wallace's Elgin Chardonnay, whole-bunch pressed and fermented in Burgundian oak, with about a third of it new."
+  }
+ },
+ {
+  "from": "orin swift cellars|abstract|2020",
+  "wine": {
+   "tasting_notes": [
+    "black raspberry",
+    "cherry",
+    "pepper",
+    "orange peel",
+    "black olive"
+   ],
+   "palate": "Full-bodied and rich with ripe dark fruit, a peppery edge and medium-grained tannins.",
+   "fun_fact": "Orin Swift does not publish the exact blend of Abstract; winemaker Dave Phinney has said he starts with Grenache and usually adds Syrah and Petite Sirah."
+  }
+ },
+ {
+  "from": "vina sena|rocas de sena|",
+  "wine": {
+   "region": "Aconcagua Valley",
+   "country": "Chile",
+   "grapes": [
+    "Malbec",
+    "Syrah",
+    "Cabernet Sauvignon",
+    "Grenache",
+    "Petit Verdot"
+   ],
+   "tasting_notes": [
+    "strawberry",
+    "cherry",
+    "pomegranate",
+    "blueberry",
+    "coffee"
+   ],
+   "palate": "Juicy and fresh with red and black fruit, savoury spice and a long finish.",
+   "fun_fact": "Rocas de Seña comes from Viña Seña's vineyards in the Aconcagua Valley, and its blend changes with each vintage."
+  }
+ },
+ {
+  "from": "produttori del barbaresco|barbaresco|2018",
+  "wine": {
+   "tasting_notes": [
+    "cherry",
+    "clove",
+    "blood orange",
+    "rose",
+    "tar",
+    "dried herbs"
+   ],
+   "palate": "Medium-bodied, with plenty of fruit, mineral earthiness and firm tannins that need time.",
+   "drink_window": "2023–2033",
+   "fun_fact": "In 2018 the Produttori del Barbaresco bottled none of its single-vineyard crus or its Riserva, so this blended Barbaresco is the vintage's only bottling."
+  }
+ },
+ {
+  "from": "la rioja alta|vina alberdi seleccion especial|2021",
+  "wine": {
+   "grapes": [
+    "Tempranillo"
+   ],
+   "grape_percent": [
+    100
+   ],
+   "tasting_notes": [
+    "red plum",
+    "cherry",
+    "blood orange",
+    "vanilla",
+    "cedar",
+    "tobacco"
+   ],
+   "palate": "Elegant and savoury, with fresh acidity, polished oak and a long finish.",
+   "food": [
+    "grilled lamb",
+    "chorizo",
+    "paella",
+    "aged Manchego"
+   ],
+   "drink_window": "2025–2036",
+   "fun_fact": "The 2021 is only the second Viña Alberdi to carry the Selección Especial name, after 2001; it comes from Rodezno, Labastida and Cenicero and spends its first year in new American oak."
+  }
+ },
+ {
+  "from": "pepe mendoza|el veneno monastrell|",
+  "wine": {
+   "region": "Alicante",
+   "country": "Spain",
+   "grapes": [
+    "Mourvèdre"
+   ],
+   "grape_percent": [
+    100
+   ],
+   "tasting_notes": [
+    "blackberry",
+    "black cherry",
+    "black pepper",
+    "lavender",
+    "herbs"
+   ],
+   "palate": "Full and balanced with grip, dark fruit and wild Mediterranean herbs.",
+   "fun_fact": "Casa Agrícola Pepe Mendoza grows El Veneno's Monastrell at about 650 metres in the Alto Vinalopó, between the Sierra Salinas and Pinoso."
+  }
+ },
+ {
+  "from": "san roman|garnacha|2022",
+  "wine": {
+   "tasting_notes": [
+    "dark fruit"
+   ],
+   "palate": "Concentrated, with a dark and juicy core.",
+   "fun_fact": "San Román's Garnacha is the newest wine from Maurodos, made after the Toro appellation allowed single-variety Garnacha; the grapes come from the Los Almendros vineyard."
+  }
+ },
+ {
+  "from": "vera vides|vera vides|",
+  "wine": {
+   "grapes": [
+    "Tempranillo",
+    "Bobal",
+    "Garnacha",
+    "Albillo"
+   ],
+   "fun_fact": "Vera Vides from Magna Vides is about three-quarters Tempranillo, blended with almost forgotten Ribera del Duero varieties such as Bobal, Garnacha and Albillo."
+  }
+ },
+ {
+  "from": "sangenis i vaque|vall por|2023",
+  "wine": {
+   "grapes": [
+    "Carinyena",
+    "Garnatxa"
+   ],
+   "grape_percent": [
+    60,
+    40
+   ],
+   "tasting_notes": [
+    "forest fruit",
+    "licorice",
+    "spice",
+    "mineral"
+   ],
+   "palate": "Intense and aromatic, with fine mineral notes and a spicy finish.",
+   "fun_fact": "Vall Por comes from vines over 35 years old at the top of the vineyard and is aged 12 months, mostly in French oak; the 2023 won a Decanter World Wine Awards silver medal."
+  }
+ },
+ {
+  "from": "soldera case basse|brunello di montalcino riserva|1991",
+  "wine": {
+   "tasting_notes": [
+    "stone fruit",
+    "leather",
+    "smoke",
+    "tobacco",
+    "earth"
+   ],
+   "palate": "Forward and mostly resolved, with earthy, savoury notes.",
+   "fun_fact": "Vinous notes that the 1991 Soldera Riserva was made from Intistieti fruit rather than Case Basse."
+  }
+ },
+ {
+  "from": "poggio antico|brunello di montalcino|1997",
+  "wine": {
+   "tasting_notes": [
+    "dried cherry",
+    "rose",
+    "tar",
+    "raspberry",
+    "nutmeg"
+   ],
+   "palate": "Mature and soft, with dried fruit and spice on a medium-plus finish.",
+   "drink_window": "Now"
+  }
+ },
+ {
+  "from": "domaine ponsot|clos de la roche grand cru cuvee vieilles vignes|2005",
+  "wine": {
+   "tasting_notes": [
+    "black raspberry",
+    "cherry",
+    "plum",
+    "violet",
+    "cinnamon"
+   ],
+   "palate": "Medium-bodied and aromatic, with light oak and a long, silky finish.",
+   "fun_fact": "Vinous described the aromas of Ponsot's flagship 2005 Clos de la Roche Cuvée Vieilles Vignes as surging from the glass in a tidal wave."
+  }
+ },
+ {
+  "from": "chateau pape clement|chateau pape clement|2000",
+  "wine": {
+   "tasting_notes": [
+    "blackberry",
+    "cherry",
+    "chocolate",
+    "plum"
+   ],
+   "palate": "Full-bodied with silky tannins and plenty of fruit.",
+   "drink_window": "From 2010"
+  }
+ },
+ {
+  "from": "vina sastre|pesus|2011",
+  "wine": {
+   "region": "Ribera del Duero",
+   "country": "Spain",
+   "grapes": [
+    "Tempranillo",
+    "Cabernet Sauvignon",
+    "Merlot"
+   ],
+   "tasting_notes": [
+    "raspberry",
+    "plum",
+    "tobacco",
+    "blackberry",
+    "cherry"
+   ],
+   "palate": "Deep and velvety, with ripe red and black fruit and a hint of tobacco.",
+   "fun_fact": "Pesus is Viña Sastre's flagship, made only in exceptional vintages in very small quantities and aged 22 months in French oak."
+  }
+ },
+ {
+  "from": "chateau pontetcanet pauillac|chateau pontetcanet|2006",
+  "wine": {
+   "tasting_notes": [
+    "violet",
+    "blueberry",
+    "blackberry",
+    "black cherry",
+    "cassis",
+    "graphite"
+   ],
+   "palate": "Pure and concentrated, with grippy tannins and a graphite-tinged finish.",
+   "drink_window": "2013–2025",
+   "fun_fact": "Pontet-Canet is farmed biodynamically, with horses working the vineyard in place of tractors."
+  }
+ },
+ {
+  "from": "verite|la joie|2012",
+  "wine": {
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot",
+    "Cabernet Franc",
+    "Petit Verdot"
+   ],
+   "grape_percent": [
+    76,
+    12,
+    8,
+    4
+   ],
+   "tasting_notes": [
+    "plum",
+    "red currant",
+    "black cherry",
+    "graphite",
+    "licorice",
+    "tobacco"
+   ],
+   "palate": "Rich and structured with ripe fruit and gravelly tannins on the finish.",
+   "fun_fact": "Robert Parker's Wine Advocate gave the 2012 Vérité La Joie 100 points."
+  }
+ },
+ {
+  "from": "chateau montaiguillon|montagne saintemilion|2021",
+  "wine": {
+   "palate": "Medium-bodied and fruity with fleshy, pliant tannins, well-judged acidity and a lightly spiced finish.",
+   "drink_window": "2026–2036"
+  }
+ },
+ {
+  "from": "mazzei|chianti classico riserva ser lapo|2020",
+  "wine": {
+   "tasting_notes": [
+    "red cherry",
+    "blackcurrant",
+    "tobacco",
+    "leather",
+    "spice"
+   ],
+   "palate": "Medium-plus bodied and dry, with firm tannins and a savoury finish.",
+   "food": [
+    "wild boar",
+    "stewed rabbit",
+    "grilled meats"
+   ],
+   "drink_window": "2024–2030"
+  }
+ },
+ {
+  "from": "masseto|toscana|2015",
+  "wine": {
+   "tasting_notes": [
+    "blackberry",
+    "dark chocolate",
+    "cedar",
+    "cocoa"
+   ],
+   "palate": "Ripe and powerful yet polished and silky, with dense, well-integrated tannins.",
+   "drink_window": "2021–2035",
+   "fun_fact": "Masseto calls 2015 an almost textbook vintage; Wine Advocate and Falstaff both scored it 100 points."
+  }
+ },
+ {
+  "from": "bodegas vega sicilia|valbuena 5o|2010",
+  "wine": {
+   "tasting_notes": [
+    "clove",
+    "pepper",
+    "chocolate",
+    "plum",
+    "cedar",
+    "redcurrant"
+   ],
+   "palate": "Full-bodied and powerful, with keen tannins and a long, structured finish.",
+   "drink_window": "2018–2030",
+   "fun_fact": "The 2010 was the first Valbuena vinified in Vega Sicilia's new winery, plot by plot after a soil study."
+  }
+ },
+ {
+  "from": "chateau mouton rothschild|chateau mouton rothschild|1993",
+  "wine": {
+   "drink_window": "2021–2025",
+   "palate": "Mature and nicely resolved; not expected to improve much further.",
+   "fun_fact": "1993 was a difficult Bordeaux year: September rain spoiled what had looked like a very fine vintage."
+  }
+ },
+ {
+  "from": "chateau pichon longueville comtesse de lalande|chateau pichon longueville comtesse de lalande grand cru|2010",
+  "wine": {
+   "grape_percent": [
+    66,
+    24,
+    7,
+    3
+   ],
+   "drink_window": "2027–2052",
+   "fun_fact": "Antonio Galloni of Vinous scored the 2010 Pichon Comtesse 98+ points and called it an eternal wine."
+  }
+ },
+ {
+  "from": "the mascot|the mascot|2016",
+  "wine": {
+   "region": "Napa Valley",
+   "tasting_notes": [
+    "berry",
+    "cedar"
+   ],
+   "palate": "Full-bodied and expressive, with medium acidity and a long, generous finish.",
+   "fun_fact": "The Mascot is made from younger vines of the Harlan family's vineyards, Harlan Estate, BOND and Promontory."
+  }
+ },
+ {
+  "from": "ovid|napa valley|2014",
+  "wine": {
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Cabernet Franc",
+    "Merlot",
+    "Petit Verdot"
+   ],
+   "tasting_notes": [
+    "dark berry",
+    "cassis",
+    "violet",
+    "graphite",
+    "cedar",
+    "licorice"
+   ],
+   "palate": "Plush and dark with gravelly earth and a licorice edge; still youthful.",
+   "drink_window": "2020–2033",
+   "fun_fact": "2014 was a drought year in Napa; Antonio Galloni of Vinous called the Ovid plush and somewhat somber, with the drought showing in its inward character."
+  }
+ },
+ {
+  "from": "sylvain mosnier|petit chablis|",
+  "wine": {
+   "tasting_notes": [
+    "white fruit",
+    "citrus"
+   ],
+   "palate": "Cool, fresh and lively, with a pale colour and a touch of green.",
+   "food": [
+    "seafood",
+    "aperitif",
+    "summer dishes"
+   ],
+   "fun_fact": "Sylvain Mosnier has been helped by his daughter Stéphanie at the domaine since 2005."
+  }
+ },
+ {
+  "from": "screaming eagle|screaming eagle|",
+  "wine": {
+   "region": "Oakville, Napa Valley",
+   "country": "United States",
+   "fun_fact": "Screaming Eagle's first vintage was 1992, made by Heidi Barrett and released in 1995; the Oakville vineyard sits just below Dalla Valle."
+  }
+ },
+ {
+  "from": "terre nere|montalto etna bianco|",
+  "wine": {
+   "grapes": [
+    "Carricante"
+   ],
+   "grape_percent": [
+    100
+   ],
+   "tasting_notes": [
+    "peach",
+    "lemon",
+    "lime",
+    "green almond",
+    "fennel"
+   ],
+   "palate": "Juicy and round with bright acidity, orchard fruit and a stony, mineral finish.",
+   "fun_fact": "Montalto comes from 60–90-year-old Carricante vines grown at about 950 metres on Etna, near Biancavilla."
+  }
+ },
+ {
+  "from": "silver oak|cabernet sauvignon|",
+  "wine": {
+   "tasting_notes": [
+    "red cherry",
+    "cassis",
+    "vanilla",
+    "clove",
+    "dill"
+   ],
+   "palate": "Elegant and spicy, with fresh acidity and the sweet vanilla of American oak.",
+   "fun_fact": "Silver Oak ages its Cabernets in American oak and owns its own cooperage to control the barrels."
+  }
+ },
+ {
+  "from": "scarecrow|scarecrow|2015",
+  "wine": {
+   "tasting_notes": [
+    "black cherry",
+    "red cherry",
+    "currant",
+    "baking spice",
+    "cedar",
+    "sage"
+   ],
+   "palate": "Dark, structured and fruit-forward, with firm, chewy tannins.",
+   "drink_window": "2020–2034",
+   "fun_fact": "Scarecrow's fruit comes from the J.J. Cohn vineyard in Rutherford, Napa Valley."
+  }
+ },
+ {
+  "from": "remelluri|lindes de vinedos de labastida rioja|2021",
+  "wine": {
+   "tasting_notes": [
+    "red cherry",
+    "dark cherry",
+    "dried herbs",
+    "tobacco"
+   ],
+   "palate": "Medium-bodied and savoury, with cool-climate acidity and fine, chalky tannins.",
+   "fun_fact": "Lindes de Remelluri Viñedos de Labastida spends 12 months in French oak; James Suckling scored the 2021 94 points."
+  }
+ },
+ {
+  "from": "marques de caceres|crianza|",
+  "wine": {
+   "tasting_notes": [
+    "black cherry",
+    "raspberry",
+    "vanilla",
+    "spice",
+    "leather"
+   ],
+   "palate": "Dry and moderately structured, with fine oak and firm tannins."
+  }
+ },
+ {
+  "from": "vina gonzalez bastias|naranjo|",
+  "wine": {
+   "region": "Maule Valley",
+   "tasting_notes": [
+    "peach",
+    "orange peel",
+    "citrus",
+    "orange blossom",
+    "thyme"
+   ],
+   "palate": "Light and bright, with zesty acidity, a subtle tannic texture and pleasantly bitter phenolics.",
+   "food": [
+    "spicy dishes",
+    "Thai food"
+   ],
+   "fun_fact": "Naranjo is made from very old bush vines of pink Moscatel, Torontel and País, unfiltered and with native yeast."
+  }
+ },
+ {
+  "from": "milletroger|sancerre|",
+  "wine": {
+   "grapes": [
+    "Sauvignon Blanc"
+   ],
+   "grape_percent": [
+    100
+   ],
+   "tasting_notes": [
+    "citrus",
+    "white peach",
+    "flowers",
+    "smoke",
+    "mineral"
+   ],
+   "palate": "Crisp, precise and very fresh, unoaked, with a smoky mineral base."
+  }
+ },
+ {
+  "from": "serafin|gevrey chambertin|",
+  "wine": {
+   "tasting_notes": [
+    "cherry",
+    "raspberry",
+    "licorice",
+    "earth",
+    "spice"
+   ],
+   "palate": "Elegant, with supple tannins and a long, saline-mineral finish."
+  }
+ },
+ {
+  "from": "mohua|sauvignon blanc|",
+  "wine": {
+   "tasting_notes": [
+    "passion fruit",
+    "grapefruit",
+    "lime",
+    "mango",
+    "tomato leaf"
+   ],
+   "palate": "Lively acidity with ripe tropical fruit, citrus and a green herbal edge.",
+   "food": [
+    "seafood",
+    "goat cheese",
+    "salads"
+   ]
+  }
+ },
+ {
+  "from": "piccini|memoro rosso ditalia|2019",
+  "wine": {
+   "region": "Italy",
+   "country": "Italy",
+   "grapes": [
+    "Primitivo",
+    "Montepulciano",
+    "Merlot",
+    "Nero d'Avola"
+   ],
+   "tasting_notes": [
+    "cherry",
+    "red berries",
+    "coffee",
+    "cocoa",
+    "vanilla"
+   ],
+   "fun_fact": "Memoro blends dried Primitivo, oak-aged Montepulciano from Abruzzo, Merlot and sun-ripened Nero d'Avola from Sicily, each from a different Italian region."
+  }
+ },
+ {
+  "from": "millefiori|millefiori leggero appassimento|",
+  "wine": {
+   "region": "Veneto",
+   "country": "Italy",
+   "tasting_notes": [
+    "cherry",
+    "raspberry",
+    "prune",
+    "redcurrant",
+    "spice"
+   ],
+   "palate": "Warm and round with noticeable spice and a long finish.",
+   "food": [
+    "hard cheese",
+    "game"
+   ],
+   "fun_fact": "Millefiori is made by Cantine Paolo Leo in Puglia from Veneto grapes, with about 60% of them dried in ventilated lofts before fermenting."
+  }
+ },
+ {
+  "from": "chateau poujeaux|chateau poujeaux|2010",
+  "wine": {
+   "tasting_notes": [
+    "blackcurrant",
+    "tobacco",
+    "black cherry"
+   ],
+   "palate": "Medium to full-bodied, beautifully balanced and well structured."
+  }
+ },
+ {
+  "from": "quilceda creek|cabernet sauvignon|2000",
+  "wine": {
+   "tasting_notes": [
+    "blackberry",
+    "licorice",
+    "chocolate",
+    "roasted oak",
+    "dried fruit"
+   ],
+   "palate": "Lush and full-bodied with ripe, chocolatey tannins and excellent length; ready to drink.",
+   "drink_window": "Now",
+   "fun_fact": "The 2000 is about 95% Cabernet Sauvignon with some Cabernet Franc from four vineyards, aged 22 months in new French oak."
+  }
+ },
+ {
+  "from": "chateau ste michelle|columbia valley chardonnay|",
+  "wine": {
+   "tasting_notes": [
+    "citrus",
+    "apple",
+    "spice",
+    "vanilla"
+   ],
+   "palate": "Fresh and soft with juicy citrus and apple fruit and subtle oak.",
+   "food": [
+    "roast chicken",
+    "salmon",
+    "creamy pasta"
+   ]
+  }
+ },
+ {
+  "from": "washington hills winery|washington hills cabernet sauvignon|",
+  "wine": {
+   "tasting_notes": [
+    "red currant",
+    "cherry",
+    "vanilla"
+   ],
+   "palate": "Soft, mellow and fruit-forward, made to be drunk young."
+  }
+ },
+ {
+  "from": "tenuta san guido|guidalberto|2024",
+  "wine": {
+   "tasting_notes": [
+    "redcurrant",
+    "cranberry",
+    "orange",
+    "rosemary",
+    "graphite",
+    "clove"
+   ],
+   "palate": "Fresh and energetic, with bright acidity and chalky tannins.",
+   "drink_window": "2026–2036",
+   "fun_fact": "Guidalberto is Tenuta San Guido's second Cabernet Sauvignon and Merlot red beside Sassicaia; the 2024 is a lighter vintage with less density of fruit than earlier years."
+  }
+ },
+ {
+  "from": "nicolas feuillatte|reserve exclusive rose champagne|",
+  "wine": {
+   "tasting_notes": [
+    "redcurrant",
+    "raspberry",
+    "strawberry",
+    "cherry",
+    "white pepper"
+   ],
+   "palate": "Fresh and lively, bursting with red summer fruit, with a chalky finish.",
+   "food": [
+    "steamed langoustines",
+    "salmon",
+    "summer salads"
+   ]
+  }
+ },
+ {
+  "from": "penfolds|koonunga hill shiraz|2024",
+  "wine": {
+   "tasting_notes": [
+    "raspberry",
+    "blackcurrant",
+    "black cherry",
+    "white pepper",
+    "paprika"
+   ],
+   "palate": "Plush and fruit-forward with fresh acidity, supple ripe tannins and a juicy finish.",
+   "food": [
+    "barbecued meats",
+    "burgers",
+    "hard cheese"
+   ]
+  }
+ },
+ {
+  "from": "trivento|golden reserve|2023",
+  "wine": {
+   "tasting_notes": [
+    "plum",
+    "blackberry",
+    "cherry",
+    "violet",
+    "sweet spice"
+   ],
+   "palate": "Balanced and velvety, with polished tannins and a fresh finish.",
+   "food": [
+    "steak",
+    "grilled lamb",
+    "hearty stews"
+   ],
+   "fun_fact": "Trivento's Golden Reserve Malbec comes from Luján de Cuyo and is aged about 12 months, mostly in French oak."
+  }
+ },
+ {
+  "from": "ornellaia|le serre nuove dellornellaia|2013",
+  "wine": {
+   "tasting_notes": [
+    "black cherry",
+    "licorice",
+    "smoke",
+    "mocha",
+    "dark spices"
+   ],
+   "palate": "Silky and approachable, with fresh tannins and a fruity, vibrant character.",
+   "drink_window": "2015–2025",
+   "fun_fact": "Decanter has asked whether Le Serre Nuove is Italy's best second wine."
+  }
+ },
+ {
+  "from": "tenuta san guido|sassicaia|2023",
+  "wine": {
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Cabernet Franc"
+   ],
+   "grape_percent": [
+    87,
+    13
+   ],
+   "tasting_notes": [
+    "blackcurrant",
+    "sage",
+    "rosemary",
+    "violet",
+    "rose petal"
+   ],
+   "palate": "Pleasant even young, with Cabernet Franc adding freshness and linear tension.",
+   "drink_window": "2027–2060",
+   "fun_fact": "Wine Advocate scored the 2023 Sassicaia 100 points and James Suckling gave it 99."
+  }
+ },
+ {
+  "from": "st hallett|faith shiraz|2025",
+  "wine": {
+   "tasting_notes": [
+    "cherry",
+    "raspberry",
+    "blood plum",
+    "licorice",
+    "black pepper"
+   ],
+   "palate": "Juicy and fruit-driven, with fine-grained tannins and a peppery lift.",
+   "fun_fact": "Faith Shiraz uses southern Barossa fruit with pepper from an Eden Valley component, matured 12–15 months in American and French oak."
+  }
+ },
+ {
+  "from": "chateau margaux|chateau margaux|2018",
+  "wine": {
+   "grape_percent": [
+    90,
+    4,
+    4,
+    2
+   ],
+   "palate": "Very structured and long-lived, with unusually firm tannins in its youth.",
+   "drink_window": "2028–2058",
+   "fun_fact": "The 2018 grand vin was made from 36% of the crop and is about 90% Cabernet Sauvignon."
+  }
+ },
+ {
+  "from": "chateau rayas|la pialade|2015",
+  "wine": {
+   "tasting_notes": [
+    "red fruit",
+    "spice",
+    "herbs"
+   ],
+   "palate": "High-toned red fruit and exotic spice with enough structure and freshness to age.",
+   "fun_fact": "La Pialade is a Rayas-made Côtes du Rhône, typically about 80% Grenache with fruit from Pignan and Château de Fonsalette, and is nearly as hard to find as Rayas' Châteauneuf-du-Pape."
+  }
+ },
+ {
+  "from": "chateau rayas|cotes du rhone la pialade|2015",
+  "wine": {
+   "tasting_notes": [
+    "red fruit",
+    "spice",
+    "herbs"
+   ],
+   "palate": "High-toned red fruit and exotic spice with enough structure and freshness to age.",
+   "fun_fact": "La Pialade is a Rayas-made Côtes du Rhône, typically about 80% Grenache with fruit from Pignan and Château de Fonsalette, and is nearly as hard to find as Rayas' Châteauneuf-du-Pape."
+  }
+ },
+ {
+  "from": "stellenrust|stellenbosch pinotage|",
+  "wine": {
+   "tasting_notes": [
+    "blackberry",
+    "cherry",
+    "plum",
+    "cedar",
+    "spice"
+   ],
+   "palate": "Velvety and medium-bodied, with supple tannins and spicy oak."
+  }
+ },
+ {
+  "from": "wairau cove|reserve sauvignon blanc|2025",
+  "wine": {
+   "region": "Wairau Valley, Marlborough",
+   "grapes": [
+    "Sauvignon Blanc"
+   ],
+   "grape_percent": [
+    100
+   ],
+   "tasting_notes": [
+    "lime zest",
+    "passion fruit",
+    "grass",
+    "herbs"
+   ],
+   "palate": "Dry and medium-bodied with linear acidity and a light herbal edge."
+  }
+ },
+ {
+  "from": "riecine|la gioia rosso toscana|2016",
+  "wine": {
+   "tasting_notes": [
+    "pomegranate",
+    "cherry",
+    "thyme",
+    "blackberry",
+    "cocoa",
+    "tobacco"
+   ],
+   "palate": "Round and polished, with grippy tannins and a long finish."
+  }
+ },
+ {
+  "from": "terre di faiano|primitivo puglia organic|",
+  "wine": {
+   "tasting_notes": [
+    "violet",
+    "blueberry",
+    "cherry",
+    "vanilla",
+    "chocolate"
+   ],
+   "palate": "Ripe and fruity with well-integrated tannins and a touch of oak sweetness.",
+   "fun_fact": "Terre di Faiano's Primitivo is certified organic and made from 100% Primitivo grown in Puglia."
+  }
+ },
+ {
+  "from": "terre di faiano|terre di faiano primitivo organic wine|unknown",
+  "wine": {
+   "tasting_notes": [
+    "violet",
+    "blueberry",
+    "cherry",
+    "vanilla",
+    "chocolate"
+   ],
+   "palate": "Ripe and fruity with well-integrated tannins and a touch of oak sweetness.",
+   "fun_fact": "Terre di Faiano's Primitivo is certified organic and made from 100% Primitivo grown in Puglia."
+  }
+ },
+ {
+  "from": "peter michael winery|lapresmidi|2025",
+  "wine": {
+   "tasting_notes": [
+    "passion fruit",
+    "lemon blossom",
+    "pear",
+    "apricot",
+    "jasmine"
+   ],
+   "palate": "Creamy at entry with juicy acidity, generous body and a clean, long finish.",
+   "fun_fact": "L'Après-Midi is Peter Michael's Knights Valley Sauvignon Blanc with a little Sémillon, matured in about 15% new French oak."
+  }
+ },
+ {
+  "from": "warislarmandier|la montagne sacree|",
+  "wine": {
+   "region": "Coteaux Champenois, Côte des Blancs",
+   "grapes": [
+    "Chardonnay"
+   ],
+   "grape_percent": [
+    100
+   ],
+   "palate": "Vertical and lemony, still young and tightly wound.",
+   "fun_fact": "Waris-Larmandier is in Avize on the Côte des Blancs and has farmed biodynamically since 2010, with certification in 2020."
+  }
+ },
+ {
+  "from": "podere forte|guardiavigna orniello|2018",
+  "wine": {
+   "region": "Val d'Orcia, Tuscany",
+   "tasting_notes": [
+    "blackberry",
+    "black cherry",
+    "nutmeg",
+    "cinnamon"
+   ],
+   "palate": "Structured and elegant, with plush dark fruit and a good dose of oak spice.",
+   "fun_fact": "Guardiavigna is pure Cabernet Franc from Podere Forte and spends about 18 months in wood followed by bottle ageing; Falstaff scored the 2018 97 points."
+  }
+ },
+ {
+  "from": "tenuta san guido|le difese|2021",
+  "wine": {
+   "grapes": [
+    "Sangiovese",
+    "Cabernet Sauvignon"
+   ],
+   "tasting_notes": [
+    "red berries",
+    "rose petal",
+    "lavender",
+    "spice",
+    "pipe tobacco"
+   ],
+   "palate": "Medium-bodied, layered and impeccably balanced, with a nervy, classic quality.",
+   "drink_window": "2024–2032",
+   "fun_fact": "The 2021 Le Difese is predominantly Sangiovese (55%), a break from its usual Cabernet-led split; the Cabernet is estate-grown and the Sangiovese comes from partners in Chianti Rufina."
+  }
+ },
+ {
+  "from": "ximenezspinola|delicado|2017",
+  "wine": {
+   "tasting_notes": [
+    "fig",
+    "date",
+    "honey",
+    "vanilla",
+    "toasted caramel"
+   ],
+   "palate": "Naturally sweet and velvety, with dried-fruit richness and a delicate sweetness.",
+   "food": [
+    "blue cheese",
+    "pastry",
+    "vanilla ice cream"
+   ],
+   "fun_fact": "Ximénez-Spínola's Delicado is made from Pedro Ximénez grapes laid on mats in the sun to raisin, then fermented in French oak."
+  }
+ },
+ {
+  "from": "bodegas ximenezspinola|delicado|nv",
+  "wine": {
+   "tasting_notes": [
+    "fig",
+    "date",
+    "honey",
+    "vanilla",
+    "toasted caramel"
+   ],
+   "palate": "Naturally sweet and velvety, with dried-fruit richness and a delicate sweetness.",
+   "food": [
+    "blue cheese",
+    "pastry",
+    "vanilla ice cream"
+   ],
+   "fun_fact": "Ximénez-Spínola's Delicado is made from Pedro Ximénez grapes laid on mats in the sun to raisin, then fermented in French oak."
+  }
+ },
+ {
+  "from": "bodegas ximenezspinola|delicado vino de uva soleada|2025",
+  "wine": {
+   "tasting_notes": [
+    "fig",
+    "date",
+    "honey",
+    "vanilla",
+    "toasted caramel"
+   ],
+   "palate": "Naturally sweet and velvety, with dried-fruit richness and a delicate sweetness.",
+   "food": [
+    "blue cheese",
+    "pastry",
+    "vanilla ice cream"
+   ],
+   "fun_fact": "Ximénez-Spínola's Delicado is made from Pedro Ximénez grapes laid on mats in the sun to raisin, then fermented in French oak."
+  }
+ },
+ {
+  "from": "montevertine|le pergole torte|2020",
+  "wine": {
+   "grapes": [
+    "Sangiovese"
+   ],
+   "grape_percent": [
+    100
+   ],
+   "drink_window": "2025–2047",
+   "fun_fact": "Decanter has called Le Pergole Torte one of Italy's most consistent wines; it is 100% Sangiovese from the estate's best fruit, vinified in cement and aged in French oak and then cask."
+  }
+ }
+]
