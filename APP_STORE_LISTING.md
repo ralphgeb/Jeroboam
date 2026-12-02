@@ -99,7 +99,7 @@ Wine lookups are estimates. Please drink responsibly. Jero is for adults of lega
 - Data types to tick (every one: **not linked to the user**, **not used for tracking**, purpose **App Functionality**):
   1. Photos or Videos (a label photo is sent for identification when the text is unclear; a numeric fingerprint of each
      scanned label's look is kept in Jero's wine table for faster recognition; only if the user switches on Settings > Share
-     label photos (on by default, can be switched off in Profile > About you) a small copy of each scanned label photo is stored. Google Cloud Vision also receives the
+     label photos (on by default, can be switched off in Profile > Settings > Privacy) a small copy of each scanned label photo is stored. Google Cloud Vision also receives the
      label photo to find matching web pages, and Brave Search receives the wine's name as a text query.)
   2. Other User Content (the text read from a label)
   3. Product Interaction under Usage Data (the anonymous wine count: which wines are looked up)
@@ -126,7 +126,7 @@ The build workflow already made the group, the product `com.ralphgeb.jero.plus.m
 ```
 Jero is a wine-learning app: short lessons, an atlas of grapes and regions, and a journal.
 No account is needed and there is no sign-in. Progress, tastings and cellar sync through the user's own iCloud (Settings > Sync with iCloud), and Settings > Erase all my data deletes everything from the phone and iCloud.
-To try it: finish onboarding, open the Journal tab and tap "Scan a wine" (camera) or type a wine. The label text is read on the device, and the wine details come from the Claude API (Anthropic) and our wine database. Photos are not kept.
+To try it: finish onboarding, open the Journal tab and tap "Scan a wine" (camera) or type a wine. The label text is read on the device, and the wine details come from Google Gemini (Claude as a fallback) and our wine database. Photos are not kept.
 Jero Plus is an auto-renewing monthly subscription (com.ralphgeb.jero.plus.monthly). Levels 2-5, all countries and the Journal are in Plus; France and Level 1 are free. Please test it with the sandbox account.
 All photos, map data and wine facts are original, public domain or Creative Commons and credited in the app (Settings > Regions & maps). The app is not affiliated with any wine school or brand.
 ```

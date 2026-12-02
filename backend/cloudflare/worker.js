@@ -229,7 +229,9 @@ async function gemini(req, env) {
     body: JSON.stringify({ contents: [{ role: "user", parts: [
                              ...(typeof b.image === "string" && b.image.length > 100 && b.image.length < 4000000
                                ? [{ inline_data: { mime_type: "image/jpeg", data: b.image } }] : []),
-                             { text: prompt }] }], tools: [{ google_search: {} }],
+                             { text: prompt }] }],
+                           // b.search === false: no Google Search (the app's fun fact, food and price questions)
+                           ...(b.search === false ? {} : { tools: [{ google_search: {} }] }),
                            generationConfig: gen }),
   });
   const text = await res.text();

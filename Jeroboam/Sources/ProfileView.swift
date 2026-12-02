@@ -20,6 +20,7 @@ struct ProfileView: View {
 
     @State private var currencyCode = Currency.code
     @State private var settingsOpen = false
+    @State private var showPrivacy = false
     @State private var showCredits = false
     @State private var manageSubscription = false
     @State private var showFreezes = false
@@ -107,6 +108,7 @@ struct ProfileView: View {
             .statusBarBackdrop()
             .plusSheetHost()
             .sheet(isPresented: $showCredits) { CreditsView() }
+            .sheet(isPresented: $showPrivacy) { PrivacySettingsView().presentationDetents([.medium, .large]) }
             .manageSubscriptionsSheet(isPresented: $manageSubscription)
             .sheet(isPresented: $showTestTools) {
                 NavigationStack {
@@ -393,6 +395,8 @@ struct ProfileView: View {
                             .foregroundStyle(Palette.wine)
                         }
                     }
+                    groupHead("Privacy")
+                    linkRow("AI and label photos") { showPrivacy = true }
                     groupHead("Subscription & legal")
                     // the subscription, as Apple asks: manage or restore it, and the privacy policy and terms of use
                     if Plus.shared.active {

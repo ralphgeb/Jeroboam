@@ -13,6 +13,7 @@ struct OnboardingView: View {
     @AppStorage("jero.avatarVersion") private var avatarVersion = 0
     @AppStorage("jero.name") private var storedName = ""
     @State private var photoItem: PhotosPickerItem? = nil
+    @State private var crop: CropItem? = nil
     @State private var placed: Int? = nil
     @State private var levelBefore = 1
 
@@ -64,15 +65,21 @@ struct OnboardingView: View {
                 step = 10
             }
         }
+        .fullScreenCover(item: $crop) { c in
+            SquareCropView(image: c.image) { square in
+                UserProfile.savePhoto(square)
+                avatarVersion += 1
+                CloudSync.shared.profileChanged()
+                Haptics.success()
+            }
+        }
         .onChange(of: photoItem) { _, it in
             guard let it else { return }
             Task {
                 if let data = try? await it.loadTransferable(type: Data.self), let img = UIImage(data: data) {
-                    UserProfile.savePhoto(img)
-                    avatarVersion += 1
-                    CloudSync.shared.profileChanged()
-                    Haptics.success()
+                    crop = CropItem(image: img)
                 }
+                photoItem = nil
             }
         }
     }

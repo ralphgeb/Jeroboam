@@ -1015,11 +1015,19 @@ enum WineRecognizer {
         let about = [w.producer, w.name, w.vintage].filter { !$0.isEmpty }.joined(separator: " ")
             + (w.region.isEmpty ? "" : " (" + w.region + (w.country.isEmpty ? "" : ", " + w.country) + ")")
             + (w.grapes.isEmpty ? "" : ". Grapes: " + w.grapes.joined(separator: ", "))
-        guard let r = try? await call(content: [["type": "text", "text": "The user typed this wine: " + about]]) else { return (w, 0) }
-        DailyBudget.add(r.costUSD)
-        ScanClock.shared.addCost("Claude (fun fact & food)", r.costUSD)
+        // Gemini without a search first (owner, 2 Dec); Claude when Gemini gives no answer
+        var c: WineIdentity
+        var spent = 0.0
+        let before = DailyBudget.spent
+        if useGemini, let g = await geminiFacts(about) {
+            c = g; spent = max(0.000001, DailyBudget.spent - before)   // already in the allowance; > 0 so the wine is shared
+        } else {
+            guard let r = try? await call(content: [["type": "text", "text": "The user typed this wine: " + about]]) else { return (w, 0) }
+            DailyBudget.add(r.costUSD)
+            ScanClock.shared.addCost("Claude (fun fact & food)", r.costUSD)
+            c = r.identity; spent = r.costUSD
+        }
         var o = w
-        let c = r.identity
         if o.funFact.isEmpty || force { o.funFact = c.funFact }
         if o.food.isEmpty { o.food = c.food }
         if o.palate.isEmpty { o.palate = c.palate }
@@ -1027,7 +1035,7 @@ enum WineRecognizer {
         if o.country.isEmpty { o.country = c.country }
         if (o.drinkWindow ?? "").isEmpty { o.drinkWindow = c.drinkWindow }
         // tasting notes stay the list's own: Claude's would be a guess, and a guess is never shown as a fact
-        return (o, r.costUSD)
+        return (o, spent)
     }
 
     /// "Château Batailley 2021" with vintage 2021 would show the year twice: keep it out of the name.
@@ -1438,6 +1446,19 @@ extension WineRecognizer {
     private static func quickEstimate(for w: WineIdentity) async -> (PriceInfo?, Double) {
         guard isAvailable, !w.name.isEmpty, !w.producer.isEmpty, !DailyBudget.reached else { return (nil, 0) }
         let wine = [w.producer, w.name, w.vintage].filter { !$0.isEmpty }.joined(separator: " ")
+        let question = "Typical current retail price in US dollars of one 750 ml bottle of \(wine)\(w.region.isEmpty ? "" : " (" + w.region + ")"). Reply with only JSON: {\"low\": number, \"average\": number, \"high\": number}. Use your best estimate; never 0."
+        // Gemini without a search first (owner, 2 Dec); Claude when Gemini gives no answer
+        if useGemini {
+            let before = DailyBudget.spent
+            if let obj = await geminiJSON(prompt: question, search: false, what: "price estimate") {
+                func num(_ k: String) -> Double { (obj[k] as? NSNumber)?.doubleValue ?? 0 }
+                let avg = num("average"), cost = DailyBudget.spent - before
+                if avg > 0 {
+                    return (PriceInfo(average: avg, low: num("low") > 0 ? num("low") : avg * 0.8, high: num("high") > 0 ? num("high") : avg * 1.25,
+                                      currency: "USD", source: "Estimate"), cost)
+                }
+            }
+        }
         let body: [String: Any] = [
             "model": model, "max_tokens": 400, "thinking": noThinking, "output_config": ["effort": "low"],
             "messages": [["role": "user", "content": "Typical current retail price in US dollars of one 750 ml bottle of \(wine)\(w.region.isEmpty ? "" : " (" + w.region + ")"). Reply with only JSON: {\"low\": number, \"average\": number, \"high\": number}. Use your best estimate; never 0."]]
@@ -1559,24 +1580,7 @@ extension WineRecognizer {
         // the format first: an older worker cuts the prompt at 6,000 characters, and the shortlist is the part that can go
         let prompt = [format, system, label, slipText, shortlistText(short).trimmingCharacters(in: .whitespacesAndNewlines)]
             .filter { !$0.isEmpty }.joined(separator: "\n\n")
-        let body: [String: Any] = ["prompt": prompt, "image": jpeg.base64EncodedString(), "model": geminiModel,
-                                   "thinking": ["thinkingLevel": "low"]]
-        guard let req = PriceCloud.geminiRequest(body: body),
-              let (data, resp) = try? await URLSession.shared.data(for: req),
-              (resp as? HTTPURLResponse)?.statusCode == 200,
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
-        let cand = (json["candidates"] as? [[String: Any]])?.first ?? [:]
-        let parts = ((cand["content"] as? [String: Any])?["parts"] as? [[String: Any]]) ?? []
-        let text = parts.filter { ($0["thought"] as? Bool) != true }.compactMap { $0["text"] as? String }.joined()
-        let u = json["usageMetadata"] as? [String: Any] ?? [:]
-        let inTok = (u["promptTokenCount"] as? Int) ?? 0
-        let outTok = ((u["candidatesTokenCount"] as? Int) ?? 0) + ((u["thoughtsTokenCount"] as? Int) ?? 0)
-        let queries = ((cand["groundingMetadata"] as? [String: Any])?["webSearchQueries"] as? [Any])?.count ?? 0
-        let cost = Double(inTok) * geminiInUSD / 1e6 + Double(outTok) * geminiOutUSD / 1e6 + Double(queries) * groundingUSD
-        DailyBudget.add(cost)
-        ScanClock.shared.addCost("Gemini (reading the label" + (queries > 0 ? ", \(queries) Google search\(queries == 1 ? "" : "es"))" : ")"), cost)
-        guard let a = text.firstIndex(of: "{"), let b = text.lastIndex(of: "}"), a < b,
-              let o = try? JSONSerialization.jsonObject(with: Data(text[a...b].utf8)) as? [String: Any],
+        guard let o = await geminiJSON(prompt: prompt, jpeg: jpeg, search: true, what: "reading the label"),
               var w = geminiIdentity(o) else { return nil }
         // Gemini chose one of our wines: used only if the label supports it, with Gemini's own fun fact, palate, food and window
         if let n = w.listPick, n >= 1, n <= short.count,
@@ -1593,6 +1597,41 @@ extension WineRecognizer {
         var r = RecognitionResult(identity: w, usedImage: true, inputTokens: 0, outputTokens: 0)
         r.extraUSD = cost
         return r
+    }
+
+    /// One Gemini call through the worker; the JSON object in its answer. `search: false` turns Google Search off (the fun fact,
+    /// food and price questions need no search). Its cost goes to the day's allowance and the scan timings.
+    static func geminiJSON(prompt: String, jpeg: Data? = nil, search: Bool, what: String) async -> [String: Any]? {
+        guard AIConsent.granted, !DailyBudget.hardStop else { return nil }
+        var body: [String: Any] = ["prompt": prompt, "model": geminiModel, "thinking": ["thinkingLevel": "low"]]
+        if let jpeg { body["image"] = jpeg.base64EncodedString() }
+        if !search { body["search"] = false }
+        guard let req = PriceCloud.geminiRequest(body: body),
+              let (data, resp) = try? await URLSession.shared.data(for: req),
+              (resp as? HTTPURLResponse)?.statusCode == 200,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        let cand = (json["candidates"] as? [[String: Any]])?.first ?? [:]
+        let parts = ((cand["content"] as? [String: Any])?["parts"] as? [[String: Any]]) ?? []
+        let text = parts.filter { ($0["thought"] as? Bool) != true }.compactMap { $0["text"] as? String }.joined()
+        let u = json["usageMetadata"] as? [String: Any] ?? [:]
+        let inTok = (u["promptTokenCount"] as? Int) ?? 0
+        let outTok = ((u["candidatesTokenCount"] as? Int) ?? 0) + ((u["thoughtsTokenCount"] as? Int) ?? 0)
+        let queries = ((cand["groundingMetadata"] as? [String: Any])?["webSearchQueries"] as? [Any])?.count ?? 0
+        let cost = Double(inTok) * geminiInUSD / 1e6 + Double(outTok) * geminiOutUSD / 1e6 + Double(queries) * groundingUSD
+        DailyBudget.add(cost)
+        ScanClock.shared.addCost("Gemini (" + what + (queries > 0 ? ", \(queries) Google search\(queries == 1 ? "" : "es"))" : ")"), cost)
+        guard let a = text.firstIndex(of: "{"), let b = text.lastIndex(of: "}"), a < b else { return nil }
+        return try? JSONSerialization.jsonObject(with: Data(text[a...b].utf8)) as? [String: Any]
+    }
+
+    /// The fun fact, food, palate, drinking window and place of a wine already named, from Gemini without a search.
+    static func geminiFacts(_ about: String) async -> WineIdentity? {
+        let format = "Reply with only one JSON object with these keys: found, producer, name, vintage, region, country, style, grapes, "
+            + "grape_percent, tasting_notes, palate, food, price_low, price_high, currency, drink_window, fun_fact, confidence. "
+            + "grapes, grape_percent, tasting_notes and food are lists; price_low and price_high are numbers in US dollars for one 750 ml bottle."
+        guard let o = await geminiJSON(prompt: format + "\n\n" + system + "\n\nThe wine: " + about, search: false, what: "fun fact & food")
+        else { return nil }
+        return geminiIdentity(o)
     }
 
     /// Gemini's JSON as a wine (missing fields empty; numbers written as text are read).

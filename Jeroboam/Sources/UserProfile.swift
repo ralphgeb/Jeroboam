@@ -95,6 +95,9 @@ struct AboutYouSection: View {
     @AppStorage("jero.favorite") private var favorite = ""
     @State private var item: PhotosPickerItem? = nil
     @State private var open = false
+    @State private var picking = false
+    @State private var viewing = false
+    @State private var crop: CropItem? = nil
 
     static func countries(including current: String) -> [String] {
         var names = Set(Locale.Region.isoRegions.compactMap { r -> String? in
@@ -108,12 +111,30 @@ struct AboutYouSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 16) {
-                PhotosPicker(selection: $item, matching: .images) {
-                    ZStack(alignment: .bottomTrailing) {
-                        Avatar(size: 76, version: version, name: name)
+                // tap the picture to see it; the camera badge chooses a new one (cropped to a square)
+                ZStack(alignment: .bottomTrailing) {
+                    Button {
+                        if UserProfile.photo() != nil { viewing = true } else { picking = true }
+                    } label: { Avatar(size: 76, version: version, name: name) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(UserProfile.photo() != nil ? "Your picture" : "Add a picture")
+                    Button { picking = true } label: {
                         Image(systemName: "camera.fill").font(.system(size: 11)).foregroundStyle(Palette.onWine)
                             .frame(width: 24, height: 24).background(Circle().fill(Palette.wine))
                             .overlay(Circle().strokeBorder(Palette.paper, lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Choose a picture")
+                }
+                .photosPicker(isPresented: $picking, selection: $item, matching: .images)
+                .fullScreenCover(isPresented: $viewing) {
+                    if let img = UserProfile.photo() { PhotoViewer(image: img) }
+                }
+                .fullScreenCover(item: $crop) { c in
+                    SquareCropView(image: c.image) { square in
+                        UserProfile.savePhoto(square)
+                        version += 1
+                        CloudSync.shared.profileChanged()
                     }
                 }
                 VStack(alignment: .leading, spacing: 4) {
@@ -159,9 +180,9 @@ struct AboutYouSection: View {
             guard let it else { return }
             Task {
                 if let data = try? await it.loadTransferable(type: Data.self), let img = UIImage(data: data) {
-                    UserProfile.savePhoto(img)
-                    version += 1
+                    crop = CropItem(image: img)
                 }
+                item = nil
             }
         }
     }

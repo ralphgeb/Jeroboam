@@ -607,17 +607,11 @@ struct AccountCard: View {
     @State private var confirmErase = false
     @State private var erasing = false
     @State private var syncing = false
-    @AppStorage("jero.sharePhotos") private var sharePhotos = true
-    @AppStorage(AIConsent.key) private var aiAllowed = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // three plain rows, like Settings: a short title, one line under it, the switch (all on unless you turn them off)
+            // iCloud sync stays here; the AI and photo switches live in Settings > Privacy (owner, 2 Dec)
             row(account.syncEnabled ? "checkmark.icloud" : "icloud.slash", "Sync with iCloud", status, $account.syncEnabled)
-            Hairline()
-            row("photo.on.rectangle", "Share label photos", "Anonymous label photos improve the wine list", $sharePhotos)
-            Hairline()
-            row("sparkles", "Identify wines with AI", "Labels are read by Claude, Google and Brave", $aiAllowed)
             Hairline().padding(.bottom, 12)
             HStack(spacing: 10) {
                 if account.syncEnabled {
@@ -690,5 +684,58 @@ struct AccountCard: View {
             return "Last synced " + d.formatted(date: .abbreviated, time: .shortened)
         }
         return "Progress, tastings and cellar"
+    }
+}
+
+
+/// Settings > Privacy: the two switches that used to sit in About you (owner, 2 Dec 2026), with the privacy policy.
+struct PrivacySettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("jero.sharePhotos") private var sharePhotos = true
+    @AppStorage(AIConsent.key) private var aiAllowed = true
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    GroupCard {
+                        VStack(alignment: .leading, spacing: 0) {
+                            row("sparkles", "Identify wines with AI",
+                                "Label photos and text are read by Google Gemini and Anthropic Claude to name the wine. Nothing about you is sent.",
+                                $aiAllowed)
+                            Hairline()
+                            row("photo.on.rectangle", "Share label photos",
+                                "Anonymous label photos help the next person's scan of the same wine.", $sharePhotos)
+                        }
+                        .padding(.horizontal, 14)
+                    }
+                    Link(destination: PlusSheet.privacyURL) {
+                        HStack(spacing: 6) {
+                            Text("Privacy policy").font(.jero(size: 15, weight: .semibold))
+                            Image(systemName: "arrow.up.right").font(.system(size: 12, weight: .semibold))
+                        }
+                        .foregroundStyle(Palette.wine).padding(.horizontal, 4)
+                    }
+                }
+                .padding(.horizontal, 20).padding(.vertical, 12)
+            }
+            .background(Palette.paper.ignoresSafeArea())
+            .navigationTitle("Privacy").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+    }
+
+    private func row(_ icon: String, _ title: String, _ detail: String, _ on: Binding<Bool>) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: icon).font(.system(size: 16)).foregroundStyle(Palette.wine).frame(width: 22).padding(.top, 2)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.jero(size: 16)).foregroundStyle(Palette.ink)
+                Text(detail).font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            Toggle(title, isOn: on).labelsHidden().tint(Palette.wine)
+        }
+        .padding(.vertical, 12)
     }
 }

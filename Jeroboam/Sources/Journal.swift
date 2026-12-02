@@ -1300,8 +1300,7 @@ struct ScanFlow: View {
 
     @ViewBuilder private var result: some View {
         if let img = image {
-            Color.clear.frame(height: 200).frame(maxWidth: .infinity).overlay { Image(uiImage: img).resizable().scaledToFill() }.clipped()
-                .clipShape(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
+            TappablePhoto(image: img, height: 200)   // a tap shows the whole label, also while the wine is being looked up
         }
         details
     }
@@ -1652,7 +1651,9 @@ struct TastingFlow: View {
     // ---- identify (blind: only the price is shown)
     private var identifyStep: some View {
         VStack(alignment: .leading, spacing: 18) {
-            if let img = photo {
+            if let img = photo, !blind {
+                TappablePhoto(image: img, height: 220)   // a tap shows the whole label, also while the wine is being looked up
+            } else if let img = photo {
                 Color.clear.frame(height: 220).frame(maxWidth: .infinity).overlay { Image(uiImage: img).resizable().scaledToFill() }.clipped()
                     .blur(radius: blind ? 14 : 0)
                     .clipShape(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
