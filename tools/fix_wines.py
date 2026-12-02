@@ -80,6 +80,41 @@ def main():
             if q in fold(r.get("name", "") + " " + r.get("producer", "")):
                 print("wine:", (r.get("json") or "")[:400])
         return
+    if mode in ("places", "places-apply"):
+        # 2 Dec 2026: the wine list had filed 283 wines under Valais, Switzerland (a shop's "fully ripe" read as the village of Fully),
+        # Mouton Rothschild among them, and gave most wines a fact about their place or grape (Burgundy's Gamay ban on a Saint-Aubin
+        # white). Scanned wines keep what they were given: their place comes from the corrected list (content/prices/app_wines.tsv.z)
+        # and a list fact that is not about the wine is cleared (phones write one about the wine). "places" = dry run.
+        import collections, zlib
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        text = zlib.decompressobj(-15).decompress(open(os.path.join(root, "content/prices/app_wines.tsv.z"), "rb").read()).decode()
+        homes, general = {}, set()
+        for line in text.split("\n"):
+            f = line.split("\t")
+            if len(f) == 3 and f[0] == "#fact" and f[1][:1] in ("p", "g"):
+                general.add(f[2].strip())
+            elif len(f) > 11 and f[10]:
+                homes.setdefault(fold(f[1]), collections.Counter())[(f[10], f[11])] += 1
+        for r in rows():
+            w = json.loads(r.get("json") or "{}")
+            fix = {}
+            if "valais" in fold(w.get("region")) or fold(w.get("country")) in ("switzerland", "suisse"):
+                c = homes.get(fold(w.get("producer")))
+                if c:
+                    (country, region), _ = c.most_common(1)[0]
+                    if country != "Switzerland":
+                        fix["country"], fix["region"] = country, region
+            if (w.get("fun_fact") or "").strip() in general:
+                fix["fun_fact"] = ""
+            if not fix:
+                continue
+            print(f"- {r['key']} | {w.get('producer')} {w.get('name')} {w.get('vintage')} | {w.get('region')}, {w.get('country')} -> {fix}")
+            if mode == "places-apply":
+                try:
+                    print("  ", call("/wine/fix", {"from": r["key"], "wine": dict(w, **fix)}))
+                except Exception as e:
+                    print("   failed:", e)
+        return
     if mode == "estimates":
         rs = call("/prices/export?limit=20000")["rows"]
         est = [r for r in rs if (r.get("source") or "Estimate").startswith("Estimate") or not r.get("url")]
