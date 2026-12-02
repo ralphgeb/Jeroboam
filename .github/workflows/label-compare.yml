@@ -4,7 +4,7 @@ name: Label compare (today vs Gemini)
 on:
   workflow_dispatch:
     inputs:
-      model: { description: "Gemini model (empty = the worker's newest Flash)", default: "" }
+      model: { description: "Gemini model name, or lite = the newest Flash-Lite (cheapest)", default: "lite" }
 jobs:
   compare:
     runs-on: ubuntu-latest

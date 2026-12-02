@@ -93,7 +93,9 @@ def gemini(b64):
     body = {"prompt": "Identify the wine in this label photo. Search the web for it to confirm the producer, the wine's name, "
                       "the vintage and its grapes.\n" + ANSWER,
             "image": b64, "thinking": {"thinkingLevel": "low"}}
-    if MODEL:
+    if MODEL.lower() in ("lite", "flash-lite"):
+        body["lite"] = True                      # the worker picks Google's newest Flash-Lite (the cheap one)
+    elif MODEL:
         body["model"] = MODEL
     r, headers = post("/gemini", body)
     if r.get("error"):
