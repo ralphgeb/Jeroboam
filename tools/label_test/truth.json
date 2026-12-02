@@ -1,0 +1,107 @@
+{
+ "01-angludet": {
+  "wine": "Château d'Angludet 1996 (Margaux)",
+  "producer": [
+   "angludet"
+  ],
+  "name": [
+   "angludet"
+  ],
+  "vintage": "1996"
+ },
+ "02-montrose": {
+  "wine": "Château Montrose 1993 (Saint-Estèphe)",
+  "producer": [
+   "montrose"
+  ],
+  "name": [
+   "montrose"
+  ],
+  "vintage": "1993"
+ },
+ "03-ausone": {
+  "wine": "Château Ausone 2022 (Saint-Émilion)",
+  "producer": [
+   "ausone"
+  ],
+  "name": [
+   "ausone"
+  ],
+  "vintage": "2022"
+ },
+ "04-fleur-petrus": {
+  "wine": "Château La Fleur-Pétrus 1986 (Pomerol)",
+  "producer": [
+   "fleur",
+   "petrus"
+  ],
+  "name": [
+   "fleur",
+   "petrus"
+  ],
+  "vintage": "1986"
+ },
+ "05-rully": {
+  "wine": "Domaine Dureuil-Janthial Rully 2021",
+  "producer": [
+   "dureuil"
+  ],
+  "name": [
+   "rully"
+  ],
+  "vintage": "2021"
+ },
+ "06-baillot": {
+  "wine": "Arnaud Baillot Vosne-Romanée 2020",
+  "producer": [
+   "baillot"
+  ],
+  "name": [
+   "vosne"
+  ],
+  "vintage": "2020"
+ },
+ "07-carillon": {
+  "wine": "Château Angélus, Carillon d'Angélus 2021",
+  "producer": [
+   "angelus"
+  ],
+  "name": [
+   "carillon"
+  ],
+  "vintage": "2021"
+ },
+ "08-pinot-chevauchet": {
+  "wine": "Pinot-Chevauchet Blanc de Noirs Extra Brut (NV, 100% Meunier)",
+  "producer": [
+   "chevauchet"
+  ],
+  "name": [
+   "blanc",
+   "noirs"
+  ],
+  "vintage": ""
+ },
+ "09-heitz": {
+  "wine": "Heitz Wine Cellars Napa Valley Cabernet Sauvignon 2015",
+  "producer": [
+   "heitz"
+  ],
+  "name": [
+   "cabernet"
+  ],
+  "vintage": "2015"
+ },
+ "10-pape-clement": {
+  "wine": "Château Pape Clément 2000 (Pessac-Léognan)",
+  "producer": [
+   "pape",
+   "clement"
+  ],
+  "name": [
+   "pape",
+   "clement"
+  ],
+  "vintage": "2000"
+ }
+}

@@ -1,0 +1,23 @@
+name: Label compare (today vs Gemini)
+# tools/label_compare.py on the photos in tools/label_test: today's way (Vision + Claude + paid search) vs one Gemini call with
+# Google Search. Report in the run summary and the "label-compare" artifact. Needs the worker with photo support in /gemini.
+on:
+  workflow_dispatch:
+    inputs:
+      model: { description: "Gemini model (empty = the worker's newest Flash)", default: "" }
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      URL: ${{ secrets.PRICE_DB_URL }}
+      KEY: ${{ secrets.PRICE_DB_KEY }}
+      MODEL: ${{ github.event.inputs.model }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/label_compare.py
+      - if: always()
+        run: '[ -f label_compare.md ] && cat label_compare.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: label-compare, path: label_compare.md }

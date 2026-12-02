@@ -201,7 +201,9 @@ async function gemini(req, env) {
   if (row && row.calls >= Number(env.GEMINI_DAILY_CALLS || 300)) return claudeError("Gemini's daily test limit is reached.", 429, "limit");
   // b.lite: the cheaper, quicker Flash-Lite. b.thinking: Google's thinkingConfig, only these keys (thinking off = budget 0 or level
   // "minimal", depending on the model); Gemini thinks by default and that thinking was most of its 13 s per wine.
-  const model = (b.lite ? await geminiModel(env, true) : null) || env.GEMINI_MODEL || (await geminiModel(env));
+  // b.model: a named Gemini model for tests (tools/label_compare.py), else the lite / configured / newest Flash one
+  const asked = typeof b.model === "string" && /^gemini-[a-z0-9.\-]+$/.test(b.model) ? b.model : null;
+  const model = asked || (b.lite ? await geminiModel(env, true) : null) || env.GEMINI_MODEL || (await geminiModel(env));
   if (!model) return claudeError("No Gemini Flash model found for this key.", 503);
   const gen = { maxOutputTokens: Number(env.GEMINI_MAX_TOKENS || 8192) };   // Gemini's thinking counts against this limit too
   const t = b.thinking || {};
@@ -211,7 +213,11 @@ async function gemini(req, env) {
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], tools: [{ google_search: {} }],
+    // b.image: a label photo (base64 JPEG) sent with the question
+    body: JSON.stringify({ contents: [{ role: "user", parts: [
+                             ...(typeof b.image === "string" && b.image.length > 100 && b.image.length < 4000000
+                               ? [{ inline_data: { mime_type: "image/jpeg", data: b.image } }] : []),
+                             { text: prompt }] }], tools: [{ google_search: {} }],
                            generationConfig: gen }),
   });
   const text = await res.text();
