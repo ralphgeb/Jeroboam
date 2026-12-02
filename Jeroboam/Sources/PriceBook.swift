@@ -288,12 +288,19 @@ final class PriceBook {
             return abs(y - want)
         }
         /// A price per 750 ml bottle: a magnum or a 3 L bottle is divided down, a half bottle scaled up.
-        func per750(_ r: Row, _ v: Double) -> Double { r.size > 0 && abs(r.size - 750) > 60 ? v * 750 / Double(r.size) : v }
+        // big bottles cost more per glass (a magnum of 904 2004 at £270 is not £135 a bottle): 15% off per 750 ml for them
+        func per750(_ r: Row, _ v: Double) -> Double {
+            guard r.size > 0 && abs(r.size - 750) > 60 else { return v }
+            return v * 750 / Double(r.size) * (r.size > 750 ? 0.85 : 1)
+        }
         func lowest(_ r: Row) -> Double { per750(r, r.low > 0 ? r.low : r.usd) }
         func sizeGap(_ r: Row) -> Double { r.size > 0 ? abs(log(Double(r.size) / 750)) : 0 }
-        // 1) the same vintage, else the closest; 2) the size closest to 750 ml; 3) the cleanest name match; 4) the lowest price
+        // 1) the same vintage, else the closest, a normal bottle counting as 3 years closer than a magnum or half bottle (a 750 ml
+        //    of the year next door says more than a magnum of the year itself); 2) the size closest to 750 ml; 3) the cleanest
+        //    name match; 4) the lowest price
+        func distance(_ r: Row) -> Int { gap(r) + (sizeGap(r) > 0.2 ? 3 : 0) }
         guard let best = pool.min(by: { a, b in
-            if gap(a.row) != gap(b.row) { return gap(a.row) < gap(b.row) }
+            if distance(a.row) != distance(b.row) { return distance(a.row) < distance(b.row) }
             if abs(sizeGap(a.row) - sizeGap(b.row)) > 0.05 { return sizeGap(a.row) < sizeGap(b.row) }
             if abs(a.score - b.score) > 0.01 { return a.score > b.score }
             return lowest(a.row) < lowest(b.row)
