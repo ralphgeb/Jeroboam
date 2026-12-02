@@ -64,3 +64,9 @@ Vogue, Latour Bourgogne, Roumier Bonnes-Mares, Rebourseau, Sancerre x2, Louis La
   with a sibling shade (`Area.tone`/`shade`). Everything above the shown level is hatched (half strength under fills); numbers,
   list and taps are for the shown level only (`numbered`, `hit(exact:)`); vines/commune lines/villages only at the deepest
   level; thumbnails: hatch 2.5 pt, always cover (no sea bands). Snapshot test `testMapsRound4`.
+- (2 Dec, TestFlight build 100) Owner round 5: Plus restore fixed (own Restore button, `.currentEntitlementTask`, refresh on
+  foreground), TestFlight "Start as a new customer" (`Plus.asNew` ignores the sandbox subscription until buy/restore); paywall
+  0.9 detent + small logo; Settings grouped, currency code only, no Reset progress (Erase all lives in About you); every TestFlight
+  tool in one TestFlight-only sheet ("TestFlight tools"); About you: three plain rows, all on by default (label photos now ON by
+  default, privacy page updated), erase alert; onboarding photo card removed; maps: selected area lifted with a white edge,
+  others dimmer, small More details pill, commune names white/grey without outlines.
