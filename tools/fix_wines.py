@@ -70,6 +70,16 @@ def main():
         if mode == "drop-caskcartel" and cc:
             print(call("/price/drop", {"keys": [r["key"] for r in cc]}))
         return
+    if mode.startswith("find:"):
+        q = fold(mode[5:])
+        rs = call("/prices/export?limit=20000")["rows"]
+        for r in rs:
+            if q in fold(" ".join(str(r.get(k) or "") for k in ("key", "name", "producer"))):
+                print(f"- {r['key']} | {r.get('vintage')} | ${r.get('usd')} | {r.get('source')} | {r.get('url')}")
+        for r in rows():
+            if q in fold(r.get("name", "") + " " + r.get("producer", "")):
+                print("wine:", (r.get("json") or "")[:400])
+        return
     if mode == "estimates":
         rs = call("/prices/export?limit=20000")["rows"]
         est = [r for r in rs if (r.get("source") or "Estimate").startswith("Estimate") or not r.get("url")]
