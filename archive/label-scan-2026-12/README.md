@@ -26,4 +26,3 @@ Set `WineRecognizer.useGemini = false` to go back to it.
 Re-run it: Actions > "Label compare" (`.github/workflows/label-compare.yml`, `tools/label_compare.py`).
 - Photos and right answers are in `tools/label_test/` (`truth.json`).
 - Input `models` takes a comma-separated list of Gemini model names.
-EOF
