@@ -53,3 +53,8 @@ Vogue, Latour Bourgogne, Roumier Bonnes-Mares, Rebourseau, Sancerre x2, Louis La
   mention; App Store web-check limit 25 cents. List matches are rejected when the label names another estate
   (`PriceBook.otherEstate`), another appellation (`otherAppellation`), or an appellation-only wine whose producer is only the
   bottler (`bottlerOnly`). `LabelMatcher.standaloneYear` beats dated lines ("prélevé le 25 avril 2023").
+- (2 Dec) Owner's list clean-up: `tools/prices/clean_list.py` (after fix_names.py, before build_app_wines.py; idempotent) removes
+  wines with no producer, tidies shop-formatted producers ("X: Place", "X (note)", "Surname, Firstname", "X, Town"), and applies
+  `content/prices/producer_checks.json` (place-only producers checked by Claude via check-producers.yml, then trimmed by hand:
+  Haiku wanted to remove real estates such as Château de Fuissé, so only producers that ARE a place name are removed).
+  **Prices session: please run fix_names.py and clean_list.py in your rebuild.**

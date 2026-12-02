@@ -1,0 +1,188 @@
+{
+"Azores": {
+"remove": true
+},
+"Barolo": {
+"remove": true
+},
+"Beaujolais": {
+"remove": true
+},
+"Bergerac": {
+"remove": true
+},
+"Blanc Limé": {
+"remove": true
+},
+"Bolgheri Superiore": {
+"remove": true
+},
+"Bourgogne": {
+"remove": true
+},
+"Buzet": {
+"remove": true
+},
+"CENTRAL": {
+"remove": true
+},
+"Cairanne": {
+"remove": true
+},
+"Casablanca": {
+"remove": true
+},
+"Cederberg": {
+"producer": "Cederberg Cellars"
+},
+"Champagne": {
+"remove": true
+},
+"Chapelle": {
+"remove": true
+},
+"Chateau De Marsannay": {
+"producer": "Château de Marsannay"
+},
+"Chateau Pauillac": {
+"remove": true
+},
+"Chateauneuf du Pape": {
+"remove": true
+},
+"Chicago": {
+"remove": true
+},
+"Cinque Terre": {
+"remove": true
+},
+"Clape": {
+"producer": "Auguste Clape"
+},
+"Clos Apalta": {
+"producer": "Lapostolle"
+},
+"Comté Tolosan": {
+"remove": true
+},
+"Costers del Priorat": {
+"remove": true
+},
+"Costieres de Nimes": {
+"remove": true
+},
+"Cotes du Rhone": {
+"remove": true
+},
+"Cremant": {
+"remove": true
+},
+"Cremant de Bourgogne": {
+"remove": true
+},
+"Crémant de Bordeaux": {
+"remove": true
+},
+"Crémant de Bourgogne": {
+"remove": true
+},
+"Crémant du Jura": {
+"remove": true
+},
+"Dao": {
+"remove": true
+},
+"Delle Venezie": {
+"remove": true
+},
+"Faugeres": {
+"remove": true
+},
+"Gavi": {
+"remove": true
+},
+"Jumilla": {
+"remove": true
+},
+"Kindzmarauli": {
+"remove": true
+},
+"Limoux": {
+"remove": true
+},
+"Margaret River": {
+"remove": true
+},
+"Mediterranee": {
+"remove": true
+},
+"Moulin": {
+"remove": true
+},
+"ORANGE": {
+"remove": true
+},
+"Orange": {
+"remove": true
+},
+"Pernand Vergelesses": {
+"remove": true
+},
+"Picpoul de Pinet": {
+"remove": true
+},
+"Pouilly-Fume": {
+"remove": true
+},
+"Prosecco": {
+"remove": true
+},
+"Riviera Ligure Di Ponente": {
+"remove": true
+},
+"Rueda": {
+"remove": true
+},
+"Samos": {
+"remove": true
+},
+"San Antonio": {
+"remove": true
+},
+"Sancerre": {
+"remove": true
+},
+"Santa Barbara": {
+"remove": true
+},
+"Soave": {
+"remove": true
+},
+"Stellenbosch": {
+"remove": true
+},
+"Swartland": {
+"remove": true
+},
+"The Wine Atlas": {
+"producer": "Wine Atlas"
+},
+"Tsinandali": {
+"remove": true
+},
+"Tupungato": {
+"remove": true
+},
+"Val de Loire": {
+"remove": true
+},
+"Vin de France": {
+"remove": true
+},
+"Vinsobres": {
+"remove": true
+},
+"none": {
+"remove": true
+}
+}
