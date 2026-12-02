@@ -536,3 +536,24 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   capture screen shows `AIConsentCard` (Allow + privacy link) until agreed; Settings > Identify wines with AI switches it.
 - Full-width photos use `Color.clear.frame(height:).overlay { Image… scaledToFill }.clipped()`: a bare scaledToFill image made
   the whole page wider than the screen (sideways sliding cards).
+
+## Gemini scans + owner round (2 Dec 2026, run 129)
+- **New labels are read by Gemini 3.5 Flash-Lite** (`WineRecognizer.useGemini`, `geminiRead`, `geminiJSON`): one call through the
+  worker `/gemini` with the photo, the phone's label text, our shortlist and Google Search. Order unchanged before it: phone memory ->
+  `CloudWines` -> our wine list. A weak list match is checked by Gemini (its answer wins if it names another wine). Pending `.read`
+  just keeps + shares the answer. Claude (old Vision + text/photo path) is only the fallback when Gemini gives nothing.
+  Fun fact/food/window (`enrich`) and the price estimate (`quickEstimate`) ask Gemini with `search: false` first, Claude after.
+  ~0.15 c per new wine; Google Search 1.4 c a query after 5,000 free/month, cap 1,500/day (plan: worker turns search off near it).
+- Worker `/gemini`: per-phone + global $ caps like `/claude` (GEMINI_PRICES), `search:false`, prompt up to 12,000 chars,
+  GEMINI_DAILY_CALLS default 5000. **Owner must paste + Deploy the worker** for caps/search flag (scans work with the old one).
+- Earlier scan way + the 3-way label test: `archive/label-scan-2026-12/` (README, results, old WineRecognizer). Test: label-compare.yml.
+- Wine list: `fix_places.py` no longer leaves Valais, Switzerland on wines whose "Fully" was a description word (283 rows: Mouton,
+  Rauzan-Ségla, Caymus, Penfolds…); place comes from the producer's other rows. Fact ids by kind: `f` wine/winery, `p` place,
+  `g` grape; the app shows only `f` list facts (`PriceBook.fact`), otherwise Gemini/Claude write one about the wine (prompt: this
+  wine or estate first, its appellation only if nothing is known). fix-wines.yml mode `places` / `places-apply`.
+- Settings > Privacy row (`PrivacySettingsView`: AI + share label photos); About you keeps iCloud sync + erase.
+- Profile picture: camera badge picks, `SquareCropView` (AvatarCrop.swift) crops to a square, tapping the picture opens `PhotoViewer`.
+- Scan/tasting: the label photo is a `TappablePhoto` while the wine is looked up (not in blind tastings).
+- Atlas grapes: 19 added from scanned wines (Graciano, Grenache Blanc, Bourboulenc, Counoise, Falanghina, Biancolella, Carricante,
+  Sagrantino, Rondinella, Hondarrabi Zuri, Bobal, Sumoll, Arinto, Loureiro, Trincadeira, Castelão, Alicante Bouschet, Petite Sirah,
+  País), pictures reused from look-alike grapes; aka Garnatxa, Carinyena, Ruländer.

@@ -82,3 +82,8 @@ Vogue, Latour Bourgogne, Roumier Bonnes-Mares, Rebourseau, Sancerre x2, Louis La
   whole own name printed, unique best fit, `contradicts` screen, vintage from the label. Wines scanned before now cost nothing even
   when the label is read differently. `PriceBook.price(for:)` needs the wine's own name words in the shop row (Borgogno Derthona was
   priced as their Barbera d'Alba).
+
+## 2 Dec 2026 (late): Gemini Flash-Lite reads labels
+See CLAUDE.md "Gemini scans + owner round". Label test (10 photos): today's way 10/10 5.1 s 0.63 c; Gemini 4 Hydrogen 10/10 7.5 s
+0.90 c; Gemini 3.5 Flash-Lite 10/10 2.5 s 0.14 c -> owner chose Flash-Lite. Old path archived in archive/label-scan-2026-12/.
+Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps, search:false).
