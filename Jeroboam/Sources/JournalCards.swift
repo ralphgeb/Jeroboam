@@ -21,7 +21,7 @@ struct WineGlance: View {
                      value: points.map { "\($0)" } ?? "–", unit: points == nil ? "" : "pts",
                      note: points.map { RatingGuide.band($0).0 } ?? "Taste it to score it")
                 tile(icon: "calendar", label: "Vintage", value: wine.vintage.isEmpty ? "NV" : wine.vintage, unit: "",
-                     note: (wine.drinkWindow?.isEmpty == false) ? "Drink \(wine.drinkWindow!)" : "Drinking window unknown")
+                     note: (wine.drinkWindow?.isEmpty == false) ? (wine.drinkWindow!.lowercased().hasPrefix("drink") ? wine.drinkWindow! : "Drink \(wine.drinkWindow!)") : "Drinking window unknown")
                 tile(icon: "tag", label: priceLabel, value: pricing ? "…" : (price.map { $0.averageText } ?? "–"),
                      unit: price == nil || pricing ? "" : "/ 750 ml", note: pricing ? "Looking up the price…" : priceNote)
                 tile(icon: "leaf", label: "Main grape", value: grapeLine, unit: "",

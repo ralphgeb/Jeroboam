@@ -254,19 +254,23 @@ enum WineRecognizer {
             else if needsRefill(hit.identity) { r.pending = .refill(sig: sig) }
             return r
         }
-        // while the day's first 15 cents last, Google Vision starts now, side by side with the list and Claude
         var visionBilled = false
-        if let jpeg = lastPhoto, DailyBudget.visionFirst, !DailyBudget.hardStop {
-            visionTask = Task { await gatherVision(jpeg) }
-        }
+        let visionAllowed = lastPhoto != nil && DailyBudget.visionFirst && !DailyBudget.hardStop
         // our wine list may name it from the label alone: instant, free, and its grapes come with it (LabelMatcher)
         t = Date()
         if let w = await Task.detached(priority: .userInitiated, operation: { PriceBook.shared.wine(fromLabel: lines) }).value {
             clock.add("Our wine list", since: t)
             var disagree = false
+            // a strong match (the producer and the wine's whole name printed) needs no web check; a weaker one is checked by
+            // Google Vision while the day's first 15 cents last (owner, 2 Dec: Vision was paid for on easy list matches)
+            if visionAllowed, !strongListMatch(w, lines: lines), let jpeg = lastPhoto {
+                visionTask = Task { await gatherVision(jpeg) }
+            } else if visionAllowed {
+                clock.add("Strong list match: no Google Vision", since: t)
+            }
             if let vt = visionTask {
                 t = Date()
-                if let vd = await firstOfVision(vt, within: 3) {
+                if let vd = await firstOfVision(vt, within: 4) {
                     visionBilled = true; lastVision = vd; evidenceText = vd.evidence
                     disagree = visionDisagrees(w, vd)
                     clock.add(disagree ? "Google Vision names another wine: Claude decides" : "Google Vision agrees", since: t)
@@ -283,6 +287,8 @@ enum WineRecognizer {
             }
         } else {
             clock.add("List (not found)", since: t)
+            // not in our list: while the day's first 15 cents last, Google Vision starts now, side by side with the rest
+            if visionAllowed, let jpeg = lastPhoto { visionTask = Task { await gatherVision(jpeg) } }
         }
         // someone else may have scanned this label already: their result is kept online, so this scan costs nothing
         let cloud = Task { () -> WineIdentity? in
@@ -743,6 +749,14 @@ enum WineRecognizer {
     /// Google Cloud Vision Web Detection: $3.50 per 1,000 images (the first 1,000 a month are free).
     static let visionUSD = 0.0035
 
+    /// The list's wine is plainly on the label: its producer's own words and its whole name are printed.
+    static func strongListMatch(_ w: WineIdentity, lines: [String]) -> Bool {
+        let label = PriceBook.tokens(lines.joined(separator: " "))
+        let maker = PriceBook.tokens(w.producer).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
+        let name = PriceBook.tokens(w.name).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
+        return !maker.isEmpty && maker.isSubset(of: label) && name.isSubset(of: label)
+    }
+
     /// Google's pages for this photo never mention the wine our list picked (by its producer's or its own words): the list is
     /// probably wrong (a négociant's "Pomerol" for a Château La Fleur-Pétrus label). Places and generic words don't count.
     static func visionDisagrees(_ w: WineIdentity, _ vd: VisionData) -> Bool {
@@ -752,9 +766,17 @@ enum WineRecognizer {
             .split { !$0.isLetter && !$0.isNumber }.map(String.init) }
         let seen = Set(fold(vd.list))
         let place = Set(fold(w.region + " " + w.country))
+        // only the wine's own distinctive words count: grape, colour and style words ("Meunier", "Blanc", "Brut") are on every
+        // page of the kind, so they never confirm anything (a Pinot-Chevauchet label "agreed" with La Neuville Blanc de Meunier)
+        let grapes = Set(ContentStore.shared.library.grapes.flatMap { fold($0.name) })
+        let style: Set<String> = ["blanc", "blancs", "noir", "noirs", "rouge", "rose", "brut", "extra", "nature", "sec", "demi", "cuvee",
+                                  "reserve", "reserva", "riserva", "grand", "cru", "vin", "vino", "wine", "red", "white", "sparkling",
+                                  "champagne", "cremant", "prosecco", "cava", "millesime", "vieilles", "vignes", "old", "vines"]
         let core = Set(fold(w.producer + " " + w.name)).filter { $0.count >= 3 && Int($0) == nil }
             .subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise).subtracting(place)
-        guard !core.isEmpty else { return false }
+            .subtracting(grapes).subtracting(style)
+        // nothing distinctive to look for: the list's pick can't be confirmed, so Claude decides
+        guard !core.isEmpty else { return true }
         return core.isDisjoint(with: seen)
     }
     /// Brave Search: $5 per 1,000 searches (the monthly free credit is not subtracted).

@@ -296,6 +296,10 @@ struct LabelMatcher {
                     let x = wines[Int(i)]
                     guard x.own.isSubset(of: label), !x.own.isSubset(of: Self.weak), x.own != x.place,
                           !x.place.isEmpty, x.place.isSubset(of: label) else { continue }
+                    // the wine's name must be printed together, on one line ("La Pialade"), not gathered from words scattered over
+                    // the label (a Pinot-Chevauchet label prints "Neuville", "Blanc de Noirs" and "Meunier" in three places)
+                    let strong = x.own.subtracting(Self.weak)
+                    guard lines.contains(where: { strong.isSubset(of: PriceBook.tokens($0)) }) else { continue }
                     if !cands.contains(i) { cands.append(i) }
                 }
             }
@@ -477,7 +481,7 @@ struct LabelMatcher {
             var run = "", before = ""
             for ch in low + " " {
                 if ch.isASCII && ch.isNumber { run.append(ch); continue }
-                if run.count == 4, let y = Int(run), y >= 1900, y <= next {
+                if run.count == 4, let y = Int(run), y >= 1920, y <= next {
                     // the word just before the year (punctuation and spaces skipped)
                     let prev = before.split(whereSeparator: { !$0.isLetter }).last.map(String.init) ?? ""
                     if founding.contains(prev) || dated { founded.insert(y) } else { all.append(y) }
@@ -499,7 +503,7 @@ struct LabelMatcher {
         let next = Calendar.current.component(.year, from: Date()) + 1
         let ys = lines.compactMap { l -> Int? in
             let t = l.filter { $0.isLetter || $0.isNumber }
-            guard t.count == 4, let y = Int(t), y >= 1900, y <= next else { return nil }
+            guard t.count == 4, let y = Int(t), y >= 1920, y <= next else { return nil }
             return y
         }
         return ys.max().map(String.init)
