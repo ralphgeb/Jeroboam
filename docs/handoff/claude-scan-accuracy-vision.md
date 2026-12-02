@@ -58,3 +58,9 @@ Vogue, Latour Bourgogne, Roumier Bonnes-Mares, Rebourseau, Sancerre x2, Louis La
   `content/prices/producer_checks.json` (place-only producers checked by Claude via check-producers.yml, then trimmed by hand:
   Haiku wanted to remove real estates such as Château de Fuissé, so only producers that ARE a place name are removed).
   **Prices session: please run fix_names.py and clean_list.py in your rebuild.**
+- (2 Dec) **Maps round 4** (owner's brief; the maps session was idle): `MapPlan` (MapTerms.swift) = levels per map (two for most:
+  the third merges into the second; Portugal = DOCs > sub-regions; France/Italy/Spain three, TestFlight switch "Three map levels"
+  for two). Hidden levels stay in the geometry (`Area.hidden`) so lessons can highlight them. Areas take their parent's colour
+  with a sibling shade (`Area.tone`/`shade`). Everything above the shown level is hatched (half strength under fills); numbers,
+  list and taps are for the shown level only (`numbered`, `hit(exact:)`); vines/commune lines/villages only at the deepest
+  level; thumbnails: hatch 2.5 pt, always cover (no sea bands). Snapshot test `testMapsRound4`.
