@@ -1580,6 +1580,7 @@ extension WineRecognizer {
         // the format first: an older worker cuts the prompt at 6,000 characters, and the shortlist is the part that can go
         let prompt = [format, system, label, slipText, shortlistText(short).trimmingCharacters(in: .whitespacesAndNewlines)]
             .filter { !$0.isEmpty }.joined(separator: "\n\n")
+        let before = DailyBudget.spent
         guard let o = await geminiJSON(prompt: prompt, jpeg: jpeg, search: true, what: "reading the label"),
               var w = geminiIdentity(o) else { return nil }
         // Gemini chose one of our wines: used only if the label supports it, with Gemini's own fun fact, palate, food and window
@@ -1595,7 +1596,7 @@ extension WineRecognizer {
             ScanClock.shared.add("Gemini picked from our list (#\(n) of \(short.count))", since: Date())
         }
         var r = RecognitionResult(identity: w, usedImage: true, inputTokens: 0, outputTokens: 0)
-        r.extraUSD = cost
+        r.extraUSD = max(0, DailyBudget.spent - before)
         return r
     }
 
