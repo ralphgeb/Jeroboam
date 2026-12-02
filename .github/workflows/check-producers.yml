@@ -1,0 +1,17 @@
+name: Check place-named producers
+# tools/prices/check_place_producers.py: Claude says whether a producer that looks like a place is a real winery (prints the answers)
+on:
+  workflow_dispatch:
+    inputs:
+      limit: { description: "max producers", default: "100000" }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      URL: ${{ secrets.PRICE_DB_URL }}
+      KEY: ${{ secrets.PRICE_DB_KEY }}
+      LIMIT: ${{ github.event.inputs.limit }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/prices/check_place_producers.py
