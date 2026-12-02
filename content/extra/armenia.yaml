@@ -1,4 +1,5 @@
 map: armenia
+atlas: true
 title: Armenia
 iso: [ARM]
 focus: [ARM]

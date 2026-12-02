@@ -418,6 +418,14 @@ final class DuoSnapshots: XCTestCase {
         snap("r5-profile", settle: 3.0) { ProfileView() }
     }
 
+    /// Atlas round 6 (2 Dec): map cards with gradient names, more Old World maps, Marlborough at the sub-region level.
+    func testAtlasRound6() {
+        snap("r6-atlas", settle: 5.0) { NavigationStack { RegionListView() } }
+        snap("r6-nz", settle: 4.0) { MapExplorer(mapID: "new-zealand", startLayer: 1) }
+        snap("r6-chile", settle: 4.0) { MapExplorer(mapID: "chile", startLayer: 1) }
+        snap("r6-margaux", settle: 4.0) { MapExplorer(mapID: "france", highlight: ["margaux"], startLayer: 2) }
+    }
+
     /// Every big atlas map in its explorer, to review them one by one.
     func testMapsTidy() {
         for id in ["france", "italy", "spain", "portugal", "germany", "california", "oregon", "australia", "new-zealand", "south-africa", "chile", "argentina"] {

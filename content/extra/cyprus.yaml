@@ -1,4 +1,5 @@
 map: cyprus
+atlas: true
 title: Cyprus
 iso: [CYP]
 pdo: {cc: CY, names: {"Κουμανδαρία": "Commandaria", "Κρασοχώρια Λεμεσού - Αφάμης": "Krasochoria Lemesou – Afames", "Κρασοχώρια Λεμεσού - Λαόνα": "Krasochoria Lemesou – Laona", "Βουνί Παναγιάς – Αμπελίτης": "Vouni Panagias – Ambelitis", "Λαόνα Ακάμα": "Laona Akama", "Πιτσιλιά": "Pitsilia", "Κρασοχώρια Λεμεσού": "Krasochoria Lemesou"}}

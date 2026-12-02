@@ -1,4 +1,5 @@
 map: slovenia
+atlas: true
 title: Slovenia
 iso: [SVN]
 pdo: {cc: SI}

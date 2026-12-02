@@ -71,3 +71,4 @@ Vogue, Latour Bourgogne, Roumier Bonnes-Mares, Rebourseau, Sancerre x2, Louis La
   default, privacy page updated), erase alert; onboarding photo card removed; maps: selected area lifted with a white edge,
   others dimmer, small More details pill, commune names white/grey without outlines.
 - (2 Dec) Owner's rule: every build runs build-ios.yml with for_app_store=true (App Store review build) unless Ralph asks otherwise.
+- (2 Dec, later) Owner changed his mind: keep TestFlight features on; build with for_app_store=false until he says it is the review build.

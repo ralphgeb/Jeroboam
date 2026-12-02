@@ -1,4 +1,5 @@
 map: romania
+atlas: true
 title: Romania
 iso: [ROU]
 pdo: {cc: RO}

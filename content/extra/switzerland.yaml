@@ -1,4 +1,5 @@
 map: switzerland
+atlas: true
 title: Switzerland
 iso: [CHE]
 focus: [CHE]

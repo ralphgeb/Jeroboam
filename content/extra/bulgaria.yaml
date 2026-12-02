@@ -1,4 +1,5 @@
 map: bulgaria
+atlas: true
 title: Bulgaria
 iso: [BGR]
 pdo: {cc: BG}

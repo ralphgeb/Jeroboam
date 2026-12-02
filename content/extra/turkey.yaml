@@ -1,4 +1,5 @@
 map: turkey
+atlas: true
 title: Turkey
 iso: [TUR]
 focus: [TUR]

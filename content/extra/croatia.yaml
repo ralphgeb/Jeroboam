@@ -1,4 +1,5 @@
 map: croatia
+atlas: true
 title: Croatia
 iso: [HRV]
 pdo: {cc: HR, names: {"Muškat momjanski": "Muškat Momjanski"}}

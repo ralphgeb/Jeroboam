@@ -308,13 +308,19 @@ final class MapGeometry {
 
     func numbered(level: Int, zoom: CGFloat = 1) -> [Area] {
         // only the areas of the chosen level (owner, 2 Dec): in Regions you pick regions, in Appellations appellations
-        areas.filter { $0.level == level && !$0.hidden }
+        areas.filter { isAt($0, level) }
         .sorted { ($0.centroid.y / 120).rounded() == ($1.centroid.y / 120).rounded() ? $0.centroid.x < $1.centroid.x : $0.centroid.y < $1.centroid.y }
+    }
+
+    /// An area that belongs to a level's view: that level's own areas, plus deeper-less ones above it (a region with nothing
+    /// inside it, like Marlborough, is also its own sub-region).
+    func isAt(_ a: Area, _ level: Int) -> Bool {
+        !a.hidden && (a.level == level || (a.level < level && !hasChildren.contains(a.id)))
     }
 
     /// The deepest visible area containing a point (map units).
     func hit(_ pt: CGPoint, maxLevel lv: Int, exact: Bool = false) -> Area? {
-        areas.filter { !$0.hidden && (exact ? $0.level == lv : $0.level <= lv) && $0.path.contains(pt) }
+        areas.filter { !$0.hidden && (exact ? isAt($0, lv) : $0.level <= lv) && $0.path.contains(pt) }
             .sorted { ($0.level, -$0.area) > ($1.level, -$1.area) }
             .first
     }
@@ -462,7 +468,7 @@ struct MapRenderer {
             var lifted: [MapGeometry.Area] = []
             for a in g.areas where a.level <= (regionsOnly ? 0 : drawLevel) && (!a.hidden || highlight.contains(a.id)) {
                 // everything above the level shown is background: a hatch in its colour (owner, 2 Dec)
-                let isContainer = (g.hasChildren.contains(a.id) || !thumb) && a.level < drawLevel && a.level < g.maxLevel
+                let isContainer = g.hasChildren.contains(a.id) && a.level < drawLevel
                 let color = a.tone
                 let isHL = highlight.contains(a.id) || selected == a.id
                 if regionsOnly {
@@ -482,7 +488,7 @@ struct MapRenderer {
                     regions.stroke(a.path, with: .color(a.tone.opacity(solo ? 0.16 : 0.35)), lineWidth: hair * 0.8)
                     continue
                 }
-                if (isContainer || (a.level == 0 && g.maxLevel > 0)) && !isHL {
+                if (isContainer || (thumb && a.level == 0 && g.maxLevel > 0)) && !isHL {
                     // big regions: a faint tint plus a faded hatch in the region's color; appellations stay solid. Once the
                     // finer level is drawn on top, the hatch steps back to half strength.
                     let base = a.tone
@@ -500,8 +506,9 @@ struct MapRenderer {
                 var opacity: Double = 1
                 if anyHL && !isHL && !(highlight.contains(a.parent ?? "") ) && !isContainer { opacity *= 0.2 }
                 regions.fill(a.path, with: .color(color.opacity(opacity)))
+                // a fine white edge between appellations; only the selected one gets the thick white edge
                 regions.stroke(a.path, with: .color(isContainer ? a.tone.opacity(0.55) : Palette.focusLand.opacity(0.95)),
-                               lineWidth: hair * (isContainer ? 0.9 : 1.6))
+                               lineWidth: hair * (isContainer ? 0.9 : 0.9))
                 if !isContainer {
                     // a fine dark edge inside the white gap, so neighbouring appellations always read as separate
                     regions.stroke(a.path, with: .color(color.mix(with: .black, 0.35).opacity(opacity * 0.8)), lineWidth: hair * 0.6)
@@ -511,10 +518,7 @@ struct MapRenderer {
                 }
             }
             // the selected appellation above all the others, with a clear white edge a little thicker than the rest (owner, 2 Dec)
-            for a in lifted {
-                regions.fill(a.path, with: .color(a.tone))
-                regions.stroke(a.path, with: .color(.white), lineWidth: hair * 2.4)
-            }
+            for a in lifted { regions.fill(a.path, with: .color(a.tone)) }   // its white edge comes after the water
             // where the vines really grow: small dark parcels over the areas, fading in as you zoom
             let deepest = lv >= g.maxLevel   // vines, commune lines and village names only at the finest level (owner, 2 Dec)
             // only once they are big enough to read as parcels, not specks (owner, 2 Dec)
@@ -545,6 +549,8 @@ struct MapRenderer {
                 layer.stroke(r, with: .color(Palette.river), style: StrokeStyle(lineWidth: (w >= 2 ? 1.3 : 0.8) * hair, lineCap: .round, lineJoin: .round))
             }
             if !thumb { layer.stroke(g.focus, with: .color(Palette.border.mix(with: .black, 0.15)), lineWidth: hair * 1.6) }
+            // the selected area's thick white edge, all the way round, the water side too (owner, 2 Dec)
+            for a in lifted { layer.stroke(a.path, with: .color(.white), lineWidth: hair * 2.4) }
         }
 
         if !thumb {
@@ -617,7 +623,7 @@ struct MapRenderer {
         let shownLevel = lv
         let numbers = g.numbering(level: shownLevel, zoom: zoom)
         let calloutID = calloutArea
-        let candidates = g.areas.filter { $0.level == shownLevel && !$0.hidden }.sorted { a, b in
+        let candidates = g.areas.filter { g.isAt($0, shownLevel) }.sorted { a, b in
             if a.level != b.level { return a.level > b.level }
             return a.area < b.area
         }
@@ -640,7 +646,7 @@ struct MapRenderer {
                 UIColor(c).getRed(&r, green: &gr, blue: &b, alpha: &al)
                 return 0.299 * r + 0.587 * gr + 0.114 * b
             }
-            let nameList = g.areas.filter { $0.level == shownLevel && !$0.hidden }.sorted { a, b in
+            let nameList = g.areas.filter { g.isAt($0, shownLevel) }.sorted { a, b in
                 if a.level != b.level { return a.level > b.level }
                 return a.area < b.area
             }
@@ -705,7 +711,15 @@ struct MapRenderer {
             for v in vs {
                 let p = screen(CGPoint(x: CGFloat(v.x), y: CGFloat(v.y)))
                 guard full.contains(p) else { continue }
-                _ = place(Text(v.n).font(.system(size: 9 * ls, weight: .medium).italic()).foregroundColor(Palette.inkSoft), at: p, anchor: .center)
+                // like the French commune names: upright, white on a filled area, grey elsewhere, no blurry halo (owner, 2 Dec)
+                let onFill: Bool = {
+                    guard let a = g.hit(CGPoint(x: CGFloat(v.x), y: CGFloat(v.y)), maxLevel: lv, exact: true) else { return false }
+                    var r: CGFloat = 0, gr: CGFloat = 0, b: CGFloat = 0, al: CGFloat = 0
+                    UIColor(a.tone).getRed(&r, green: &gr, blue: &b, alpha: &al)
+                    return 0.299 * r + 0.587 * gr + 0.114 * b < 0.62
+                }()
+                _ = place(Text(v.n).font(.system(size: 9.5 * ls, weight: .medium))
+                    .foregroundColor(onFill ? Color.white.opacity(0.92) : Palette.ink.opacity(0.72)), at: p, anchor: .center, halo: false)
             }
         }
         // the smaller places (communes) inside the appellations: sharp text, only where the name fits inside the commune
@@ -816,6 +830,8 @@ struct WineMapView: View {
     var thumbnail = false
     /// Atlas country cards only: crop the surrounding grey/sea even tighter.
     var tightThumb = false
+    /// Atlas hero cards: framed on the wine areas (not the whole country), like the opened map but smaller.
+    var wineFrame = false
     /// Lesson map: zoom onto the highlighted areas; everything else as outlines.
     var focusOnly = false
     /// Quiz map: the whole map, only the highlighted area visible.
@@ -835,7 +851,7 @@ struct WineMapView: View {
     }
 
     private func layout(_ g: MapGeometry, _ size: CGSize) -> (zoom: CGFloat, offset: CGSize) {
-        if thumbnail { return g.thumbLayout(size: size, tight: tightThumb) }
+        if thumbnail { return g.thumbLayout(size: size, tight: tightThumb, wine: wineFrame) }
         guard fill else { return (1, .zero) }
         let focusRect: CGRect? = {
             if !focusOnly, pins.isEmpty, let r = g.zoneRect(for: highlight) { return r }
@@ -985,12 +1001,12 @@ extension MapGeometry {
     }
 
     /// Thumbnail framing: the whole focus country (or the wine areas when they are a small part of a big country), contained.
-    func thumbLayout(size: CGSize, tight: Bool = false) -> (zoom: CGFloat, offset: CGSize) {
+    func thumbLayout(size: CGSize, tight: Bool = false, wine: Bool = false) -> (zoom: CGFloat, offset: CGSize) {
         let W = CGFloat(map.w), H = CGFloat(map.h)
         guard size.width > 0, size.height > 0 else { return (1, .zero) }
         var t = focus.boundingRect
         let c = contentBounds
-        if t.isEmpty || t.width * t.height > c.width * c.height * 6 { t = c }
+        if t.isEmpty || t.width * t.height > c.width * c.height * 6 || wine { t = c }
         let fit = size.width / W
         let pad: CGFloat = tight ? 0.015 : 0.07
         let content = min(size.width * (1 - 2 * pad) / max(1, t.width), size.height * (1 - 2 * pad) / max(1, t.height)) * (tight ? 1.08 : 1)

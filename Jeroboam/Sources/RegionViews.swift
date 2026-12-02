@@ -17,7 +17,8 @@ struct RegionListView: View {
                 if query.trimmingCharacters(in: .whitespaces).isEmpty {
                     VStack(alignment: .leading, spacing: 22) {
                         // Old World first (France, Italy, Spain, then the rest); then the New World (the US, Australia, New Zealand, then the rest)
-                        let oldOrder = ["france", "italy", "spain", "portugal", "germany", "austria", "hungary", "greece", "england-wales", "georgia", "moldova", "lebanon"]
+                        let oldOrder = ["france", "italy", "spain", "portugal", "germany", "austria", "hungary", "greece", "england-wales", "switzerland",
+                                        "georgia", "moldova", "romania", "bulgaria", "croatia", "slovenia", "cyprus", "turkey", "armenia", "lebanon"]
                         let newOrder = ["usa", "oregon", "great-lakes", "australia", "new-zealand", "chile", "argentina", "south-africa"]
                         let rank: (Region) -> Int = { c in
                             if let i = oldOrder.firstIndex(of: c.id) { return i }
@@ -29,19 +30,13 @@ struct RegionListView: View {
                         ForEach([("Old World", oldWorld), ("New World", newWorld)], id: \.0) { title, list in
                             VStack(alignment: .leading, spacing: 10) {
                                 SectionTitle(text: title, detail: "\(list.count)")
+                                // the three great wine countries of each world as wide cards, the rest two by two
+                                let heroes = Set(list.prefix(3).map(\.id))
+                                ForEach(list.prefix(3)) { c in countryLink(c, hero: true) }
                                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 12)], spacing: 12) {
-                                    ForEach(list) { c in
-                                        if Plus.shared.active || Plus.freeCountries.contains(c.country) {
-                                            DetailLink(value: c) { countryCard(c) }.buttonStyle(PressableStyle())
-                                        } else {
-                                            // locked countries open the Jero Plus sheet straight away
-                                            Button { PaywallPresenter.shared.show("France is free. \(c.name) and every other country come with Jero Plus.") } label: {
-                                                countryCard(c).overlay(alignment: .topTrailing) { LockDot(size: 26).padding(10) }
-                                            }
-                                            .buttonStyle(PressableStyle())
-                                        }
-                                    }
+                                    ForEach(list.filter { !heroes.contains($0.id) }) { c in countryLink(c, hero: false) }
                                 }
+                                .padding(.top, 2)
                             }
                         }
                         Text("Map sources: official EU wine appellation boundaries (Candiago et al. 2022, Scientific Data, CC BY 4.0); © OpenStreetMap contributors (ODbL); Natural Earth; UC Davis AVA project; geoBoundaries; Australian GIs via WineRegions (CC0).")
@@ -59,28 +54,45 @@ struct RegionListView: View {
         .detailPane(first: countries.first.map { AnyHashable($0) })
     }
 
-    private func countryCard(_ c: Region) -> some View {
-        return VStack(alignment: .leading, spacing: 0) {
-            Group {
-                if let m = c.map {
-                    WineMapView(mapID: m, showLabels: false, showCities: false, fill: true, thumbnail: true, tightThumb: true)
-                        .frame(height: 112)
-                        .frame(maxWidth: .infinity)
-                        .clipped()
-                        .allowsHitTesting(false)
-                } else {
-                    Palette.cardAlt.frame(height: 112)
-                }
+    @ViewBuilder private func countryLink(_ c: Region, hero: Bool) -> some View {
+        if Plus.shared.active || Plus.freeCountries.contains(c.country) {
+            DetailLink(value: c) { countryCard(c, hero: hero) }.buttonStyle(PressableStyle())
+        } else {
+            // locked countries open the Jero Plus sheet straight away
+            Button { PaywallPresenter.shared.show("France is free. \(c.name) and every other country come with Jero Plus.") } label: {
+                countryCard(c, hero: hero).overlay(alignment: .topTrailing) { LockDot(size: 26).padding(10) }
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(c.name).font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                Text("\(c.sub?.count ?? 0) regions").font(.jero(size: 12)).foregroundStyle(Palette.inkSoft)
-            }
-            .padding(.horizontal, 12).padding(.vertical, 10)
+            .buttonStyle(PressableStyle())
         }
-        .background(Palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Palette.line.opacity(0.7), lineWidth: 0.5))
+    }
+
+    /// A country as a map card (owner, 2 Dec): the map fills the whole card, framed on its wine areas (the big three wide and
+    /// taller), with the name over a soft dark gradient at the bottom instead of a white block.
+    private func countryCard(_ c: Region, hero: Bool = false) -> some View {
+        let h: CGFloat = hero ? 196 : 150
+        return ZStack(alignment: .bottomLeading) {
+            if let m = c.map {
+                WineMapView(mapID: m, showLabels: false, showCities: false, fill: true, thumbnail: true, tightThumb: true, wineFrame: true)
+                    .frame(height: h)
+                    .frame(maxWidth: .infinity)
+                    .clipped()
+                    .allowsHitTesting(false)
+            } else {
+                Palette.cardAlt.frame(height: h)
+            }
+            LinearGradient(colors: [.black.opacity(0), .black.opacity(0.5)], startPoint: .init(x: 0.5, y: 0.45), endPoint: .bottom)
+                .frame(height: h)
+                .allowsHitTesting(false)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(c.name).font(.jero(size: hero ? 22 : 16, weight: .bold)).foregroundStyle(.white).lineLimit(1)
+                Text("\(c.sub?.count ?? 0) regions").font(.jero(size: 12.5, weight: .medium)).foregroundStyle(.white.opacity(0.85))
+            }
+            .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
+            .padding(.horizontal, hero ? 16 : 12).padding(.bottom, hero ? 14 : 11)
+        }
+        .frame(height: h)
+        .clipShape(RoundedRectangle(cornerRadius: hero ? 20 : 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: hero ? 20 : 16, style: .continuous).strokeBorder(Palette.line.opacity(0.5), lineWidth: 0.5))
         .zoomSource(ZoomID.region(c.id))
     }
 }
