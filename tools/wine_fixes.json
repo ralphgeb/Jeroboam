@@ -1133,7 +1133,8 @@
    "grape_percent": null,
    "drink_window": "2032–2065"
   },
-  "to": "chateau ausone|chateau ausone|2022"
+  "to": "chateau ausone|chateau ausone|2022",
+  "applied": true
  },
  {
   "from": "chateau cos destournel|2e grand cru classe saintestephe ac|1993",
@@ -1151,7 +1152,8 @@
    "grape_percent": null,
    "drink_window": "Now–2027"
   },
-  "to": "chateau cos destournel|chateau cos destournel|1993"
+  "to": "chateau cos destournel|chateau cos destournel|1993",
+  "applied": true
  },
  {
   "from": "jeanpierre moueix|pomerol|1986",
@@ -1183,7 +1185,8 @@
    "drink_window": "Now–2028",
    "fun_fact": "La Fleur-Pétrus sits on the Pomerol plateau between Pétrus and Château Lafleur, which gave it its name; like Pétrus it was long run by the Moueix family, whose name is on the label."
   },
-  "to": "chateau la fleurpetrus|chateau la fleurpetrus|1986"
+  "to": "chateau la fleurpetrus|chateau la fleurpetrus|1986",
+  "applied": true
  },
  {
   "from": "baillot|arnaud chassagnemontrachet|2020",
@@ -1216,7 +1219,8 @@
    "drink_window": "2025–2035",
    "fun_fact": "Vosne-Romanée is the village of Romanée-Conti and La Tâche; this village wine is made by Arnaud Baillot and Laure Van Canneyt, whose names are on the label."
   },
-  "to": "arnaud baillot|vosneromanee|2020"
+  "to": "arnaud baillot|vosneromanee|2020",
+  "applied": true
  },
  {
   "from": "domaine dureuiljanthial|domaine dureuiljanthial|2021",
@@ -1234,6 +1238,7 @@
     100
    ]
   },
-  "to": "domaine dureuiljanthial|rully|2021"
+  "to": "domaine dureuiljanthial|rully|2021",
+  "applied": true
  }
 ]
