@@ -1026,6 +1026,26 @@ enum WineRecognizer {
         // the wine's own name must be printed too, even when Claude is sure: "The Pale" (Sacha Lichine's other rosé) for a Whispering
         // Angel label whose script name the camera missed but whose signature it read; then the photo answer decides
         guard printed(w.name) else { return false }
+        // a producer or a name made only of the place ("Château Saint-Estèphe" / "Saint-Estèphe AC" for a Château Montrose whose
+        // script name the camera missed; "Maison Margaux" for Château d'Angludet): the photo decides
+        let place = Set(words(w.region + " " + w.country))
+            .union(["saint", "sainte", "maison", "appellation", "controlee", "controllata", "origine", "grand", "premier", "classe", "cru"])
+        func onlyPlace(_ s: String) -> Bool {
+            let ws = Set(words(s).filter { !common.contains($0) })
+            return !ws.isEmpty && ws.isSubset(of: place)
+        }
+        if onlyPlace(w.producer) || onlyPlace(w.name) { return false }
+        // a négociant or importer printed in the small print is not the producer ("Distribué par Peter A. Sichel, négociant à
+        // Bordeaux" on a Château d'Angludet label became producer Sichel)
+        let traders = ["negociant", "distribue", "distributed", "distribuito", "distribuido", "imported", "importe", "importer",
+                       "importato", "importado", "selected by", "selectionne", "bottled for", "mis en bouteille par", "shipped by"]
+        let lines = label.components(separatedBy: .newlines)
+        let foldLine = { (l: String) in l.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
+        let makerWords = words(w.producer).filter { !common.contains($0) }
+        if !makerWords.isEmpty {
+            let homes = lines.filter { l in Set(words(l)).contains { makerWords.contains($0) } }
+            if !homes.isEmpty, homes.allSatisfy({ l in let f = foldLine(l); return traders.contains { f.contains($0) } }) { return false }
+        }
         return w.confidence == "high" || w.confidence == "medium"
     }
 
@@ -1095,7 +1115,7 @@ enum WineRecognizer {
     (for example "López de Heredia Viña Tondonia"). If you can name the producer or the wine, set found=true and give your best guess, \
     lowering confidence when unsure. \
     name is the wine's own name exactly as the label prints it (the cuvée, vineyard or appellation, for example "Delicado" or "Tondonia Reserva"), \
-    never a grape or style you invented. On Burgundy-style labels the name is the vineyard or village plus its rank as printed (\"Bâtard-Montrachet Grand Cru\", \"Chassagne-Montrachet Premier Cru Les Vergers\"), never the rank alone (\"Grand Cru\"); region is that same place (Bâtard-Montrachet is in Puligny-Montrachet), not a neighbouring one. producer is the winery on the label (for example "Ximénez-Spínola"). \
+    never a grape or style you invented. On Burgundy-style labels the name is the vineyard or village plus its rank as printed (\"Bâtard-Montrachet Grand Cru\", \"Chassagne-Montrachet Premier Cru Les Vergers\"), never the rank alone (\"Grand Cru\"); region is that same place (Bâtard-Montrachet is in Puligny-Montrachet), not a neighbouring one. producer is the winery on the label (for example "Ximénez-Spínola"). On a Bordeaux label the château is the producer and the wine (\"Château Montrose\", \"Château d'Angludet\"), even when its name is in script or only in the small print (\"Société Civile du Château d'Angludet\"); a négociant, distributor or importer (\"distribué par Peter A. Sichel négociant\", \"imported by\") is never the producer, and the appellation alone (\"Saint-Estèphe\", \"Margaux\") is never the name. \
     Read the largest words on the label first and do not replace them with a better-known wine. \
     Some labels do not print the producer in large type (Château Rayas's "La Pialade" shows only La Pialade and Côtes du Rhône): \
     if you know which estate makes the named wine, give that estate as producer; if you do not, leave producer empty and set \

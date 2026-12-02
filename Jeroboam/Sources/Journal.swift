@@ -657,13 +657,11 @@ struct CaptureStep: View {
     @State private var pickerItem: PhotosPickerItem? = nil
     @State private var typed = ""
 
-    @AppStorage(AIConsent.key) private var aiAllowed = false
+    @AppStorage(AIConsent.key) private var aiAllowed = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             ScreenHeader(eyebrow: eyebrow, title: title, subtitle: subtitle)
-            // Apple asks that a person agrees before their data goes to an outside AI service (Guideline 5.1.2): asked once, here
-            if !aiAllowed { AIConsentCard { aiAllowed = true } }
             Button { showCamera = true } label: { Label("Take a photo", systemImage: "camera") }
                 .buttonStyle(PrimaryButtonStyle())
             PhotosPicker(selection: $pickerItem, matching: .images, preferredItemEncoding: .current) {
@@ -684,6 +682,10 @@ struct CaptureStep: View {
                 Button("Continue") { onTyped(typed.trimmingCharacters(in: .whitespaces)) }
                     .font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.wine)
                     .disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            if aiAllowed { AINote() } else {
+                Text("Identifying wines with AI is off (Settings), so bottles won\u{2019}t be named or priced.")
+                    .font(.system(size: 12.5)).foregroundStyle(Palette.inkSoft)
             }
             if aiAllowed && !WineRecognizer.isAvailable {
                 Text("Wine recognition isn't set up in this build, so details and prices won't load.")

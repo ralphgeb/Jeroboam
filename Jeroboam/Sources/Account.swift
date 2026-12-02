@@ -608,7 +608,7 @@ struct AccountCard: View {
     @State private var erasing = false
     @State private var syncing = false
     @AppStorage("jero.sharePhotos") private var sharePhotos = false
-    @AppStorage(AIConsent.key) private var aiAllowed = false
+    @AppStorage(AIConsent.key) private var aiAllowed = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

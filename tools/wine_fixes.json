@@ -1046,5 +1046,73 @@
    "drink_window": "2024–2030"
   },
   "applied": true
+ },
+ {
+  "from": "chateau saintestephe|saintestephe ac|",
+  "wine": {
+   "producer": "Château Montrose",
+   "name": "Château Montrose",
+   "vintage": "1993",
+   "region": "Saint-Estèphe, Bordeaux",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot",
+    "Cabernet Franc",
+    "Petit Verdot"
+   ],
+   "grape_percent": null,
+   "tasting_notes": [
+    "Blackcurrant",
+    "Cedar",
+    "Graphite",
+    "Tobacco",
+    "Earth"
+   ],
+   "palate": "Medium-bodied and firm, with mature cassis, cedar and earthy notes from a light vintage.",
+   "food": [
+    "Roast lamb",
+    "Beef Wellington",
+    "Aged hard cheese"
+   ],
+   "drink_window": "Now–2028",
+   "fun_fact": "Montrose is a Second Growth of the 1855 classification; its gravel ridge looks straight onto the Gironde estuary, and the Charmolüe family, whose name is on this label, owned it from 1896 to 2006."
+  },
+  "to": "chateau montrose|chateau montrose|1993"
+ },
+ {
+  "from": "maison dangludet|maison dangludet|1996",
+  "wine": {
+   "producer": "Château d'Angludet",
+   "name": "Château d'Angludet",
+   "vintage": "1996",
+   "region": "Margaux, Bordeaux",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot",
+    "Petit Verdot"
+   ],
+   "grape_percent": null,
+   "tasting_notes": [
+    "Blackcurrant",
+    "Cedar",
+    "Tobacco",
+    "Violet",
+    "Earth"
+   ],
+   "palate": "Medium-bodied, mature and elegant, with cassis, cedar and a gravelly Margaux finesse.",
+   "food": [
+    "Roast lamb",
+    "Duck breast",
+    "Aged hard cheese",
+    "Grilled steak"
+   ],
+   "drink_window": "Now–2028",
+   "fun_fact": "Château d'Angludet, in Cantenac, has belonged to the Sichel family since 1961, which is why Peter A. Sichel's name is on the label; it is often called the best-value wine of Margaux."
+  },
+  "to": "chateau dangludet|chateau dangludet|1996"
  }
 ]
