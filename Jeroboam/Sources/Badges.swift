@@ -92,10 +92,12 @@ struct AchievementBadge: View {
                 ctx.fill(Path(ellipseIn: CGRect(x: cx - inner, y: cy - inner, width: inner * 2, height: inner * 2)),
                          with: .radialGradient(Gradient(colors: [c[0], c[1]]), center: CGPoint(x: cx - inner * 0.3, y: cy - inner * 0.3), startRadius: 0, endRadius: inner * 1.4))
                 ctx.stroke(Path(ellipseIn: CGRect(x: cx - inner, y: cy - inner, width: inner * 2, height: inner * 2)), with: .color(c[2].opacity(0.5)), lineWidth: s * 0.01)
-                // shine
+                // shine: a short arc well inside the medal (at 0.9 it poked out of the hexagons and shields), clipped to the body
                 var shine = Path()
-                shine.addArc(center: CGPoint(x: cx, y: cy), radius: R * 0.9, startAngle: .degrees(200), endAngle: .degrees(250), clockwise: false)
-                ctx.stroke(shine, with: .color(.white.opacity(0.6)), style: StrokeStyle(lineWidth: s * 0.02, lineCap: .round))
+                shine.addArc(center: CGPoint(x: cx, y: cy), radius: R * 0.71, startAngle: .degrees(208), endAngle: .degrees(242), clockwise: false)
+                var sc = ctx
+                sc.clip(to: body)
+                sc.stroke(shine, with: .color(.white.opacity(0.55)), style: StrokeStyle(lineWidth: s * 0.016, lineCap: .round))
             }
             Image(systemName: achievement.icon)
                 .font(.system(size: size * 0.2, weight: .semibold))
