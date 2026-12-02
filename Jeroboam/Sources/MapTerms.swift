@@ -18,7 +18,10 @@ struct MapTerms {
                                                   "spain": "Denominations & pagos"][mapID] {
             levels[1] = merged; levels[2] = merged
         }
-        let hints = (0..<3).map { raw.line(MapPlan.rawName(mapID, shown: $0)) }
+        var hints = (0..<3).map { raw.line(MapPlan.rawName(mapID, shown: $0)) }
+        if !MapPlan.threeLevels, ["france", "italy", "spain"].contains(mapID) {
+            hints[1] = "The areas inside each region, with their appellations on top"; hints[2] = hints[1]
+        }
         return MapTerms(level: levels, hint: hints, places: raw.places)
     }
 
