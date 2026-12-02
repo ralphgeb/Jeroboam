@@ -46,3 +46,10 @@ Vogue, Latour Bourgogne, Roumier Bonnes-Mares, Rebourseau, Sancerre x2, Louis La
 - Data tools: tools/enrich_wines.py, tools/enrich_aromas.py (>= 4 aromas, words from aromas.yaml), fix_wines.py price modes.
 - Open: stray online row `|valbuena 5o|` (delete in D1); LogicTests.testPlaceWordIsNotAProducer fails (older than this round);
   ~47 wines still on estimated prices; De Nariz Edición Limitada needs "Not the right wine?" on the phone.
+- (2 Dec) `tools/prices/fix_names.py` (run after fix_places.py, before build_app_wines.py; idempotent): a producer that is only a
+  word of the wine's name gets the wine's real house (Carillon d'Angelus -> Château Angélus), Bordeaux wines named only by their
+  classification get the château's name. 1,424 wines renamed on main. **Prices session: please add it to your pipeline.**
+- (2 Dec) Scans: Google Vision runs from the start for each phone's first 15 cents a day and vetoes a list match its pages never
+  mention; App Store web-check limit 25 cents. List matches are rejected when the label names another estate
+  (`PriceBook.otherEstate`), another appellation (`otherAppellation`), or an appellation-only wine whose producer is only the
+  bottler (`bottlerOnly`). `LabelMatcher.standaloneYear` beats dated lines ("prélevé le 25 avril 2023").

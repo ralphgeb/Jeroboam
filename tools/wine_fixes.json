@@ -1252,7 +1252,8 @@
    "style": "red",
    "fun_fact": "Carillon d'Angélus is the second wine of Château Angélus; carillon means a peal of bells, after the Angelus bell rung from three nearby churches, which also hangs on the label."
   },
-  "to": "chateau angelus|carillon dangelus|2021"
+  "to": "chateau angelus|carillon dangelus|2021",
+  "applied": true
  },
  {
   "from": "chateau angelus|premier grand cru classe b saintemilion grand cru|2010",
@@ -1264,7 +1265,8 @@
    "country": "France",
    "style": "red"
   },
-  "to": "chateau angelus|chateau angelus|2010"
+  "to": "chateau angelus|chateau angelus|2010",
+  "applied": true
  },
  {
   "from": "le pin|pomerol|1994",
@@ -1276,7 +1278,8 @@
    "country": "France",
    "style": "red"
   },
-  "to": "chateau le pin|le pin|1994"
+  "to": "chateau le pin|le pin|1994",
+  "applied": true
  },
  {
   "from": "chateau talbot|talbot|1996",
@@ -1288,7 +1291,8 @@
    "country": "France",
    "style": "red"
   },
-  "to": "chateau talbot|chateau talbot|1996"
+  "to": "chateau talbot|chateau talbot|1996",
+  "applied": true
  },
  {
   "from": "chateau du gloria|st julien|1990",
@@ -1300,7 +1304,8 @@
    "country": "France",
    "style": "red"
   },
-  "to": "chateau gloria|chateau gloria|1990"
+  "to": "chateau gloria|chateau gloria|1990",
+  "applied": true
  },
  {
   "from": "chateau ducrubeaucaillou|grand cru classe|1992",
@@ -1312,7 +1317,8 @@
    "country": "France",
    "style": "red"
   },
-  "to": "chateau ducrubeaucaillou|chateau ducrubeaucaillou|1992"
+  "to": "chateau ducrubeaucaillou|chateau ducrubeaucaillou|1992",
+  "applied": true
  },
  {
   "from": "chateau levangile|levangile|1993",
@@ -1324,7 +1330,8 @@
    "country": "France",
    "style": "red"
   },
-  "to": "chateau levangile|chateau levangile|1993"
+  "to": "chateau levangile|chateau levangile|1993",
+  "applied": true
  },
  {
   "from": "chateau lynchmoussas|5e cru classe pauillac|",
@@ -1336,6 +1343,7 @@
    "country": "France",
    "style": "red"
   },
-  "to": "chateau lynchmoussas|chateau lynchmoussas|"
+  "to": "chateau lynchmoussas|chateau lynchmoussas|",
+  "applied": true
  }
 ]
