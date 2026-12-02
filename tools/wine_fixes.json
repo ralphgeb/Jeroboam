@@ -1240,5 +1240,102 @@
   },
   "to": "domaine dureuiljanthial|rully|2021",
   "applied": true
+ },
+ {
+  "from": "carillon|dangelus|2021",
+  "wine": {
+   "producer": "Château Angélus",
+   "name": "Carillon d'Angélus",
+   "vintage": "2021",
+   "region": "Saint-Émilion, Bordeaux",
+   "country": "France",
+   "style": "red",
+   "fun_fact": "Carillon d'Angélus is the second wine of Château Angélus; carillon means a peal of bells, after the Angelus bell rung from three nearby churches, which also hangs on the label."
+  },
+  "to": "chateau angelus|carillon dangelus|2021"
+ },
+ {
+  "from": "chateau angelus|premier grand cru classe b saintemilion grand cru|2010",
+  "wine": {
+   "producer": "Château Angélus",
+   "name": "Château Angélus",
+   "vintage": "2010",
+   "region": "Saint-Émilion, Bordeaux",
+   "country": "France",
+   "style": "red"
+  },
+  "to": "chateau angelus|chateau angelus|2010"
+ },
+ {
+  "from": "le pin|pomerol|1994",
+  "wine": {
+   "producer": "Château Le Pin",
+   "name": "Le Pin",
+   "vintage": "1994",
+   "region": "Pomerol, Bordeaux",
+   "country": "France",
+   "style": "red"
+  },
+  "to": "chateau le pin|le pin|1994"
+ },
+ {
+  "from": "chateau talbot|talbot|1996",
+  "wine": {
+   "producer": "Château Talbot",
+   "name": "Château Talbot",
+   "vintage": "1996",
+   "region": "Saint-Julien, Bordeaux",
+   "country": "France",
+   "style": "red"
+  },
+  "to": "chateau talbot|chateau talbot|1996"
+ },
+ {
+  "from": "chateau du gloria|st julien|1990",
+  "wine": {
+   "producer": "Château Gloria",
+   "name": "Château Gloria",
+   "vintage": "1990",
+   "region": "Saint-Julien, Bordeaux",
+   "country": "France",
+   "style": "red"
+  },
+  "to": "chateau gloria|chateau gloria|1990"
+ },
+ {
+  "from": "chateau ducrubeaucaillou|grand cru classe|1992",
+  "wine": {
+   "producer": "Château Ducru-Beaucaillou",
+   "name": "Château Ducru-Beaucaillou",
+   "vintage": "1992",
+   "region": "Saint-Julien, Bordeaux",
+   "country": "France",
+   "style": "red"
+  },
+  "to": "chateau ducrubeaucaillou|chateau ducrubeaucaillou|1992"
+ },
+ {
+  "from": "chateau levangile|levangile|1993",
+  "wine": {
+   "producer": "Château L'Évangile",
+   "name": "Château L'Évangile",
+   "vintage": "1993",
+   "region": "Pomerol, Bordeaux",
+   "country": "France",
+   "style": "red"
+  },
+  "to": "chateau levangile|chateau levangile|1993"
+ },
+ {
+  "from": "chateau lynchmoussas|5e cru classe pauillac|",
+  "wine": {
+   "producer": "Château Lynch-Moussas",
+   "name": "Château Lynch-Moussas",
+   "vintage": "",
+   "region": "Pauillac, Bordeaux",
+   "country": "France",
+   "style": "red"
+  },
+  "to": "chateau lynchmoussas|chateau lynchmoussas|"
  }
 ]
