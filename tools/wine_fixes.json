@@ -1345,5 +1345,37 @@
   },
   "to": "chateau lynchmoussas|chateau lynchmoussas|",
   "applied": true
+ },
+ {
+  "from": "mathilde de savoy|la neuville blanc de meunier pinot meunier|1900",
+  "wine": {
+   "producer": "Pinot-Chevauchet",
+   "name": "Blanc de Noirs Extra Brut Vieilles Vignes",
+   "vintage": "",
+   "region": "Champagne",
+   "country": "France",
+   "style": "sparkling",
+   "grapes": [
+    "Meunier"
+   ],
+   "grape_percent": [
+    100
+   ],
+   "tasting_notes": [
+    "Red apple",
+    "Brioche",
+    "Red cherry",
+    "Almond"
+   ],
+   "palate": "Dry and vinous, with red apple, a touch of red fruit and a fine, firm mousse.",
+   "food": [
+    "Oysters",
+    "Roast chicken",
+    "Aged Comté"
+   ],
+   "drink_window": "Now–2030",
+   "fun_fact": "Pinot-Chevauchet is a small family house in Moussy, south of Épernay; the three ladies on the label are the grandmothers of the family, and this cuvée is 100% old-vine Meunier."
+  },
+  "to": "pinotchevauchet|blanc de noirs extra brut vieilles vignes|"
  }
 ]
