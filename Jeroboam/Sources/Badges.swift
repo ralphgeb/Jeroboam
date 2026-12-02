@@ -123,11 +123,14 @@ struct AchievementBadge: View {
                 if k == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
             }
         case .rosette:
+            // one outline: the twelve petals merged with the disc (drawn as separate circles, every circle's edge showed
+            // through as overlapping rings)
+            var u = Path(ellipseIn: CGRect(x: c.x - r * 0.8, y: c.y - r * 0.8, width: r * 1.6, height: r * 1.6))
             for k in 0..<12 {
                 let a = Double(k) / 12 * 2 * .pi
-                p.addEllipse(in: CGRect(x: c.x + CGFloat(cos(a)) * r * 0.72 - r * 0.3, y: c.y + CGFloat(sin(a)) * r * 0.72 - r * 0.3, width: r * 0.6, height: r * 0.6))
+                u = u.union(Path(ellipseIn: CGRect(x: c.x + CGFloat(cos(a)) * r * 0.72 - r * 0.3, y: c.y + CGFloat(sin(a)) * r * 0.72 - r * 0.3, width: r * 0.6, height: r * 0.6)))
             }
-            p.addEllipse(in: CGRect(x: c.x - r * 0.8, y: c.y - r * 0.8, width: r * 1.6, height: r * 1.6))
+            return u
         case .hexagon:
             for k in 0..<6 {
                 let a = Double(k) / 6 * 2 * .pi - .pi / 2

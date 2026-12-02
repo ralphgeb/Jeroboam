@@ -82,10 +82,9 @@ struct BadgeAnnouncePage: View {
                 VStack(spacing: 6) {
                     Text(achievement.detail).font(.system(size: 16)).foregroundStyle(dark ? Color.white.opacity(0.85) : soft)
                         .multilineTextAlignment(.center)
-                    if let date {
-                        Text("Unlocked " + date.formatted(date: .long, time: .omitted))
-                            .font(.system(size: 14, weight: .medium)).foregroundStyle(dark ? Color.white.opacity(0.7) : wine)
-                    }
+                    // badges earned before dates were kept have none: they still say they are unlocked
+                    Text(date.map { "Unlocked " + $0.formatted(date: .long, time: .omitted) } ?? "Unlocked")
+                        .font(.system(size: 14, weight: .medium)).foregroundStyle(dark ? Color.white.opacity(0.7) : wine)
                 }
                 .padding(.horizontal, 24)
                 .opacity(showText ? 1 : 0)
