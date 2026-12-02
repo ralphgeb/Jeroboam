@@ -4,7 +4,7 @@ name: Label compare (today vs Gemini)
 on:
   workflow_dispatch:
     inputs:
-      model: { description: "Gemini model name (or lite = the newest Flash-Lite)", default: "gemini-4-hydrogen" }
+      models: { description: "Gemini models, comma separated", default: "gemini-4-hydrogen,gemini-3.5-flash-lite" }
 jobs:
   compare:
     runs-on: ubuntu-latest
@@ -12,7 +12,7 @@ jobs:
     env:
       URL: ${{ secrets.PRICE_DB_URL }}
       KEY: ${{ secrets.PRICE_DB_KEY }}
-      MODEL: ${{ github.event.inputs.model }}
+      MODELS: ${{ github.event.inputs.models }}
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/label_compare.py
@@ -20,4 +20,4 @@ jobs:
         run: '[ -f label_compare.md ] && cat label_compare.md >> "$GITHUB_STEP_SUMMARY" || true'
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: label-compare, path: label_compare.md }
+        with: { name: label-compare, path: "label_compare.*" }
