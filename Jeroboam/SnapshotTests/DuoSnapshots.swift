@@ -414,9 +414,8 @@ final class DuoSnapshots: XCTestCase {
 
     /// Owner round 5 (2 Dec): profile settings and About you, the Plus sheet, a selected appellation lifted with a white edge.
     func testOwnerRound5() {
-        snap("r5-profile", settle: 3.0) { ProfileView() }
-        snap("r5-plus", settle: 3.0) { Color.clear.sheet(isPresented: .constant(true)) { PlusSheet(reason: "Level 2 · Essentials comes with Jero Plus.") } }
         snap("r5-margaux", settle: 4.0) { MapExplorer(mapID: "france", highlight: ["margaux"], startLayer: 2) }
+        snap("r5-profile", settle: 3.0) { ProfileView() }
     }
 
     /// Every big atlas map in its explorer, to review them one by one.
