@@ -270,7 +270,7 @@ enum WineRecognizer {
         let visionAllowed = !useGemini && lastPhoto != nil && DailyBudget.visionFirst && !DailyBudget.hardStop
         // our wine list may name it from the label alone: instant, free, and its grapes come with it (LabelMatcher)
         t = Date()
-        if let w = await Task.detached(priority: .userInitiated, operation: { PriceBook.shared.wine(fromLabel: lines) }).value {
+        if var w = await Task.detached(priority: .userInitiated, operation: { PriceBook.shared.wine(fromLabel: lines) }).value {
             clock.add("Our wine list", since: t)
             var disagree = false
             // a strong match (the producer and the wine's whole name printed) needs no web check; a weaker one is checked by
@@ -291,14 +291,23 @@ enum WineRecognizer {
                 }
             }
             // a weak list match is read again by Gemini (0.1 c): if Gemini names another wine, Gemini's answer is used
+            var geminiAgreed: WineIdentity? = nil
             if useGemini, !strongListMatch(w, lines: lines), isAvailable, !DailyBudget.reached {
                 let tg = Date()
-                if let g = await geminiRead(image: image, lines: lines), g.identity.found, !g.identity.name.isEmpty,
-                   !sameWine(g.identity, w) {
+                let g = await geminiRead(image: image, lines: lines)
+                if let g, g.identity.found, !g.identity.name.isEmpty, !sameWine(g.identity, w) {
                     clock.add("Gemini names another wine than our list: Gemini's answer", since: tg)
                     return await settled(g, lines: lines, sig: sig)
                 }
-                clock.add("Gemini agrees with our list", since: tg)
+                geminiAgreed = g?.identity
+                clock.add(g == nil ? "Gemini: no answer" : "Gemini agrees with our list", since: tg)
+                if let g = geminiAgreed {
+                    if w.funFact.isEmpty { w.funFact = g.funFact }
+                    if (w.drinkWindow ?? "").isEmpty { w.drinkWindow = g.drinkWindow }
+                    if w.palate.isEmpty { w.palate = g.palate }
+                    if w.region.isEmpty { w.region = g.region }
+                    if w.country.isEmpty { w.country = g.country }
+                }
             }
             if !disagree {
                 var r = RecognitionResult(identity: w, usedImage: false, inputTokens: 0, outputTokens: 0)
@@ -1295,7 +1304,9 @@ enum WineRecognizer {
     palate: one sentence on structure (sweetness, acidity, tannin, body). \
     price_low/price_high: typical current retail price range for one 750 ml bottle in US dollars, as an estimate from your knowledge (0 if unknown). \
     region: always name the wine region or appellation (for example Mendoza, Pauillac, Rioja), working it out from the producer and wine when the label does not print it.     style: one of red, white, rose, sparkling, fortified, sweet, orange. confidence: high, medium or low. \
-    fun_fact: one short, accurate sentence that teaches something about this wine, its region or grape. \
+    fun_fact: one short, accurate sentence about THIS wine or the estate that makes it (its history, vineyard, label, people or \
+    how it is made); only when you know nothing specific about it, a fact about its own appellation. Never a fact about a grape, \
+    colour or style this wine is not made from, and nothing you are not sure is true. \
     drink_window: when to drink it, e.g. "Now–2030" or "Drink now". \
     grape_percent: the usual blend in whole percent, in the same order as grapes, adding up to 100 (a single-variety wine is [100]). Keep every field concise. \
     list_pick: when the message lists numbered wines from Jero's wine list, give the number of the one that IS this wine (same producer \

@@ -430,6 +430,9 @@ struct LabelMatcher {
     /// country or brackets ("Bread & Butter - Chardonnay - California" -> "Chardonnay").
     static func displayName(_ w: Wine) -> String {
         var s = w.name.replacingOccurrences(of: "`", with: "\u{2019}")   // shops type d`Angelus for d’Angélus
+        // quote marks around a vineyard name ("1er Cru 'Sous Roche Dumay'") go: only the opening one survived the trimming
+        s = s.replacingOccurrences(of: "(^|\\s)['‘’]", with: "$1", options: .regularExpression)
+             .replacingOccurrences(of: "(\\w)['’](\\s|$)", with: "$1$2", options: .regularExpression)
         if let q = s.range(of: "\"[^\"]+\"", options: .regularExpression) {
             let quoted = String(s[q]).replacingOccurrences(of: "\"", with: "")
             // a quoted house name that holds the producer's own word ("Joseph Faiveley" for Domaine Faiveley) is the maker's brand, not the wine:

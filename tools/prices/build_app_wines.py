@@ -50,11 +50,15 @@ FACT_LABEL, FACT_PRODUCER, FACT_PLACE = load_facts("labels.tsv"), load_facts("pr
 import yaml
 FACT_GRAPE = {g["name"]: g["fact"] for g in yaml.safe_load(open(os.path.join(ROOT, "content/grapes.yaml"), encoding="utf-8")) if g.get("fact")}
 fact_ids, fact_kinds = {}, {}
+# the id says what the fact is about (owner, 2 Dec: a Saint-Aubin white showed Burgundy's Gamay ban): 'f' = this wine or its winery,
+# 'p' = its place, 'g' = its grape. Apps after build 106 show only 'f' facts from the list and ask for one about the wine otherwise.
+PREFIX = {"wine": "f", "winery": "f", "place": "p", "grape": "g"}
 def fact_id(text, kind):
-    if text not in fact_ids:
-        fact_ids[text] = "f" + format(len(fact_ids), "x")
+    k = (text, PREFIX[kind])
+    if k not in fact_ids:
+        fact_ids[k] = PREFIX[kind] + format(len(fact_ids), "x")
     fact_kinds[kind] = fact_kinds.get(kind, 0) + 1
-    return fact_ids[text]
+    return fact_ids[k]
 def pick(facts, seed):      # one of several facts, the same one for every vintage and size of a wine
     return facts[zlib.crc32(seed.encode("utf-8")) % len(facts)]
 def fact_for(r, d, grapes):
@@ -118,7 +122,7 @@ with open(PRICES, newline="", encoding="utf-8") as f:
         if any(row[9:20]): withd += 1
         out.append("\t".join(row))
         n += 1
-out += [f"#fact\t{i}\t{clean(t)}" for t, i in fact_ids.items()]
+out += [f"#fact\t{i}\t{clean(t)}" for (t, _), i in fact_ids.items()]
 print("fun facts:", len(fact_ids), "different, used by wine / winery / place / grape =", fact_kinds)
 text = "\n".join(out) + "\n"
 c = zlib.compressobj(9, zlib.DEFLATED, -15)

@@ -43,6 +43,9 @@ final class PriceBook {
                          var critics: [String] = [], criticLinks: [String] = [], food: [String] = [], funFact: String = "" }
     /// The list's fun facts, stored once each at the end of the file ('#fact<TAB>f12<TAB>text'); rows point at them by id.
     private var facts: [String: String] = [:]
+    /// A fact about this wine or its winery ('f' ids). Facts about its place ('p') or grape ('g') are left out: they read as unrelated
+    /// to the bottle (Burgundy's Gamay ban on a Saint-Aubin white); Claude or Gemini write one about the wine instead.
+    private func fact(_ id: String) -> String { id.hasPrefix("f") ? facts[id] ?? "" : "" }
     private var rows: [Row] = []
     private var index: [String: [Int32]] = [:]
     private var labels = LabelMatcher()   // names a wine from its label text (LabelMatcher.swift)
@@ -155,7 +158,7 @@ final class PriceBook {
                            aromas: top.aromas, score: pick.same ? (scored?.score ?? top.score) : nil, scoreLink: pick.same ? (scored?.scoreLink ?? top.scoreLink) : nil,
                            percents: top.percents,
                            critics: pick.same ? (scored?.critics ?? top.critics) : [], criticLinks: pick.same ? (scored?.criticLinks ?? top.criticLinks) : [],
-                           food: top.food, funFact: facts[top.factID] ?? "")
+                           food: top.food, funFact: fact(top.factID))
     }
 
     /// More than half of the list row's producer words are in the wine we look for (Château/Domaine…, "Ste" not counted).
@@ -558,7 +561,7 @@ final class PriceBook {
         w.vintage = LabelMatcher.vintage(lines)
         let r = rows[Int(m.row)]
         if let d = r.detail {
-            w.food = Array(d.food.prefix(4)); w.funFact = facts[d.factID] ?? ""
+            w.food = Array(d.food.prefix(4)); w.funFact = fact(d.factID)
             if !d.country.isEmpty { w.country = d.country }
             let place = [d.appellation, d.region].filter { !$0.isEmpty }
             if !place.isEmpty { w.region = place.count == 2 && !place[0].localizedCaseInsensitiveContains(place[1]) ? place.joined(separator: ", ") : place[0] }
