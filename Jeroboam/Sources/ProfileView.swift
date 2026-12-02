@@ -19,13 +19,15 @@ struct ProfileView: View {
     }
 
     @State private var currencyCode = Currency.code
-    @State private var showExtraAtlas = false
     @State private var settingsOpen = false
     @State private var showCredits = false
     @State private var manageSubscription = false
-    @State private var showScanTimings = false
-    @State private var showPrintCheck = false
     @State private var showFreezes = false
+    @State private var showTestTools = false
+    @State private var tfExtra = false
+    @State private var tfTimings = false
+    @State private var tfPrint = false
+    @State private var tfManage = false
     @AppStorage("jero.freshJournal") private var freshJournal = false
     @AppStorage(MapPlan.threeLevelsKey) private var threeMapLevels = true
     @State private var sidePane = 0   // Duo sideways: 0 collection, 1 achievements on the right
@@ -104,11 +106,20 @@ struct ProfileView: View {
             .onAppear { progress.checkAchievements() }
             .statusBarBackdrop()
             .plusSheetHost()
-            .sheet(isPresented: $showExtraAtlas) { ExtraAtlasView() }
             .sheet(isPresented: $showCredits) { CreditsView() }
             .manageSubscriptionsSheet(isPresented: $manageSubscription)
-            .sheet(isPresented: $showScanTimings) { ScanTimingsView() }
-            .sheet(isPresented: $showPrintCheck) { FingerprintCheckView() }
+            .sheet(isPresented: $showTestTools) {
+                NavigationStack {
+                    ScrollView { testFlightTools().padding(.horizontal, 20).padding(.vertical, 12) }
+                        .background(Palette.paper.ignoresSafeArea())
+                        .navigationTitle("TestFlight tools").navigationBarTitleDisplayMode(.inline)
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showTestTools = false } } }
+                }
+                .sheet(isPresented: $tfExtra) { ExtraAtlasView() }
+                .sheet(isPresented: $tfTimings) { ScanTimingsView() }
+                .sheet(isPresented: $tfPrint) { FingerprintCheckView() }
+                .manageSubscriptionsSheet(isPresented: $tfManage)
+            }
             .sheet(isPresented: $showFreezes) { StreakFreezeSheet().presentationDetents([.medium, .large]) }
             .confirmationDialog("Reset all progress?", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("Reset", role: .destructive) { progress.reset() }
@@ -175,16 +186,27 @@ struct ProfileView: View {
     @ViewBuilder private func rightColumn() -> some View {
                     PlusStatusCard()
 
-                    // Only in TestFlight installs (sandbox receipt); hidden in App Store downloads.
-                    if Distribution.isTestFlight {
+                    VStack(spacing: 6) {
+                        Wordmark(size: 18)
+                        Text("Jero™").font(.jero(size: 12, weight: .semibold)).foregroundStyle(Palette.inkSoft)
+                        Text("Course structure inspired by the WSET levels. Not affiliated with or endorsed by WSET.")
+                            .font(.system(size: 11)).foregroundStyle(Palette.inkFaint).multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 10).padding(.bottom, 30)
+    }
+
+
+    /// Everything for testing, in one folder that only TestFlight installs show (never App Store downloads or App Review,
+    /// whose builds have `Distribution.isTestFlight` false).
+    @ViewBuilder private func testFlightTools() -> some View {
                         VStack(alignment: .leading, spacing: 0) {
-                            SectionTitle(text: "TestFlight").padding(.bottom, 10)
                             Text(lookupLine)
                                 .font(.system(size: 12.5)).foregroundStyle(Palette.inkSoft).padding(.bottom, 8)
                             Text("iCloud photos: " + JournalCloud.status)
                                 .font(.system(size: 12.5)).foregroundStyle(Palette.inkSoft).padding(.bottom, 8)
                                 .textSelection(.enabled).id(limitTick)
-                            Button { showExtraAtlas = true } label: {
+                            Button { tfExtra = true } label: {
                                 HStack(spacing: 12) {
                                     Image(systemName: "map").font(.system(size: 15)).foregroundStyle(Palette.wine).frame(width: 22)
                                     VStack(alignment: .leading, spacing: 2) {
@@ -198,9 +220,9 @@ struct ProfileView: View {
                             }
                             .buttonStyle(.plain)
                             Hairline()
-                            Button { showScanTimings = true } label: { testRow("Scan timings", "stopwatch") }
+                            Button { tfTimings = true } label: { testRow("Scan timings", "stopwatch") }
                             Hairline()
-                            Button { showPrintCheck = true } label: { testRow("Fingerprint check", "viewfinder") }
+                            Button { tfPrint = true } label: { testRow("Fingerprint check", "viewfinder") }
                             Hairline()
                             // the journal as a brand-new user sees it; nothing is deleted
                             Toggle(isOn: $freshJournal) {
@@ -223,12 +245,19 @@ struct ProfileView: View {
                             DuoPreviewPicker().padding(.vertical, 12)
                             Hairline()
                             Button {
-                                if let c = coverClose { c() } else { dismiss() }
-                                Task { try? await Task.sleep(for: .milliseconds(500)); progress.data.onboarded = false }
+                                showTestTools = false
+                                Task {
+                                    try? await Task.sleep(for: .milliseconds(450))
+                                    if let c = coverClose { c() } else { dismiss() }
+                                    try? await Task.sleep(for: .milliseconds(500)); progress.data.onboarded = false
+                                }
                             } label: { testRow("Replay the welcome", "arrow.counterclockwise") }
                             Hairline()
-                            Button { Plus.shared.reset() } label: { testRow(Plus.shared.active ? "Reset Jero Plus (back to free)" : "Jero Plus is off", "creditcard") }
-                                .disabled(!Plus.shared.active)
+                            // like a brand-new customer: the App Store subscription is ignored until you buy or restore again,
+                            // and Manage subscription opens so the sandbox subscription can be cancelled too
+                            Button { Plus.shared.startAsNewCustomer(); tfManage = true } label: {
+                                testRow(Plus.asNew ? "Acting as a new customer (buy or restore to end)" : "Start as a new customer", "creditcard")
+                            }
                             Hairline()
                             Button { AtlasQuota.reset() } label: { testRow("Reset the free atlas cards", "rectangle.stack") }
                             Hairline()
@@ -270,16 +299,6 @@ struct ProfileView: View {
                             }
                             .id(limitTick)
                         }
-                    }
-
-                    VStack(spacing: 6) {
-                        Wordmark(size: 18)
-                        Text("Jero™").font(.jero(size: 12, weight: .semibold)).foregroundStyle(Palette.inkSoft)
-                        Text("Course structure inspired by the WSET levels. Not affiliated with or endorsed by WSET.")
-                            .font(.system(size: 11)).foregroundStyle(Palette.inkFaint).multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 10).padding(.bottom, 30)
     }
 
     /// All the settings in one card that opens like "About you", right under it.
@@ -300,6 +319,7 @@ struct ProfileView: View {
             if settingsOpen {
                 Hairline()
                 VStack(alignment: .leading, spacing: 0) {
+                    groupHead("Learning", first: true)
                     settingRow("Daily goal") {
                         Picker("Daily goal", selection: p.data.dailyGoal) {
                             Text("Casual · 10 XP").tag(10)
@@ -340,7 +360,7 @@ struct ProfileView: View {
                             .tint(Palette.wine)
                         }
                     }
-                    Hairline()
+                    groupHead("Look")
                     settingRow("Appearance") {
                         Picker("Appearance", selection: p.data.appearance) {
                             Text("Automatic").tag(0)
@@ -360,12 +380,20 @@ struct ProfileView: View {
                     }
                     Hairline()
                     settingRow("Currency") {
-                        Picker("Currency", selection: Binding(get: { currencyCode }, set: { currencyCode = $0; Currency.code = $0 })) {
-                            ForEach(Currency.choices, id: \.self) { c in Text("\(c) · \(Locale.current.localizedString(forCurrencyCode: c) ?? c)").tag(c) }
+                        // the menu lists full names; the row shows the short code so it stays on one line
+                        Menu {
+                            Picker("Currency", selection: Binding(get: { currencyCode }, set: { currencyCode = $0; Currency.code = $0 })) {
+                                ForEach(Currency.choices, id: \.self) { c in Text("\(c) · \(Locale.current.localizedString(forCurrencyCode: c) ?? c)").tag(c) }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(currencyCode).font(.jero(size: 16))
+                                Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold))
+                            }
+                            .foregroundStyle(Palette.wine)
                         }
-                        .tint(Palette.wine)
                     }
-                    Hairline()
+                    groupHead("Subscription & legal")
                     // the subscription, as Apple asks: manage or restore it, and the privacy policy and terms of use
                     if Plus.shared.active {
                         linkRow("Manage subscription") { manageSubscription = true }
@@ -386,10 +414,19 @@ struct ProfileView: View {
                         .padding(.vertical, 14).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    Hairline()
-                    Button(role: .destructive) { confirmReset = true } label: {
-                        Text("Reset progress").font(.jero(size: 16)).foregroundStyle(Palette.wrong)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 14)
+                    // erasing lives in About you (Erase all my data); testing tools in their own folder, TestFlight only
+                    if Distribution.isTestFlight {
+                        groupHead("Testing")
+                        Button { showTestTools = true } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: "hammer").font(.system(size: 14)).foregroundStyle(Palette.wine)
+                                Text("TestFlight tools").font(.jero(size: 16)).foregroundStyle(Palette.ink)
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.inkFaint)
+                            }
+                            .padding(.vertical, 14).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.horizontal, 14)
@@ -404,6 +441,12 @@ struct ProfileView: View {
             Image(systemName: external ? "arrow.up.right" : "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.inkFaint)
         }
         .padding(.vertical, 14).contentShape(Rectangle())
+    }
+
+    /// A small caption that starts each group of settings.
+    private func groupHead(_ title: String, first: Bool = false) -> some View {
+        Text(title.uppercased()).font(.system(size: 11.5, weight: .semibold)).kerning(0.8).foregroundStyle(Palette.inkFaint)
+            .padding(.top, first ? 14 : 22).padding(.bottom, 2)
     }
 
     private func linkRow(_ title: String, action: @escaping () -> Void) -> some View {

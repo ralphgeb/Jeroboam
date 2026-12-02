@@ -459,6 +459,7 @@ struct MapRenderer {
                 }
                 return p
             }()
+            var lifted: [MapGeometry.Area] = []
             for a in g.areas where a.level <= (regionsOnly ? 0 : drawLevel) && (!a.hidden || highlight.contains(a.id)) {
                 // everything above the level shown is background: a hatch in its colour (owner, 2 Dec)
                 let isContainer = (g.hasChildren.contains(a.id) || !thumb) && a.level < drawLevel && a.level < g.maxLevel
@@ -486,7 +487,7 @@ struct MapRenderer {
                     // finer level is drawn on top, the hatch steps back to half strength.
                     let base = a.tone
                     let under = a.level < lv ? 0.5 : 1.0
-                    let dim = (anyHL && !(highlight.contains(a.parent ?? "")) ? 0.5 : 1.0) * under
+                    let dim = (anyHL && !(highlight.contains(a.parent ?? "")) ? 0.35 : 1.0) * under
                     // the regions and zones under the appellations stay clearly hatched, so both layers read together
                     regions.fill(a.path, with: .color(dark ? base.opacity(0.18 * dim) : base.mix(with: .white, 0.84).opacity(dim)))
                     var hc = regions
@@ -495,8 +496,9 @@ struct MapRenderer {
                     regions.stroke(a.path, with: .color(base.opacity(0.75 * dim)), lineWidth: hair * 1.1)
                     continue
                 }
+                if isHL && !isContainer { lifted.append(a); continue }   // drawn last, above its neighbours
                 var opacity: Double = 1
-                if anyHL && !isHL && !(highlight.contains(a.parent ?? "") ) && !isContainer { opacity *= 0.28 }
+                if anyHL && !isHL && !(highlight.contains(a.parent ?? "") ) && !isContainer { opacity *= 0.2 }
                 regions.fill(a.path, with: .color(color.opacity(opacity)))
                 regions.stroke(a.path, with: .color(isContainer ? a.tone.opacity(0.55) : Palette.focusLand.opacity(0.95)),
                                lineWidth: hair * (isContainer ? 0.9 : 1.6))
@@ -507,6 +509,11 @@ struct MapRenderer {
                 if isHL {
                     regions.stroke(a.path, with: .color(Palette.ink.opacity(0.75)), lineWidth: hair * 1.5)
                 }
+            }
+            // the selected appellation above all the others, with a clear white edge a little thicker than the rest (owner, 2 Dec)
+            for a in lifted {
+                regions.fill(a.path, with: .color(a.tone))
+                regions.stroke(a.path, with: .color(.white), lineWidth: hair * 2.4)
             }
             // where the vines really grow: small dark parcels over the areas, fading in as you zoom
             let deepest = lv >= g.maxLevel   // vines, commune lines and village names only at the finest level (owner, 2 Dec)
@@ -711,17 +718,22 @@ struct MapRenderer {
                     let c = screen(v.at)
                     guard full.insetBy(dx: -40, dy: -20).contains(c) else { continue }
                     var t = ctx
-                    let ink = t.resolve(Text(v.name).font(.system(size: fs, weight: .medium)).foregroundColor(Palette.ink.opacity(0.82)))
+                    // on a filled appellation the name is white, on a pale or hatched area dark grey: no outline either way
+                    // (the white-outlined black names looked messy, owner 2 Dec)
+                    let under = g.hit(v.at, maxLevel: lv, exact: true)
+                    let onFill: Bool = {
+                        guard let a = under else { return false }
+                        var r: CGFloat = 0, gr: CGFloat = 0, b: CGFloat = 0, al: CGFloat = 0
+                        UIColor(a.tone).getRed(&r, green: &gr, blue: &b, alpha: &al)
+                        return 0.299 * r + 0.587 * gr + 0.114 * b < 0.62
+                    }()
+                    let ink = t.resolve(Text(v.name).font(.system(size: fs, weight: .medium))
+                        .foregroundColor(onFill ? Color.white.opacity(0.92) : Palette.ink.opacity(0.72)))
                     let sz = ink.measure(in: CGSize(width: 220, height: 30))
                     guard sz.width <= w * 0.9, sz.height <= h * 0.8, v.area * s * s >= sz.width * sz.height * 2.4 else { continue }
                     let rect = CGRect(x: c.x - sz.width / 2, y: c.y - sz.height / 2, width: sz.width, height: sz.height)
                     guard inset.contains(rect), !taken.contains(where: { $0.insetBy(dx: -1.5, dy: -1).intersects(rect) }) else { continue }
                     taken.append(rect)
-                    // a thin light outline (four sharp copies, no blur) keeps it readable on dark and pale areas alike
-                    let halo = t.resolve(Text(v.name).font(.system(size: fs, weight: .medium)).foregroundColor(Palette.focusLand.opacity(0.9)))
-                    for d in [CGPoint(x: -0.8, y: 0), CGPoint(x: 0.8, y: 0), CGPoint(x: 0, y: -0.8), CGPoint(x: 0, y: 0.8)] {
-                        ctx.draw(halo, at: CGPoint(x: c.x + d.x, y: c.y + d.y), anchor: .center)
-                    }
                     ctx.draw(ink, at: c, anchor: .center)
                 }
             }
@@ -1348,12 +1360,12 @@ struct MapExplorer: View {
                         // the smaller places inside the appellations (communes and their names), where they fit
                         if !(g?.insets.isEmpty ?? true) {
                             Button { withAnimation(.easeInOut(duration: 0.2)) { placeNames.toggle() }; Haptics.tap() } label: {
-                                HStack(spacing: 6) {
-                                    Image(systemName: placeNames ? "checkmark.circle.fill" : "circle").font(.system(size: 13, weight: .semibold))
-                                    Text("More details").font(.system(size: 13, weight: .semibold))
+                                HStack(spacing: 5) {
+                                    Image(systemName: placeNames ? "checkmark.circle.fill" : "circle").font(.system(size: 11, weight: .semibold))
+                                    Text("More details").font(.system(size: 12, weight: .semibold))
                                 }
                                 .foregroundStyle(placeNames ? Palette.onWine : Palette.ink)
-                                .frame(maxWidth: .infinity).padding(.vertical, 8)
+                                .padding(.horizontal, 11).padding(.vertical, 5)
                                 .background(Capsule().fill(placeNames ? Palette.wine : Palette.cardAlt))
                             }
                             .padding(.top, 6)

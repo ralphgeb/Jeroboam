@@ -99,7 +99,7 @@ Wine lookups are estimates. Please drink responsibly. Jero is for adults of lega
 - Data types to tick (every one: **not linked to the user**, **not used for tracking**, purpose **App Functionality**):
   1. Photos or Videos (a label photo is sent for identification when the text is unclear; a numeric fingerprint of each
      scanned label's look is kept in Jero's wine table for faster recognition; only if the user switches on Settings > Share
-     label photos (off by default) a small copy of each scanned label photo is stored. Google Cloud Vision also receives the
+     label photos (on by default, can be switched off in Profile > About you) a small copy of each scanned label photo is stored. Google Cloud Vision also receives the
      label photo to find matching web pages, and Brave Search receives the wine's name as a text query.)
   2. Other User Content (the text read from a label)
   3. Product Interaction under Usage Data (the anonymous wine count: which wines are looked up)

@@ -238,6 +238,8 @@ struct RootView: View {
         .onChange(of: phase) { _, p in
             if p == .active {
                 progress.refreshStreakState(); progress.scheduleReminder()
+                // a subscription bought, renewed or cancelled elsewhere shows as soon as you come back
+                Task { await Plus.shared.refresh() }
                 // the wine list arrives after install; if the first try was offline, try again on the way back in
                 if PriceUpdater.downloaded == nil { Task { await PriceUpdater.refresh() } }
                 // corrections made on other phones or the owner's page (at most once an hour)

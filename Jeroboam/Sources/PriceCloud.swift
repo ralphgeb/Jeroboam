@@ -161,7 +161,7 @@ enum PriceCloud {
     /// A label's visual fingerprint for the wine it turned out to be (`LabelPrint`). Anonymous: the wine's key and numbers only.
     /// Only when the owner of the phone switched on Settings > Share label photos (off by default): a small JPEG of the label, with the wine's key.
     static func sharePhoto(_ image: UIImage, for w: WineIdentity) {
-        guard UserDefaults.standard.bool(forKey: "jero.sharePhotos"), w.found, !w.name.isEmpty else { return }
+        guard (UserDefaults.standard.object(forKey: "jero.sharePhotos") as? Bool ?? true), w.found, !w.name.isEmpty else { return }
         let key = WineDB.key(w)
         Task.detached(priority: .background) {
             let side = max(image.size.width, image.size.height)

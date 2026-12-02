@@ -607,42 +607,18 @@ struct AccountCard: View {
     @State private var confirmErase = false
     @State private var erasing = false
     @State private var syncing = false
-    @AppStorage("jero.sharePhotos") private var sharePhotos = false
+    @AppStorage("jero.sharePhotos") private var sharePhotos = true
     @AppStorage(AIConsent.key) private var aiAllowed = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                Image(systemName: account.syncEnabled ? "checkmark.icloud.fill" : "icloud.slash")
-                    .font(.system(size: 22)).foregroundStyle(Palette.wine)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Sync with iCloud").font(.jero(size: 16, weight: .semibold)).foregroundStyle(Palette.ink)
-                    Text(status).font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                Toggle("Sync with iCloud", isOn: $account.syncEnabled).labelsHidden().tint(Palette.wine)
-            }
-            HStack(spacing: 12) {
-                Image(systemName: "photo.on.rectangle.angled").font(.system(size: 22)).foregroundStyle(Palette.wine).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Share label photos").font(.jero(size: 16, weight: .semibold)).foregroundStyle(Palette.ink)
-                    Text("Off by default. When on, a small copy of each bottle label you scan helps build a shared wine database. It is not linked to you.")
-                        .font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                Toggle("Share label photos", isOn: $sharePhotos).labelsHidden().tint(Palette.wine)
-            }
-            HStack(spacing: 12) {
-                Image(systemName: "sparkles").font(.system(size: 22)).foregroundStyle(Palette.wine).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Identify wines with AI").font(.jero(size: 16, weight: .semibold)).foregroundStyle(Palette.ink)
-                    Text(AIConsent.explanation)
-                        .font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                Toggle("Identify wines with AI", isOn: $aiAllowed).labelsHidden().tint(Palette.wine)
-            }
+        VStack(alignment: .leading, spacing: 0) {
+            // three plain rows, like Settings: a short title, one line under it, the switch (all on unless you turn them off)
+            row(account.syncEnabled ? "checkmark.icloud" : "icloud.slash", "Sync with iCloud", status, $account.syncEnabled)
+            Hairline()
+            row("photo.on.rectangle", "Share label photos", "Anonymous label photos improve the wine list", $sharePhotos)
+            Hairline()
+            row("sparkles", "Identify wines with AI", "Labels are read by Claude, Google and Brave", $aiAllowed)
+            Hairline().padding(.bottom, 12)
             HStack(spacing: 10) {
                 if account.syncEnabled {
                     Button {
@@ -678,26 +654,41 @@ struct AccountCard: View {
             }
             .buttonStyle(.plain)
         }
-        .cardStyle(padding: 16)
-        .confirmationDialog("Erase all your data?", isPresented: $confirmErase, titleVisibility: .visible) {
+        .padding(.horizontal, 14).padding(.bottom, 14)
+        .alert("Erase all your data?", isPresented: $confirmErase) {
+            Button("Cancel", role: .cancel) {}
             Button("Erase everything", role: .destructive) {
                 erasing = true
                 Task { await account.eraseEverything(progress: progress, journal: journal); erasing = false }
             }
-            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Your progress, streak, tastings, cellar and photos are deleted from this iPhone and from iCloud. This can't be undone. A Jero Plus subscription is managed in your Apple account settings.")
+            Text(Plus.shared.active || !journal.entries.isEmpty
+                 ? "This deletes all your progress, your streak and your whole cellar and tastings, on this iPhone and in iCloud. It can't be undone. Your Jero Plus subscription isn't cancelled: manage it in Settings. Are you sure?"
+                 : "This deletes all your progress and your streak, on this iPhone and in iCloud. It can't be undone. Are you sure?")
         }
     }
 
+    private func row(_ icon: String, _ title: String, _ detail: String, _ on: Binding<Bool>) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).font(.system(size: 16)).foregroundStyle(Palette.wine).frame(width: 22).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.jero(size: 16)).foregroundStyle(Palette.ink)
+                Text(detail).font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).lineLimit(1).minimumScaleFactor(0.85)
+            }
+            Spacer(minLength: 8)
+            Toggle(title, isOn: on).labelsHidden().tint(Palette.wine)
+        }
+        .padding(.vertical, 11)
+    }
+
     private var status: String {
-        if !account.syncEnabled { return "Off. Your progress and journal stay on this iPhone only." }
-        if !account.iCloudAvailable { return "Sign in to iCloud in the Settings app to keep your progress safe." }
+        if !account.syncEnabled { return "Off: everything stays on this iPhone" }
+        if !account.iCloudAvailable { return "Sign in to iCloud to keep your progress" }
         if account.restoring { return "Restoring your progress…" }
         if let d = account.lastSync {
-            if Date().timeIntervalSince(d) < 60 { return "Synced just now. Your progress, tastings and cellar follow your iCloud account." }
-            return "Your progress, tastings and cellar follow your iCloud account · " + d.formatted(date: .abbreviated, time: .shortened)
+            if Date().timeIntervalSince(d) < 60 { return "Synced just now" }
+            return "Last synced " + d.formatted(date: .abbreviated, time: .shortened)
         }
-        return "Your progress, tastings and cellar follow your iCloud account."
+        return "Progress, tastings and cellar"
     }
 }

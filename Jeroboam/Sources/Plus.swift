@@ -52,8 +52,20 @@ enum Distribution {
 
     var locked: Bool { !active }
 
+    /// TestFlight "Start as a new customer": the App Store's subscription on this Apple Account is ignored until you buy or
+    /// restore again, so the free version and the paywall can be tested. (A sandbox subscription can't be deleted from the app;
+    /// cancel it under Manage subscription so it ends.)
+    static let asNewKey = "jero.plus.asNew"
+    static var asNew: Bool { Distribution.isTestFlight && UserDefaults.standard.bool(forKey: asNewKey) }
+
+    func startAsNewCustomer() {
+        UserDefaults.standard.set(true, forKey: Self.asNewKey)
+        reset()
+    }
+
     func activate(fromStore: Bool) {
         let d = UserDefaults.standard
+        d.set(false, forKey: Self.asNewKey)
         d.set(fromStore, forKey: Self.storeKey)
         d.set(true, forKey: Self.key)
         active = true
@@ -105,6 +117,7 @@ enum Distribution {
         return
         #else
         var owned = false
+        if Self.asNew { return }
         for await result in StoreKit.Transaction.currentEntitlements {
             if case .verified(let t) = result, t.productID == Self.productID, t.revocationDate == nil { owned = true }
         }
@@ -127,7 +140,10 @@ enum Distribution {
         }
     }
 
+    /// Restore Purchases: asks the App Store (it may ask for the Apple Account password) and turns Plus on if a subscription
+    /// is found. Restoring also ends "Start as a new customer".
     func restore() async -> Bool {
+        UserDefaults.standard.set(false, forKey: Self.asNewKey)
         try? await AppStore.sync()
         await refresh()
         return active
@@ -348,7 +364,7 @@ struct PlusSheet: View {
             }
         }
         .background(Palette.paper.ignoresSafeArea())
-        .presentationDetents(plus.product != nil && step != .done ? [.large] : [.height(590)])
+        .presentationDetents(plus.product != nil && step != .done ? [.fraction(0.9)] : [.height(590)])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(28)
         .animation(.smooth(duration: 0.35), value: step)
@@ -396,7 +412,8 @@ struct PlusSheet: View {
 
     private var storeOffer: some View {
         SubscriptionStoreView(productIDs: [Plus.productID]) {
-            VStack(spacing: 14) {
+            VStack(spacing: 12) {
+                SplashMark().frame(width: 34, height: 34)
                 Text(reason ?? "Unlock the whole cellar.")
                     .font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -404,11 +421,17 @@ struct PlusSheet: View {
                 if let note {
                     Text(note).font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).multilineTextAlignment(.center)
                 }
+                // our own Restore button: Apple's ran the App Store sync but never told the app, so nothing happened
+                Button { restore() } label: {
+                    if step == .paying { ProgressView() } else { Text("Restore purchases") }
+                }
+                .font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Palette.wine)
+                .disabled(step == .paying)
             }
-            .padding(.horizontal, 20).padding(.top, 22)
+            .padding(.horizontal, 20).padding(.top, 10)
         }
         .subscriptionStoreControlStyle(.buttons)
-        .storeButton(.visible, for: .restorePurchases)
+        .storeButton(.hidden, for: .restorePurchases)
         .subscriptionStorePolicyDestination(url: Self.privacyURL, for: .privacyPolicy)
         .subscriptionStorePolicyDestination(url: Self.termsURL, for: .termsOfService)
         .tint(Palette.bordeaux)
@@ -423,7 +446,13 @@ struct PlusSheet: View {
             @unknown default: break
             }
         }
-        .onChange(of: plus.active) { _, on in if on && step != .done { welcomeThenClose(fromStore: true) } }   // Restore Purchases
+        // already subscribed on this Apple Account (bought on another phone, or Plus was off here): Plus turns on
+        .currentEntitlementTask(for: Plus.productID) { state in
+            if case .success(let r?) = state, case .verified(let t) = r, t.revocationDate == nil, !Plus.asNew, step != .done {
+                welcomeThenClose(fromStore: true)
+            }
+        }
+        .onChange(of: plus.active) { _, on in if on && step != .done { welcomeThenClose(fromStore: true) } }
     }
 
     private var offer: some View {
