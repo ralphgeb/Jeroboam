@@ -1079,7 +1079,8 @@
    "drink_window": "Now–2028",
    "fun_fact": "Montrose is a Second Growth of the 1855 classification; its gravel ridge looks straight onto the Gironde estuary, and the Charmolüe family, whose name is on this label, owned it from 1896 to 2006."
   },
-  "to": "chateau montrose|chateau montrose|1993"
+  "to": "chateau montrose|chateau montrose|1993",
+  "applied": true
  },
  {
   "from": "maison dangludet|maison dangludet|1996",
@@ -1113,6 +1114,7 @@
    "drink_window": "Now–2028",
    "fun_fact": "Château d'Angludet, in Cantenac, has belonged to the Sichel family since 1961, which is why Peter A. Sichel's name is on the label; it is often called the best-value wine of Margaux."
   },
-  "to": "chateau dangludet|chateau dangludet|1996"
+  "to": "chateau dangludet|chateau dangludet|1996",
+  "applied": true
  }
 ]
