@@ -12,8 +12,7 @@ struct JournalExtras: View {
             } else {
                 passport
             }
-            challenge
-            classics
+            // tonight's challenge and classics to try were removed (owner, 2 Dec)
         }
     }
 

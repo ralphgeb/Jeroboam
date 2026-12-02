@@ -5,7 +5,8 @@ import WidgetKit
 enum WidgetSettings {
     static let group = "group.com.ralphgeb.jero"
     static var theme: Int {
-        get { UserDefaults(suiteName: group)?.integer(forKey: "widgetTheme") ?? UserDefaults.standard.integer(forKey: "widgetTheme") }
+        // dark until changed in Settings (owner, 2 Dec)
+        get { (UserDefaults(suiteName: group)?.object(forKey: "widgetTheme") as? Int) ?? (UserDefaults.standard.object(forKey: "widgetTheme") as? Int) ?? 2 }
         set {
             UserDefaults(suiteName: group)?.set(newValue, forKey: "widgetTheme")
             UserDefaults.standard.set(newValue, forKey: "widgetTheme")

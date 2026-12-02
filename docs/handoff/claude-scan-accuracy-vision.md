@@ -72,3 +72,8 @@ Vogue, Latour Bourgogne, Roumier Bonnes-Mares, Rebourseau, Sancerre x2, Louis La
   others dimmer, small More details pill, commune names white/grey without outlines.
 - (2 Dec) Owner's rule: every build runs build-ios.yml with for_app_store=true (App Store review build) unless Ralph asks otherwise.
 - (2 Dec, later) Owner changed his mind: keep TestFlight features on; build with for_app_store=false until he says it is the review build.
+- (2 Dec, evening) Scan cost: `WineRecognizer.startScan()` per scan; `checkedThisScan` reuses a wine checked earlier in the same scan
+  (Which one is it? / vintage change); at most ONE paid web search per scan (`paidThisScan`, verifyOnline + findProducerOnline);
+  `known()` also matches the same name spelled differently (`compact`: letters/digits only; producer agrees or is missing).
+  Maps: thick white edge only for the single selected/highlighted area. Atlas cards reverted to the earlier design (Old World extras
+  kept). Journal: tonight's challenge and classics removed. Widgets dark by default; appearance change cross-fades every window.

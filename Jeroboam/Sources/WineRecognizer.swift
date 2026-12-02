@@ -237,7 +237,7 @@ enum WineRecognizer {
     /// (the list gets a short head start, since a hit there is free). The online check of a new wine is left to `finish`.
     static func identifyFast(image: UIImage) async throws -> RecognitionResult {
         lastPhoto = small(image)   // kept for the online producer search (see findProducerOnline)
-        lastVision = nil; visionTask = nil; evidenceText = ""
+        lastVision = nil; visionTask = nil; evidenceText = ""; startScan()
         let clock = ScanClock.shared
         var t = Date()
         let lines = await readText(image)   // read once: the same lines go to Claude below
@@ -428,6 +428,12 @@ enum WineRecognizer {
             // a wine already checked (here or on another phone) under its name: the web check is not paid for twice, even
             // when this photo's label words differ from the last one's
             let t = Date()
+            if var k = checkedThisScan[compact(r0.identity.name)] {
+                // already checked moments ago in this scan: only the vintage may have changed
+                if !r0.identity.vintage.isEmpty { k.vintage = r0.identity.vintage }
+                ScanClock.shared.add("Already checked in this scan", since: t)
+                r.identity = k; return r
+            }
             if let k = await known(r0.identity, sig: sig) {
                 ScanClock.shared.add("Known wine", since: t)
                 r.identity = k; PriceCloud.shareWine(k, sig: sig); return r
@@ -476,6 +482,7 @@ enum WineRecognizer {
                 }
             }
             r.identity = w; r.extraUSD = cost; r.limited = limited
+            if !limited { checkedThisScan[compact(w.name)] = w }
             WineDB.shared.save(r.identity, signature: sig)
             if !limited { PriceCloud.shareWine(r.identity, sig: sig) }   // an unchecked wine is not shared
         case .typed:
@@ -625,6 +632,9 @@ enum WineRecognizer {
         // 2. one paid search, only if today's allowance allows it
         // the paid search is what the daily allowance protects: without it nothing about this wine has been checked, so its grapes and notes stay hidden
         if DailyBudget.reached { return (hideUnchecked(w), total, true) }
+        // one paid search per scan at most
+        if paidThisScan >= 1 { return (w, total, false) }
+        paidThisScan += 1
         let prompt = "Use web search to check this wine: \(wine)\(place). Use the producer's own page, a wine shop page or a critic's page for this exact wine. Report only what those pages say; never fill gaps from memory.\n" + format
         let tools: [[String: Any]] = [["type": "web_search_20250305", "name": "web_search", "max_uses": 1]]
         t = Date()
@@ -685,6 +695,15 @@ enum WineRecognizer {
         }
     }
     private static var lastVision: VisionData?
+    /// One scan's spending rules (owner, 2 Dec: a Tredici scan cost 6.5 cents): at most one paid web search per scan, and a wine
+    /// already checked during this scan (choosing the other answer, changing the vintage) is reused instead of checked again.
+    private static var paidThisScan = 0
+    private static var checkedThisScan: [String: WineIdentity] = [:]
+    static func startScan() { paidThisScan = 0; checkedThisScan = [:] }
+    /// A wine's name with only letters and digits ("Tr-edi-ci" and "Tredici" are the same wine).
+    static func compact(_ s: String) -> String {
+        s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased().filter { $0.isLetter || $0.isNumber }
+    }
     private static var visionTask: Task<VisionData?, Never>?
     private static var evidenceText = ""
     /// The label's words as read on the phone, for the same scan.
@@ -813,7 +832,8 @@ enum WineRecognizer {
     /// label's picture, its words, the appellation and the year, and the producer is taken only if a page names it for this wine.
     /// One paid search (about 1 cent, inside the daily allowance).
     static func findProducerOnline(_ w: WineIdentity) async -> (WineIdentity, Double)? {
-        guard w.found, w.producer.trimmingCharacters(in: .whitespaces).isEmpty, !DailyBudget.reached, let jpeg = lastPhoto else { return nil }
+        guard w.found, w.producer.trimmingCharacters(in: .whitespaces).isEmpty, !DailyBudget.reached, paidThisScan < 1, let jpeg = lastPhoto else { return nil }
+        paidThisScan += 1
         let what = [w.name, w.vintage, w.region, w.country].filter { !$0.isEmpty }.joined(separator: ", ")
         let prompt = """
         The photo is a wine label that prints no readable producer. What it shows: \(what). Search the web for this wine (the label's words and design, the appellation, the year) and find who makes it. Name a producer only if a page you found clearly states it for this wine; never guess from the region or the grape.
@@ -1117,6 +1137,7 @@ enum WineRecognizer {
     /// A typed wine name: Claude names it; the check is left to `finish`.
     static func identifyFast(text: String) async throws -> RecognitionResult {
         guard isAvailable else { throw RecognizerError.noKey }
+        startScan()
         if DailyBudget.hardStop { throw RecognizerError.limit }
         let t = Date()
         var r = try await call(content: [["type": "text", "text": "The user typed this wine: " + text]])
@@ -1136,6 +1157,21 @@ enum WineRecognizer {
         if let e = WineDB.shared.entry(for: w), usable(e.identity) {
             if let sig { WineDB.shared.save(e.identity, signature: sig) }
             return e.identity
+        }
+        // the same wine under a slightly different spelling ("Tr-edi-ci" read this time, "Tredici" saved last time)
+        let name = compact(w.name), maker = compact(w.producer)
+        if name.count >= 4, let e = WineDB.shared.allEntries().first(where: { e in
+            let x = e.identity
+            guard usable(x), compact(x.name) == name else { return false }
+            let xm = compact(x.producer)
+            let sameMaker = maker.isEmpty || xm.isEmpty || xm.contains(maker) || maker.contains(xm)
+            let sameYear = w.vintage.isEmpty || x.vintage.isEmpty || x.vintage == w.vintage
+            return sameMaker && sameYear
+        }) {
+            var hit = e.identity
+            if !w.vintage.isEmpty { hit.vintage = w.vintage }
+            if let sig { WineDB.shared.save(hit, signature: sig) }
+            return hit
         }
         if let c = await PriceCloud.wine(sig: nil, key: WineDB.key(w)), usable(c) {
             WineDB.shared.save(c, signature: sig)

@@ -60,7 +60,8 @@ enum WTheme {
 
 /// The look chosen inside the app (Settings > Widgets): shared through the App Group.
 enum SharedTheme {
-    static var index: Int { UserDefaults(suiteName: "group.com.ralphgeb.jero")?.integer(forKey: "widgetTheme") ?? 0 }
+    /// Dark until changed in the app's Settings > Widgets.
+    static var index: Int { (UserDefaults(suiteName: "group.com.ralphgeb.jero")?.object(forKey: "widgetTheme") as? Int) ?? 2 }
 }
 
 enum WPalette {

@@ -502,7 +502,11 @@ struct MapRenderer {
                     regions.stroke(a.path, with: .color(base.opacity(0.75 * dim)), lineWidth: hair * 1.1)
                     continue
                 }
-                if isHL && !isContainer { lifted.append(a); continue }   // drawn last, above its neighbours
+                // only the one area you picked (or a single highlighted area) is lifted with the thick white edge; several highlighted
+                // areas (a region page's whole list) stay plain fills (owner, 2 Dec)
+                if !isContainer && (selected == a.id || (selected == nil && highlight.count == 1 && highlight.contains(a.id))) {
+                    lifted.append(a); continue
+                }
                 var opacity: Double = 1
                 if anyHL && !isHL && !(highlight.contains(a.parent ?? "") ) && !isContainer { opacity *= 0.2 }
                 regions.fill(a.path, with: .color(color.opacity(opacity)))
@@ -512,9 +516,6 @@ struct MapRenderer {
                 if !isContainer {
                     // a fine dark edge inside the white gap, so neighbouring appellations always read as separate
                     regions.stroke(a.path, with: .color(color.mix(with: .black, 0.35).opacity(opacity * 0.8)), lineWidth: hair * 0.6)
-                }
-                if isHL {
-                    regions.stroke(a.path, with: .color(Palette.ink.opacity(0.75)), lineWidth: hair * 1.5)
                 }
             }
             // the selected appellation above all the others, with a clear white edge a little thicker than the rest (owner, 2 Dec)

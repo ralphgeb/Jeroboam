@@ -42,8 +42,15 @@ struct JeroboamApp: App {
             // so the choice is also set on every window.
             .onChange(of: progress.data.appearance, initial: true) { _, v in
                 let style: UIUserInterfaceStyle = v == 1 ? .light : (v == 2 ? .dark : .unspecified)
+                // a soft cross-fade, on the page you are on too (the open Settings sheet used to stay light until you left it)
                 for scene in UIApplication.shared.connectedScenes {
-                    (scene as? UIWindowScene)?.windows.forEach { $0.overrideUserInterfaceStyle = style }
+                    for w in (scene as? UIWindowScene)?.windows ?? [] {
+                        UIView.transition(with: w, duration: 0.45, options: [.transitionCrossDissolve, .allowUserInteraction]) {
+                            w.overrideUserInterfaceStyle = style
+                            var vc = w.rootViewController
+                            while let c = vc { c.overrideUserInterfaceStyle = style; vc = c.presentedViewController }
+                        }
+                    }
                 }
             }
             .tint(Palette.wine)
