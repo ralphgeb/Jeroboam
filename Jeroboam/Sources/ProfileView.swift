@@ -215,7 +215,7 @@ struct ProfileView: View {
                             Toggle(isOn: $threeMapLevels) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Three map levels").font(.jero(size: 16)).foregroundStyle(Palette.ink)
-                                    Text("France, Italy and Spain: regions, sub-regions and appellations. Off: regions and appellations only.").font(.system(size: 12.5)).foregroundStyle(Palette.inkSoft)
+                                    Text("France, Italy and Spain: regions, sub-regions and appellations. Off: regions, then sub-regions and appellations together as one level.").font(.system(size: 12.5)).foregroundStyle(Palette.inkSoft)
                                 }
                             }
                             .tint(Palette.wine).padding(.vertical, 10)

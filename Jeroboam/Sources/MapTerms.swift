@@ -13,7 +13,11 @@ struct MapTerms {
     /// The names of the levels as the map shows them (after `MapPlan`).
     static func `for`(_ mapID: String) -> MapTerms {
         let raw = rawTerms(mapID)
-        let levels = (0..<3).map { raw.name(MapPlan.rawName(mapID, shown: $0)) }
+        var levels = (0..<3).map { raw.name(MapPlan.rawName(mapID, shown: $0)) }
+        if !MapPlan.threeLevels, let merged = ["france": "Sub-regions & appellations", "italy": "Denominations & communes",
+                                                  "spain": "Denominations & pagos"][mapID] {
+            levels[1] = merged; levels[2] = merged
+        }
         let hints = (0..<3).map { raw.line(MapPlan.rawName(mapID, shown: $0)) }
         return MapTerms(level: levels, hint: hints, places: raw.places)
     }
@@ -104,12 +108,11 @@ enum MapPlan {
         switch mapID {
         case "france":
             // regions > sub-regions (Médoc, Côte de Nuits) > appellations; two levels skip the sub-regions
-            if threeLevels { return raw }
-            return raw == 1 ? nil : (raw == 0 ? 0 : 1)
+            // two levels: the sub-regions and the appellations inside them become one level (owner, 2 Dec)
+            return threeLevels ? raw : min(raw, 1)
         case "italy", "spain":
             // regions > DOC/DOCG (DO/DOCa) > communes (pagos); two levels stop at the denominations
-            if threeLevels { return raw }
-            return raw >= 2 ? nil : raw
+            return threeLevels ? raw : min(raw, 1)
         case "portugal":
             // Norte/Centro... are administrative; the wine map is the DOCs and the sub-regions inside them
             return raw == 0 ? nil : min(raw - 1, 1)
@@ -122,8 +125,7 @@ enum MapPlan {
     /// The raw level whose name a shown level takes.
     static func rawName(_ mapID: String, shown: Int) -> Int {
         switch mapID {
-        case "france": return threeLevels ? shown : [0, 2][min(shown, 1)]
-        case "italy", "spain": return shown
+        case "france", "italy", "spain": return shown
         case "portugal": return shown + 1
         default: return shown
         }

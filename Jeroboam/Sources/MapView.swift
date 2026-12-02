@@ -510,17 +510,22 @@ struct MapRenderer {
             }
             // where the vines really grow: small dark parcels over the areas, fading in as you zoom
             let deepest = lv >= g.maxLevel   // vines, commune lines and village names only at the finest level (owner, 2 Dec)
-            if !thumb && deepest && !g.vines.isEmpty && rel >= 1.3 {
-                let t = min(1, (rel - 1.3) / 0.9)
+            // only once they are big enough to read as parcels, not specks (owner, 2 Dec)
+            if !thumb && deepest && !g.vines.isEmpty && rel >= 2.6 {
+                let t = min(1, (rel - 2.6) / 1.2)
                 regions.fill(g.vines, with: .color((dark ? Color.black : Palette.ink).opacity((dark ? 0.42 : 0.26) * t)))
             }
             let communeZoom = g.insets.isEmpty ? LOD.communes : (g.lod.count > 1 ? g.lod[1] * 1.3 : LOD.communes)
-            if !thumb && deepest && (rel >= communeZoom || (forcedLevel ?? 0) >= 2) && g.insets.isEmpty {
-                regions.stroke(g.communes, with: .color(Palette.focusLand.opacity(0.75)), lineWidth: hair * 0.7)
+            // commune and parcel lines: hairlines, only when zoomed in far enough to be clean (owner, 2 Dec)
+            let lineZoom = max(communeZoom, 3.0)
+            if !thumb && deepest && rel >= lineZoom && g.insets.isEmpty {
+                let t = min(1, (rel - lineZoom) / 0.8)
+                regions.stroke(g.communes, with: .color(Palette.focusLand.opacity(0.75 * t)), lineWidth: hair * 0.35)
             }
             // the commune lines of the wine regions: fine line work over the appellations, from a modest zoom on
-            if !thumb && deepest && rel >= 2.2 {
-                for i in g.insets { regions.stroke(i.communes, with: .color(Palette.focusLand.opacity(0.7)), lineWidth: hair * 0.6) }
+            if !thumb && deepest && rel >= 3.2 {
+                let t = min(1, (rel - 3.2) / 0.8)
+                for i in g.insets { regions.stroke(i.communes, with: .color(Palette.focusLand.opacity(0.7 * t)), lineWidth: hair * 0.35) }
             }
             layer.fill(g.lakes, with: .color(Palette.sea))
             for i in g.insets where !thumb {
