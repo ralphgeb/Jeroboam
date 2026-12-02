@@ -33,6 +33,11 @@
    (the earlier build also read scores from product pages).
 4. **Merge**: `python3 tools/prices/merge_prices.py content/prices/wine_prices.csv` (Shopify offers + the sources below).
 5. **Details**: `python3 tools/prices/enrich_details.py <shop-data dir>`.
+5b. **Patch steps** (they edit wine_prices.csv / wine_details.csv in place, so a rebuild must run them or it undoes them):
+   `fix_places.py` (wrong places), `fix_names.py` (producers that are only a word of the wine's name; Bordeaux wines named by their
+   classification), `clean_list.py` (wines with no producer out, shop-formatted producers tidied, `producer_checks.json` applied),
+   then `build_manual_facts.py` (fun facts from content/wine_facts.yaml).
+   **`tools/prices/rebuild_all.sh <shop-data> <score-pages> <old folder>` runs the whole chain in the right order: use it, and add any new patch step to it.**
 6. **App files**: `python3 tools/prices/build_app_wines.py` (content/prices/app_wines.tsv.z) and `python3 tools/prices/build_app_prices.py`
    (content/prices/prices.tsv, reference only). Phones download app_wines.tsv.z from `main` after install (see LIVE_PRICES.md);
    no price list is shipped inside the app.

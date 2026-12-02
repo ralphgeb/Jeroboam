@@ -7,6 +7,21 @@ How the price list is built: `content/prices/README.md`. Short version in `CLAUD
 
 ---
 
+## 2 Dec 2026 (later): the app session's clean-up steps are in the rebuild
+
+- The app session asked (claude-scan-accuracy-vision.md) for `fix_names.py` and `clean_list.py` to be part of the rebuild. They are now:
+  **`tools/prices/rebuild_all.sh <shop-data> <score-pages> <old folder>`** runs the whole chain in the one working order:
+  shopify_to_sources -> legacy_details -> merge_prices -> enrich_details -> fix_places -> fix_names -> clean_list -> build_manual_facts
+  -> build_app_wines -> build_app_prices. README step 5b says the same. Any new patch step goes into that script.
+- Test: a full run from the shop catalogues gave 199,404 wines against main's 199,383; 199,146 are the same wines, no wine without a
+  producer, Carillon -> Château Angélus, Black Market prices and place fixes all kept.
+- **But a from-scratch rebuild is not identical to main's list**: 53 wines get another producer, listed in
+  `content/prices/rebuild_diffs_2026-12-02.tsv`. About half are better (Didier Chaffardon, Baptiste Cousin, Zafeirakis), the rest are
+  worse (Souhaut -> "Sainte Epine", Clape's Cornas -> "Renaissance", Guiberteau -> "Les Moulins", Artadi -> "Izar-Leku",
+  La Tour de Mons -> "Tour De"). Main's list carries hand corrections (fix_wines / earlier patches) that the scripts do not hold.
+  So: **main's data files were left as they are** (not replaced by this rebuild). Before the next full rebuild, turn those hand
+  corrections into rules or overrides so they survive.
+
 ## 2 Dec 2026: merged into main (with the app session's fixes)
 
 - Both of us had fixed the Black Market pack prices (mine: `case_priced` / `case_size`; the app session's: `packs` / `fix_pack_prices.pack_of`).
