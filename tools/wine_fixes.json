@@ -1116,5 +1116,124 @@
   },
   "to": "chateau dangludet|chateau dangludet|1996",
   "applied": true
+ },
+ {
+  "from": "chateau ausone|ausone|2025",
+  "wine": {
+   "producer": "Château Ausone",
+   "name": "Château Ausone",
+   "vintage": "2022",
+   "region": "Saint-Émilion, Bordeaux",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Cabernet Franc",
+    "Merlot"
+   ],
+   "grape_percent": null,
+   "drink_window": "2032–2065"
+  },
+  "to": "chateau ausone|chateau ausone|2022"
+ },
+ {
+  "from": "chateau cos destournel|2e grand cru classe saintestephe ac|1993",
+  "wine": {
+   "producer": "Château Cos d'Estournel",
+   "name": "Château Cos d'Estournel",
+   "vintage": "1993",
+   "region": "Saint-Estèphe, Bordeaux",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot"
+   ],
+   "grape_percent": null,
+   "drink_window": "Now–2027"
+  },
+  "to": "chateau cos destournel|chateau cos destournel|1993"
+ },
+ {
+  "from": "jeanpierre moueix|pomerol|1986",
+  "wine": {
+   "producer": "Château La Fleur-Pétrus",
+   "name": "Château La Fleur-Pétrus",
+   "vintage": "1986",
+   "region": "Pomerol, Bordeaux",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Merlot",
+    "Cabernet Franc"
+   ],
+   "grape_percent": null,
+   "tasting_notes": [
+    "Plum",
+    "Black cherry",
+    "Truffle",
+    "Leather",
+    "Tobacco"
+   ],
+   "palate": "Mature and silky, with dried plum, truffle and leather.",
+   "food": [
+    "Roast duck",
+    "Beef fillet",
+    "Mushroom risotto"
+   ],
+   "drink_window": "Now–2028",
+   "fun_fact": "La Fleur-Pétrus sits on the Pomerol plateau between Pétrus and Château Lafleur, which gave it its name; like Pétrus it was long run by the Moueix family, whose name is on the label."
+  },
+  "to": "chateau la fleurpetrus|chateau la fleurpetrus|1986"
+ },
+ {
+  "from": "baillot|arnaud chassagnemontrachet|2020",
+  "wine": {
+   "producer": "Arnaud Baillot",
+   "name": "Vosne-Romanée",
+   "vintage": "2020",
+   "region": "Vosne-Romanée, Burgundy",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ],
+   "tasting_notes": [
+    "Red cherry",
+    "Raspberry",
+    "Violet",
+    "Spice",
+    "Earth"
+   ],
+   "palate": "Silky and fragrant, with red cherry, spice and fine tannins.",
+   "food": [
+    "Roast chicken",
+    "Duck breast",
+    "Mushrooms"
+   ],
+   "drink_window": "2025–2035",
+   "fun_fact": "Vosne-Romanée is the village of Romanée-Conti and La Tâche; this village wine is made by Arnaud Baillot and Laure Van Canneyt, whose names are on the label."
+  },
+  "to": "arnaud baillot|vosneromanee|2020"
+ },
+ {
+  "from": "domaine dureuiljanthial|domaine dureuiljanthial|2021",
+  "wine": {
+   "producer": "Domaine Dureuil-Janthial",
+   "name": "Rully",
+   "vintage": "2021",
+   "region": "Rully, Burgundy",
+   "country": "France",
+   "style": "white",
+   "grapes": [
+    "Chardonnay"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "to": "domaine dureuiljanthial|rully|2021"
  }
 ]

@@ -324,7 +324,7 @@ final class PriceBook {
         // a producer that is only a landscape word ("The Valley") is on every Napa Valley / Walla Walla Valley label: never settles it
         let core = Self.tokens(id.producer).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
         if !core.isEmpty, core.isSubset(of: Self.landscapeWords) { return nil }
-        if Self.otherEstate(id, lines: lines) || Self.otherAppellation(id, lines: lines) { return nil }
+        if Self.otherEstate(id, lines: lines) || Self.otherAppellation(id, lines: lines) || Self.bottlerOnly(id, lines: lines) { return nil }
         var out = id
         out.name = WineRecognizer.chateauName(id)   // "2e Grand Cru classé Saint-Estèphe AC" is Cos d'Estournel's own wine
         return out
@@ -350,6 +350,23 @@ final class PriceBook {
             }
         }
         return false
+    }
+
+    /// A wine named only by its appellation ("Pomerol") whose producer is printed only as the bottler or négociant ("mis en
+    /// bouteilles par Jean-Pierre Moueix" on a Château La Fleur-Pétrus label, whose "Château" the camera misread): not settled here.
+    static func bottlerOnly(_ w: WineIdentity, lines: [String]) -> Bool {
+        let place = Set(foldWords(w.region + " " + w.country))
+        let own = foldWords(w.name).filter { $0.count >= 3 && Int($0) == nil && !place.contains($0) }
+        guard own.isEmpty else { return false }
+        let maker = Set(foldWords(w.producer).filter { $0.count >= 3 })
+        guard !maker.isEmpty else { return false }
+        let marks = ["par ", "negociant", "bottled by", "bottled for", "mis en bouteille", "distribu", "imported", "selected by", "eleve par"]
+        let homes = lines.filter { !maker.isDisjoint(with: foldWords($0)) }
+        guard !homes.isEmpty else { return false }
+        return homes.allSatisfy { l in
+            let f = " " + foldWords(l).joined(separator: " ") + " "
+            return marks.contains { f.contains(" " + $0) }
+        }
     }
 
     /// "Appellation Vosne-Romanée Contrôlée" printed, and the list wine is from another appellation (Arnaud Baillot's Vosne-Romanée
