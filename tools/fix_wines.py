@@ -108,10 +108,11 @@ def main():
                 fix["fun_fact"] = ""
             if not fix:
                 continue
-            print(f"- {r['key']} | {w.get('producer')} {w.get('name')} {w.get('vintage')} | {w.get('region')}, {w.get('country')} -> {fix}")
+            k = r.get("key") or key(w)
+            print(f"- {k} | {w.get('producer')} {w.get('name')} {w.get('vintage')} | {w.get('region')}, {w.get('country')} -> {fix}")
             if mode == "places-apply":
                 try:
-                    print("  ", call("/wine/fix", {"from": r["key"], "wine": dict(w, **fix)}))
+                    print("  ", call("/wine/fix", {"from": k, "wine": dict(w, **fix)}))
                 except Exception as e:
                     print("   failed:", e)
         return
