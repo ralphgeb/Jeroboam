@@ -7,7 +7,7 @@
 //   POST /price              -> {"key","name","producer","vintage","usd","low","high","source"}  (adds or improves)
 //   POST /claude             -> the app's calls to Claude (Anthropic Messages API), forwarded with the ANTHROPIC_API_KEY secret
 //   GET  /claude/ping        -> {"ok": true, "key": true|false}: is the proxy set up? (costs nothing)
-//   POST /gemini {"prompt"}  -> Gemini with Google Search grounding (secret GEMINI_API_KEY), for the wine-check comparison
+//   POST /gemini {"prompt","image","model"} -> Gemini with Google Search (secret GEMINI_API_KEY): the app reads new labels with it
 //   GET  /gemini/ping        -> {"ok": true, "key": true|false}
 //   POST /vision {"image": base64 jpeg} -> Google Cloud Vision web detection (secret GOOGLE_VISION_KEY): page titles, urls, entities
 //   GET  /vision/ping        -> {"ok": true, "key": true|false}
@@ -187,18 +187,30 @@ async function claude(req, env) {
   return new Response(text, { status: res.status, headers: { "content-type": "application/json" } });
 }
 
-// ---- Gemini with Google Search (test: tools/compare_wine_check.py). The key is the secret GEMINI_API_KEY; the model is
-// GEMINI_MODEL (default: the current Flash, asked from Google). At most GEMINI_DAILY_CALLS calls a day (default 300), counted in claude_usage.
+// ---- Gemini with Google Search. The key is the secret GEMINI_API_KEY. Since 2 Dec 2026 the app reads new labels with it
+// (gemini-3.5-flash-lite); the label tests (tools/label_compare.py) use it too. Calls from phones (x-jero-device) share the
+// Claude allowance per phone and for everyone (DEVICE_DAILY_USD / TESTFLIGHT_DEVICE_DAILY_USD / GLOBAL_DAILY_USD), priced from
+// GEMINI_PRICES below; all calls together stop at GEMINI_DAILY_CALLS a day (default 5000).
+const GEMINI_PRICES = { "gemini-3.5-flash-lite": [0.30, 2.50], "gemini-4-hydrogen": [1.50, 7.50] };   // $ per 1M tokens in / out
+const GROUNDING_USD = 0.014;   // per Google Search query (after Google's free 5,000 a month)
 async function gemini(req, env) {
   if (!env.GEMINI_API_KEY) return claudeError("The Gemini key is not set up yet.", 503);
   let b;
   try { b = await req.json(); } catch { return claudeError("json", 400); }
-  const prompt = String(b && b.prompt || "").slice(0, 6000);
+  const prompt = String(b && b.prompt || "").slice(0, 12000);
   if (!prompt) return claudeError("Not a Jero request.", 400);
   await usage(env);
   const d = day();
   const row = await env.DB.prepare("SELECT calls FROM claude_usage WHERE day = ? AND device = 'gemini'").bind(d).first();
-  if (row && row.calls >= Number(env.GEMINI_DAILY_CALLS || 300)) return claudeError("Gemini's daily test limit is reached.", 429, "limit");
+  if (row && row.calls >= Number(env.GEMINI_DAILY_CALLS || 5000)) return claudeError("Gemini's daily limit is reached.", 429, "limit");
+  const device = String(req.headers.get("x-jero-device") || "").slice(0, 64);
+  const isPhone = /^[0-9A-Fa-f-]{20,64}$/.test(device);
+  if (isPhone) {
+    const tf = req.headers.get("x-jero-tf") === "1";
+    const perDevice = tf ? Number(env.TESTFLIGHT_DEVICE_DAILY_USD || 0.5) : Number(env.DEVICE_DAILY_USD || 0.2);
+    if ((await spent(env, d, device)) >= perDevice) return claudeError("Today's allowance is used up.", 429, "limit");
+    if ((await spent(env, d, "*")) >= Number(env.GLOBAL_DAILY_USD || 5)) return claudeError("Jero's daily limit is reached. Try again tomorrow.", 429, "limit");
+  }
   // b.lite: the cheaper, quicker Flash-Lite. b.thinking: Google's thinkingConfig, only these keys (thinking off = budget 0 or level
   // "minimal", depending on the model); Gemini thinks by default and that thinking was most of its 13 s per wine.
   // b.model: a named Gemini model for tests (tools/label_compare.py), else the lite / configured / newest Flash one
@@ -221,8 +233,19 @@ async function gemini(req, env) {
                            generationConfig: gen }),
   });
   const text = await res.text();
-  await env.DB.prepare(`INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, 'gemini', 0, 1)
-                        ON CONFLICT(day, device) DO UPDATE SET calls = calls + 1`).bind(d).run();
+  let usd = 0;
+  try {
+    const o = JSON.parse(text);
+    const u = o.usageMetadata || {};
+    const [pin, pout] = GEMINI_PRICES[model] || [1.50, 7.50];
+    const queries = (((o.candidates || [])[0] || {}).groundingMetadata || {}).webSearchQueries || [];
+    usd = (u.promptTokenCount || 0) * pin / 1e6 + ((u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0)) * pout / 1e6
+        + queries.length * GROUNDING_USD;
+    if (isPhone && usd > 0) await addSpend(env, d, device, usd);
+    await countUse(env, "gemini", { usd });
+  } catch {}
+  await env.DB.prepare(`INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, 'gemini', ?, 1)
+                        ON CONFLICT(day, device) DO UPDATE SET usd = usd + excluded.usd, calls = calls + 1`).bind(d, usd).run();
   return new Response(text, { status: res.status, headers: { "content-type": "application/json", "x-gemini-model": model } });
 }
 

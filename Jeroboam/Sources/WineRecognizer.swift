@@ -65,7 +65,8 @@ struct RecognitionResult {
     var alternative: WineIdentity? = nil
     /// enrich: named by our wine list from the label (grapes and all); only the fun fact, food, palate and drinking window are asked of Claude.
     /// refill: a wine remembered on the phone that is still missing facts (grapes, region, fun fact…): they are looked up again.
-    enum Pending { case vet(sig: String?), fresh(sig: String?), typed, enrich(sig: String?), refill(sig: String?) }
+    /// read: Gemini read the label with Google Search and filled every field: only kept and shared (no further check).
+    enum Pending { case vet(sig: String?), fresh(sig: String?), typed, enrich(sig: String?), refill(sig: String?), read(sig: String?) }
     /// Claude Haiku 5.5: $0.10 / MTok input, $0.50 / MTok output (prompts ≤100K tokens).
     var costUSD: Double { Double(inputTokens) * 0.10 / 1_000_000 + Double(outputTokens) * 0.50 / 1_000_000 + extraUSD }
 }
@@ -265,7 +266,8 @@ enum WineRecognizer {
             return r
         }
         var visionBilled = false
-        let visionAllowed = lastPhoto != nil && DailyBudget.visionFirst && !DailyBudget.hardStop
+        // Gemini reads new labels (owner, 2 Dec): Google Vision is no longer used
+        let visionAllowed = !useGemini && lastPhoto != nil && DailyBudget.visionFirst && !DailyBudget.hardStop
         // our wine list may name it from the label alone: instant, free, and its grapes come with it (LabelMatcher)
         t = Date()
         if let w = await Task.detached(priority: .userInitiated, operation: { PriceBook.shared.wine(fromLabel: lines) }).value {
@@ -287,6 +289,16 @@ enum WineRecognizer {
                 } else {
                     Task { if await vt.value != nil { DailyBudget.add(visionUSD) } }
                 }
+            }
+            // a weak list match is read again by Gemini (0.1 c): if Gemini names another wine, Gemini's answer is used
+            if useGemini, !strongListMatch(w, lines: lines), isAvailable, !DailyBudget.reached {
+                let tg = Date()
+                if let g = await geminiRead(image: image, lines: lines), g.identity.found, !g.identity.name.isEmpty,
+                   !sameWine(g.identity, w) {
+                    clock.add("Gemini names another wine than our list: Gemini's answer", since: tg)
+                    return await settled(g, lines: lines, sig: sig)
+                }
+                clock.add("Gemini agrees with our list", since: tg)
             }
             if !disagree {
                 var r = RecognitionResult(identity: w, usedImage: false, inputTokens: 0, outputTokens: 0)
@@ -313,6 +325,28 @@ enum WineRecognizer {
         if DailyBudget.hardStop {
             if let w = await cloud.value { return cloudResult(w, sig: sig) }
             throw RecognizerError.limit
+        }
+        // Gemini reads the label (photo + text + Google Search) in one call; Claude is only the fallback when Gemini gives no answer
+        if useGemini {
+            t = Date()
+            let g = Task { await geminiRead(image: image, lines: lines) }
+            let first = await withTaskGroup(of: Answer.self) { group -> Answer in
+                group.addTask { if let w = await cloud.value { return .cloud(w) }; return .nothing }
+                group.addTask { if let r = await g.value { return .claude(r) }; return .nothing }
+                for await a in group { if case .nothing = a { continue }; group.cancelAll(); return a }
+                return .nothing
+            }
+            switch first {
+            case .cloud(let w):
+                clock.add("Cloud list", since: t)
+                g.cancel()
+                return cloudResult(w, sig: sig)
+            case .claude(let r):
+                clock.add("Gemini", since: t)
+                return await settled(r, lines: lines, sig: sig)
+            default:
+                clock.add("Gemini: no answer, Claude reads it", since: t)
+            }
         }
         // Google Vision FIRST: the pages and pictures the web matches to this photo are read before Claude is asked, and Claude gets them
         // a clearly read label (many real words) does not need the web image search (0.35 c): Claude and Brave settle it
@@ -535,6 +569,24 @@ enum WineRecognizer {
             r.identity = w; r.extraUSD = cost; r.limited = limited
             WineDB.shared.save(w, signature: sig)
             if cost > 0 { PriceCloud.shareWine(w, sig: sig) }
+        case .read(let sig):
+            // Gemini read it with Google Search: a wine already checked (this scan, the phone, the online list) keeps its checked
+            // details; otherwise Gemini's answer is kept and shared
+            let t = Date()
+            if var k = checkedThisScan[compact(r0.identity.name)] {
+                if !r0.identity.vintage.isEmpty { k.vintage = r0.identity.vintage }
+                r.identity = k; return r
+            }
+            if let k = await known(r0.identity, sig: sig) {
+                ScanClock.shared.add("Known wine", since: t)
+                r.identity = k; PriceCloud.shareWine(k, sig: sig); return r
+            }
+            var w = r0.identity
+            w.checked = true
+            r.identity = w
+            checkedThisScan[compact(w.name)] = w
+            WineDB.shared.save(w, signature: sig)
+            PriceCloud.shareWine(w, sig: sig)
         case .enrich(let sig):
             let (w, cost) = await enrich(r0.identity)
             r.identity = w; r.extraUSD = cost
@@ -1463,5 +1515,120 @@ extension CGImagePropertyOrientation {
         case .rightMirrored: self = .rightMirrored
         @unknown default: self = .up
         }
+    }
+}
+
+// MARK: - Gemini reads the label (owner, 2 Dec 2026)
+
+/// Gemini 3.5 Flash-Lite reads a new label in ONE call: the photo, the phone's reading of the label, our shortlist and Google Search,
+/// through Jero's worker (/gemini). It replaced Google Vision + Claude's photo reading (label test on 10 photos, tools/label_compare.py:
+/// 10/10 right, 2.5 s and 0.14 cent a wine, against 5.1 s and 0.63 cent). Claude stays as the fallback when Gemini gives no answer.
+/// The earlier way (Vision first, Claude text + photo, paid web check) is still here behind `useGemini`; notes and results in
+/// archive/label-scan-2026-12/.
+extension WineRecognizer {
+    static let useGemini = true
+    static let geminiModel = "gemini-3.5-flash-lite"
+    /// Gemini 3.5 Flash-Lite: $0.30 / MTok in, $2.50 / MTok out; Google Search $0.014 a query after Google's free 5,000 a month.
+    static let geminiInUSD = 0.30, geminiOutUSD = 2.50, groundingUSD = 0.014
+
+    /// Gemini's reading of this label, or nil (not set up, limit, no answer). Costs are added to the day's allowance.
+    static func geminiRead(image: UIImage, lines: [String]) async -> RecognitionResult? {
+        guard AIConsent.granted, !DailyBudget.hardStop, let jpeg = small(image) else { return nil }
+        let (short, slips) = await Task.detached(priority: .userInitiated) {
+            (PriceBook.shared.shortlist(lines: lines), PriceBook.shared.misreads(lines: lines))
+        }.value
+        let format = "Identify the wine in this label photo. Search the web only if you need to confirm the producer, the wine's name, "
+            + "the vintage, its grapes or its price. Reply with only one JSON object with these keys: found (true or false), producer, "
+            + "name, vintage, region, country, style, grapes, grape_percent, tasting_notes, palate, food, price_low, price_high, currency, "
+            + "drink_window, fun_fact, confidence, list_pick. grapes, grape_percent, tasting_notes and food are lists; price_low and "
+            + "price_high are numbers in US dollars for one 750 ml bottle; vintage is the harvest year printed on the label (\"\" if none)."
+        let label = usefulText(lines).map { "Text read from the label by the phone's camera (may contain errors):\n" + $0 } ?? ""
+        let slipText = slips.isEmpty ? "" : "Probable camera misreads: "
+            + slips.map { "\($0.key.uppercased()) = \($0.value.uppercased())" }.sorted().joined(separator: ", ")
+        // the format first: an older worker cuts the prompt at 6,000 characters, and the shortlist is the part that can go
+        let prompt = [format, system, label, slipText, shortlistText(short).trimmingCharacters(in: .whitespacesAndNewlines)]
+            .filter { !$0.isEmpty }.joined(separator: "\n\n")
+        let body: [String: Any] = ["prompt": prompt, "image": jpeg.base64EncodedString(), "model": geminiModel,
+                                   "thinking": ["thinkingLevel": "low"]]
+        guard let req = PriceCloud.geminiRequest(body: body),
+              let (data, resp) = try? await URLSession.shared.data(for: req),
+              (resp as? HTTPURLResponse)?.statusCode == 200,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        let cand = (json["candidates"] as? [[String: Any]])?.first ?? [:]
+        let parts = ((cand["content"] as? [String: Any])?["parts"] as? [[String: Any]]) ?? []
+        let text = parts.filter { ($0["thought"] as? Bool) != true }.compactMap { $0["text"] as? String }.joined()
+        let u = json["usageMetadata"] as? [String: Any] ?? [:]
+        let inTok = (u["promptTokenCount"] as? Int) ?? 0
+        let outTok = ((u["candidatesTokenCount"] as? Int) ?? 0) + ((u["thoughtsTokenCount"] as? Int) ?? 0)
+        let queries = ((cand["groundingMetadata"] as? [String: Any])?["webSearchQueries"] as? [Any])?.count ?? 0
+        let cost = Double(inTok) * geminiInUSD / 1e6 + Double(outTok) * geminiOutUSD / 1e6 + Double(queries) * groundingUSD
+        DailyBudget.add(cost)
+        ScanClock.shared.addCost("Gemini (reading the label" + (queries > 0 ? ", \(queries) Google search\(queries == 1 ? "" : "es"))" : ")"), cost)
+        guard let a = text.firstIndex(of: "{"), let b = text.lastIndex(of: "}"), a < b,
+              let o = try? JSONSerialization.jsonObject(with: Data(text[a...b].utf8)) as? [String: Any],
+              var w = geminiIdentity(o) else { return nil }
+        // Gemini chose one of our wines: used only if the label supports it, with Gemini's own fun fact, palate, food and window
+        if let n = w.listPick, n >= 1, n <= short.count,
+           let l = await Task.detached(priority: .userInitiated, operation: { PriceBook.shared.wine(fromPick: short[n - 1], lines: lines) }).value {
+            var x = l
+            x.funFact = w.funFact; x.palate = w.palate; x.food = w.food
+            if (x.drinkWindow ?? "").isEmpty { x.drinkWindow = w.drinkWindow }
+            if x.vintage.isEmpty { x.vintage = w.vintage }
+            if x.tastingNotes.isEmpty { x.tastingNotes = w.tastingNotes }
+            x.listPick = n
+            w = x
+            ScanClock.shared.add("Gemini picked from our list (#\(n) of \(short.count))", since: Date())
+        }
+        var r = RecognitionResult(identity: w, usedImage: true, inputTokens: 0, outputTokens: 0)
+        r.extraUSD = cost
+        return r
+    }
+
+    /// Gemini's JSON as a wine (missing fields empty; numbers written as text are read).
+    static func geminiIdentity(_ o: [String: Any]) -> WineIdentity? {
+        func s(_ k: String) -> String {
+            if let v = o[k] as? String { return v.trimmingCharacters(in: .whitespacesAndNewlines) }
+            if let n = o[k] as? NSNumber { return n.stringValue }
+            return ""
+        }
+        func list(_ k: String) -> [String] {
+            ((o[k] as? [Any]) ?? []).compactMap { ($0 as? String) ?? ($0 as? NSNumber)?.stringValue }
+                .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        }
+        func num(_ k: String) -> Double { (o[k] as? NSNumber)?.doubleValue ?? Double(s(k)) ?? 0 }
+        var w = WineIdentity.empty
+        w.name = s("name"); w.producer = s("producer")
+        guard !(w.name.isEmpty && w.producer.isEmpty) else { return nil }
+        w.found = (o["found"] as? Bool) ?? true
+        w.region = s("region"); w.country = s("country"); w.vintage = s("vintage")
+        if w.vintage.lowercased() == "nv" || Int(w.vintage) == nil { w.vintage = "" }
+        let style = Search.fold(s("style"))
+        w.style = ["red", "white", "rose", "sparkling", "fortified", "sweet", "orange"].first { style.contains($0) } ?? "red"
+        w.grapes = list("grapes")
+        let pct = ((o["grape_percent"] as? [Any]) ?? []).compactMap { ($0 as? NSNumber)?.intValue ?? Int(($0 as? String) ?? "") }
+        w.grapePercent = pct.count == w.grapes.count && !pct.isEmpty ? pct : nil
+        w.tastingNotes = list("tasting_notes"); w.food = list("food"); w.palate = s("palate")
+        w.priceLow = num("price_low"); w.priceHigh = num("price_high")
+        w.currency = s("currency").isEmpty ? "USD" : s("currency")
+        w.confidence = ["high", "medium", "low"].first { s("confidence").lowercased().contains($0) } ?? "medium"
+        w.funFact = s("fun_fact")
+        let dw = s("drink_window"); w.drinkWindow = dw.isEmpty ? nil : dw
+        w.listPick = (o["list_pick"] as? NSNumber)?.intValue
+        return w
+    }
+
+    /// Gemini's answer tidied like Claude's (founding years, standalone year, our list's facts on top) and handed on to `finish`.
+    fileprivate static func settled(_ r0: RecognitionResult, lines: [String], sig: String?) async -> RecognitionResult {
+        var r = r0
+        r.identity = tidy(r.identity)
+        let next = Calendar.current.component(.year, from: Date()) + 1
+        if let y = Int(r.identity.vintage), y < 1920 || y > next || LabelMatcher.isFoundingYear(r.identity.vintage, lines: lines) {
+            r.identity.vintage = LabelMatcher.vintage(lines)
+        }
+        if let s = LabelMatcher.standaloneYear(lines), r.identity.vintage != s,
+           !LabelMatcher.years(lines).vintages.contains(Int(r.identity.vintage) ?? 0) { r.identity.vintage = s }
+        r.identity = await Task.detached(priority: .userInitiated) { [id = r.identity] in PriceBook.shared.overlay(withLabelTier(id, lines: lines)) }.value
+        r.pending = .read(sig: sig)
+        return r
     }
 }

@@ -33,6 +33,17 @@ enum PriceCloud {
         return r
     }
 
+    /// A call to Gemini through Jero's server (route /gemini, Google Search on), which adds the Google key and keeps each phone to
+    /// its daily allowance. nil when the server is not set up in this build.
+    static func geminiRequest(body: [String: Any]) -> URLRequest? {
+        guard setting("JeroClaudeProxy") == "1", let data = try? JSONSerialization.data(withJSONObject: body),
+              var r = request("gemini", method: "POST", body: data) else { return nil }
+        r.timeoutInterval = 20
+        r.setValue(installID, forHTTPHeaderField: "x-jero-device")
+        if Distribution.isTestFlight { r.setValue("1", forHTTPHeaderField: "x-jero-tf") }
+        return r
+    }
+
     /// Google Cloud Vision web detection through Jero's server (route /vision): the pages, titles and names the web shows for this picture.
     /// Nil when the server has no Vision key yet or the daily limit is reached.
     static func vision(jpeg: Data) async -> (titles: [String], entities: [String], urls: [URL], images: [URL])? {
