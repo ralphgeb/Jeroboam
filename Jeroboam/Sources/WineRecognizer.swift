@@ -845,7 +845,8 @@ enum WineRecognizer {
     /// fact, food, palate sentence and drinking window. One text-only call (≈ $0.0004), after the bottle is already on screen;
     /// the list's producer, name, region, grapes and aromas are kept whatever Claude says.
     static func enrich(_ w: WineIdentity, force: Bool = false) async -> (WineIdentity, Double) {
-        guard isAvailable, !DailyBudget.hardStop, w.funFact.isEmpty || force else { return (w, 0) }
+        // the wine list now carries a fun fact and food for most wines: then the call is only for a missing drinking window
+        guard isAvailable, !DailyBudget.hardStop, w.funFact.isEmpty || w.food.isEmpty || (w.drinkWindow ?? "").isEmpty || force else { return (w, 0) }
         let t = Date()
         defer { ScanClock.shared.add("Fun fact & food", since: t) }
         let about = [w.producer, w.name, w.vintage].filter { !$0.isEmpty }.joined(separator: " ")
@@ -856,7 +857,7 @@ enum WineRecognizer {
         ScanClock.shared.addCost("Claude (fun fact & food)", r.costUSD)
         var o = w
         let c = r.identity
-        o.funFact = c.funFact
+        if o.funFact.isEmpty || force { o.funFact = c.funFact }
         if o.food.isEmpty { o.food = c.food }
         if o.palate.isEmpty { o.palate = c.palate }
         if o.region.isEmpty { o.region = c.region }       // a list row without its place (Trivento, Penfolds had none)

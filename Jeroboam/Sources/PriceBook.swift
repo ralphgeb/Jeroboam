@@ -38,9 +38,11 @@ final class PriceBook {
     }
 
     struct Detail { let colour: String, country: String, region: String, appellation: String, grapes: [String], aromas: [String], score: Int?, scoreLink: String?, percents: [Int]
-                    var critics: [String] = [], criticLinks: [String] = [] }
+                    var critics: [String] = [], criticLinks: [String] = [], food: [String] = [], factID: String = "" }
     struct WineDetails { let colour: String, country: String, region: String, appellation: String, grapes: [String], aromas: [String], score: Int?, scoreLink: String?, percents: [Int]
-                         var critics: [String] = [], criticLinks: [String] = [] }
+                         var critics: [String] = [], criticLinks: [String] = [], food: [String] = [], funFact: String = "" }
+    /// The list's fun facts, stored once each at the end of the file ('#fact<TAB>f12<TAB>text'); rows point at them by id.
+    private var facts: [String: String] = [:]
     private var rows: [Row] = []
     private var index: [String: [Int32]] = [:]
     private var labels = LabelMatcher()   // names a wine from its label text (LabelMatcher.swift)
@@ -152,7 +154,8 @@ final class PriceBook {
         return WineDetails(colour: top.colour, country: top.country, region: top.region, appellation: top.appellation, grapes: top.grapes,
                            aromas: top.aromas, score: pick.same ? (scored?.score ?? top.score) : nil, scoreLink: pick.same ? (scored?.scoreLink ?? top.scoreLink) : nil,
                            percents: top.percents,
-                           critics: pick.same ? (scored?.critics ?? top.critics) : [], criticLinks: pick.same ? (scored?.criticLinks ?? top.criticLinks) : [])
+                           critics: pick.same ? (scored?.critics ?? top.critics) : [], criticLinks: pick.same ? (scored?.criticLinks ?? top.criticLinks) : [],
+                           food: top.food, funFact: facts[top.factID] ?? "")
     }
 
     /// More than half of the list row's producer words are in the wine we look for (Château/Domaine…, "Ste" not counted).
@@ -184,6 +187,9 @@ final class PriceBook {
                           case "o": o.style = "orange"; case "f": o.style = "fortified"; case "d": o.style = "sweet"; default: break }
         o.dbScore = d.score; o.dbScoreLink = d.scoreLink; o.confidence = "high"; o.fromDatabase = true
         o.dbCritics = d.critics.isEmpty ? nil : d.critics; o.dbCriticLinks = d.criticLinks.isEmpty ? nil : d.criticLinks
+        // the list's food pairings and fun fact save the Claude call that would write them
+        if o.food.isEmpty, !d.food.isEmpty { o.food = Array(d.food.prefix(4)) }
+        if o.funFact.isEmpty, !d.funFact.isEmpty { o.funFact = d.funFact }
         return o
     }
 
@@ -196,7 +202,7 @@ final class PriceBook {
     /// Throws the loaded list away so the next lookup reads the newly downloaded file.
     func reload() {
         lock.lock(); defer { lock.unlock() }
-        rows = []; index = [:]; labels = LabelMatcher(); loaded = false
+        rows = []; index = [:]; facts = [:]; labels = LabelMatcher(); loaded = false
     }
 
     private func loadIfNeeded() {
@@ -211,19 +217,22 @@ final class PriceBook {
         rows.reserveCapacity(200_000)
         for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
             let f = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+            if f.count == 3, f[0] == "#fact" { facts[f[1]] = f[2]; continue }
             guard f.count >= 8, let usd = Double(f[4]), usd > 0 else { continue }
             let toks = Self.tokens(f[0] + " " + f[1])
             guard !toks.isEmpty else { continue }
             let i = Int32(rows.count)
             var detail: Detail? = nil
-            if f.count >= 17, !(f[9].isEmpty && f[10].isEmpty && f[11].isEmpty && f[13].isEmpty) {
+            if f.count >= 17, !(f[9].isEmpty && f[10].isEmpty && f[11].isEmpty && f[13].isEmpty && (f.count < 22 || (f[20].isEmpty && f[21].isEmpty))) {
                 detail = Detail(colour: f[9], country: f[10], region: f[11], appellation: f[12],
                                 grapes: Self.cleanGrapes(f[13], percents: f.count > 17 ? f[17] : ""), aromas: f[14].split(separator: ";").map(String.init),
                                 score: Int(f[15]), scoreLink: f[16].isEmpty ? nil : f[16],
                                 percents: Self.cleanGrapes(f[13], percents: f.count > 17 ? f[17] : "") == f[13].split(separator: ";").map(String.init)
                                     ? (f.count > 17 ? f[17].split(separator: ";").compactMap { Int($0) } : []) : [],
                                 critics: f.count > 18 ? f[18].split(separator: ";").map(String.init) : [],
-                                criticLinks: f.count > 19 ? f[19].split(separator: ";", omittingEmptySubsequences: false).map(String.init) : [])
+                                criticLinks: f.count > 19 ? f[19].split(separator: ";", omittingEmptySubsequences: false).map(String.init) : [],
+                                food: f.count > 20 ? f[20].split(separator: ";").map(String.init) : [],
+                                factID: f.count > 21 ? f[21] : "")
             }
             rows.append(Row(usd: usd, low: Double(f[5]) ?? 0, high: Double(f[6]) ?? 0, vintage: f[2], size: Int(f[3]) ?? 750, shops: Int(f[7]) ?? 1, link: f.count > 8 ? f[8] : "", maker: f[1], tokens: toks, color: Self.color(of: f[0] + " " + f[1] + " " + (f.count > 8 ? f[8].replacingOccurrences(of: "-", with: " ") : "")), detail: detail))
             for t in toks { index[t, default: []].append(i) }
@@ -481,6 +490,7 @@ final class PriceBook {
         w.vintage = LabelMatcher.vintage(lines)
         let r = rows[Int(m.row)]
         if let d = r.detail {
+            w.food = Array(d.food.prefix(4)); w.funFact = facts[d.factID] ?? ""
             if !d.country.isEmpty { w.country = d.country }
             let place = [d.appellation, d.region].filter { !$0.isEmpty }
             if !place.isEmpty { w.region = place.count == 2 && !place[0].localizedCaseInsensitiveContains(place[1]) ? place.joined(separator: ", ") : place[0] }
