@@ -2,14 +2,16 @@ import LocalAuthentication
 import StoreKit
 import SwiftUI
 
-/// Where this copy of Jero came from. The same build goes to TestFlight and the App Store, so it's
-/// worked out at run time: a TestFlight install carries a sandbox receipt, an App Store one doesn't.
+/// Where this copy of Jero came from: a TestFlight install carries a sandbox receipt, an App Store one doesn't.
+/// App Review ALSO runs with a sandbox receipt, so a build meant for the App Store is made with the build-ios.yml switch
+/// "For App Store review" (Info.plist `JeroStoreBuild` = 1): it never shows the TestFlight tools or the test checkout.
 enum Distribution {
+    static let isStoreBuild = (Bundle.main.object(forInfoDictionaryKey: "JeroStoreBuild") as? String) == "1"
     static let isTestFlight: Bool = {
         #if DEBUG || targetEnvironment(simulator)
         return true
         #else
-        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+        return !isStoreBuild && Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
         #endif
     }()
 }
@@ -67,8 +69,14 @@ enum Distribution {
 
     // MARK: App Store
 
+    /// The subscription from the App Store, tried a few times: the first request often fails on a slow or just-woken connection,
+    /// and App Review rejected Ahead (Guideline 2.1(b)) when its Plus button stayed grey because the product hadn't loaded.
     func loadProduct() async {
-        if product == nil { product = try? await Product.products(for: [Self.productID]).first }
+        for attempt in 0..<3 {
+            if product != nil { return }
+            if attempt > 0 { try? await Task.sleep(for: .seconds(1.5)) }
+            product = try? await Product.products(for: [Self.productID]).first
+        }
     }
 
     enum Outcome: Equatable { case bought, cancelled, pending, failed(String) }
@@ -324,19 +332,23 @@ struct PlusSheet: View {
     enum Step { case offer, paying, done }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                if step == .done {
-                    welcome.transition(.opacity.combined(with: .scale(scale: 0.96)))
-                } else {
-                    offer.padding(.horizontal, 20).padding(.top, 22).transition(.opacity)
+        Group {
+            if step == .done {
+                welcome.transition(.opacity.combined(with: .scale(scale: 0.96)))
+            } else if plus.product != nil {
+                // the App Store's own subscription sheet: Apple shows the name, length and price, the renewal terms, Restore
+                // Purchases and the policy links exactly as App Review expects (Guideline 3.1.2)
+                storeOffer.transition(.opacity)
+            } else {
+                ScrollView {
+                    offer.padding(.horizontal, 20).padding(.top, 22).padding(.bottom, 14)
                 }
+                .scrollBounceBehavior(.basedOnSize)
+                .transition(.opacity)
             }
-            .padding(.bottom, 14)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .background(Palette.paper.ignoresSafeArea())
-        .presentationDetents([.height(590)])
+        .presentationDetents(plus.product != nil && step != .done ? [.large] : [.height(590)])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(28)
         .animation(.smooth(duration: 0.35), value: step)
@@ -357,6 +369,63 @@ struct PlusSheet: View {
         }
     }
 
+    static let privacyURL = URL(string: "https://ralphgeb.github.io/Jeroboam/privacy.html")!
+    static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+
+    /// What Plus adds, above Apple's subscribe button.
+    private var comparison: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                Spacer()
+                Text("Jero").frame(width: 62)
+                Text("Plus").foregroundStyle(Palette.wine).frame(width: 62)
+            }
+            .font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.inkSoft)
+            .padding(.horizontal, 14).frame(height: 34)
+            row("Your starting level", free: true, plus: true)
+            row("Other levels and guidebooks", free: false, plus: true)
+            row("Practice quizzes", free: true, plus: true)
+            row("Atlas: France", free: true, plus: true)
+            row("Atlas: every other country", free: false, plus: true)
+            row("Journal, cellar and blind tastings", free: false, plus: true)
+            row("Great wines to try", free: false, plus: true)
+        }
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.card))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.line.opacity(0.6), lineWidth: 0.5))
+    }
+
+    private var storeOffer: some View {
+        SubscriptionStoreView(productIDs: [Plus.productID]) {
+            VStack(spacing: 14) {
+                Text(reason ?? "Unlock the whole cellar.")
+                    .font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                comparison
+                if let note {
+                    Text(note).font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).multilineTextAlignment(.center)
+                }
+            }
+            .padding(.horizontal, 20).padding(.top, 22)
+        }
+        .subscriptionStoreControlStyle(.buttons)
+        .storeButton(.visible, for: .restorePurchases)
+        .subscriptionStorePolicyDestination(url: Self.privacyURL, for: .privacyPolicy)
+        .subscriptionStorePolicyDestination(url: Self.termsURL, for: .termsOfService)
+        .tint(Palette.bordeaux)
+        .onInAppPurchaseCompletion { _, result in
+            switch result {
+            case .success(.success(let verification)):
+                if case .verified(let t) = verification { await t.finish(); welcomeThenClose(fromStore: true) }
+                else { note = "The App Store couldn\u{2019}t confirm the purchase." }
+            case .success(.pending): note = "Waiting for approval. Plus turns on as soon as it\u{2019}s approved."
+            case .success(.userCancelled): break
+            case .failure(let e): note = e.localizedDescription
+            @unknown default: break
+            }
+        }
+        .onChange(of: plus.active) { _, on in if on && step != .done { welcomeThenClose(fromStore: true) } }   // Restore Purchases
+    }
+
     private var offer: some View {
         VStack(spacing: 14) {
             VStack(spacing: 4) {
@@ -364,29 +433,12 @@ struct PlusSheet: View {
                     .font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            VStack(spacing: 0) {
-                HStack(spacing: 0) {
-                    Spacer()
-                    Text("Jero").frame(width: 62)
-                    Text("Plus").foregroundStyle(Palette.wine).frame(width: 62)
-                }
-                .font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.inkSoft)
-                .padding(.horizontal, 14).frame(height: 34)
-                row("Your starting level", free: true, plus: true)
-                row("Other levels and guidebooks", free: false, plus: true)
-                row("Practice quizzes", free: true, plus: true)
-                row("Atlas: France", free: true, plus: true)
-                row("Atlas: every other country", free: false, plus: true)
-                row("Journal, cellar and blind tastings", free: false, plus: true)
-                row("Great wines to try", free: false, plus: true)
-            }
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.card))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.line.opacity(0.6), lineWidth: 0.5))
+            comparison
 
             Button(action: subscribe) {
                 ZStack {
                     if step == .paying { ProgressView().tint(.white) }
-                    else { Text("Subscribe · \(plus.price)/month").font(.jero(size: 16.5, weight: .semibold)) }
+                    else { Text(plus.product.map { "Subscribe · \($0.displayPrice)/month" } ?? "Subscribe to Jero Plus").font(.jero(size: 16.5, weight: .semibold)) }
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity).frame(height: 52)
@@ -404,7 +456,7 @@ struct PlusSheet: View {
             HStack(spacing: 16) {
                 Button("Restore Purchases") { restore() }.disabled(step == .paying)
                 Button("Privacy Policy") { showPrivacy = true }
-                Link("Terms of Use", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                Link("Terms of Use", destination: Self.termsURL)
             }
             .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(Palette.inkSoft)
@@ -439,7 +491,7 @@ struct PlusSheet: View {
                 // Plus without a real purchase (if the App Store can't be reached it says so and lets you try again)
                 if Distribution.isTestFlight { showCheckout = true } else {
                     step = .offer
-                    note = "The App Store can\u{2019}t be reached right now. Check your connection and try again."
+                    note = "Jero Plus couldn\u{2019}t be loaded from the App Store. Check your internet connection and try again."
                 }
                 return
             }
@@ -604,7 +656,8 @@ struct JeroPrivacyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Jero is a wine-learning app. Your progress, profile and journal are stored on your iPhone and, when iCloud sync is on, in your own iCloud.")
-                section("Wine scans", "When you scan a label, the label text (and, if needed, a small copy of the photo) is sent to Anthropic's Claude to identify the wine. Nothing else is sent, and Jero keeps no servers of its own.")
+                section("Wine scans", "When you scan a label, Jero first looks for it in its own wine list. If it isn't there, the label text (and, if needed, a small copy of the photo) is sent through Jero's server to Anthropic's Claude to identify the wine.")
+                section("Jero's wine database", "The wines people scan are kept anonymously on Jero's server (the wine's name, grapes and price, plus a numeric fingerprint of the label's look, never the photo), so the next scan of the same wine is instant. A random number made by the app on first use lets the server keep each phone to a small daily allowance; it says nothing about you.")
                 section("Jero Plus", "Subscriptions are bought and managed by Apple through the App Store. Jero only learns whether your subscription is active.")
                 section("No tracking", "No ads, no analytics and no selling of data.")
                 section("Contact", "Through the App Store page's support link.")

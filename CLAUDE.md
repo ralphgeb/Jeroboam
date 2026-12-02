@@ -174,7 +174,7 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
 
 ## Added in builds 69+ (web check, budget, cellar graphs, settings)
 - New wines (not fully in the wine DB, `fromDatabase != true`, not `checked`): `WineRecognizer.verifyOnline` = free pages first (`WebFacts.swift`: known shop link + DuckDuckGo html results, cut to grape/taste sentences) read by Haiku with no tools; only if grapes stay unconfirmed, ONE paid web search (~1.2 c). Unconfirmed fields stay Claude's guess (`checked = true`). Result shared to the cloud wines table.
-- `DailyBudget` ($0.10/day/phone, UserDefaults `jero.spend.<date>`): only new-wine work counts; DB/cloud/local hits are free. Reached -> `RecognizerError.limit`. TestFlight Settings switch `jero.testLimit` pretends it is reached.
+- `DailyBudget` ($0.20/day/phone, $0.50 in TestFlight builds, UserDefaults `jero.spend.<date>`): only new-wine work counts; DB/cloud/local hits are free. Reached -> `RecognizerError.limit`. TestFlight Settings switch `jero.testLimit` pretends it is reached.
 - App Group `group.com.ralphgeb.jero` is registered and in both entitlements; Settings > Widgets picker (Automatic/Light/Dark) writes `widgetTheme` (`WidgetSettings`), widget reads `SharedTheme`.
 - Settings is one card under "About you" (`settingsCard()` in ProfileView); More maps, Foldable preview and lookup cost line live in the TestFlight section (TestFlight-only); footer shows "Jero(TM)".
 - Cellar: stat tiles open graphs (`CellarCharts.swift`, Swift Charts); list/tiles open a bottle via `navigationDestination(item:)`; `Thumb` crops with `Color.clear.overlay`.
@@ -344,3 +344,193 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   (on the phone, 640 px, 32-bit floats) and `PriceCloud.sharePrint` sends it with the wine key (`WineDB.noteScan`). Worker table
   `label_prints` (at most 5 per wine), `POST /print`, `GET /prints/export`. Not used for matching yet: once a few hundred exist,
   measure same-label vs look-alike distances, then match (with the label text as a check). Privacy page + listing §5 updated.
+- **Fingerprint check (TestFlight only, while testing)**: `print-check.yml` (started by the worker on each `POST /print` via secret
+  GITHUB_TOKEN, at most once a minute; hourly backup; shop prints cached; DELETE the workflow to stop)
+  runs `tools/print_check.py`: new phone prints (worker `/prints/export?since=`) vs the 182k shop-photo prints on the `fingerprints`
+  branch (made by the prices session, `tools/prices/fingerprint_test.py` helpers) -> 3 nearest wines (label crops and whole photos)
+  -> worker `POST /prints/checks` (table `print_checks`). App: Settings > TestFlight > Fingerprint check (`FingerprintCheckView`).
+  Shop-vs-shop test result: 39% right (look-alikes); Ralph's plan: prints only as a cross-check on the label reading later.
+- Label matcher fix (Guigal Côtes du Rhône read as Château d'Ampuis): the "bottled by" line counts for the producer only; wines named
+  by producer + appellation can match; named cuvées beat them; phones forget remembered label links once (`forgetLabelLinksOnce`).
+- **Scan list backed up to iCloud**: `WineDB.backupData()/merge(backup:)`; `JournalCloud.push` sends the whole list (details, price,
+  label thumb; not the label-text links) as one record `scan-history` of the existing `Bottle` type, the list in its `photo` asset
+  (payload `{"jeroScanList":1}`, which no build decodes as a bottle). Pull merges it (newest copy of a wine wins, scan counts max).
+  `WineDB.noteScan` schedules a push.
+
+## Release readiness (27 Nov) — full to-do list: docs/LAUNCH_CHECKLIST.md
+- **App Store builds:** run build-ios.yml with **"For App Store review"** ticked (`JERO_STORE_BUILD=1` -> Info.plist `JeroStoreBuild`):
+  `Distribution.isTestFlight` is then always false. App Review runs with a sandbox receipt like TestFlight, so a normal build would
+  show reviewers the TestFlight section and the free test checkout. TestFlight builds: leave it unticked.
+- Before launch: delete `print-check.yml` (and the worker's GITHUB_TOKEN), raise the worker's GLOBAL_DAILY_USD, consider Workers Paid.
+- Cellar page: no subtitle, tighter gaps; stat-tile chart panel uses `Reveal` (real height, clipped) instead of the scale transition.
+- **Streak freezes**: start with 1; earn one every 7 days in a row, on finishing a level (`completeLesson` unlock), and for a mock
+  exam at 70%+ (`Session.isExam`, `examPassed`, once a week); hold 2 (3 with Plus, `maxFreezes`); one covers exactly one missed
+  day (used by the next lesson). Lesson end screen says when one was earned (`Reward.earnedFreeze`); the streak flame is a
+  snowflake while a freeze covers yesterday (`freezeCoversYesterday`); Profile > Streak freezes tile opens `StreakFreezeSheet`.
+- **New journal & taste quiz** (`TasteQuiz.swift`): an empty journal shows `JournalWelcome` (hero "Scan your first bottle", the
+  taste quiz, what the journal will show) + JournalExtras; no made-up example charts any more (`JournalInsights` shows only real
+  wines). `TasteQuizView`: 6 everyday questions -> `TasteStyle` (9 styles) with 3 grapes and a classic from Wines of the world;
+  saved in `jero.tasteQuiz`. Once the journal has wines, `TasteQuizCard` sits at the bottom.
+  TestFlight Settings "Fresh journal" (`jero.freshJournal`, `JournalPreview`): the journal shows an empty in-memory store
+  (`JournalStore.blank()`) and its own quiz result; nothing is deleted.
+- Label matcher: when no producer is on the label, a rare own-name word used by ONE producer in the list + its appellation on the
+  label finds the wine (Rayas "La Pialade"). `textIsEnough` needs the producer printed even at "high" confidence (else the photo
+  answer decides: a confident "Château de la Gardine" for La Pialade).
+- **Correcting a wine** (bottle page > "Not the right wine?"): `CellarDetailView.relook` identifies it again from the typed names
+  (list first, else Claude + online check), replaces its details (typed name/producer/changed fields win), re-prices it, and updates
+  tastings of the same wrong wine. `WineDB.correct` moves the label signatures, sends the corrected wine with its signature, renames
+  scan timings (`ScanClock.rename`) and calls worker `POST /wine/correct` (drops the wrong wine row, moves its sig and
+  `label_prints` to the right key, deletes its `print_checks` so the fingerprint check runs again).
+- Scan list removals sync: `WineDB.Store.removed` (key -> date) is filled by `correct`; the iCloud backup is now
+  `Backup{wines, removed}` (old builds' plain list still decodes); `merge` applies removals (unless scanned again later) and never
+  re-adds a removed wine from an older copy. Claude's instructions: name the real estate of a known cuvée whose label hides the
+  producer (La Pialade = Château Rayas), else leave producer empty with low confidence; never guess a producer from the region.
+- **Shortlist for Claude**: `LabelMatcher.shortlist` (up to 10 list wines with a word of their own name on the label + producer, a
+  second name word or the appellation) is added to both Claude calls (`shortlistText`); Claude answers `list_pick` (0 = none) and still
+  identifies the wine itself. A pick is used only if `LabelMatcher.supports` it (whole own name printed, or producer + part of it);
+  then the list's facts replace Claude's (Claude's fun fact/palate/food/window kept). Test: tools/shortlist_test.py, shortlist-test.yml.
+- **Tasting round (27 Nov)**: tasting a cellar bottle goes straight to Look (setting the photo no longer jumped to the identify page);
+  identify page = Start button first, wine card under it, name field only when the label wasn't read; aroma families two per row and
+  the tapped one opens right under its row (`familyButton`); notes take up to 3 photos (`NotePhotosRow`, 900 px JPEG in
+  `JournalEntry.notePhotos`, synced in the CloudKit payload, left out of the key-value fallback); after Save a pop-up asks Remove one /
+  Remove all / Keep in cellar; a bottle page whose bottle is gone dismisses itself (no blank page); "Taste this bottle" sits near the
+  top of the bottle page; empty Cellar / Tastings tabs show `CellarWelcome` / `TastingsWelcome` (TastingExtras.swift).
+
+## Misread labels (27 Nov, not yet on TestFlight)
+- `LabelMatcher.misreads(lines:)`: a 6+ letter label word the list never uses, 1 letter (or 2, same first letter, worth 1/20) off a
+  known word, the commoner word winning by 5x ("RESENE" -> reserve). Common label words (`labelCommon`, generic/weak/noise) never count.
+  The corrected word is used by the list lookup; `identifyFresh` names the slips for Claude and never settles a misread label from the
+  text answer (the photo answer, already running, decides; ~2 s more on those scans, no extra calls). Python twin in
+  tools/label_match_test.py (report section "Misread check").
+- Relaxed list tier: if no wine's own name is fully printed, one whose name minus weak words is printed with its producer counts (no ties).
+- Vintage = latest year printed ("since 1928"); Claude's year < 1950 or > next year is replaced. `enrich` fills an empty region/country.
+- Known data bug (prices session): Black Market (NZ) prices are 6/3/12-packs stored as bottle prices (~10k rows, e.g. Trivento Reserve
+  Malbec 119.94 NZD = 6 x 19.99). Pack size shows only in the price ending.
+- **Second label read** (`WineRecognizer.readText`): first plain Vision read, then a second one with `customWords` =
+  `LabelMatcher.hints` (the list words the first read's words are or are 1–2 letters from, + the producer's name words), language
+  correction on (en/fr/it/es/de/pt) and `regionOfInterest` = the text area. `mergeReads`: second read's lines first, first-read lines
+  only when the second missed them (a misread next to its corrected word is dropped).
+- **Producer's range for Claude**: `LabelMatcher.shortlist` adds up to 15 wines of the producer printed on the label (1–2 producers)
+  after the scored ones.
+- **"Which one is it?"**: when the text answer and the photo answer name different wines (`WineRecognizer.sameWine`), the photo's is
+  shown and the other is `RecognitionResult.alternative`; ScanFlow shows `WhichWineCard`; choosing re-runs `finish` + price
+  (`run` guard) and corrects the scan list (`WineDB.correct`) if it was already noted. Tasting flow ignores the alternative.
+
+## Tastings round (27 Nov evening)
+- Tastings tab: same compact list / cards switch as the cellar (`LayoutSwitch`, `EntryRow`, `jero.tastingsCompact`), newest first.
+- Tasting page (`EntryDetailView`): Your notes card (notes, stood out, colour, photos) -> palate ONCE (`BottleProfileCard` expected vs
+  yours; plain bars only when the wine is unknown) -> `AromaCompareCard` (this wine's aromas, ✓ found / half = same family, then
+  "you also noted") -> WineInfoCard, price, score. WineGlance is no longer on the tasting page.
+- End of a tasting: profile vs yours + aromas card, then (if the wine is in the cellar) a card with Remove 1 bottle / Keep in cellar
+  (`cellarChoice`; the pop-up is gone).
+- Scan result: `WineInfoCard(checking:)` shows skeletons where grapes/notes will appear, `ProfileSkeleton` holds the profile card's
+  place, and ScanFlow animates checking/wine/pricing changes.
+- Correcting a bottle: the old price is dropped at once (unless "You paid"), price tile (`WineGlance(pricing:)`) + card show loading,
+  and the new wine's price replaces it even when none is found (`refresh(corrected:)`). There is no cellar home-screen widget.
+
+## Black Market packs, scattered producers, refills (28 Nov)
+- **Black Market (NZ) pack prices fixed in the data**: `tools/prices/fix_pack_prices.py` (run after merge_prices.py; idempotent) divides
+  each Black Market price by its pack (6/3/12/2 from the price ending, else 6) and recomputes the row; shops.json `"packs": true` makes
+  shopify_to_sources.py do the same on a full rebuild. 11,384 rows (Calvet Prestige 119.94 -> 19.99 NZD). app_wines.tsv.z rebuilt.
+- **LabelMatcher.scattered**: a producer whose words are on the label but never together on one line is not it ("WAIRAU Cove" +
+  "Waihopai RIVER" is not Wairau River). `contradicts(producer:name:lines:)` (longerName or scattered) also screens a wine remembered
+  for the label on the phone (`WineDB.entry(forSignature:)`) or online (`PriceCloud.wine(sig:)`). Label links reset once more
+  (`jero.labelLinksReset2`).
+- **Refill**: a remembered wine missing grapes/region/fun fact/drinking window gets `Pending.refill` on a re-scan: one Claude call for
+  the facts (`enrich(force:)`), and the online grape check once per wine per phone (`jero.refilledWines`).
+
+## Owner round (28 Nov)
+- Achievement badges: every achievement has its own form + metal in `AchievementBadge.style` (the later ones were all silver).
+- TestFlight cost line: "All time: N lookups · ≈ $X" + "Today: N scans · $Y (daily limit)" (`DailyBudget.scansToday`, counted in `WineDB.noteScan`).
+- **Owner's scans page: halopro.xyz/jero** (repo ralphgeb/FridgeCheck, default branch `claude/loving-carson-pfwq6a`, folder `jero/`):
+  asks for the worker address + password once (browser only), shows totals, scans/phones per day, every wine (search, sort, CSV for Excel).
+  Worker `GET /admin/scans` (header `x-jero-admin` = secret **ADMIN_KEY**, CORS open) returns wines + `scan_days` (day, device, scans).
+  Counted scans now send `x-jero-device` (install number) -> table `scan_days`. Privacy: Device ID purposes App Functionality + Analytics.
+- Drinking window chart: `DrinkWindowChart.Life` = the wine's life from its vintage (rise to a peak at vintage + 55% of its life up to
+  the window's end, fade after), window shaded, "Peaked ~1998" / "Peak ~2031" / "At its peak now".
+- Tasting: no "Try looking for" hints while smelling. Last page = `TastedHero` (photo, colour seen, points, XP) -> blind score card ->
+  `TastedAromasCard` (your aromas as icon tiles, green right / red not in the wine, then "You missed") -> palate you vs the wine
+  (your bars only when the wine's profile is unknown) -> blind: wine card + price. Pinned footer: in the cellar = Remove 1 bottle /
+  Keep in cellar (each finishes); else Done. The tasting page uses `TastedAromasCard` too. `matchGrape` reads "Ruländer (Pinot Gris)".
+- (28 Nov, after build 92) Matcher: `LabelMatcher.linking` words (nel, della, des, the…) are never a wine's own name (Tignanello's back
+  text matched a gift box "Antinori nel Chianti Classico"). `supports` (Claude's list pick) now needs more than half the producer's
+  words printed and a name of only weak words needs its appellation (Whispering Angel, signed "Sacha Lichine", became "The Pale Rosé
+  by Sacha Lichine"). `textIsEnough` needs the wine's own name printed at any confidence. `PriceBook.cleanGrapes` reads
+  "Grenache^Cinsault;Cinsault;Rose Blend" as Grenache, Cinsault; a label printing rosé/rosato/rosado is never filed as red.
+  Not on TestFlight yet (owner: hold until his next batch).
+- **Corrections reach every phone** (`WineFixes.swift`): worker table `wine_fixes` (id, from_key, to_key, json) is filled by
+  `/wine/correct` (app), `/wine/fix` (tools/fix_wines.py, app key) and `/admin/fix` (owner's page, ADMIN_KEY), all through
+  `applyFix`/`moveWine` (right wine keeps the wrong row's signature, prints and scans). Phones fetch `GET /wine/fixes?since=` at
+  launch (after the price list) and on return to the foreground (hourly): `WineDB.takeFix` moves the scan-list entry and label links
+  (no upload), cellar bottles and tastings with the wrong key get the right wine (`WineFixes.merged` keeps vintage/fun fact/notes the
+  fix leaves empty; your notes, photos, paid price and score stay), a cellar bottle whose wine changed is re-priced from the list,
+  scan timings renamed. halopro.xyz/jero has a Fix button per wine. fix-wines.yml modes: list / apply / log (resend earlier fixes).
+- Compact lists show the producer: cellar rows (Journal + CellarView, "Producer · vintage · region"), cellar cards and tasting
+  cards (producer above the name), tasting rows. "Not the right wine?" is also on the scan result (ScanFlow `correct`, before or
+  after adding) and on every page of Everything you've scanned (`HistoryDetail.correct`); all use `WineRelook.lookUp` (typed names
+  win, list first, else Claude + online check), `WineDB.correct` (online list + feed for other phones) and re-price.
+
+## WHERE THINGS STAND (28 Nov, read this first if you are a new session)
+- SHIPPED 28 Nov 23:02: run 95 UPLOAD SUCCEEDED (TestFlight) from `main` with EVERYTHING below (Ste Michelle/saints/placeNamed, founding years, price
+  makerFits/noRealProducer, stale shop prices replaced, fix_wines applied flag). A new session: confirm "Upload succeeded" in the
+  latest build-ios.yml job log before telling the owner it is on TestFlight.
+- OPEN FOR THE NEXT SESSION: (1) owner pastes the branch worker (backend/cloudflare/worker.js) into Cloudflare and Deploys (adds
+  /prices/export + /price/drop); then run fix-wines.yml mode `prices` (dry run), show the owner, then `drop-prices`. (2) Ashling Park
+  Estate South Downs Pinot Noir became Climat online (see below); the scanning phone should use "Not the right wine?".
+  (3) Keep fixing owner-reported mis-scans: add to tools/wine_fixes.json (no "applied"), run fix-wines `apply`, then set "applied": true.
+- (before) SHIPPED 28 Nov 16:46: EVERYTHING in this file is on `main` and on TestFlight (run 94, upload succeeded), including every
+  "not on TestFlight yet" item below (Le Grand Noir/grape words, linking words, corrections feed, price links, cloud merge).
+- (earlier) SHIPPED 28 Nov 15:14: run 93.
+- Working branch of the app session: `claude/vibrant-ramanujan-g4uz35`. Previous TestFlight upload: run 92
+  (28 Nov 10:40). **Built and tested on the branch but NOT on main or TestFlight** (owner: hold until his next batch, ship when he
+  says "send it"): linking words (Tignanello), signature/list-pick rules + text shortcut needs the name (Whispering Angel),
+  grape-field cleanup, rosé never red, corrections feed (`WineFixes`), producer in compact lists, "Not the right wine?" on the scan
+  result + scanned-wines pages. To ship: merge the branch into `main` (fast-forward), run build-ios.yml with for_app_store=false,
+  confirm "Upload succeeded" in the job log.
+- DONE 28 Nov 15:04: worker with the corrections feed deployed, ADMIN_KEY set, the 24 corrections logged (fix-wines `log`).
+- (was) **Owner still has to do (Cloudflare dashboard)**: (1) paste the branch's `backend/cloudflare/worker.js` and Deploy (it has
+  /admin/scans, /admin/fix, /wine/fix, /wine/fixes, the wine_fixes and scan_days tables); (2) add the secret `ADMIN_KEY`
+  (his own password) under the worker's Settings > Variables and Secrets. Check with check-proxy.yml (correction route line).
+- **After the worker is deployed**: run fix-wines.yml with mode `log` (workflow_dispatch input) so the 24 corrections made on 28 Nov
+  (tools/wine_fixes.json, each with its `to` key) are logged in the feed and phones take them into their journals.
+- halopro.xyz/jero (repo ralphgeb/FridgeCheck, default branch `claude/loving-carson-pfwq6a`, folder `jero/`): asks for the worker
+  address (the same as GitHub secret PRICE_DB_URL, e.g. https://<name>.<account>.workers.dev) + the ADMIN_KEY password.
+- Prices session: Black Market pack prices were fixed by the app session (fix_pack_prices.py); the owner may tell the prices Claude.
+- Open ideas not built: scored matcher with a real-scan test set (labels + right answers), live camera multi-frame reading,
+  "Is this right?" one-tap confirm after a scan, label fingerprints as a cross-check (39% right in the shop test).
+- (28 Nov, after run 93) `LabelMatcher.grapeWords`: a producer whose own words are only grape/colour words ("Le Grand Noir" -> noir)
+  needs its whole name printed (a DAOU Pinot Noir became Le Grand Noir). Online list corrected (fix-wines apply). Not on TestFlight yet.
+- `tools/prices/fix_places.py` (run after enrich_details.py, idempotent): "Bordeaux blends" from California/Italy/Australia filed as
+  Bordeaux, France get their real country/region (DAOU Soul of a Lion showed "Paso Robles, Bordeaux · France"); description words read
+  as places (Fully, Fino, Palette) are dropped unless the wine's name has them. 682 rows; app_wines.tsv.z rebuilt (on the branch).
+- (28 Nov, after run 93) Cloud prices keep the shop link: worker `prices.url` column (added on first use, `jero_meta` prices_url_v1),
+  `PriceCloud.share` sends `url`; `/admin/scans` joins prices (key + "|" + style) -> `price_usd`, `price_source`, `price_url`, shown
+  on halopro.xyz/jero (Price, Price from, Shop link). Needs the branch worker pasted again in Cloudflare. Older rows have no link.
+  Climat Santa Maria Valley Pinot Noir (read as Le Grand Noir) corrected online. Not on TestFlight yet.
+- (28 Nov) Worker `POST /wine` merges the stored details with the new copy field by field (`mergeWineJSON`: the checked copy wins
+  where both have a value; fun fact, aromas, food, critics' scores, drinking window... are never lost to a thinner copy).
+  `/admin/scans` flattens each wine's json into aromas/palate/food/score/critics/drink_window/fun_fact/grape_percent and uses the
+  scan's own estimate when no price was shared; halopro.xyz/jero shows them. Corrected price list (fix_places) pushed to main.
+- (28 Nov, after run 94) Chateau Ste Michelle Chardonnay scanned as "Columbia Winery Chardonnay 1967": (1) a producer named only by its
+  place (`placeNamed`: Columbia Winery in Columbia Valley) needs its whole name printed, generic words included; (2) `LabelMatcher.saints`
+  (st/ste/saint/sainte…) are dropped from producer words (script labels lose "Ste"); (3) `LabelMatcher.years/founding`: a year after
+  ESTD/est/since/founded/depuis/dal/desde/seit… is never the vintage (`isFoundingYear` also clears Claude's year). Online row fixed.
+- tools/fix_wines.py: entries with `"applied": true` are skipped by `apply` (set it on every entry once applied). Without it a second apply
+  re-ran the Climat fix on a NEW "le grand noir|pinot|" row (an Ashling Park Estate South Downs Pinot Noir, sig "ashling downs estate
+  noir park pinot south"), which became Climat online; its label signature was dropped (Climat kept its own). The phone that scanned it
+  gets Climat via the feed and should use "Not the right wine?".
+- (28 Nov) Wrong shop link/price for wines named by a place ("Drink Washington State" filed as producer "Wahluke Slope"): PriceBook rows keep
+  their producer (`Row.maker`); `price(for:)` and `details(for:)` need more than half of the row's producer words in the wine
+  (`makerFits`: generic/noise/saints not counted), and give nothing when the wine's producer is empty or only its place without a
+  Château/Winery/Domaine word (`noRealProducer`) — the estimate is shown instead.
+- Worker `GET /prices/export` + `POST /price/drop {keys}` (app key); fix-wines.yml modes `prices` (dry run) / `drop-prices` remove shared
+  shop prices whose link slug has none of the producer's own words (`wrong_link` in tools/fix_wines.py). Needs the branch worker pasted.
+
+## Apple review round (1 Dec)
+- Paywall: when the product loads, `PlusSheet.storeOffer` = Apple's `SubscriptionStoreView` (name, length, price, renewal terms,
+  Restore Purchases, privacy + terms links; Guideline 3.1.2), our comparison table as marketing content. The custom offer + test
+  checkout only shows when the product does not load (TestFlight test checkout; App Store copies say the store can't be reached).
+- AI consent (Guideline 5.1.2(i)): `AIConsent` (`jero.aiConsent`, off until agreed). `WineRecognizer.isAvailable` needs it; the
+  capture screen shows `AIConsentCard` (Allow + privacy link) until agreed; Settings > Identify wines with AI switches it.
+- Full-width photos use `Color.clear.frame(height:).overlay { Image… scaledToFill }.clipped()`: a bare scaledToFill image made
+  the whole page wider than the screen (sideways sliding cards).

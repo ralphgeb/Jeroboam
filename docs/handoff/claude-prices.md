@@ -7,6 +7,16 @@ How the price list is built: `content/prices/README.md`. Short version in `CLAUD
 
 ---
 
+## 2 Dec 2026: merged into main (with the app session's fixes)
+
+- Both of us had fixed the Black Market pack prices (mine: `case_priced` / `case_size`; the app session's: `packs` / `fix_pack_prices.pack_of`).
+  Kept THEIRS (shops.json `"packs": true`, `fix_pack_prices.py`): same rule, already documented in their handoff. Mine is gone.
+- The app session's `fix_places.py` (wrong "Bordeaux blends", description words taken for places) now runs in the rebuild right after
+  `enrich_details.py`. Full order: shopify_to_sources -> legacy_details -> merge_prices -> enrich_details -> fix_places ->
+  build_manual_facts -> build_app_wines -> build_app_prices.
+- The app side already reads my two new columns and the `#fact` lines (PriceBook: food = col 20, fact id = col 21).
+- Result: 202,568 wines, 198,154 with >= 3 aromas, 198,372 with food, 192,296 with a fun fact.
+
 ## 1 Dec 2026: aromas, food pairings, fun facts
 
 Ralph asked for: at least 3 aromas per wine, food pairings, and a real "fun fact" (winery / wine / region) like the app's scan screen shows.

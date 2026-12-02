@@ -8,8 +8,9 @@ struct TappablePhoto: View {
     @State private var open = false
 
     var body: some View {
-        Image(uiImage: image).resizable().scaledToFill().allowsHitTesting(false)
-            .frame(height: height).frame(maxWidth: .infinity).clipped()
+        Color.clear.frame(height: height).frame(maxWidth: .infinity)
+            .overlay { Image(uiImage: image).resizable().scaledToFill().allowsHitTesting(false) }
+            .clipped()
             .clipShape(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
             .overlay(alignment: .bottomTrailing) {
                 Image(systemName: "arrow.up.left.and.arrow.down.right")

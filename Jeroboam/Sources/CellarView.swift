@@ -22,6 +22,7 @@ struct CellarView: View {
     @State private var vintage = ""             // "" any
     @AppStorage("jero.cellarCompact") private var asList = true      // the compact list is the first view
     @State private var openStat: CellarStat? = nil
+    @State private var shownStat: CellarStat? = nil   // the panel's content, kept while it closes
     @State private var opened: CellarBottle? = nil
 
     private func family(_ s: String) -> String {
@@ -71,8 +72,8 @@ struct CellarView: View {
     var body: some View {
         let list = shown
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                ScreenHeader(eyebrow: "Your wines", title: "Cellar", subtitle: "Every bottle you own, what it is worth and how it scores.")
+            VStack(alignment: .leading, spacing: 12) {
+                ScreenHeader(eyebrow: "Your wines", title: "Cellar")
                 stats(list)
                 chips
                 filterBar
@@ -99,7 +100,6 @@ struct CellarView: View {
                             .font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.wine)
                     }
                 }
-                Color.clear.frame(height: 2)
                 if list.isEmpty {
                     Text("No bottles match these filters.").font(.system(size: 14)).foregroundStyle(Palette.inkSoft)
                         .frame(maxWidth: .infinity).padding(.vertical, 40)
@@ -141,7 +141,7 @@ struct CellarView: View {
         let bottlesPriced = priced.reduce(0) { $0 + $1.quantity }
         let avg = bottlesPriced == 0 ? 0 : priced.reduce(0.0) { $0 + ($1.price?.average ?? 0) * Double($1.quantity) } / Double(bottlesPriced)
         let cur = journal.cellarCurrency
-        return VStack(spacing: 10) {
+        return VStack(spacing: 0) {
             // the value takes two thirds of the row, the average bottle the last third
             GeometryReader { g in
                 HStack(spacing: 10) {
@@ -151,11 +151,16 @@ struct CellarView: View {
                 }
             }
             .frame(height: 64)
-            if let s = openStat {
-                CellarChartPanel(stat: s, bottles: list, currency: cur).transition(.unfold)
+            // always in place; its height goes from 0 to the panel's own height (and back), clipped, so the list below moves
+            // down and up in step with the panel instead of jumping before it has finished closing
+            Reveal(open: openStat != nil) {
+                if let s = openStat ?? shownStat {
+                    CellarChartPanel(stat: s, bottles: list, currency: cur).padding(.top, 10)
+                }
             }
         }
         .animation(.smooth(duration: 0.35), value: openStat)
+        .onChange(of: openStat) { _, v in if let v { shownStat = v } }
     }
     /// Two big buttons (list first). Big enough to press, and nothing under them reacts to a press that lands on them.
     private var layoutToggle: some View {
@@ -164,7 +169,6 @@ struct CellarView: View {
             toggleButton("square.grid.2x2", compact: false)
         }
         .padding(3).background(Capsule().fill(Palette.cardAlt))
-        .padding(.bottom, 6)
         .zIndex(2)
     }
     private func toggleButton(_ icon: String, compact: Bool) -> some View {
@@ -226,9 +230,12 @@ struct CellarView: View {
                 menu(icon: "arrow.up.arrow.down", title: sort.rawValue, active: sort != .recent) {
                     Picker("Sort", selection: $sort) { ForEach(Sort.allCases) { Text($0.rawValue).tag($0) } }
                 }
-                menu(icon: "tag", title: ["Any price", "Under $25", "$25–50", "$50–100", "$100+"][priceBand], active: priceBand > 0) {
+                // the bands are US-dollar amounts, labelled in the reader's currency
+                let bands = ["Any price", "Under " + Currency.round(25), Currency.round(25) + "–" + Currency.round(50),
+                             Currency.round(50) + "–" + Currency.round(100), Currency.round(100) + "+"]
+                menu(icon: "tag", title: bands[priceBand], active: priceBand > 0) {
                     Picker("Price", selection: $priceBand) {
-                        Text("Any price").tag(0); Text("Under $25").tag(1); Text("$25–50").tag(2); Text("$50–100").tag(3); Text("$100+").tag(4)
+                        ForEach(0..<bands.count, id: \.self) { Text(bands[$0]).tag($0) }
                     }
                 }
                 menu(icon: "star", title: minRating == 0 ? "Any rating" : "\(minRating)+ pts", active: minRating > 0) {
@@ -269,6 +276,7 @@ struct CellarView: View {
                 }
             }
             VStack(alignment: .leading, spacing: 3) {
+                Text(b.wine.producer.isEmpty ? " " : b.wine.producer).font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.wine).lineLimit(1)
                 Text(b.title).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(2, reservesSpace: true)
                 Text([b.vintageText, b.wine.region].filter { !$0.isEmpty }.joined(separator: " · ")).font(.system(size: 11.5)).foregroundStyle(Palette.inkSoft).lineLimit(1)
                 HStack {
@@ -294,7 +302,7 @@ struct CellarView: View {
             Thumb(photo: b.photo, style: b.wine.style).frame(width: 34, height: 44).clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
             VStack(alignment: .leading, spacing: 1) {
                 Text(b.title).font(.system(size: 14.5, weight: .medium)).foregroundStyle(Palette.ink).lineLimit(1)
-                Text([b.vintageText, b.wine.region].filter { !$0.isEmpty }.joined(separator: " · "))
+                Text([b.wine.producer, b.vintageText, b.wine.region].filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.system(size: 12)).foregroundStyle(Palette.inkSoft).lineLimit(1)
             }
             Spacer(minLength: 6)

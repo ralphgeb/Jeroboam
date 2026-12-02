@@ -7,23 +7,27 @@ struct WineGlance: View {
     /// The score: your own points for a tasting, a rough guess for a bottle in the cellar.
     var points: Int? = nil
     var pointsAreGuess = false
+    /// The price is being looked up (after a correction): the price tile shows a soft placeholder.
+    var pricing = false
+    /// The region map under the tiles (a bottle's page shows it lower, after the graph and the aromas).
+    var showMap = true
 
     private var grapeLine: String { wine.grapes.first ?? "–" }
 
     var body: some View {
-        VStack(spacing: 10) {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+        VStack(spacing: 8) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 tile(icon: "star.fill", label: pointsAreGuess ? "Score (estimate)" : "Score",
                      value: points.map { "\($0)" } ?? "–", unit: points == nil ? "" : "pts",
                      note: points.map { RatingGuide.band($0).0 } ?? "Taste it to score it")
                 tile(icon: "calendar", label: "Vintage", value: wine.vintage.isEmpty ? "NV" : wine.vintage, unit: "",
                      note: (wine.drinkWindow?.isEmpty == false) ? "Drink \(wine.drinkWindow!)" : "Drinking window unknown")
-                tile(icon: "tag", label: priceLabel, value: price.map { $0.averageText } ?? "–", unit: price == nil ? "" : "/ 750 ml",
-                     note: priceNote)
+                tile(icon: "tag", label: priceLabel, value: pricing ? "…" : (price.map { $0.averageText } ?? "–"),
+                     unit: price == nil || pricing ? "" : "/ 750 ml", note: pricing ? "Looking up the price…" : priceNote)
                 tile(icon: "leaf", label: "Main grape", value: grapeLine, unit: "",
                      note: wine.grapes.count > 1 ? "+ \(wine.grapes.count - 1) more" : (wine.style.isEmpty ? "" : wine.style.capitalized), small: true)
             }
-            RegionMapCard(wine: wine)
+            if showMap { RegionMapCard(wine: wine) }
         }
     }
 
@@ -38,20 +42,20 @@ struct WineGlance: View {
     }
 
     private func tile(icon: String, label: String, value: String, unit: String, note: String, small: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 6) {
-                Image(systemName: icon).font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.wine)
-                Text(label).font(.jero(size: 11.5, weight: .semibold)).foregroundStyle(Palette.inkSoft).lineLimit(1)
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(spacing: 5) {
+                Image(systemName: icon).font(.system(size: 10, weight: .semibold)).foregroundStyle(Palette.wine)
+                Text(label).font(.jero(size: 11, weight: .semibold)).foregroundStyle(Palette.inkSoft).lineLimit(1)
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(value).font(.jero(size: small ? 17 : 22, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
+                Text(value).font(.jero(size: small ? 15 : 18, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.6)
                 if !unit.isEmpty { Text(unit).font(.jero(size: 11.5)).foregroundStyle(Palette.inkSoft) }
             }
-            Text(note).font(.jero(size: 11.5)).foregroundStyle(Palette.inkFaint).lineLimit(1).minimumScaleFactor(0.8)
+            Text(note).font(.jero(size: 10.5)).foregroundStyle(Palette.inkFaint).lineLimit(1).minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading)
-        .padding(.horizontal, 12).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 50, alignment: .topLeading)
+        .padding(.horizontal, 10).padding(.vertical, 7)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.card))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Palette.line.opacity(0.7), lineWidth: 0.5))
     }

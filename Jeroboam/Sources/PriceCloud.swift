@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// The shared price list online (backend/cloudflare): asked first, and told about every price this phone had to find.
 /// Quiet when it is not set up (no address in the build) or offline. Only a wine's name, producer, vintage and price go out.
@@ -28,7 +29,48 @@ enum PriceCloud {
     static func claudeRequest() -> URLRequest? {
         guard setting("JeroClaudeProxy") == "1", var r = request("claude", method: "POST") else { return nil }
         r.setValue(installID, forHTTPHeaderField: "x-jero-device")
+        if Distribution.isTestFlight { r.setValue("1", forHTTPHeaderField: "x-jero-tf") }   // the worker gives TestFlight phones the higher allowance
         return r
+    }
+
+    /// Google Cloud Vision web detection through Jero's server (route /vision): the pages, titles and names the web shows for this picture.
+    /// Nil when the server has no Vision key yet or the daily limit is reached.
+    static func vision(jpeg: Data) async -> (titles: [String], entities: [String], urls: [URL], images: [URL])? {
+        guard var r = request("vision", method: "POST", body: try? JSONSerialization.data(withJSONObject: ["image": jpeg.base64EncodedString()])) else { return nil }
+        r.timeoutInterval = 8
+        r.setValue(installID, forHTTPHeaderField: "x-jero-device")
+        guard let (data, resp) = try? await URLSession.shared.data(for: r), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        let pages = (o["pages"] as? [[String: Any]] ?? []).compactMap { p -> String? in
+            let t = (p["title"] as? String) ?? ""
+            return t.isEmpty ? nil : t + " (" + ((p["url"] as? String) ?? "") + ")"
+        }
+        let urls = (o["pages"] as? [[String: Any]] ?? []).compactMap { ($0["url"] as? String).flatMap(URL.init(string:)) }
+        let imgs = (o["images"] as? [String] ?? []).compactMap { URL(string: $0) }
+        let ents = (o["entities"] as? [[String: Any]] ?? []).compactMap { $0["d"] as? String } + (o["guesses"] as? [String] ?? [])
+        return pages.isEmpty && ents.isEmpty ? nil : (pages, ents, urls, imgs)
+    }
+
+    /// A web search through Jero's server (route /search, Brave): the top results' titles, addresses and descriptions as plain text.
+    /// `billed` is true when Brave was really asked; a shared answer from an earlier search of the same wine is free. Nil when the
+    /// server has no search key yet, the daily limit is reached or nothing was found.
+    /// The addresses of the last search's results (the pages are read for free when the snippets do not settle the grapes).
+    static var lastSearchURLs: [String] = []
+
+    static func webSearch(_ q: String) async -> (text: String, billed: Bool, count: Int)? {
+        lastSearchURLs = []
+        guard var r = request("search", method: "POST", body: try? JSONSerialization.data(withJSONObject: ["q": q])) else { return nil }
+        r.timeoutInterval = 8
+        r.setValue(installID, forHTTPHeaderField: "x-jero-device")
+        guard let (data, resp) = try? await URLSession.shared.data(for: r), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let res = o["results"] as? [[String: Any]], !res.isEmpty else { return nil }
+        lastSearchURLs = res.compactMap { $0["url"] as? String }
+        let text = res.enumerated().map { i, x -> String in
+            let extra = (x["extra"] as? [String] ?? []).joined(separator: " ")
+            return "\(i + 1). \(x["title"] as? String ?? "")\n\(x["url"] as? String ?? "")\n\(x["description"] as? String ?? "") \(extra)"
+        }.joined(separator: "\n\n")
+        return (text, !((o["cached"] as? Bool) ?? false), res.count)
     }
 
     /// A random number made on this phone the first time it is needed: it only lets the server count each phone's daily
@@ -50,14 +92,15 @@ enum PriceCloud {
         guard let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
               let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let usd = (o["usd"] as? NSNumber)?.doubleValue, usd > 0 else { return nil }
         let low = (o["low"] as? NSNumber)?.doubleValue ?? usd * 0.85, high = (o["high"] as? NSNumber)?.doubleValue ?? usd * 1.2
-        return PriceInfo(average: usd, low: low, high: high, currency: "USD", source: (o["source"] as? String) ?? "Estimate", url: nil)
+        let url = (o["url"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+        return PriceInfo(average: usd, low: low, high: high, currency: "USD", source: (o["source"] as? String) ?? "Estimate", url: url)
     }
 
     /// Adds (or improves) the shared entry. Fire and forget.
     static func share(_ w: WineIdentity, price p: PriceInfo) {
         guard p.currency == "USD" || p.currency.isEmpty, p.average > 0 else { return }
         let body: [String: Any] = ["key": cloudKey(w), "name": w.name, "producer": w.producer, "vintage": w.vintage,
-                                   "usd": p.average, "low": p.low, "high": p.high, "source": p.source]
+                                   "usd": p.average, "low": p.low, "high": p.high, "source": p.source, "url": p.url ?? ""]
         guard let data = try? JSONSerialization.data(withJSONObject: body), let req = request("price", method: "POST", body: data) else { return }
         Task.detached(priority: .background) { _ = try? await URLSession.shared.data(for: req) }
     }
@@ -89,6 +132,17 @@ enum PriceCloud {
         return w
     }
 
+    /// Another vintage of this same wine that someone already checked online (its grapes are known), or nil.
+    static func checkedSibling(of w: WineIdentity) async -> WineIdentity? {
+        let base = WineDB.keyBase(w)
+        guard !base.hasPrefix("|"), let req = request("wine", query: [URLQueryItem(name: "sib", value: base)]),
+              let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let j = o["json"] as? String,
+              let x = try? JSONDecoder().decode(WineIdentity.self, from: Data(j.utf8)), !x.grapes.isEmpty, x.vintage != w.vintage,
+              w.style.isEmpty || x.style.isEmpty || w.style.lowercased() == x.style.lowercased() else { return nil }
+        return x
+    }
+
     /// Counts one more scan of this wine and keeps its details. Only the wine itself goes out: no photo, no name, no device or account.
     /// `count`: true only for the one call per scan (`WineDB.noteScan`); the same wine sent again after its check updates it without
     /// counting a second scan.
@@ -97,14 +151,66 @@ enum PriceCloud {
         var body: [String: Any] = ["key": WineDB.key(w), "json": json, "name": w.name, "producer": w.producer, "vintage": w.vintage,
                                    "region": w.region, "country": w.country, "style": w.style, "count": count]
         if let sig { body["sig"] = sig }
-        guard let data = try? JSONSerialization.data(withJSONObject: body), let req = request("wine", method: "POST", body: data) else { return }
+        guard let data = try? JSONSerialization.data(withJSONObject: body), var req = request("wine", method: "POST", body: data) else { return }
+        // a counted scan carries the phone's random install number, so the server can count how many phones scan each day
+        // (never linked to a person; the same number as the Claude allowance uses)
+        if count { req.setValue(installID, forHTTPHeaderField: "x-jero-device") }
         Task.detached(priority: .background) { _ = try? await URLSession.shared.data(for: req) }
     }
 
     /// A label's visual fingerprint for the wine it turned out to be (`LabelPrint`). Anonymous: the wine's key and numbers only.
+    /// Only when the owner of the phone switched on Settings > Share label photos (off by default): a small JPEG of the label, with the wine's key.
+    static func sharePhoto(_ image: UIImage, for w: WineIdentity) {
+        guard UserDefaults.standard.bool(forKey: "jero.sharePhotos"), w.found, !w.name.isEmpty else { return }
+        let key = WineDB.key(w)
+        Task.detached(priority: .background) {
+            let side = max(image.size.width, image.size.height)
+            let k = min(1, 900 / max(1, side))
+            let size = CGSize(width: image.size.width * k, height: image.size.height * k)
+            let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1; fmt.opaque = true
+            let small = UIGraphicsImageRenderer(size: size, format: fmt).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+            guard let jpeg = small.jpegData(compressionQuality: 0.6), jpeg.count < 400_000,
+                  var req = request("photo", query: [URLQueryItem(name: "key", value: key)], method: "POST", body: jpeg) else { return }
+            req.setValue("image/jpeg", forHTTPHeaderField: "content-type")
+            req.setValue(installID, forHTTPHeaderField: "x-jero-device")
+            req.timeoutInterval = 20
+            _ = try? await URLSession.shared.data(for: req)
+        }
+    }
+
     static func sharePrint(key: String, print: Data, revision: Int, count: Int) {
         let body: [String: Any] = ["key": key, "rev": revision, "dims": count, "vec": print.base64EncodedString()]
         guard let data = try? JSONSerialization.data(withJSONObject: body), let req = request("print", method: "POST", body: data) else { return }
+        Task.detached(priority: .background) { _ = try? await URLSession.shared.data(for: req) }
+    }
+
+    /// TestFlight: the fingerprint checks GitHub made for recent scans (`FingerprintCheckView`). Raw rows; empty when unreachable.
+    static func printChecks() async -> [[String: Any]] {
+        guard let req = request("prints/checks", query: [URLQueryItem(name: "limit", value: "40")]),
+              let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [] }
+        return obj["rows"] as? [[String: Any]] ?? []
+    }
+
+    /// A wine corrected by hand: the online wine list drops the wrong wine and gives its label signature, label fingerprints and
+    /// fingerprint checks to the corrected one (worker `POST /wine/correct`), so the next scan of that label finds the right wine.
+    /// A correction every phone takes in (see WineFixes): the wrong wine's key and the right wine.
+    struct Fix { let id: Int; let from: String; let to: String; let wine: WineIdentity? }
+
+    static func fixes(since: Int) async -> [Fix] {
+        guard let req = request("wine/fixes", query: [URLQueryItem(name: "since", value: String(since))]),
+              let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let list = o["fixes"] as? [[String: Any]] else { return [] }
+        return list.compactMap { f in
+            guard let id = (f["id"] as? NSNumber)?.intValue, let from = f["from"] as? String, let to = f["to"] as? String else { return nil }
+            let w = (f["json"] as? String).flatMap { try? JSONDecoder().decode(WineIdentity.self, from: Data($0.utf8)) }
+            return Fix(id: id, from: from, to: to, wine: w)
+        }
+    }
+
+    static func correctWine(from oldKey: String, to newKey: String) {
+        let body: [String: Any] = ["from": oldKey, "to": newKey]
+        guard let data = try? JSONSerialization.data(withJSONObject: body), let req = request("wine/correct", method: "POST", body: data) else { return }
         Task.detached(priority: .background) { _ = try? await URLSession.shared.data(for: req) }
     }
 }

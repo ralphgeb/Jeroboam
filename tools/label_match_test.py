@@ -57,6 +57,7 @@ def load_list():
         place = tokens((f[11] if len(f) > 11 else "") + " " + (f[12] if len(f) > 12 else ""))
         P = core(f[1], drop=place)   # "Domaine X: Gevrey-Chambertin": the place is not the producer
         N = core(f[0], drop=set(tokens(f[1])) | place, generic=NAME_GENERIC)
+        if not N: N = frozenset(t for t in place if len(t) >= MIN and t not in GENERIC and t in tokens(f[12] if len(f) > 12 and f[12] else (f[11] if len(f) > 11 else "")))   # named by its appellation
         if not P or not N: continue
         k = (P, N, frozenset(t for t in place if len(t) >= MIN and t not in GENERIC))
         if k not in wines: wines[k] = (f[0], f[1], f[13] if len(f) > 13 else "", f[11] if len(f) > 11 else "")
@@ -110,7 +111,7 @@ def match(label_words, wines, index):
             cands.append(k)
     if not cands: return None, "no match"
     # the most words in common wins: the wine's own name, plus its place when the label prints it (Gevrey, not Fixin)
-    def score(k): return len(k[1]) + len(k[2] & L)
+    def score(k): return len(k[1]) if k[1] == k[2] else len(k[1]) + len(k[2] & L)
     cands.sort(key=lambda k: (score(k), len(k[0] & L), -len(k[0] - L)), reverse=True)
     best = cands[0]
     # same score but a different wine (another name, or another place of the same name) -> can't tell
@@ -122,6 +123,45 @@ def match(label_words, wines, index):
 
 NEAR = None
 
+def lev(a, b, limit=2):
+    if abs(len(a) - len(b)) > limit: return limit + 1
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i] + [0] * len(b)
+        for j, cb in enumerate(b, 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb))
+        if min(cur) > limit: return limit + 1
+        prev = cur
+    return prev[-1]
+
+def vocab(wines):
+    """The app's LabelMatcher vocabulary: producer, own-name and place words, with how many wines use each."""
+    freq = defaultdict(int)
+    for k in wines:
+        for w in k[0] | k[1] | k[2]: freq[w] += 1
+    by = defaultdict(list)
+    for w in freq: by[(w[0], len(w))].append(w)
+    return freq, by
+
+LABEL_COMMON = set(['domaine', 'controlee', 'controllata', 'garantita', 'origine', 'origen', 'denominacion', 'denominazione', 'appellation', 'prodotto', 'produit', 'product', 'produced', 'producer', 'imbottigliato', 'embotellado', 'bouteille', 'bouteilles', 'variedad', 'varietal', 'fundada', 'fundado', 'italia', 'france', 'espana', 'portugal', 'argentina', 'australia', 'proprietaire', 'propriete', 'recoltant', 'viticulteur', 'winemaker', 'contains', 'sulfites', 'sulphites', 'solfiti', 'vintage', 'cosecha', 'annata', 'millesime', 'bottled', 'grown', 'region', 'alcohol', 'indicazione', 'geografica', 'tipica', 'protetta', 'protegida', 'calificada', 'qualitatswein', 'pradikatswein', 'trocken', 'gutsabfullung', 'erzeugerabfullung', 'barrel', 'barrels', 'months', 'oak', 'aged', 'agricola', 'societa', 'famille', 'heritiers', 'negociant', 'domaines', 'cantine', 'tenute'])
+
+def misreads(words, freq, by):
+    """Same rule as LabelMatcher.misreads: a 6+ letter word the list never uses, 1 (else 2) letters off a known word."""
+    out = {}
+    for w in words:
+        if len(w) < 6 or w in freq or not w.isalpha() or w in LABEL_COMMON or w in GENERIC or w in NAME_GENERIC: continue
+        score = {}
+        for n in (len(w) - 1, len(w), len(w) + 1):
+            for f in set("abcdefghijklmnopqrstuvwxyz"):
+                for c in by.get((f, n), []):
+                    if lev(w, c, 1) <= 1: score[c] = freq[c]
+        for n in range(len(w) - 2, len(w) + 3):
+            for c in by.get((w[0], n), []):
+                if c not in score and lev(w, c, 2) <= 2: score[c] = freq[c] / 20
+        r = sorted(score.items(), key=lambda x: -x[1])
+        if r and (len(r) == 1 or r[0][1] >= 5 * max(0.05, r[1][1])): out[w] = r[0][0]
+    return out
+
 def main():
     global NEAR
     url, key = os.environ["URL"].rstrip("/"), os.environ["KEY"]
@@ -132,8 +172,12 @@ def main():
     print(f"{len(rows)} scanned labels; {len(wines)} distinct wines in the list", flush=True)
     tally = defaultdict(int)
     lines = []
+    freq, by = vocab(wines)
+    flagged = []
     for r in rows:
         sig = (r.get("sig") or "").split()
+        m = misreads(sig, freq, by)
+        if m: flagged.append(f"- {' '.join(sig)[:70]} -> " + ", ".join(f"{a} = {b}" for a, b in m.items()) + f"  (Claude: {r.get('producer') or ''} — {r.get('name') or ''})")
         claude = tokens((r.get("producer") or "") + " " + (r.get("name") or ""))
         claude4 = {t for t in claude if len(t) >= 4}
         t, why = match(sig, wines, index)
@@ -158,6 +202,7 @@ def main():
                "The label text used here is only the phone's short signature (8 words at most); the phone has the whole label.", ""]
     order = {"DIFFERENT from Claude": 0, "agrees with Claude": 1, "ambiguous": 2, "no match": 3}
     lines.sort(key=lambda l: order[l.split(" | ")[0][2:]])
+    summary += [f"## Misread check: {len(flagged)} of {len(rows)} labels would wait for the photo answer", ""] + flagged + [""]
     report = "\n".join(summary + ["| Result | Label words | Claude said | List wine |", "|---|---|---|---|"] + lines)
     open("label_match_report.md", "w").write(report)
     print("\n".join(summary))

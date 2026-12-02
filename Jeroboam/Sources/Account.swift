@@ -152,7 +152,7 @@ final class CloudSync {
             // until CloudKit has synced once (or in builds without it) the journal also travels in the key-value store
             // (1 MB in all, bottles with small pictures), so nothing stops syncing while the switch-over happens
             // the pictures are made off the main thread (decoding label photos there froze the app)
-            let entries = j.entries.map { e -> JournalEntry in var c = e; c.photo = nil; return c }
+            let entries = j.entries.map { e -> JournalEntry in var c = e; c.photo = nil; c.notePhotos = nil; return c }
             let bottles = j.cellar
             let kv = self.kv
             Task.detached(priority: .utility) {
@@ -382,6 +382,8 @@ final class JournalCloud {
         SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined()
     }
     private static let encoder: JSONEncoder = { let e = JSONEncoder(); e.outputFormatting = .sortedKeys; return e }()
+    /// The record holding the scan list (never a real bottle's id: those are UUIDs).
+    static let scanListID = "scan-history"
 
     private func payload(_ e: JournalEntry) -> Data? { try? Self.encoder.encode(e) }
     private func payload(_ b: CellarBottle) -> Data? { var c = b; c.thumb = nil; return try? Self.encoder.encode(c) }
@@ -411,6 +413,14 @@ final class JournalCloud {
         for rec in incoming {
             guard let data = rec["payload"] as? Data else { continue }
             let rid = rec.recordID.recordName
+            // the scan list ("See all previously scanned wines"): its file comes down and is merged into the phone's list
+            if rid == Self.scanListID {
+                if let url = (rec["photo"] as? CKAsset)?.fileURL, let file = try? Data(contentsOf: url) {
+                    await Task.detached(priority: .utility) { WineDB.shared.merge(backup: file) }.value
+                    sentNow[rid] = Self.fingerprint(file)
+                }
+                continue
+            }
             if gone.contains(rid) { continue }
             let fp = Self.fingerprint(data)
             let asset = rec["photo"] as? CKAsset
@@ -484,6 +494,20 @@ final class JournalCloud {
         }
         for e in j.entries { add(type: "Tasting", id: e.id, data: payload(e), photo: e.photo) }
         for b in j.cellar { add(type: "Bottle", id: b.id, data: payload(b), photo: b.photo) }
+        // the scan list rides along as one record of the Bottle type (no new record type to set up in CloudKit), its whole
+        // list in the photo field as a file; only when it changed
+        var scanList: CKRecord? = nil
+        var scanListFP: String? = nil
+        if let list = await Task.detached(priority: .utility, operation: { WineDB.shared.backupData() }).value {
+            let fp = Self.fingerprint(list)
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent("jero-scan-list.json")
+            if sentNow[Self.scanListID] != fp, (try? list.write(to: file, options: .atomic)) != nil {
+                let rec = CKRecord(recordType: "Bottle", recordID: CKRecord.ID(recordName: Self.scanListID, zoneID: zoneID))
+                rec["payload"] = Data("{\"jeroScanList\":1}".utf8)
+                rec["photo"] = CKAsset(fileURL: file)
+                scanList = rec; scanListFP = fp
+            }
+        }
         let names = Set(changes.compactMap { $0.photo })
         let files: [String: URL] = await Task.detached(priority: .utility) {
             var out: [String: URL] = [:]
@@ -497,12 +521,14 @@ final class JournalCloud {
             records.append(rec)
             prints[c.rid] = c.fp
         }
+        if let rec = scanList, let fp = scanListFP { records.append(rec); prints[Self.scanListID] = fp }
         let toDelete = CloudSync.deleted.subtracting(deletedSent).map { CKRecord.ID(recordName: $0, zoneID: zoneID) }
         guard !records.isEmpty || !toDelete.isEmpty else { return }
 
         var sentAfter = sentNow
         var deletedAfter = deletedSent
         // small batches: each request carries photos, and CloudKit limits the size of one request
+        var retry: [CKRecord] = []   // "Atomic failure" (CKError 22): refused only because another record of its batch was
         var start = 0
         while start < max(records.count, toDelete.count) {
             let saves = Array(records[min(start, records.count)..<min(start + 50, records.count)])
@@ -511,7 +537,9 @@ final class JournalCloud {
             for (id, result) in r.saveResults {
                 switch result {
                 case .success: sentAfter[id.recordName] = prints[id.recordName]
-                case .failure(let e): refused.count += 1; if refused.first == nil { refused.first = Self.describe(e) }
+                case .failure(let e):
+                    if (e as? CKError)?.code == .batchRequestFailed, let rec = saves.first(where: { $0.recordID == id }) { retry.append(rec) }
+                    else { refused.count += 1; if refused.first == nil { refused.first = Self.describe(e) } }
                 }
             }
             for (id, result) in r.deleteResults {
@@ -521,6 +549,16 @@ final class JournalCloud {
                 }
             }
             start += 50
+        }
+        // the refused-for-company records go one by one: the good ones are saved, and the one with a real problem names it
+        for rec in retry {
+            let r = try await db.modifyRecords(saving: [rec], deleting: [], savePolicy: .allKeys, atomically: false)
+            for (id, result) in r.saveResults {
+                switch result {
+                case .success: sentAfter[id.recordName] = prints[id.recordName]
+                case .failure(let e): refused.count += 1; if refused.first == nil { refused.first = Self.describe(e) + " [" + id.recordName.prefix(8) + "]" }
+                }
+            }
         }
         sent = sentAfter
         deletedSent = deletedAfter
@@ -569,6 +607,8 @@ struct AccountCard: View {
     @State private var confirmErase = false
     @State private var erasing = false
     @State private var syncing = false
+    @AppStorage("jero.sharePhotos") private var sharePhotos = false
+    @AppStorage(AIConsent.key) private var aiAllowed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -582,6 +622,26 @@ struct AccountCard: View {
                 }
                 Spacer(minLength: 8)
                 Toggle("Sync with iCloud", isOn: $account.syncEnabled).labelsHidden().tint(Palette.wine)
+            }
+            HStack(spacing: 12) {
+                Image(systemName: "photo.on.rectangle.angled").font(.system(size: 22)).foregroundStyle(Palette.wine).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Share label photos").font(.jero(size: 16, weight: .semibold)).foregroundStyle(Palette.ink)
+                    Text("Off by default. When on, a small copy of each bottle label you scan helps build a shared wine database. It is not linked to you.")
+                        .font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Toggle("Share label photos", isOn: $sharePhotos).labelsHidden().tint(Palette.wine)
+            }
+            HStack(spacing: 12) {
+                Image(systemName: "sparkles").font(.system(size: 22)).foregroundStyle(Palette.wine).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Identify wines with AI").font(.jero(size: 16, weight: .semibold)).foregroundStyle(Palette.ink)
+                    Text(AIConsent.explanation)
+                        .font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Toggle("Identify wines with AI", isOn: $aiAllowed).labelsHidden().tint(Palette.wine)
             }
             HStack(spacing: 10) {
                 if account.syncEnabled {

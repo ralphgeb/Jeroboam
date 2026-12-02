@@ -4,6 +4,7 @@ import PhotosUI
 struct OnboardingView: View {
     @Environment(GameProgress.self) private var progress
     @State private var step = 0
+    @AppStorage("jero.sharePhotos") private var sharePhotos = false
     @State private var level = 1
     @State private var goal = 20
     @State private var appear = false
@@ -223,6 +224,20 @@ struct OnboardingView: View {
             .padding(.top, 44)
             .opacity(appear ? 1 : 0)
             Spacer()
+            // opt-in, off until the player says yes (also in Settings > Share label photos)
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Help build the wine database").font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
+                    Text("Share a small copy of each bottle label you scan. It is not linked to you, and you can turn it off any time.")
+                        .font(.system(size: 12.5)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Toggle("Share label photos", isOn: $sharePhotos).labelsHidden().tint(Palette.wine)
+            }
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.card))
+            .padding(.bottom, 14)
+            .opacity(appear ? 1 : 0)
             VStack(spacing: 10) {
                 Button(account.returning ? "Continue" : "Get started") { step = account.returning ? 10 : 1 }
                     .buttonStyle(PrimaryButtonStyle())

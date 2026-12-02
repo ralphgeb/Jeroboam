@@ -1,0 +1,1050 @@
+[
+ {
+  "from": "the pale by sacha lichine|the rose by|2025",
+  "wine": {
+   "producer": "Château d'Esclans",
+   "name": "Whispering Angel 20th Vintage Limited Edition",
+   "vintage": "2025",
+   "region": "Côtes de Provence",
+   "country": "France",
+   "style": "rose",
+   "grapes": [
+    "Grenache",
+    "Cinsault",
+    "Vermentino"
+   ],
+   "grape_percent": null
+  },
+  "to": "chateau desclans|whispering angel 20th vintage limited edition|2025",
+  "applied": true
+ },
+ {
+  "from": "antinori|nel chianti classico|2004",
+  "wine": {
+   "producer": "Antinori",
+   "name": "Tignanello",
+   "vintage": "2004",
+   "region": "Toscana, Tuscany",
+   "country": "Italy",
+   "style": "red",
+   "grapes": [
+    "Sangiovese",
+    "Cabernet Sauvignon",
+    "Cabernet Franc"
+   ],
+   "grape_percent": null
+  },
+  "to": "antinori|tignanello|2004",
+  "applied": true
+ },
+ {
+  "from": "wairau river|reserve marlborough sauvignon blanc|2025",
+  "wine": {
+   "producer": "Wairau Cove",
+   "name": "Reserve Sauvignon Blanc",
+   "vintage": "2025",
+   "region": "Marlborough",
+   "country": "New Zealand",
+   "style": "white",
+   "grapes": [
+    "Sauvignon Blanc"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "to": "wairau cove|reserve sauvignon blanc|2025",
+  "applied": true
+ },
+ {
+  "from": "chateau la croix de marbuzet|marbuzet|2014",
+  "wine": {
+   "name": "Château La Croix de Marbuzet"
+  },
+  "to": "chateau la croix de marbuzet|chateau la croix de marbuzet|2014",
+  "applied": true
+ },
+ {
+  "from": "el cuyo|mendoza malbec|2023",
+  "wine": {
+   "producer": "Trivento",
+   "name": "Golden Reserve",
+   "vintage": "2023",
+   "region": "Luján de Cuyo, Mendoza",
+   "country": "Argentina",
+   "style": "red",
+   "grapes": [
+    "Malbec"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "to": "trivento|golden reserve|2023",
+  "applied": true
+ },
+ {
+  "from": "trivento|golden reserve|2023",
+  "wine": {
+   "region": "Luján de Cuyo, Mendoza",
+   "country": "Argentina"
+  },
+  "to": "trivento|golden reserve|2023",
+  "applied": true
+ },
+ {
+  "from": "trivento|reserve malbec|2026",
+  "wine": {
+   "vintage": "2025",
+   "region": "Mendoza",
+   "country": "Argentina"
+  },
+  "to": "trivento|reserve malbec|2025",
+  "applied": true
+ },
+ {
+  "from": "stellenrust|stellenbosch pinotage|1928",
+  "wine": {
+   "vintage": ""
+  },
+  "to": "stellenrust|stellenbosch pinotage|",
+  "applied": true
+ },
+ {
+  "from": "felix solis|mucho mas|unknown",
+  "wine": {
+   "vintage": "",
+   "region": "",
+   "country": "Spain",
+   "grapes": [
+    "Tempranillo",
+    "Syrah"
+   ],
+   "grape_percent": null
+  },
+  "to": "felix solis|mucho mas|",
+  "applied": true
+ },
+ {
+  "from": "penfolds|koonunga hill shiraz|2024",
+  "wine": {
+   "region": "South Eastern Australia",
+   "country": "Australia"
+  },
+  "to": "penfolds|koonunga hill shiraz|2024",
+  "applied": true
+ },
+ {
+  "from": "chateau de la gardine|la pialade|2015",
+  "wine": {
+   "producer": "Château Rayas",
+   "name": "La Pialade",
+   "region": "Côtes du Rhône, Rhône Valley",
+   "country": "France",
+   "grapes": [
+    "Grenache",
+    "Cinsault",
+    "Syrah"
+   ],
+   "grape_percent": null
+  },
+  "to": "chateau rayas|la pialade|2015",
+  "applied": true
+ },
+ {
+  "from": "chateau nateau|premier grand cru classe|2018",
+  "wine": {
+   "producer": "Château Margaux",
+   "name": "Château Margaux",
+   "vintage": "2018",
+   "region": "Margaux, Bordeaux",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot",
+    "Cabernet Franc",
+    "Petit Verdot"
+   ],
+   "grape_percent": null
+  },
+  "to": "chateau margaux|chateau margaux|2018",
+  "applied": true
+ },
+ {
+  "from": "haltett|faith|2025",
+  "wine": {
+   "producer": "St Hallett",
+   "name": "Faith Shiraz",
+   "region": "Barossa Valley, South Australia",
+   "country": "Australia",
+   "grapes": [
+    "Shiraz"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "to": "st hallett|faith shiraz|2025",
+  "applied": true
+ },
+ {
+  "from": "armit wines|tenuta san guido sassicaia bolgheri sassicaia|2023",
+  "wine": {
+   "producer": "Tenuta San Guido",
+   "name": "Sassicaia"
+  },
+  "to": "tenuta san guido|sassicaia|2023",
+  "applied": true
+ },
+ {
+  "from": "guigal|cote rotie chateau dampuis|2016",
+  "wine": {
+   "name": "Côtes du Rhône",
+   "region": "Côtes du Rhône, Rhône Valley",
+   "grapes": [
+    "Syrah",
+    "Grenache",
+    "Mourvèdre"
+   ],
+   "grape_percent": null
+  },
+  "to": "guigal|cotes du rhone|2016",
+  "applied": true
+ },
+ {
+  "from": "ixsir|el|2020",
+  "wine": {
+   "name": "El Ixsir"
+  },
+  "to": "ixsir|el ixsir|2020",
+  "applied": true
+ },
+ {
+  "from": "concha y toro|casillero del diablo malbec|",
+  "wine": {
+   "region": "Central Valley",
+   "country": "Chile"
+  },
+  "to": "concha y toro|casillero del diablo malbec|",
+  "applied": true
+ },
+ {
+  "from": "ornellaia|le serre nuove dell|2013",
+  "wine": {
+   "name": "Le Serre Nuove dell'Ornellaia"
+  },
+  "to": "ornellaia|le serre nuove dellornellaia|2013",
+  "applied": true
+ },
+ {
+  "from": "isole e olena|cabernet sauvignon toscana|2016",
+  "wine": {
+   "name": "Collezione Privata Cabernet Sauvignon"
+  },
+  "to": "isole e olena|collezione privata cabernet sauvignon|2016",
+  "applied": true
+ },
+ {
+  "from": "isole e olena|collezione privata|2016",
+  "wine": {
+   "name": "Collezione Privata Cabernet Sauvignon",
+   "grapes": [
+    "Cabernet Sauvignon"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "to": "isole e olena|collezione privata cabernet sauvignon|2016",
+  "applied": true
+ },
+ {
+  "from": "chateau lynchbages|grand vin grand cru classe|2017",
+  "wine": {
+   "name": "Château Lynch-Bages"
+  },
+  "to": "chateau lynchbages|chateau lynchbages|2017",
+  "applied": true
+ },
+ {
+  "from": "campo viejo|reserva rioja|2019",
+  "wine": {
+   "grapes": [
+    "Tempranillo",
+    "Garnacha",
+    "Mazuelo"
+   ],
+   "grape_percent": null
+  },
+  "to": "campo viejo|reserva rioja|2019",
+  "applied": true
+ },
+ {
+  "from": "nicolas feuillatte|reserve exclusive rose champagne|",
+  "wine": {
+   "style": "sparkling",
+   "grapes": [
+    "Pinot Noir",
+    "Pinot Meunier",
+    "Chardonnay"
+   ],
+   "grape_percent": null
+  },
+  "to": "nicolas feuillatte|reserve exclusive rose champagne|",
+  "applied": true
+ },
+ {
+  "from": "famille perrin|la vieille ferme|2025",
+  "wine": {
+   "name": "La Vieille Ferme Blanc",
+   "style": "white",
+   "region": "Luberon, Rhône Valley",
+   "country": "France",
+   "grapes": [
+    "Grenache Blanc",
+    "Bourboulenc",
+    "Ugni Blanc",
+    "Vermentino"
+   ],
+   "grape_percent": null
+  },
+  "to": "famille perrin|la vieille ferme blanc|2025",
+  "applied": true
+ },
+ {
+  "from": "le grand noir|pinot|2018",
+  "wine": {
+   "producer": "DAOU",
+   "name": "Pinot Noir",
+   "vintage": "2018",
+   "region": "Central Coast, California",
+   "country": "United States",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "daou|soul of a lion|2020",
+  "wine": {
+   "region": "Paso Robles, California",
+   "country": "United States"
+  },
+  "applied": true
+ },
+ {
+  "from": "le grand noir|pinot|",
+  "wine": {
+   "producer": "Climat",
+   "name": "Santa Maria Valley Pinot Noir",
+   "vintage": "",
+   "region": "Santa Maria Valley, California",
+   "country": "United States",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "columbia winery|chardonnay|1967",
+  "wine": {
+   "producer": "Chateau Ste. Michelle",
+   "name": "Columbia Valley Chardonnay",
+   "vintage": "",
+   "region": "Columbia Valley, Washington",
+   "country": "United States",
+   "style": "white",
+   "grapes": [
+    "Chardonnay"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "comte de vogue|domaine georges de chambolle musigny|2010",
+  "wine": {
+   "producer": "Domaine Comte Georges de Vogüé",
+   "name": "Bourgogne Blanc",
+   "vintage": "2010",
+   "region": "Bourgogne, Burgundy",
+   "country": "France",
+   "style": "white",
+   "grapes": [
+    "Chardonnay"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "louis latour|bourgogne cote dor|",
+  "wine": {
+   "producer": "Louis Latour",
+   "name": "Bourgogne Pinot Noir",
+   "vintage": "",
+   "region": "Bourgogne, Burgundy",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "domaine g roumier|musigny grand cru|2016",
+  "wine": {
+   "producer": "Domaine Georges Roumier",
+   "name": "Bonnes-Mares Grand Cru",
+   "vintage": "2016",
+   "region": "Bonnes-Mares, Côte de Nuits, Burgundy",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "domaine henri rebourseau|chambertin grand cru|",
+  "wine": {
+   "producer": "Domaine Henri Rebourseau",
+   "name": "Gevrey-Chambertin Premier Cru",
+   "vintage": "",
+   "region": "Gevrey-Chambertin, Côte de Nuits, Burgundy",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "sancerre|chateau de sancerre|",
+  "wine": {
+   "producer": "Millet-Roger",
+   "name": "Sancerre",
+   "vintage": "",
+   "region": "Sancerre, Loire Valley",
+   "country": "France",
+   "style": "white",
+   "grapes": [
+    "Sauvignon Blanc"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "sancerre|chateau de sancerre|2023",
+  "wine": {
+   "producer": "",
+   "name": "Sancerre",
+   "vintage": "2023",
+   "region": "Sancerre, Loire Valley",
+   "country": "France",
+   "style": "white",
+   "grapes": [
+    "Sauvignon Blanc"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "domaine louis latour|domaine louis latour grand cru|",
+  "wine": {
+   "producer": "Louis Latour",
+   "name": "Corton Clos de la Vigne au Saint Grand Cru",
+   "vintage": "",
+   "region": "Corton, Côte de Beaune, Burgundy",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "domaine faiveley|joseph|",
+  "wine": {
+   "producer": "Joseph Faiveley",
+   "name": "Bourgogne Pinot Noir",
+   "vintage": "",
+   "region": "Bourgogne, Burgundy",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "perrin|famille cotes du rhone reserve|2017",
+  "wine": {
+   "producer": "Famille Perrin",
+   "name": "Les Chapouins",
+   "vintage": "2017",
+   "region": "Châteauneuf-du-Pape, Rhône Valley",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Grenache",
+    "Syrah",
+    "Mourvèdre"
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "bodegas valpiedra|valpiedra reserva|2014",
+  "wine": {
+   "producer": "Finca Valpiedra",
+   "name": "Cantos de Valpiedra",
+   "vintage": "2014",
+   "region": "Rioja",
+   "country": "Spain",
+   "style": "red",
+   "grapes": [
+    "Tempranillo"
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "vina gonzalez bastias|naranjo|",
+  "wine": {
+   "producer": "Viña González Bastías",
+   "name": "Naranjo",
+   "vintage": "",
+   "region": "Maule Valley, Central Valley",
+   "country": "Chile",
+   "style": "orange",
+   "grapes": [
+    "Muscat",
+    "Torrontés",
+    "País"
+   ],
+   "grape_percent": [
+    40,
+    40,
+    20
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "chateau latour|ch les forts de|2020",
+  "wine": {
+   "producer": "Château Latour",
+   "name": "Les Forts de Latour",
+   "vintage": "2020",
+   "region": "Pauillac, Bordeaux",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot"
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "bonneau|chateauneufdupape celestins|",
+  "wine": {
+   "producer": "Henri Bonneau",
+   "name": "Réserve des Célestins",
+   "vintage": "",
+   "region": "Châteauneuf-du-Pape, Rhône Valley",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Grenache",
+    "Mourvèdre",
+    "Counoise"
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "1881 napa|cabernet|2001",
+  "wine": {
+   "producer": "Heitz Cellar",
+   "name": "Trailside Vineyard Cabernet Sauvignon",
+   "vintage": "2001",
+   "region": "Rutherford, Napa Valley",
+   "country": "United States",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "chateau papeclement|chateau cru classe de graves pessacleognan ac|2000",
+  "wine": {
+   "producer": "Château Pape Clément",
+   "name": "Château Pape Clément",
+   "vintage": "2000",
+   "region": "Pessac-Léognan, Graves, Bordeaux",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot"
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "chave|domaine jeanlouis|2014",
+  "wine": {
+   "producer": "Domaine Jean-Louis Chave",
+   "name": "Hermitage",
+   "vintage": "2014",
+   "region": "Hermitage, Rhône Valley",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Syrah"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "the valley|sauvignon blanc|",
+  "wine": {
+   "producer": "Onda",
+   "name": "Cabernet Sauvignon",
+   "vintage": "2018",
+   "region": "Napa Valley, California",
+   "country": "United States",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "onda|cabernet sauvignon|2018",
+  "wine": {
+   "producer": "Dana Estates",
+   "name": "Onda Cabernet Sauvignon",
+   "vintage": "2018",
+   "region": "Napa Valley, California",
+   "country": "United States",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "1881 napa|cabernet|2015",
+  "wine": {
+   "producer": "Heitz Cellar",
+   "name": "Napa Valley Cabernet Sauvignon",
+   "vintage": "2015",
+   "region": "Napa Valley, California",
+   "country": "United States",
+   "style": "red",
+   "grapes": [
+    "Cabernet Sauvignon"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "|idda|",
+  "wine": {
+   "producer": "Gaja & Graci",
+   "name": "Idda Etna Bianco",
+   "vintage": "",
+   "region": "Etna, Sicily",
+   "country": "Italy",
+   "style": "white",
+   "grapes": [
+    "Carricante"
+   ],
+   "fun_fact": "Idda is Angelo Gaja's Sicilian project on Mount Etna, made with Alberto Graci from high volcanic vineyards."
+  },
+  "applied": true
+ },
+ {
+  "from": "chateau montaiguillon|montagne saintemilion|2021",
+  "wine": {
+   "grapes": [
+    "Merlot",
+    "Cabernet Franc"
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "chateau lynchmoussas|5e cru classe pauillac|",
+  "wine": {
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot"
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "antinori|tignanello|2003",
+  "wine": {
+   "region": "Toscana IGT, Tuscany"
+  },
+  "applied": true
+ },
+ {
+  "from": "antinori|tignanello|2004",
+  "wine": {
+   "region": "Toscana IGT, Tuscany"
+  },
+  "applied": true
+ },
+ {
+  "from": "antinori|solaia|2012",
+  "wine": {
+   "region": "Toscana IGT, Tuscany"
+  },
+  "applied": true
+ },
+ {
+  "from": "tenuta san guido|le difese|2021",
+  "wine": {
+   "region": "Bolgheri, Tuscany"
+  },
+  "applied": true
+ },
+ {
+  "from": "chateau pavie macquin famille corremacquin|chateau pavie macquin|2012",
+  "wine": {
+   "region": "Saint-Émilion Grand Cru, Bordeaux"
+  },
+  "applied": true
+ },
+ {
+  "from": "chateau hautbergey|chateau hautbergey|2016",
+  "wine": {
+   "region": "Pessac-Léognan, Bordeaux"
+  },
+  "applied": true
+ },
+ {
+  "from": "chateau batailley|chateau batailley grand cru|2021",
+  "wine": {
+   "region": "Pauillac, Bordeaux"
+  },
+  "applied": true
+ },
+ {
+  "from": "ixsir|altitudes|",
+  "wine": {
+   "region": "Batroun, Mount Lebanon",
+   "country": "Lebanon"
+  },
+  "applied": true
+ },
+ {
+  "from": "chateau desclans|whispering angel|2025",
+  "wine": {
+   "region": "Côtes de Provence, Provence",
+   "country": "France",
+   "grapes": [
+    "Grenache",
+    "Cinsault",
+    "Vermentino"
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "krug|grande cuvee brut champagne in 170eme|",
+  "wine": {
+   "grapes": [
+    "Chardonnay",
+    "Pinot Noir",
+    "Pinot Meunier"
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "masseto|toscana|2015",
+  "wine": {
+   "region": "Bolgheri, Tuscany"
+  },
+  "applied": true
+ },
+ {
+  "from": "tenuta dellornellaia|la tensione|2016",
+  "wine": {
+   "region": "Bolgheri, Tuscany"
+  },
+  "applied": true
+ },
+ {
+  "from": "dunn|napa cabernet sauvignon howell mountain|1992",
+  "wine": {
+   "region": "Howell Mountain, Napa Valley, California",
+   "country": "United States"
+  },
+  "applied": true
+ },
+ {
+  "from": "heitz cellar|marthas vineyard|2018",
+  "wine": {
+   "region": "Oakville, Napa Valley, California",
+   "country": "United States"
+  },
+  "applied": true
+ },
+ {
+  "from": "silver oak|cabernet sauvignon|",
+  "wine": {
+   "region": "Alexander Valley, Sonoma County, California",
+   "country": "United States"
+  },
+  "applied": true
+ },
+ {
+  "from": "caymus vineyards|special selection cabernet sauvignon|2019",
+  "wine": {
+   "region": "Rutherford, Napa Valley, California",
+   "country": "United States"
+  },
+  "applied": true
+ },
+ {
+  "from": "sylvain mosnier|petit chablis|",
+  "wine": {
+   "region": "Petit Chablis, Chablis, Burgundy",
+   "country": "France"
+  },
+  "applied": true
+ },
+ {
+  "from": "louis jadot|maconvillage|",
+  "wine": {
+   "region": "Mâcon-Villages, Mâconnais, Burgundy",
+   "country": "France"
+  },
+  "applied": true
+ },
+ {
+  "from": "chateau pontetcanet pauillac|chateau pontetcanet|2006",
+  "wine": {
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot",
+    "Cabernet Franc",
+    "Petit Verdot"
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "chateau pichon longueville comtesse de lalande|chateau pichon longueville comtesse de lalande grand cru|2010",
+  "wine": {
+   "grapes": [
+    "Cabernet Sauvignon",
+    "Merlot",
+    "Cabernet Franc",
+    "Petit Verdot"
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "domaine de la romaneeconti|richebourg|2006",
+  "wine": {
+   "region": "Richebourg, Vosne-Romanée, Burgundy"
+  },
+  "applied": true
+ },
+ {
+  "from": "domaine de la romaneeconti|corton grand cru prince florent de merode|2011",
+  "wine": {
+   "region": "Corton, Côte de Beaune, Burgundy"
+  },
+  "applied": true
+ },
+ {
+  "from": "domaine de la romaneeconti|romaneestvivant|1999",
+  "wine": {
+   "region": "Romanée-Saint-Vivant, Vosne-Romanée, Burgundy"
+  },
+  "applied": true
+ },
+ {
+  "from": "cloudy bay|chardonnay|2023",
+  "wine": {
+   "grapes": [
+    "Chardonnay"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "bea|paolo sagrantino di montefalco cerrete|2019",
+  "wine": {
+   "region": "Montefalco Sagrantino, Umbria",
+   "grapes": [
+    "Sagrantino"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "finca cq|bruma del estrecho de marin|",
+  "wine": {
+   "region": "Jumilla, Murcia",
+   "country": "Spain"
+  },
+  "applied": true
+ },
+ {
+  "from": "envinate|palo blanco|2024",
+  "wine": {
+   "region": "Ycoden-Daute-Isora, Tenerife, Canary Islands",
+   "country": "Spain"
+  },
+  "applied": true
+ },
+ {
+  "from": "miraflores|tamira|2023",
+  "wine": {
+   "region": "Jerez (Sanlúcar de Barrameda), Andalusia",
+   "country": "Spain",
+   "grapes": [
+    "Palomino"
+   ],
+   "style": "white"
+  },
+  "applied": true
+ },
+ {
+  "from": "alvar de dios|las vidres|",
+  "wine": {
+   "region": "Arribes del Duero (Villadepera), Castilla y León",
+   "country": "Spain",
+   "style": "white",
+   "grapes": [
+    "Doña Blanca"
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "bodegas ximenezspinola|delicado|nv",
+  "wine": {
+   "grapes": [
+    "Pedro Ximénez"
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "domaine leflaive|domaine leflaive grand cru|",
+  "wine": {
+   "producer": "Domaine Leflaive",
+   "name": "Bâtard-Montrachet Grand Cru",
+   "vintage": "",
+   "region": "Bâtard-Montrachet, Puligny-Montrachet, Côte de Beaune, Burgundy",
+   "country": "France",
+   "style": "white",
+   "grapes": [
+    "Chardonnay"
+   ],
+   "grape_percent": [
+    100
+   ]
+  },
+  "applied": true
+ },
+ {
+  "from": "willamette valley vineyards|pinot noir estate|2020",
+  "wine": {
+   "producer": "McCollum Vineyards",
+   "name": "Heritage 91 Pinot Noir",
+   "vintage": "2018",
+   "region": "Chehalem Mountains, Willamette Valley, Oregon",
+   "country": "United States",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ],
+   "fun_fact": "This Pinot Noir comes from the Chehalem Mountains, one of the Willamette Valley's best-known sub-regions in Oregon.",
+   "drink_window": "2024–2030"
+  },
+  "applied": true
+ }
+]

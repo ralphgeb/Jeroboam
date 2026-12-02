@@ -1,0 +1,48 @@
+# Claude: scan accuracy + Google Vision (29 Nov 2026)
+
+Owner of this file: the session that did the same-producer-wrong-wine safety rules, the vintage picker and Google Vision.
+
+## Matcher safety (PriceBook / LabelMatcher / WineRecognizer)
+- `PriceBook.labelDisagrees`, `contradicts`, `nameClashes`: a list wine, a remembered wine (phone/cloud) or Claude's text answer is rejected when its
+  colour, grape or strong name words clash with what the label prints (Grand vs Premier Cru, Chambertin inside Gevrey-Chambertin, etc.).
+- `LabelMatcher.displayName`: a quoted house name that holds the producer's word ("Joseph Faiveley") is dropped, not used as the wine name.
+- `LabelMatcher.generic/nameGeneric` now include finca, quinta, herdade, cascina, podere, fattoria, masseria, azienda, agricola, castello,
+  schloss, tenute, cantine, vinedos, bodegues, celler (Finca Valpiedra was missed because the label does not print "Finca").
+
+## Vintage picker
+- `VintagePickCard` (Journal.swift): decade chips + year grid + NV when the label shows no vintage; picking a year re-prices.
+- The "Who made it?" card was removed on purpose: the app must find the producer itself.
+
+## Google Vision (first check for wines not in our list)
+- Worker `POST /vision {image}` (+ `GET /vision/ping`), secret GOOGLE_VISION_KEY, VISION_DAILY_CALLS (default 300, `claude_usage` device 'vision').
+  Returns entities, bestGuess labels, pages (url+title) and matching image urls (full, partial, similar). check-proxy.yml tests it.
+- App: `PriceCloud.vision(jpeg:)`, `WebFacts.read(urls)` (title + grape/taste sentences of up to 5 pages), `WineRecognizer.matchingPictures`
+  (up to 4 matched pictures, 640 px), `WineRecognizer.visionCheck` (called first in `finish(.fresh)`): Claude (no tools, label photo + matched
+  pictures + page text) says same/different wine and gives producer, name, vintage, colour, region and (only if a page states them) grapes/percent.
+  A correction is accepted only when over half its long words are on the label (`lastLines`) or in the results. Grapes from pages set
+  `checked`, which skips the paid web search. Otherwise `verifyOnline` as before, then `findProducerOnline` (Claude web search) only if the
+  producer is still empty.
+- Scan timings show "Google Vision: confirmed / corrected / no better answer / no answer" (Settings > TestFlight > Scan timings).
+- Privacy page mentions Google Cloud Vision. APP_STORE_LISTING.md section 5 still needs the Google line (not done).
+
+## Online corrections (tools/wine_fixes.json, all applied)
+Vogue, Latour Bourgogne, Roumier Bonnes-Mares, Rebourseau, Sancerre x2, Louis Latour Corton, Joseph Faiveley, Perrin Les Chapouins
+(grapes are the usual red Chateauneuf blend, not checked), Cantos de Valpiedra, Naranjo (orange, 40/40/20).
+
+## Open
+- Perrin-type mistake (Claude overrides a clearly printed appellation): an appellation guard on Claude's answers is not built.
+- The list still says Naranjo is white; the shop list should be fixed at the source.
+- TestFlight build 82 carries all of this (run 100, commit d9c2592). Worker must be re-pasted for picture matching.
+
+## Apple review + data round (1–2 Dec 2026)
+- Paywall: `SubscriptionStoreView` when the product loads (3 tries, 1.5 s apart); otherwise the old offer, with no made-up price
+  (lesson from Ahead's 2.1(b) rejection, MyiOSApp commit c8d7092). Settings: Manage subscription / Restore purchases, Privacy, Terms.
+- AI consent (`AIConsent.swift`, `jero.aiConsent`) before any scan (5.1.2(i)); "Share label photos" opt-in (`jero.sharePhotos`,
+  worker POST /photo -> R2 `PHOTOS`). Worker counts every paid service per day (`service_use`), shown on halopro.xyz/jero.
+- Online-check order: appellation rules -> other vintage -> Brave snippets -> free pages (shop + top 4 Brave pages) -> paid web search.
+- Wine list columns 20 (food, `;`) and 21 (fun fact id) + `#fact<TAB>id<TAB>text` lines (prices session, build_app_wines.py):
+  `PriceBook` reads them (`Detail.food/factID`, `facts`), `overlay`/`identity(of:)` fill food + fun fact, and `enrich` only calls
+  Claude for what is still missing (usually the drinking window). Works as soon as the downloaded app_wines.tsv.z has the columns.
+- Data tools: tools/enrich_wines.py, tools/enrich_aromas.py (>= 4 aromas, words from aromas.yaml), fix_wines.py price modes.
+- Open: stray online row `|valbuena 5o|` (delete in D1); LogicTests.testPlaceWordIsNotAProducer fails (older than this round);
+  ~47 wines still on estimated prices; De Nariz Edición Limitada needs "Not the right wine?" on the phone.

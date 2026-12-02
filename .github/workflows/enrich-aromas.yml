@@ -1,0 +1,22 @@
+name: Complete wine aromas
+# tools/enrich_aromas.py: every wine gets at least 4 aromas, from Claude's knowledge of its grapes, style and place (no web search).
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: "1 = write to the online list, else a dry run", default: "0" }
+      limit: { description: "max wines", default: "1000" }
+      only: { description: "only keys containing this text (optional)", default: "" }
+jobs:
+  aromas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      URL: ${{ secrets.PRICE_DB_URL }}
+      KEY: ${{ secrets.PRICE_DB_KEY }}
+      APPLY: ${{ github.event.inputs.apply }}
+      LIMIT: ${{ github.event.inputs.limit }}
+      ONLY: ${{ github.event.inputs.only }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyyaml
+      - run: python3 tools/enrich_aromas.py

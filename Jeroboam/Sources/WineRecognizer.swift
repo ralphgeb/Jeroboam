@@ -32,6 +32,8 @@ struct WineIdentity: Codable, Hashable {
     var fromDatabase: Bool? = nil
     /// True once the grapes, region and notes were checked on the web (or came from the wine database).
     var checked: Bool? = nil
+    /// Claude's pick from the shortlist of Jero's wines sent with the label (1-based; 0 or nil = none of them).
+    var listPick: Int? = nil
 
     enum CodingKeys: String, CodingKey {
         case found, name, producer, region, country, grapes, vintage, style, palate, food, currency, confidence
@@ -39,6 +41,7 @@ struct WineIdentity: Codable, Hashable {
         case drinkWindow = "drink_window", grapePercent = "grape_percent", dbScore = "db_score", dbScoreLink = "db_score_link", fromDatabase = "from_database"
         case dbCritics = "db_critics", dbCriticLinks = "db_critic_links"
         case checked
+        case listPick = "list_pick"
     }
 
     static let empty = WineIdentity(found: false, name: "", producer: "", region: "", country: "", grapes: [], vintage: "",
@@ -58,8 +61,11 @@ struct RecognitionResult {
     /// What is still to do after the bottle is on screen (`WineRecognizer.finish`): checking a wine the databases do not fully
     /// know. nil when the result is final.
     var pending: Pending? = nil
+    /// The other answer when the label text and the photo named different wines: the scan screen asks "Which one is it?".
+    var alternative: WineIdentity? = nil
     /// enrich: named by our wine list from the label (grapes and all); only the fun fact, food, palate and drinking window are asked of Claude.
-    enum Pending { case vet(sig: String?), fresh(sig: String?), typed, enrich(sig: String?) }
+    /// refill: a wine remembered on the phone that is still missing facts (grapes, region, fun fact…): they are looked up again.
+    enum Pending { case vet(sig: String?), fresh(sig: String?), typed, enrich(sig: String?), refill(sig: String?) }
     /// Claude Haiku 5.5: $0.10 / MTok input, $0.50 / MTok output (prompts ≤100K tokens).
     var costUSD: Double { Double(inputTokens) * 0.10 / 1_000_000 + Double(outputTokens) * 0.50 / 1_000_000 + extraUSD }
 }
@@ -67,7 +73,8 @@ struct RecognitionResult {
 /// Every phone gets a small daily allowance for wines the databases don't know yet (those need a web check, which costs money).
 /// Wines already in the phone's or the shared database are free and never count.
 enum DailyBudget {
-    static let limitUSD = 0.10
+    /// $0.20 a day per phone in the App Store; $0.50 in TestFlight builds (more testing, and Vision costs 0.35 cent a scan).
+    static var limitUSD: Double { Distribution.isTestFlight ? 0.50 : 0.20 }
     private static let testKey = "jero.testLimit"
     /// TestFlight switch (Settings) to see what happens when the limit is reached.
     static var testLimit: Bool {
@@ -79,6 +86,12 @@ enum DailyBudget {
         return "jero.spend." + f.string(from: Date())
     }
     static var spent: Double { UserDefaults.standard.double(forKey: key) }
+    /// Scans made today on this phone (TestFlight cost line).
+    static var scansToday: Int { UserDefaults.standard.integer(forKey: key.replacingOccurrences(of: "spend", with: "scans")) }
+    static func countScan() {
+        let k = key.replacingOccurrences(of: "spend", with: "scans")
+        UserDefaults.standard.set(UserDefaults.standard.integer(forKey: k) + 1, forKey: k)
+    }
     static func add(_ c: Double) { if c > 0 { UserDefaults.standard.set(spent + c, forKey: key) } }
     /// The allowance for checking new wines on the web is used up (the TestFlight switch pretends it is).
     static var reached: Bool { testLimit || spent >= limitUSD }
@@ -116,7 +129,8 @@ enum WineRecognizer {
 
     /// Claude is reached through Jero's own server (backend/cloudflare, route /claude), which holds the Anthropic key: the key is
     /// not in the app. A build without the server (old setup, local testing) can still call Anthropic with a key in the build.
-    static var isAvailable: Bool { PriceCloud.claudeRequest() != nil || apiKey != nil }
+    /// Set up in this build AND allowed by the person (AIConsent): nothing about a label leaves the phone before they agree.
+    static var isAvailable: Bool { AIConsent.granted && (PriceCloud.claudeRequest() != nil || apiKey != nil) }
 
     static func claudeRequest(timeout: TimeInterval) -> URLRequest? {
         var req: URLRequest
@@ -137,21 +151,65 @@ enum WineRecognizer {
 
     // MARK: OCR
 
+    /// The label's text, read twice: a first plain read, then a second one told which wine words to expect (the list words the first
+    /// read's words are, or are a slip away from: "RESENE" is read again knowing "Reserve" and "Trivento" exist), closer in on the
+    /// text and with language correction in the main wine languages. The second read's lines come first; a first-read line is kept
+    /// only when the second missed it.
     static func readText(_ image: UIImage) async -> [String] {
         guard let cg = image.cgImage else { return [] }
         let orientation = CGImagePropertyOrientation(image.imageOrientation)
-        return await Task.detached(priority: .userInitiated) { () -> [String] in
-            let req = VNRecognizeTextRequest()
-            req.recognitionLevel = .accurate
+        let first = await Task.detached(priority: .userInitiated) { ocr(cg, orientation, hints: [], roi: nil) }.value
+        guard !first.lines.isEmpty else { return [] }
+        let hints = await Task.detached(priority: .userInitiated) { PriceBook.shared.ocrHints(lines: first.lines) }.value
+        let second = await Task.detached(priority: .userInitiated) { ocr(cg, orientation, hints: hints, roi: first.box) }.value
+        return mergeReads(second.lines, first.lines)
+    }
+
+    private static func ocr(_ cg: CGImage, _ orientation: CGImagePropertyOrientation, hints: [String], roi: CGRect?) -> (lines: [String], box: CGRect?) {
+        let req = VNRecognizeTextRequest()
+        req.recognitionLevel = .accurate
+        if hints.isEmpty {
             req.usesLanguageCorrection = false
-            req.minimumTextHeight = 0.015
-            let handler = VNImageRequestHandler(cgImage: cg, orientation: orientation, options: [:])
-            do { try handler.perform([req]) } catch { return [] }
-            let obs = req.results ?? []
-            // biggest text first (names and appellations are usually large)
-            return obs.sorted { $0.boundingBox.height > $1.boundingBox.height }
-                .compactMap { $0.topCandidates(1).first?.string }
-        }.value
+        } else {
+            // the expected words only count with language correction on; wine labels are mostly in these languages
+            req.usesLanguageCorrection = true
+            req.recognitionLanguages = ["en-US", "fr-FR", "it-IT", "es-ES", "de-DE", "pt-BR"]
+            req.customWords = hints
+        }
+        req.minimumTextHeight = roi == nil ? 0.015 : 0.01
+        if let roi { req.regionOfInterest = roi }
+        let handler = VNImageRequestHandler(cgImage: cg, orientation: orientation, options: [:])
+        do { try handler.perform([req]) } catch { return ([], nil) }
+        let obs = req.results ?? []
+        // where the text is (the label), with a margin; nil when that is nearly the whole picture
+        var box: CGRect? = nil
+        for o in obs { box = box.map { $0.union(o.boundingBox) } ?? o.boundingBox }
+        if let b = box {
+            let m = b.insetBy(dx: -0.04, dy: -0.04).intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+            box = m.width * m.height > 0.8 || m.isNull ? nil : m
+        }
+        // biggest text first (names and appellations are usually large)
+        let lines = obs.sorted { $0.boundingBox.height > $1.boundingBox.height }.compactMap { $0.topCandidates(1).first?.string }
+        return (lines, box)
+    }
+
+    /// The second read's lines, then the first read's lines that it missed: a first-read line whose words the second read already has
+    /// (the same, or a slip or two away: "RESENE" next to "RESERVE") is left out, so a misread does not come back.
+    static func mergeReads(_ second: [String], _ first: [String]) -> [String] {
+        guard !second.isEmpty else { return first }
+        let seen = PriceBook.tokens(second.joined(separator: " "))
+        let joined = second.joined(separator: " ").lowercased()
+        var out = second
+        for l in first {
+            let ws = PriceBook.tokens(l).filter { $0.count >= 4 }
+            if ws.isEmpty {
+                if !joined.contains(l.lowercased().trimmingCharacters(in: .whitespaces)) { out.append(l) }
+                continue
+            }
+            let covered = ws.filter { w in seen.contains(w) || seen.contains { LabelMatcher.distance(Array(w), Array($0), limit: 2) <= 2 } }
+            if covered.count * 2 < ws.count { out.append(l) }
+        }
+        return out
     }
 
     static func usefulText(_ lines: [String]) -> String? {
@@ -174,16 +232,22 @@ enum WineRecognizer {
     /// Who the bottle is, as fast as possible: the phone's database, else the shared online list and Claude side by side
     /// (the list gets a short head start, since a hit there is free). The online check of a new wine is left to `finish`.
     static func identifyFast(image: UIImage) async throws -> RecognitionResult {
+        lastPhoto = small(image)   // kept for the online producer search (see findProducerOnline)
+        lastVision = nil; visionTask = nil; evidenceText = ""
         let clock = ScanClock.shared
         var t = Date()
         let lines = await readText(image)   // read once: the same lines go to Claude below
         clock.add("Label", since: t)
+        lastLines = lines
         t = Date()
         let sig = WineDB.signature(lines)
-        if let sig, let hit = WineDB.shared.entry(forSignature: sig) {
+        // a wine remembered for this label is used, unless the label rules it out (an older, wrong answer: "La Croix de Marbuzet"
+        // remembered as Château Marbuzet); a remembered wine still missing facts is filled in after it is shown
+        if let sig, let hit = WineDB.shared.entry(forSignature: sig), !PriceBook.shared.contradicts(hit.identity, lines: lines) {
             clock.add("Found on phone", since: t)
             var r = RecognitionResult(identity: hit.identity, usedImage: false, inputTokens: 0, outputTokens: 0)
             if needsVet(hit.identity) { r.pending = .vet(sig: sig) }
+            else if needsRefill(hit.identity) { r.pending = .refill(sig: sig) }
             return r
         }
         // our wine list may name it from the label alone: instant, free, and its grapes come with it (LabelMatcher)
@@ -198,8 +262,8 @@ enum WineRecognizer {
         clock.add("List (not found)", since: t)
         // someone else may have scanned this label already: their result is kept online, so this scan costs nothing
         let cloud = Task { () -> WineIdentity? in
-            guard let sig else { return nil }
-            return await PriceCloud.wine(sig: sig)
+            guard let sig, let w = await PriceCloud.wine(sig: sig) else { return nil }
+            return PriceBook.shared.contradicts(w, lines: lines) ? nil : w   // someone's wrong answer for this label is not reused
         }
         t = Date()
         if let w = await firstOf(cloud, within: 0.8) {
@@ -210,7 +274,23 @@ enum WineRecognizer {
             if let w = await cloud.value { return cloudResult(w, sig: sig) }
             throw RecognizerError.limit
         }
+        // Google Vision FIRST: the pages and pictures the web matches to this photo are read before Claude is asked, and Claude gets them
+        var visionBilled = false
+        // a clearly read label (many real words) does not need the web image search (0.35 c): Claude and Brave settle it
+        let longWords = Set(Search.fold(lines.joined(separator: " ")).split(separator: " ").filter { $0.count >= 4 })
+        let clearLabel = longWords.count >= 10
+        if clearLabel { ScanClock.shared.add("Google Vision skipped (label text is clear)", since: Date()) }
+        if let jpeg = lastPhoto, !DailyBudget.reached, !clearLabel {
+            let vt = Task { await gatherVision(jpeg) }
+            visionTask = vt
+            if let vd = await firstOfVision(vt, within: 7) {
+                lastVision = vd; evidenceText = vd.evidence; visionBilled = true
+            } else {
+                Task { if await vt.value != nil { DailyBudget.add(visionUSD) } }   // late: still counted
+            }
+        }
         // the list is slow today: ask Claude now, and take whichever answers first
+        t = Date()
         let claude = Task { try await identifyFresh(image: image, lines: lines) }
         let winner = await withTaskGroup(of: Answer.self) { group -> Answer in
             group.addTask { if let w = await cloud.value { return .cloud(w) }; return .nothing }
@@ -229,11 +309,27 @@ enum WineRecognizer {
         switch winner {
         case .cloud(let w):
             claude.cancel()
+            if visionBilled { DailyBudget.add(visionUSD) }
             return cloudResult(w, sig: sig)
         case .claude(var r):
+            ScanClock.shared.addCost("Claude (reading the label)", r.costUSD)
+            if visionBilled { r.extraUSD += visionUSD; ScanClock.shared.addCost("Google Vision", visionUSD) }
             DailyBudget.add(r.costUSD)
             r.identity = tidy(r.identity)
-            r.identity = await Task.detached(priority: .userInitiated) { PriceBook.shared.overlay(r.identity) }.value
+            // "1928" from "since 1928" (Stellenrust): a year before 1950 or after next year is not trusted; the label's latest year is
+            let next = Calendar.current.component(.year, from: Date()) + 1
+            if let y = Int(r.identity.vintage), y < 1950 || y > next || LabelMatcher.isFoundingYear(r.identity.vintage, lines: lines) {
+                r.identity.vintage = LabelMatcher.vintage(lines)
+            }
+            r.identity = await Task.detached(priority: .userInitiated) { [id = r.identity] in PriceBook.shared.overlay(withLabelTier(id, lines: lines)) }.value
+            if var alt = r.alternative {
+                alt = tidy(alt)
+                if let y = Int(alt.vintage), y < 1950 || y > next || LabelMatcher.isFoundingYear(alt.vintage, lines: lines) {
+                    alt.vintage = LabelMatcher.vintage(lines)
+                }
+                alt = await Task.detached(priority: .userInitiated) { [a = alt] in PriceBook.shared.overlay(withLabelTier(a, lines: lines)) }.value
+                r.alternative = sameWine(alt, r.identity) ? nil : alt
+            }
             r.pending = .fresh(sig: sig)
             return r
         case .failed(let e): throw e
@@ -271,6 +367,19 @@ enum WineRecognizer {
 
     private static func needsVet(_ w: WineIdentity) -> Bool { w.found && !w.name.isEmpty && w.fromDatabase != true && w.checked != true }
 
+    /// A remembered wine missing its grapes, region, fun fact or drinking window (saved by an older build, or the check found
+    /// nothing): scanning it again fills what is missing. The grapes are looked for online once per wine per phone (it can cost a
+    /// paid search); the rest is one small Claude call.
+    private static func needsRefill(_ w: WineIdentity) -> Bool {
+        guard w.found, !w.name.isEmpty else { return false }
+        return w.funFact.isEmpty || w.region.isEmpty || (w.drinkWindow ?? "").isEmpty
+            || (w.grapes.isEmpty && !refilled.contains(WineDB.key(w)))
+    }
+    private static var refilled: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: "jero.refilledWines") ?? []) }
+        set { UserDefaults.standard.set(Array(newValue.suffix(500)), forKey: "jero.refilledWines") }
+    }
+
     /// The rest of the job, while the bottle is already on screen: for a wine the databases do not fully know, look it up by
     /// name (free) or check it online. Returns the final result; its tokens are 0 and `extraUSD` is what the check cost.
     static func finish(_ r0: RecognitionResult) async -> RecognitionResult {
@@ -289,7 +398,48 @@ enum WineRecognizer {
                 r.identity = k; PriceCloud.shareWine(k, sig: sig); return r
             }
             ScanClock.shared.add("Name lookup", since: t)
-            let (w, cost, limited) = await verifyOnline(r0.identity)
+            // found in our list without its grapes (Claude never saw it): the fun fact, food, palate, drinking window and a missing
+            // region are asked for at the same time as the online check, so the page fills in completely
+            async let facts: (WineIdentity, Double)? = r0.identity.funFact.isEmpty ? enrich(r0.identity) : nil
+            // 1. Google Vision first (cheap): the web's matches for the label photo name the wine and often state its grapes
+            var w = r0.identity
+            var cost = 0.0
+            var limited = false
+            var visionGrapes = false
+            if let (vw, vc, ok) = await visionCheck(w) { w = vw; cost += vc; visionGrapes = ok }
+            // 2. the paid web check only when Vision did not settle the grapes
+            if !visionGrapes {
+                let (vw, vc, lim) = await verifyOnline(w)
+                w = vw; cost += vc; limited = lim
+            }
+            // no producer on the label ("Barolo 2013"): search the web with the label's picture before settling for a generic wine
+            let tp = Date()
+            if let (f, c) = await findProducerOnline(w) { w = f; cost += c; ScanClock.shared.add("Producer search", since: tp) }
+            if let (e, c) = await facts {
+                cost += c
+                if w.funFact.isEmpty { w.funFact = e.funFact }
+                if w.food.isEmpty { w.food = e.food }
+                if w.palate.isEmpty { w.palate = e.palate }
+                if (w.drinkWindow ?? "").isEmpty { w.drinkWindow = e.drinkWindow }
+                if w.region.isEmpty { w.region = e.region }
+                if w.country.isEmpty { w.country = e.country }
+            }
+            // the fun fact was written before the grapes were checked: if it names a grape the wine does not have, write it again
+            if !w.grapes.isEmpty, !w.funFact.isEmpty {
+                let fact = Search.fold(w.funFact)
+                let own = Set(w.grapes.map { Search.fold($0) })
+                let clash = ContentStore.shared.library.grapes.contains { g in
+                    let n = Search.fold(g.name)
+                    return n.count >= 5 && !own.contains(n) && fact.contains(n)
+                        && !own.contains { $0.contains(n) || n.contains($0) }
+                }
+                if clash {
+                    var u = w; u.funFact = ""
+                    let (e, c) = await enrich(u, force: true)
+                    cost += c
+                    w.funFact = e.funFact
+                }
+            }
             r.identity = w; r.extraUSD = cost; r.limited = limited
             WineDB.shared.save(r.identity, signature: sig)
             if !limited { PriceCloud.shareWine(r.identity, sig: sig) }   // an unchecked wine is not shared
@@ -298,6 +448,35 @@ enum WineRecognizer {
             let (w, cost, limited) = await verifyOnline(r0.identity)
             r.identity = w; r.extraUSD = cost; r.limited = limited
             WineDB.shared.save(r.identity)
+        case .refill(let sig):
+            let w0 = r0.identity
+            let key = WineDB.key(w0)
+            async let facts: (WineIdentity, Double)? = (w0.funFact.isEmpty || w0.region.isEmpty || (w0.drinkWindow ?? "").isEmpty)
+                ? enrich(w0, force: true) : nil
+            var w = w0, cost = 0.0, limited = false
+            if w0.grapes.isEmpty && !refilled.contains(key) {
+                var u = w0; u.fromDatabase = nil; u.checked = nil
+                let (v, c, l) = await verifyOnline(u)
+                if !v.grapes.isEmpty { w.grapes = v.grapes; w.grapePercent = v.grapePercent }
+                if w.tastingNotes.isEmpty { w.tastingNotes = v.tastingNotes }
+                if w.region.isEmpty { w.region = v.region }
+                if w.country.isEmpty { w.country = v.country }
+                w.checked = true
+                cost += c; limited = l
+                if !l { refilled.insert(key) }
+            }
+            if let (e, c) = await facts {
+                cost += c
+                if !e.funFact.isEmpty { w.funFact = e.funFact }
+                if w.food.isEmpty { w.food = e.food }
+                if w.palate.isEmpty { w.palate = e.palate }
+                if (w.drinkWindow ?? "").isEmpty { w.drinkWindow = e.drinkWindow }
+                if w.region.isEmpty { w.region = e.region }
+                if w.country.isEmpty { w.country = e.country }
+            }
+            r.identity = w; r.extraUSD = cost; r.limited = limited
+            WineDB.shared.save(w, signature: sig)
+            if cost > 0 { PriceCloud.shareWine(w, sig: sig) }
         case .enrich(let sig):
             let (w, cost) = await enrich(r0.identity)
             r.identity = w; r.extraUSD = cost
@@ -334,13 +513,24 @@ enum WineRecognizer {
     /// Checks a wine the database doesn't know. First the cheap way: read the shop page we already know and a few
     /// search-result pages ourselves (free), and let Claude read only that text (a fraction of a cent, no tools).
     /// Only when those pages don't settle the grapes is one paid web search used. Whatever stays unconfirmed is Claude's guess.
-    static func verifyOnline(_ w: WineIdentity) async -> (WineIdentity, Double, Bool) {
+    static func verifyOnline(_ w: WineIdentity, paid: Bool = true) async -> (WineIdentity, Double, Bool) {
         guard w.found, !w.name.isEmpty, w.fromDatabase != true else { return (w, 0, false) }
         // grapes that are certain without looking anything up: the appellation's law, or the grape printed on the label
         if let c = certainGrapes(w) {
             ScanClock.shared.add("Grapes by rule", since: Date())
             var v = w
             v.grapes = c.grapes; v.grapePercent = c.percent; v.checked = true
+            return (v, 0, false)
+        }
+        // the same wine in another year, already checked here or online: grapes hardly change between vintages
+        let ts = Date()
+        var sibling = WineDB.shared.checkedSibling(of: w)
+        if sibling == nil { sibling = await PriceCloud.checkedSibling(of: w) }
+        if let sib = sibling {
+            ScanClock.shared.add("Grapes from another vintage (\(sib.vintage.isEmpty ? "n/a" : sib.vintage))", since: ts)
+            var v = w
+            v.grapes = sib.grapes; v.grapePercent = sib.grapePercent; v.checked = true
+            if v.style.isEmpty { v.style = sib.style }
             return (v, 0, false)
         }
         guard isAvailable else { return (w, 0, false) }
@@ -353,12 +543,39 @@ enum WineRecognizer {
         """
         var total = 0.0
         var v = w
+        // 0. a text search (Brave, through our server; shared and kept per query, so the next phone's search of this wine is free):
+        // Claude reads the titles and descriptions it returns
+        let tb = Date()
+        if !DailyBudget.reached {
+            let query = [wine, w.region, "grapes blend"].filter { !$0.isEmpty }.joined(separator: " ")
+            if let (text, billed, n) = await PriceCloud.webSearch(query) {
+                if billed { total += braveUSD; DailyBudget.add(braveUSD); ScanClock.shared.addCost("Brave search", braveUSD) }
+                ScanClock.shared.add("Brave search: \(n) results" + (billed ? "" : " (shared, free)"), since: tb)
+                let tr = Date()
+                let prompt = "Wine: \(wine)\(place).\nBelow are web search results (titles, addresses and descriptions). Report only what they say about this exact wine; never fill gaps from memory.\n\n\(text)\n\n" + format
+                if let (obj, cost) = await askJSON(prompt: prompt, tools: nil, maxTokens: 1200) {
+                    total += cost
+                    ScanClock.shared.add("Brave reading", since: tr)
+                    if apply(obj, to: &v) { v.checked = true; return (v, total, false) }
+                }
+            } else {
+                ScanClock.shared.add("Brave search: no answer (not set up, limit or no results)", since: tb)
+            }
+        }
         // 1. free pages, read by Claude without tools
         let shopURL = await Task.detached(priority: .userInitiated) { PriceBook.shared.price(for: w)?.url }.value ?? WineDB.shared.entry(for: w)?.price?.url
         let clock = ScanClock.shared
         var t = Date()
-        let pages = await WebFacts.pages(for: wine + " " + w.region, shopURL: shopURL)
-        clock.add(pages.isEmpty ? "Free pages (none)" : "Free pages", since: t)
+        var pages = await WebFacts.pages(for: wine + " " + w.region, shopURL: shopURL)
+        var report = WebFacts.lastPagesReport
+        // the pages Brave found are read here too (free): their text states the grapes more often than the snippets did
+        let braveURLs = PriceCloud.lastSearchURLs.prefix(4).compactMap { URL(string: $0) }
+        if !braveURLs.isEmpty {
+            let (bText, bReport) = await WebFacts.read(Array(braveURLs))
+            if !bText.isEmpty { pages += (pages.isEmpty ? "" : "\n\n") + bText }
+            report += "; Brave pages: " + bReport
+        }
+        clock.add(pages.isEmpty ? "Free pages (none: \(report))" : "Free pages (\(report))", since: t)
         if !pages.isEmpty {
             t = Date()
             defer { clock.add("Reading pages", since: t) }
@@ -368,6 +585,8 @@ enum WineRecognizer {
                 if apply(obj, to: &v) { v.checked = true; return (v, total, false) }
             }
         }
+        // a scan never pays for the web search by itself: the grapes stay hidden and the page offers "Check grapes online"
+        if !paid { return (hideUnchecked(w), total, false) }
         // 2. one paid search, only if today's allowance allows it
         // the paid search is what the daily allowance protects: without it nothing about this wine has been checked, so its grapes and notes stay hidden
         if DailyBudget.reached { return (hideUnchecked(w), total, true) }
@@ -418,9 +637,170 @@ enum WineRecognizer {
         return named.isEmpty ? nil : (named, nil)
     }
 
+    /// The label photo of the scan in progress (a small JPEG), for the online producer search.
+    private static var lastPhoto: Data?
+    /// What Google Vision found for this scan's photo (gathered BEFORE Claude is asked, so Claude can read it).
+    struct VisionData {
+        var list: String          // page titles and entity names
+        var pageText: String      // grape / taste sentences from the matched pages
+        var pictures: [Data]      // a few matched pictures, small
+        var results: String { list + (pageText.isEmpty ? "" : "\n\nPage text:\n" + pageText) }
+        var evidence: String {
+            "A Google image search for this exact photo found these pages. Use them to find who made the wine and what it is, but the label's own words win if they disagree, and never take a producer from a page that shows a different wine:\n" + String(results.prefix(3000))
+        }
+    }
+    private static var lastVision: VisionData?
+    private static var visionTask: Task<VisionData?, Never>?
+    private static var evidenceText = ""
+    /// The label's words as read on the phone, for the same scan.
+    private static var lastLines: [String] = []
+
+    /// Google Vision web detection for the photo, plus the matched pages' text and a few matched pictures. Nil when Vision has nothing.
+    private static func gatherVision(_ jpeg: Data) async -> VisionData? {
+        let tv = Date()
+        guard let (titles, ents, urls, imgs) = await PriceCloud.vision(jpeg: jpeg) else {
+            ScanClock.shared.add("Google Vision: no answer (not set up, limit or no matches)", since: tv)
+            return nil
+        }
+        async let pics = matchingPictures(imgs)
+        let (pageText, pageReport) = await WebFacts.read(urls)
+        let looked = await pics
+        let list = (titles + ents.map { "entity: " + $0 }).prefix(20).joined(separator: "\n")
+        ScanClock.shared.add("Google Vision: \(titles.count) pages found, \(looked.count) pictures; reading them: \(pageReport)", since: tv)
+        return VisionData(list: list, pageText: pageText, pictures: looked)
+    }
+
+    /// The Vision data if it is ready within `seconds`, else nil (the task keeps running).
+    private static func firstOfVision(_ task: Task<VisionData?, Never>, within seconds: Double) async -> VisionData? {
+        await withTaskGroup(of: VisionData??.self) { group in
+            group.addTask { .some(await task.value) }
+            group.addTask { try? await Task.sleep(nanoseconds: UInt64(seconds * 1e9)); return .none }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first ?? nil
+        }
+    }
+
+    /// FIRST STEP for a wine our list does not hold: Google Vision finds the pages and pictures the web matches to this label photo.
+    /// Claude reads their titles and page text and looks at a few of the pictures, then says whether the guess is the same wine and
+    /// gives the producer, name, vintage, colour and (only when a page states them) the grapes and blend. A correction is accepted
+    /// only when the label's own words or the search results back it. Returns the wine, what it cost and whether the grapes are
+    /// now confirmed (then the paid web search is skipped).
+    /// Google Cloud Vision Web Detection: $3.50 per 1,000 images (the first 1,000 a month are free).
+    static let visionUSD = 0.0035
+    /// Brave Search: $5 per 1,000 searches (the monthly free credit is not subtracted).
+    static let braveUSD = 0.005
+
+    static func visionCheck(_ w: WineIdentity) async -> (WineIdentity, Double, Bool)? {
+        guard w.found, w.fromDatabase != true, w.checked != true, !DailyBudget.reached, let jpeg = lastPhoto else { return nil }
+        var data = lastVision
+        if data == nil, let vt = visionTask { data = await vt.value }
+        guard let vd = data else { return nil }     // Vision had nothing (its own timing line says why)
+        let lines = lastLines
+        let tv = Date()
+        let looked = vd.pictures
+        let pageText = vd.pageText
+        let results = vd.results
+        let guess = [w.producer, w.name, w.vintage, w.style, w.region, w.country].filter { !$0.isEmpty }.joined(separator: ", ")
+        let prompt = """
+        A wine label was photographed (the first picture). Its words as read: \(lines.joined(separator: " | ")).
+        Our first guess: \(guess.isEmpty ? "none" : guess).
+        A Google image search for the photo found these pages:
+        \(results)
+        The other pictures (if any) are images the web matched to it; look at their labels too.
+        Decide who made this exact wine and what it is, using only the label's words, the pictures and these results. Never guess from the region or the grape.
+        Say same=true if our guess is this wine. Otherwise give the right producer and wine name only when the results clearly show them for this label. If our guess has no producer, also give the producer (the winery that made it) whenever the label or results show it, even when same=true.
+        Give grapes and grape_percent only if the page titles, descriptions or text state them for this same wine (else [] ). style is one of red, white, rose, sparkling, fortified, sweet, orange (an orange or skin-contact wine is "orange").
+        Reply with only one JSON object: {"same": true or false, "producer": "", "name": "", "vintage": "", "style": "", "region": "", "country": "", "grapes": [], "grape_percent": []}
+        """
+        guard let (o, cost) = await askJSON(prompt: prompt, tools: nil, maxTokens: 700, jpeg: jpeg, more: looked) else {
+            ScanClock.shared.add("Google Vision check: Claude gave no answer", since: tv)
+            return (w, 0, false)
+        }
+        let foldedLabel = Search.fold(lines.joined(separator: " "))
+        let foldedResults = Search.fold(results)
+        func words(_ s: String) -> [String] { Search.fold(s).split(separator: " ").map(String.init).filter { $0.count >= 4 } }
+        /// A name is backed when over half its long words are printed on the label or in at least the results.
+        func backed(_ s: String, label: Bool) -> Bool {
+            let ws = words(s); guard !ws.isEmpty else { return false }
+            let hay = label ? foldedLabel : foldedResults
+            return Double(ws.filter { hay.contains($0) }.count) / Double(ws.count) > 0.5
+        }
+        var v = w
+        var changed = false
+        let same = (o["same"] as? Bool) ?? true
+        func str(_ k: String) -> String { ((o[k] as? String) ?? "").trimmingCharacters(in: .whitespaces) }
+        let p = str("producer"), n = str("name")
+        if !same || v.producer.isEmpty {
+            if p.count >= 3, backed(p, label: true) || backed(p, label: false), p != v.producer { v.producer = p; changed = true }
+            if !same, n.count >= 3, backed(n, label: true) || backed(n, label: false), n != v.name { v.name = n; changed = true }
+        }
+        if v.vintage.isEmpty, str("vintage").count == 4, Int(str("vintage")) != nil { v.vintage = str("vintage"); changed = true }
+        let st = str("style").lowercased()
+        if ["red", "white", "rose", "sparkling", "fortified", "sweet", "orange"].contains(st), st != v.style.lowercased(), !same || v.style.isEmpty {
+            v.style = st; changed = true
+        }
+        if v.region.isEmpty, !str("region").isEmpty { v.region = str("region") }
+        if v.country.isEmpty, !str("country").isEmpty { v.country = str("country") }
+        // grapes only when the page text names them (the first grape must be in it) and the changed wine is still the guess's wine
+        let g = (o["grapes"] as? [String] ?? []).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        var grapesOK = false
+        if !g.isEmpty, Search.fold(results).contains(Search.fold(g[0])) {
+            v.grapes = g
+            let pct = (o["grape_percent"] as? [NSNumber])?.map { $0.intValue } ?? []
+            v.grapePercent = pct.count == g.count && pct.reduce(0, +) == 100 ? pct : nil
+            v.checked = true
+            grapesOK = true
+        }
+        // another wine than the guess: the guess's grapes are not this wine's (the list may supply the right ones below)
+        if changed, !same, !grapesOK { v.grapes = []; v.grapePercent = nil }
+        if changed { v = PriceBook.shared.overlay(v) }
+        ScanClock.shared.add("Google Vision check: " + (changed ? "corrected the wine" : (same ? "confirmed the wine" : "no better answer")) + (grapesOK ? ", grapes from pages" : ""), since: tv)
+        return (v, cost, grapesOK)
+    }
+
+    /// The label prints no readable producer (an appellation alone: "Barolo 2013"): the wine is looked up on the web with the
+    /// label's picture, its words, the appellation and the year, and the producer is taken only if a page names it for this wine.
+    /// One paid search (about 1 cent, inside the daily allowance).
+    static func findProducerOnline(_ w: WineIdentity) async -> (WineIdentity, Double)? {
+        guard w.found, w.producer.trimmingCharacters(in: .whitespaces).isEmpty, !DailyBudget.reached, let jpeg = lastPhoto else { return nil }
+        let what = [w.name, w.vintage, w.region, w.country].filter { !$0.isEmpty }.joined(separator: ", ")
+        let prompt = """
+        The photo is a wine label that prints no readable producer. What it shows: \(what). Search the web for this wine (the label's words and design, the appellation, the year) and find who makes it. Name a producer only if a page you found clearly states it for this wine; never guess from the region or the grape.
+        Reply with only one JSON object and nothing else: {"found": true or false, "producer": "", "page": "address of the page"}
+        """
+        let tools: [[String: Any]] = [["type": "web_search_20250305", "name": "web_search", "max_uses": 2]]
+        guard let (obj, cost) = await askJSON(prompt: prompt, tools: tools, maxTokens: 700, jpeg: jpeg) else { return nil }
+        guard (obj["found"] as? Bool) == true, let p = (obj["producer"] as? String)?.trimmingCharacters(in: .whitespaces), p.count >= 3 else { return (w, cost) }
+        var v = w
+        v.producer = p
+        v = PriceBook.shared.overlay(v)
+        return (v, cost)
+    }
+
+    /// Up to four of the pictures the web matched to the label, downloaded here and made small (a few seconds at most).
+    private static func matchingPictures(_ urls: [URL]) async -> [Data] {
+        await withTaskGroup(of: (Int, Data?).self) { group -> [Data] in
+            for (i, u) in urls.prefix(6).enumerated() {
+                group.addTask {
+                    var r = URLRequest(url: u); r.timeoutInterval = 4
+                    guard let (d, resp) = try? await URLSession.shared.data(for: r), (resp as? HTTPURLResponse)?.statusCode == 200,
+                          d.count < 4_000_000, let img = UIImage(data: d), img.size.width >= 120 else { return (i, nil) }
+                    return (i, small(img, maxSide: 640))
+                }
+            }
+            var out: [(Int, Data)] = []
+            for await (i, d) in group { if let d { out.append((i, d)) } }
+            return out.sorted { $0.0 < $1.0 }.prefix(4).map(\.1)
+        }
+    }
+
     /// One Claude call that must answer with a JSON object. Returns the object and what the call cost (also counted against today's allowance).
-    private static func askJSON(prompt: String, tools: [[String: Any]]?, maxTokens: Int) async -> ([String: Any], Double)? {
-        var body: [String: Any] = ["model": model, "max_tokens": maxTokens, "messages": [["role": "user", "content": prompt]],
+    private static func askJSON(prompt: String, tools: [[String: Any]]?, maxTokens: Int, jpeg: Data? = nil, more: [Data] = []) async -> ([String: Any], Double)? {
+        let pics = (jpeg.map { [$0] } ?? []) + more
+        let content: Any = pics.isEmpty ? prompt : pics.map { ["type": "image", "source": ["type": "base64", "media_type": "image/jpeg", "data": $0.base64EncodedString()]] as [String: Any] }
+                                                    + [["type": "text", "text": prompt] as [String: Any]]
+        var body: [String: Any] = ["model": model, "max_tokens": maxTokens, "messages": [["role": "user", "content": content]],
                                    "thinking": noThinking, "output_config": ["effort": "low"]]
         if let tools { body["tools"] = tools }
         do {
@@ -434,6 +814,7 @@ enum WineRecognizer {
             let cost = Double(usage["input_tokens"] as? Int ?? 0) * 0.10 / 1_000_000
                 + Double(usage["output_tokens"] as? Int ?? 0) * 0.50 / 1_000_000 + Double(searches) * searchUSD
             DailyBudget.add(cost)
+            ScanClock.shared.addCost(tools == nil ? "Claude (checks)" : "Claude (paid web search)", cost)
             let text = (json["content"] as? [[String: Any]] ?? []).filter { ($0["type"] as? String) == "text" }.compactMap { $0["text"] as? String }.joined()
             guard let o = text.lastIndex(of: "{"), let c = text.lastIndex(of: "}"), o < c,
                   let obj = try? JSONSerialization.jsonObject(with: Data(text[o...c].utf8)) as? [String: Any] else { return ([:], cost) }
@@ -463,8 +844,9 @@ enum WineRecognizer {
     /// A wine named by our list from its label: everything about it comes from the list except what only Claude writes — the fun
     /// fact, food, palate sentence and drinking window. One text-only call (≈ $0.0004), after the bottle is already on screen;
     /// the list's producer, name, region, grapes and aromas are kept whatever Claude says.
-    static func enrich(_ w: WineIdentity) async -> (WineIdentity, Double) {
-        guard isAvailable, !DailyBudget.hardStop, w.funFact.isEmpty else { return (w, 0) }
+    static func enrich(_ w: WineIdentity, force: Bool = false) async -> (WineIdentity, Double) {
+        // the wine list now carries a fun fact and food for most wines: then the call is only for a missing drinking window
+        guard isAvailable, !DailyBudget.hardStop, w.funFact.isEmpty || w.food.isEmpty || (w.drinkWindow ?? "").isEmpty || force else { return (w, 0) }
         let t = Date()
         defer { ScanClock.shared.add("Fun fact & food", since: t) }
         let about = [w.producer, w.name, w.vintage].filter { !$0.isEmpty }.joined(separator: " ")
@@ -472,11 +854,14 @@ enum WineRecognizer {
             + (w.grapes.isEmpty ? "" : ". Grapes: " + w.grapes.joined(separator: ", "))
         guard let r = try? await call(content: [["type": "text", "text": "The user typed this wine: " + about]]) else { return (w, 0) }
         DailyBudget.add(r.costUSD)
+        ScanClock.shared.addCost("Claude (fun fact & food)", r.costUSD)
         var o = w
         let c = r.identity
-        o.funFact = c.funFact
+        if o.funFact.isEmpty || force { o.funFact = c.funFact }
         if o.food.isEmpty { o.food = c.food }
         if o.palate.isEmpty { o.palate = c.palate }
+        if o.region.isEmpty { o.region = c.region }       // a list row without its place (Trivento, Penfolds had none)
+        if o.country.isEmpty { o.country = c.country }
         if (o.drinkWindow ?? "").isEmpty { o.drinkWindow = c.drinkWindow }
         // tasting notes stay the list's own: Claude's would be a guess, and a guess is never shown as a fact
         return (o, r.costUSD)
@@ -487,7 +872,43 @@ enum WineRecognizer {
         var w = w
         let v = w.vintage.trimmingCharacters(in: .whitespaces)
         if !v.isEmpty, w.name.hasSuffix(" " + v) { w.name = String(w.name.dropLast(v.count + 1)).trimmingCharacters(in: .whitespaces) }
+        w.name = chateauName(w)
         return w
+    }
+
+    /// Claude often leaves the quality tier out of the name ("Viña Bosconia" for a label that says Reserva), and the wine list
+    /// treats a Reserva and a plain wine as different wines, so nothing matched. The tier printed on the label is added back first;
+    /// if the list still doesn't know the wine, the name stays as Claude gave it.
+    static func withLabelTier(_ w: WineIdentity, lines: [String]) -> WineIdentity {
+        let fold: (String) -> String = { $0.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
+        let label = " " + fold(lines.joined(separator: " ")).map { $0.isLetter || $0.isNumber ? $0 : " " }.reduce(into: "") { $0.append($1) } + " "
+        let name = " " + fold(w.name) + " "
+        for tier in ["gran reserva", "gran riserva", "grande reserve", "reserva", "riserva", "reserve", "crianza", "grand cru", "premier cru", "1er cru"] {
+            let t = " " + tier + " "
+            if label.contains(t) {
+                if name.contains(t) { return w }
+                var o = w
+                o.name = w.name + " " + tier.split(separator: " ").map { $0.capitalized }.joined(separator: " ")
+                return PriceBook.shared.details(for: o) != nil ? o : w
+            }
+        }
+        return w
+    }
+
+    /// A château's main wine has no name of its own: Claude sometimes takes the label's classification words as its name
+    /// ("Château Lynch-Bages" / "Grand Vin Grand Cru Classé"), and then the wine list can't find it (its words are not in
+    /// "Lynch Bages"). When the name is only such words (and the place), the wine's name is the château's.
+    static func chateauName(_ w: WineIdentity) -> String {
+        let fold: (String) -> String = { $0.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
+        let producer = fold(w.producer)
+        guard producer.hasPrefix("chateau") || producer.hasPrefix("ch.") || producer.hasPrefix("clos ") || producer.hasPrefix("domaine") else { return w.name }
+        let boiler: Set<String> = ["grand", "vin", "cru", "crus", "classe", "classes", "premier", "1er", "deuxieme", "troisieme",
+                                   "quatrieme", "cinquieme", "5eme", "bourgeois", "exceptionnel", "superieur", "superieure", "de", "du",
+                                   "en", "b", "a", "appellation", "controlee", "aoc", "ac", "aop", "ap", "dop", "igp", "doc", "docg", "mis", "bouteille", "au", "chateau", "the", "red", "wine"]
+        let place = Set(fold(w.region + " " + w.country).split { !$0.isLetter && !$0.isNumber }.map(String.init))
+        let words = fold(w.name).split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        let own = words.filter { !boiler.contains($0) && !place.contains($0) && !producer.contains($0) }
+        return own.isEmpty && !words.isEmpty ? w.producer : w.name
     }
 
     /// `lines`: the label text already read by `identifyFast` (reading it again cost up to a second).
@@ -495,26 +916,61 @@ enum WineRecognizer {
     /// and wine it names are printed on the label) the photo call is dropped; otherwise its answer is already on its way.
     /// One after the other they took about 10 s on a phone (text 3.5 s, then photo 6 s); side by side the worst case is the photo's time.
     private static func identifyFresh(image: UIImage, lines: [String]) async throws -> RecognitionResult {
+        let (short, slips) = await Task.detached(priority: .userInitiated) {
+            (PriceBook.shared.shortlist(lines: lines), PriceBook.shared.misreads(lines: lines))
+        }.value
+        if !slips.isEmpty {
+            ScanClock.shared.add("Label misread (" + slips.map { "\($0.key) → \($0.value)" }.sorted().joined(separator: ", ")
+                                 + "): the photo answer decides", since: Date())
+        }
+        var r = try await identifyFresh(image: image, lines: lines, shortlist: short, slips: slips)
+        // Claude chose one of our wines: it is used only if the label supports it (its name, or producer and name words, printed)
+        if let n = r.identity.listPick, n >= 1, n <= short.count,
+           let w = await Task.detached(priority: .userInitiated, operation: { PriceBook.shared.wine(fromPick: short[n - 1], lines: lines) }).value {
+            var o = w
+            o.funFact = r.identity.funFact; o.palate = r.identity.palate; o.food = r.identity.food
+            if (o.drinkWindow ?? "").isEmpty { o.drinkWindow = r.identity.drinkWindow }
+            if o.vintage.isEmpty { o.vintage = r.identity.vintage }
+            o.listPick = n
+            r.identity = o
+            ScanClock.shared.add("Claude picked from our list (#\(n) of \(short.count))", since: Date())
+        } else if !short.isEmpty {
+            ScanClock.shared.add("Shortlist of \(short.count): none picked", since: Date())
+        }
+        return r
+    }
+
+    private static func identifyFresh(image: UIImage, lines: [String], shortlist: [LabelMatcher.Wine],
+                                      slips: [String: String] = [:]) async throws -> RecognitionResult {
         guard isAvailable else { throw RecognizerError.noKey }
+        // words the camera probably misread are named for Claude ("RESENE" is probably RESERVE)
+        let slipText = slips.isEmpty ? "" : "\n\nProbable camera misreads: "
+            + slips.map { "\($0.key.uppercased()) = \($0.value.uppercased())" }.sorted().joined(separator: ", ")
+        let listText = shortlistText(shortlist) + slipText + (evidenceText.isEmpty ? "" : "\n\n" + evidenceText)
         guard let text = usefulText(lines) else {
             guard let jpeg = small(image) else { throw RecognizerError.badResponse }
-            var r = try await call(content: imageContent(jpeg, extra: nil))
+            var r = try await call(content: imageContent(jpeg, extra: listText.isEmpty ? nil : listText))
             r.usedImage = true
             return r
         }
         let photo: Task<RecognitionResult, Error>? = small(image).map { jpeg in
-            Task { try await call(content: imageContent(jpeg, extra: "OCR text, for reference:\n" + text)) }
+            Task { try await call(content: imageContent(jpeg, extra: "OCR text, for reference:\n" + text + listText)) }
         }
         var r: RecognitionResult
         do {
-            r = try await call(content: [["type": "text", "text": "Text read from the wine label (OCR, may contain errors):\n\n" + text]])
+            r = try await call(content: [["type": "text", "text": "Text read from the wine label (OCR, may contain errors):\n\n" + text + listText]])
         } catch {
             // the text call failed: the photo call may still answer
             guard let photo, var r2 = try? await photo.value else { throw error }
             r2.usedImage = true
             return r2
         }
-        if textIsEnough(r.identity, label: text) || photo == nil {
+        // a producer our wine list has never heard of may be a misread label ("Château Nâteau" for a curved CHÂTEAU MARGAUX):
+        // then the photo's answer, already on its way, gets the last word
+        let known = PriceBook.shared.knowsProducer(r.identity.producer)
+        // a misread label ("RESENE" for RESERVE: Trivento Golden Reserve became "El Cuyo", a word of Luján de Cuyo) never settles it
+        // from the text alone: the photo is not fooled by the camera's reading
+        if (textIsEnough(r.identity, label: text) && known && slips.isEmpty) || photo == nil {
             photo?.cancel()
             r.usedImage = false
             return r
@@ -523,14 +979,36 @@ enum WineRecognizer {
         r2.inputTokens += r.inputTokens
         r2.outputTokens += r.outputTokens
         r2.usedImage = true
-        return (r2.identity.found && !r2.identity.name.isEmpty) || !r.identity.found ? r2 : r
+        var out = (r2.identity.found && !r2.identity.name.isEmpty) || !r.identity.found ? r2 : r
+        // the text and the photo named different wines: the photo's answer is shown first, the other one is offered beside it
+        if r.identity.found, r2.identity.found, !r.identity.name.isEmpty, !r2.identity.name.isEmpty, !sameWine(r.identity, r2.identity) {
+            out.alternative = out.usedImage ? r.identity : r2.identity
+            ScanClock.shared.add("Text and photo disagree: \(r.identity.producer) \(r.identity.name) / \(r2.identity.producer) \(r2.identity.name)", since: Date())
+        }
+        return out
+    }
+
+    /// Whether two answers name the same wine: their producers share a real word (or one has none), and so do their names (or one
+    /// name is all inside the other). "Trivento Golden Reserve Malbec" and "El Cuyo Mendoza Malbec" are not.
+    static func sameWine(_ a: WineIdentity, _ b: WineIdentity) -> Bool {
+        let skip = LabelMatcher.generic.union(LabelMatcher.noise)
+        let pa = PriceBook.tokens(a.producer).subtracting(skip), pb = PriceBook.tokens(b.producer).subtracting(skip)
+        // a grape or colour alone says nothing about which wine: compare what is left of the names after the producers
+        let na = PriceBook.tokens(a.name).subtracting(skip).subtracting(pa).subtracting(pb)
+        let nb = PriceBook.tokens(b.name).subtracting(skip).subtracting(pa).subtracting(pb)
+        let producers = pa.isEmpty || pb.isEmpty || !pa.isDisjoint(with: pb)
+        let names = na.isEmpty || nb.isEmpty || na.isSubset(of: nb) || nb.isSubset(of: na)
+            || na.intersection(nb).subtracting(LabelMatcher.weak).count >= 2
+        return producers && names
     }
 
     /// The label text alone settles it: Claude is sure, or (fairly sure and) the producer and the wine it names are printed on the label.
     static func textIsEnough(_ w: WineIdentity, label: String) -> Bool {
         guard w.found, !w.name.isEmpty else { return false }
-        if w.confidence == "high" { return true }
-        guard w.confidence == "medium" else { return false }
+        // the label rules the name out (Chambertin read in GEVREY-Chambertin, Grand Cru for a Premier Cru label): the photo decides
+        if PriceBook.nameClashes(w.name, label: label) { return false }
+        // a name made only of classification words ("Premier Grand Cru Classé") says nothing about which wine it is
+        if chateauName(w) != w.name && !w.producer.isEmpty { return false }
         func words(_ s: String) -> [String] {
             s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
                 .components(separatedBy: CharacterSet.letters.inverted).filter { $0.count >= 4 }
@@ -542,7 +1020,20 @@ enum WineRecognizer {
             let ws = words(s).filter { !common.contains($0) }
             return ws.isEmpty || ws.contains { onLabel.contains($0) }
         }
-        return printed(w.producer) && printed(w.name)
+        // the producer must be printed too, even when Claude is sure: "Château de la Gardine" for a La Pialade label (which only
+        // names Rayas in its small print) was a confident guess; then the photo answer, already on its way, decides
+        guard printed(w.producer) else { return false }
+        // the wine's own name must be printed too, even when Claude is sure: "The Pale" (Sacha Lichine's other rosé) for a Whispering
+        // Angel label whose script name the camera missed but whose signature it read; then the photo answer decides
+        guard printed(w.name) else { return false }
+        return w.confidence == "high" || w.confidence == "medium"
+    }
+
+    /// The numbered shortlist added to Claude's message (empty when the list has no good candidates).
+    static func shortlistText(_ s: [LabelMatcher.Wine]) -> String {
+        guard !s.isEmpty else { return "" }
+        let rows = s.enumerated().map { i, w in "\(i + 1). \(w.maker) — \(w.name)" }
+        return "\n\nWines from Jero's list that might be this wine (pick one only if the label really is it, else 0):\n" + rows.joined(separator: "\n")
     }
 
     static func identify(text: String) async throws -> RecognitionResult {
@@ -589,8 +1080,7 @@ enum WineRecognizer {
     }
 
     /// Downscale so the image costs roughly 1,000–1,500 input tokens.
-    private static func small(_ image: UIImage) -> Data? {
-        let maxSide: CGFloat = 1024   // enough to read a label; fewer image tokens and a quicker upload than 1,400
+    private static func small(_ image: UIImage, maxSide: CGFloat = 1024) -> Data? {
         let s = min(1, maxSide / max(image.size.width, image.size.height))
         let size = CGSize(width: image.size.width * s, height: image.size.height * s)
         // scale 1: real pixels (the renderer's default is the screen's 3x, which sent photos three times too big)
@@ -605,15 +1095,21 @@ enum WineRecognizer {
     (for example "López de Heredia Viña Tondonia"). If you can name the producer or the wine, set found=true and give your best guess, \
     lowering confidence when unsure. \
     name is the wine's own name exactly as the label prints it (the cuvée, vineyard or appellation, for example "Delicado" or "Tondonia Reserva"), \
-    never a grape or style you invented; producer is the winery on the label (for example "Ximénez-Spínola"). \
-    Read the largest words on the label first and do not replace them with a better-known wine. Only if you cannot name it at all, set found=false and fill what you can (for example the region or grape). \
+    never a grape or style you invented. On Burgundy-style labels the name is the vineyard or village plus its rank as printed (\"Bâtard-Montrachet Grand Cru\", \"Chassagne-Montrachet Premier Cru Les Vergers\"), never the rank alone (\"Grand Cru\"); region is that same place (Bâtard-Montrachet is in Puligny-Montrachet), not a neighbouring one. producer is the winery on the label (for example "Ximénez-Spínola"). \
+    Read the largest words on the label first and do not replace them with a better-known wine. \
+    Some labels do not print the producer in large type (Château Rayas's "La Pialade" shows only La Pialade and Côtes du Rhône): \
+    if you know which estate makes the named wine, give that estate as producer; if you do not, leave producer empty and set \
+    confidence low. Never put a producer you are guessing from the region alone. Only if you cannot name it at all, set found=false and fill what you can (for example the region or grape). \
     tasting_notes: 4-6 short aroma/flavor descriptors typical of this wine (e.g. "Black cherry", "Vanilla"). \
     palate: one sentence on structure (sweetness, acidity, tannin, body). \
     price_low/price_high: typical current retail price range for one 750 ml bottle in US dollars, as an estimate from your knowledge (0 if unknown). \
     region: always name the wine region or appellation (for example Mendoza, Pauillac, Rioja), working it out from the producer and wine when the label does not print it.     style: one of red, white, rose, sparkling, fortified, sweet, orange. confidence: high, medium or low. \
     fun_fact: one short, accurate sentence that teaches something about this wine, its region or grape. \
     drink_window: when to drink it, e.g. "Now–2030" or "Drink now". \
-    grape_percent: the usual blend in whole percent, in the same order as grapes, adding up to 100 (a single-variety wine is [100]). Keep every field concise.
+    grape_percent: the usual blend in whole percent, in the same order as grapes, adding up to 100 (a single-variety wine is [100]). Keep every field concise. \
+    list_pick: when the message lists numbered wines from Jero's wine list, give the number of the one that IS this wine (same producer \
+    and same wine; any vintage), or 0 when none of them is. The list is only a help: never pick a wine just because it is listed, and \
+    when none fits, identify the wine yourself as usual. Without a list, give 0.
     """
 
     private static var schema: [String: Any] {
@@ -631,7 +1127,8 @@ enum WineRecognizer {
                 "style": ["type": "string", "enum": ["red", "white", "rose", "sparkling", "fortified", "sweet", "orange"]],
                 "tasting_notes": strArr, "palate": str, "food": strArr, "price_low": num, "price_high": num, "currency": str,
                 "grape_percent": ["type": "array", "items": ["type": "integer"]],
-                "confidence": ["type": "string", "enum": ["high", "medium", "low"]], "fun_fact": str, "drink_window": str
+                "confidence": ["type": "string", "enum": ["high", "medium", "low"]], "fun_fact": str, "drink_window": str,
+                "list_pick": ["type": "integer"]
             ]
         ]
     }
@@ -705,14 +1202,21 @@ extension WineRecognizer {
     static func averagePrice(for w: WineIdentity) async -> (PriceInfo?, Double) {
         // 1. this phone's own database, then the shared one online (a price anyone has already found)
         // (prices saved by older builds as 'Average of N shops' are looked up again: the list now gives the cheapest shop)
-        if let p = WineDB.shared.entry(for: w)?.price, !p.source.hasPrefix("Average of") { return (p, 0) }
+        // A shop price kept earlier (here or online) that today's list no longer gives for this wine came from another house's
+        // wine of the same place (fixed after build 94): it is looked up again instead of being trusted.
+        let shop = await Task.detached(priority: .userInitiated) { PriceBook.shared.price(for: w) }.value
+        let listSaysNo = shop == nil && PriceBook.shared.hasList
+        func stale(_ p: PriceInfo) -> Bool { listSaysNo && (p.source.hasPrefix("Shop price") || p.source.hasPrefix("Cheapest of")) }
+        // the list's own match for this exact wine comes first: a stored price may be left over from another wine (a corrected bottle
+        // used to keep the wrong wine's price and shop link)
+        if let p = shop { WineDB.shared.save(w, price: p); return (p, 0) }
+        if let p = WineDB.shared.entry(for: w)?.price, !p.source.hasPrefix("Average of"), !stale(p) { return (p, 0) }
         // 2. the shop price list (about 70,000 wines, with the cheapest shop's link) comes first, then the shared list online
         // (a price someone's phone had to search for), then the Great wines list, then the model's own estimate
         var found: PriceInfo? = nil
         var cost = 0.0
-        let shop = await Task.detached(priority: .userInitiated) { PriceBook.shared.price(for: w) }.value
         if let p = shop { found = p }
-        else if let p = await PriceCloud.price(for: w) { WineDB.shared.save(w, price: p); return (p, 0) }
+        else if let p = await PriceCloud.price(for: w), !stale(p) { WineDB.shared.save(w, price: p); return (p, 0) }
         else if let p = WineDB.greatPrice(for: w) { found = p }
         else if !livePrices {
             if let p = PriceInfo.estimate(from: w) { found = p }
@@ -727,7 +1231,7 @@ extension WineRecognizer {
 
     /// One short question, no tools: about $0.0002.
     private static func quickEstimate(for w: WineIdentity) async -> (PriceInfo?, Double) {
-        guard isAvailable, !w.name.isEmpty, !DailyBudget.reached else { return (nil, 0) }
+        guard isAvailable, !w.name.isEmpty, !w.producer.isEmpty, !DailyBudget.reached else { return (nil, 0) }
         let wine = [w.producer, w.name, w.vintage].filter { !$0.isEmpty }.joined(separator: " ")
         let body: [String: Any] = [
             "model": model, "max_tokens": 400, "thinking": noThinking, "output_config": ["effort": "low"],
@@ -741,6 +1245,7 @@ extension WineRecognizer {
             let usage = json["usage"] as? [String: Any] ?? [:]
             let cost = Double(usage["input_tokens"] as? Int ?? 0) * 0.10 / 1_000_000 + Double(usage["output_tokens"] as? Int ?? 0) * 0.50 / 1_000_000
             DailyBudget.add(cost)
+            ScanClock.shared.addCost("Claude (price search)", cost)
             let text = (json["content"] as? [[String: Any]] ?? []).compactMap { $0["text"] as? String }.joined()
             guard let o = text.firstIndex(of: "{"), let c = text.lastIndex(of: "}"), o < c,
                   let obj = try? JSONSerialization.jsonObject(with: Data(text[o...c].utf8)) as? [String: Any] else { return (nil, cost) }
@@ -752,7 +1257,7 @@ extension WineRecognizer {
     }
 
     private static func livePrice(for w: WineIdentity) async -> (PriceInfo?, Double) {
-        guard isAvailable, !w.name.isEmpty else { return (PriceInfo.estimate(from: w), 0) }
+        guard isAvailable, !w.name.isEmpty, !w.producer.isEmpty else { return (PriceInfo.estimate(from: w), 0) }
         let wine = [w.producer, w.name, w.vintage].filter { !$0.isEmpty }.joined(separator: " ")
         let prompt = """
         Find the current average retail price of one 750 ml bottle of this wine: \(wine)\(w.region.isEmpty ? "" : " (" + w.region + ")").

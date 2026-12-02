@@ -10,6 +10,29 @@ The project's own rules and the technical detail of each feature are in `CLAUDE.
 
 ---
 
+## 27 Nov 2026 (11:54 UTC): build-ios run 88 uploaded (main d46a4bd, expected TestFlight build 72)
+
+- Misread labels (Ralph scanned a screen photo of Château Margaux 2018 -> "Château Nâteau", priced as Château Canon): a name of only
+  classification words never settles a scan; a producer unknown to the list waits for the photo answer (`knowsProducer`); a price
+  needs the producer's own word. Château Margaux (producer = appellation) can now be matched (`placeNamed`, never beats Palmer).
+- Château names from classification words (Lynch-Bages "Grand Vin Grand Cru Classé") and the label's tier added back (Bosconia Reserva).
+- Streak freezes: explanation sheet, earned note, snowflake badge; earned for 7-day streaks, levels, passed exams; Plus holds 3.
+
+## 27 Nov 2026 (10:09 UTC): build-ios run 87 uploaded (main a713a13, expected TestFlight build 71)
+
+- Cellar: tighter top, chart panel `Reveal`; scan list backed up to iCloud; App Store build switch (`for_app_store`);
+  in-app privacy text; worker: fingerprint check started per print (GITHUB_TOKEN), wines-table check runs once.
+- Launch to-do list for Ralph: docs/LAUNCH_CHECKLIST.md (App Review items, 1,000-customer settings, open decisions).
+
+## 27 Nov 2026: Guigal fix + fingerprint check page (TestFlight only) — build-ios run 86 uploaded 08:04 UTC (main 9d2527f, expected build 70)
+
+- Ralph scanned E. Guigal Côtes du Rhône 2016 and got Château d'Ampuis (Côte-Rôtie) from the label matcher: the "mis en bouteille
+  par E. Guigal, Château d'Ampuis" line. Fixed (bottled-by line = producer only; appellation-named wines can match; cuvées beat
+  them); re-test on 37 real labels: 7 found, 0 wrong. Phones forget remembered label links once. Ralph to delete the cloud row.
+- Read the prices session's fingerprint result (39% right shop vs shop). Ralph asked for a TestFlight page showing how today's
+  phone scans match the shop prints: `print-check.yml` + `tools/print_check.py` (uses their fingerprint_test.py) -> worker
+  `/prints/checks` -> Settings > TestFlight > Fingerprint check. Remove the workflow's schedule when the test is over.
+
 ## 26 Nov 2026 (23:47 UTC): build-ios run 85 uploaded (expected TestFlight build 69)
 
 - From main 6d43b41: label -> wine list before Claude (+ fun-fact fill-in), text and photo calls side by side, real 1,024 px
@@ -198,3 +221,18 @@ exists on `claude/vibrant-ramanujan-g4uz35` (not on main/TestFlight yet) — ple
   shareable tasting card, the Jero puppy mascot.
 - Still to do from earlier: Claude API behind the Cloudflare worker (key out of the binary), localisation, splitting Journal.swift.
 - Missing history photos h-02 and h-18 (Egypt now has one; "Today and tomorrow" has none).
+
+## 27 Nov evening (scan accuracy + tastings round)
+- Scans: misread words spotted and corrected (`LabelMatcher.misreads`), the photo answer decides on a misread label, a second
+  Vision read with expected wine words (`customWords`), the producer's whole range in Claude's shortlist, "Which one is it?" when
+  text and photo disagree (choice corrects everything via `WineDB.correct`). Vintage = latest year printed. TestFlight run 90.
+- Black Market (NZ) six-pack prices flagged for the prices session (owner passes it on).
+- Tastings round (see CLAUDE.md "Tastings round"): tastings list switch, simpler tasting page, end-of-tasting comparison + cellar
+  buttons, scan placeholders, corrected bottle re-priced.
+
+## 28 Nov afternoon
+- See CLAUDE.md "WHERE THINGS STAND (28 Nov)" for what is built but not shipped, the owner's Cloudflare steps (worker paste +
+  ADMIN_KEY) and the follow-up (fix-wines.yml mode `log`).
+- Done today: Black Market pack prices, Wairau/Marbuzet/Tignanello/Whispering Angel matcher fixes, 24 online-list corrections,
+  corrections feed to every phone, owner page halopro.xyz/jero (scans, phones per day, CSV, Fix button), tasting last page,
+  drinking-window chart per wine, badge colours, today's scans in the TestFlight cost line, producer in compact lists.

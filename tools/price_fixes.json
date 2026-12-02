@@ -1,0 +1,546 @@
+[
+ {
+  "key": "herdade do esporao|esporao reserva|2022|red",
+  "usd": 27,
+  "low": 24,
+  "high": 30,
+  "source": "Shop price",
+  "url": "https://pjwine.com/products/esporao-reserva-tinto-2022"
+ },
+ {
+  "key": "pepe mendoza|el veneno monastrell||red",
+  "usd": 28,
+  "low": 24,
+  "high": 30,
+  "source": "Shop price",
+  "url": "https://www.gourmethunters.com/en_US/Pepe+Mendoza+El+Veneno+2024"
+ },
+ {
+  "key": "bodegas valpiedra|valpiedra reserva|2014|red",
+  "usd": 33,
+  "low": 26,
+  "high": 36,
+  "source": "Shop price",
+  "url": "https://www.laithwaites.co.uk/product/finca-valpiedra-reserva-rioja-2014/1818314"
+ },
+ {
+  "key": "ridge vineyards|monte bello|2012|red",
+  "usd": 300,
+  "low": 225,
+  "high": 335,
+  "source": "Shop price",
+  "url": "https://www.saratogawine.com/product/ridge-cabernet-sauvignon-monte-bello-2012-750ml/"
+ },
+ {
+  "key": "tenuta san guido|sassicaia|varies by year|red",
+  "usd": 300,
+  "low": 240,
+  "high": 400,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/sangiovese/sassicaia/p/2126238777"
+ },
+ {
+  "key": "chateau angelus|premier grand cru classe b saintemilion grand cru|2010|red",
+  "usd": 550,
+  "low": 415,
+  "high": 700,
+  "source": "Shop price",
+  "url": "https://www.saratogawine.com/?p=425505"
+ },
+ {
+  "key": "chateau rayas|cotes du rhone la pialade|2015|red",
+  "usd": 215,
+  "low": 200,
+  "high": 260,
+  "source": "Shop price",
+  "url": "https://sommselect.com/products/is2203-lplde15cdr-750"
+ },
+ {
+  "key": "montevertine|le pergole torte|2020|red",
+  "usd": 245,
+  "low": 225,
+  "high": 295,
+  "source": "Shop price",
+  "url": "https://bottlebarn.com/products/2020-montevertine-le-pergole-torte-toscana"
+ },
+ {
+  "key": "marchesi antinori|tignanello|2020|red",
+  "usd": 190,
+  "low": 175,
+  "high": 210,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/sangiovese/antinori-tignanello/p/2126232507"
+ },
+ {
+  "key": "caymus vineyards|special selection cabernet sauvignon|2019|red",
+  "usd": 218,
+  "low": 197,
+  "high": 230,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/cabernet-sauvignon/caymus-cabernet-special-selection/p/187860750"
+ },
+ {
+  "key": "can sumoi|garnatxa sumoll|2024|red",
+  "usd": 27,
+  "low": 23,
+  "high": 30,
+  "source": "Shop price",
+  "url": "https://reach.dog/shop/drinkplg/products/can-sumoi-garnatxa-sumoll-2024-spain-750ml"
+ },
+ {
+  "key": "sangenis i vaque|vall por|2023|red",
+  "usd": 35,
+  "low": 30,
+  "high": 40,
+  "source": "Shop price",
+  "url": "https://www.bighammerwines.com/products/2023-san-genis-i-vaque-vall-por"
+ },
+ {
+  "key": "domaine drouhin|dundee hills pinot noir||red",
+  "usd": 45,
+  "low": 42,
+  "high": 50,
+  "source": "Shop price",
+  "url": "https://shop.klwines.com/products/details/1999937"
+ },
+ {
+  "key": "tenuta san guido|guidalberto|2024|red",
+  "usd": 75,
+  "low": 65,
+  "high": 90,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/sangiovese/san-guido-guidalberto/p/2126279246"
+ },
+ {
+  "key": "nicolas feuillatte|reserve exclusive rose champagne||white",
+  "usd": 56,
+  "low": 53,
+  "high": 59,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/champagne-sparkling-wine/champagne/rose/feuillatte-brut-rose-champagne/p/90717750"
+ },
+ {
+  "key": "antinori|tignanello|2003|red",
+  "usd": 250,
+  "low": 210,
+  "high": 285,
+  "source": "Shop price",
+  "url": "https://concierge.totalwine.com/product/2003-antinori-tignanello"
+ },
+ {
+  "key": "louis jadot|maconvillage||white",
+  "usd": 16,
+  "low": 14,
+  "high": 20,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/white-wine/chardonnay/jadot-macon-villages/p/2559750"
+ },
+ {
+  "key": "daou|soul of a lion|2020|red",
+  "usd": 140,
+  "low": 110,
+  "high": 175,
+  "source": "Shop price",
+  "url": "https://bottlebarn.com/products/2020-daou-soul-of-a-lion-cabernet-sauvignon"
+ },
+ {
+  "key": "whispering angel|cotes de provence rose 20th vintage|2025|rose",
+  "usd": 19,
+  "low": 18,
+  "high": 23,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/rose-blush-wine/rose-blend/chateau-desclans-whispering-angel-20th-anniversary-cotes-de-provence/p/107869750"
+ },
+ {
+  "key": "daou|chardonnay|2023|white",
+  "usd": 16,
+  "low": 14,
+  "high": 20,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/white-wine/chardonnay/daou-paso-robles-chardonnay/p/143805750"
+ },
+ {
+  "key": "daou|cabernet sauvignon||red",
+  "usd": 20,
+  "low": 19,
+  "high": 22,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/cabernet-sauvignon/daou-cabernet-sauvignon-paso-robles/p/109246750"
+ },
+ {
+  "key": "erath|pinot noir||red",
+  "usd": 17,
+  "low": 15,
+  "high": 18,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/pinot-noir/erath-pinot-noir/p/7471750"
+ },
+ {
+  "key": "penfolds|koonunga hill shiraz|2024|red",
+  "usd": 12.5,
+  "low": 12,
+  "high": 13,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/syrahshiraz/penfolds-koonunga-hill-shiraz/p/15295750"
+ },
+ {
+  "key": "famille perrin|la vieille ferme|2025|red",
+  "usd": 10,
+  "low": 9,
+  "high": 13,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/rhone-blend/la-vieille-ferme-rouge/p/352750"
+ },
+ {
+  "key": "ornellaia|le serre nuove dell|2013|red",
+  "usd": 66,
+  "low": 60,
+  "high": 68,
+  "source": "Shop price",
+  "url": "https://www.saratogawine.com/product/le-serre-nuove-dellornellaia-bolgheri-2013-750ml/"
+ },
+ {
+  "key": "dv catena|angelica zapata malbec|2021|red",
+  "usd": 50,
+  "low": 45,
+  "high": 50,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/malbec/angelica-zapata-malbec-by-catena-family-wines/p/239117750"
+ },
+ {
+  "key": "catena zapata|angelica zapata malbec|2021|red",
+  "usd": 50,
+  "low": 45,
+  "high": 50,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/malbec/angelica-zapata-malbec-by-catena-family-wines/p/239117750"
+ },
+ {
+  "key": "trivento|golden reserve|2023|red",
+  "usd": 20,
+  "low": 18,
+  "high": 26,
+  "source": "Shop price",
+  "url": "https://www.saratogawine.com/product/trivento-malbec-golden-reserve-2023-750ml/"
+ },
+ {
+  "key": "campo viejo|reserva rioja|2019|red",
+  "usd": 15,
+  "low": 14,
+  "high": 16,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/campo-viejo-red-blend/p/232338750"
+ },
+ {
+  "key": "chateau batailley|chateau batailley grand cru|2021|red",
+  "usd": 75,
+  "low": 65,
+  "high": 90,
+  "source": "Shop price",
+  "url": "https://dialabottle.com/shop/wine/red-wine/chateau-batailley-2021-750-ml-bottle"
+ },
+ {
+  "key": "chateau hautbergey|chateau hautbergey|2016|red",
+  "usd": 42,
+  "low": 38,
+  "high": 43,
+  "source": "Shop price",
+  "url": "https://yianniswine.com/wines/Chateau-Haut-Bergey-Pessac-Leognan-2016-w5944666zy"
+ },
+ {
+  "key": "guigal|cote rotie chateau dampuis|2016|red",
+  "usd": 140,
+  "low": 124,
+  "high": 175,
+  "source": "Shop price",
+  "url": "https://continentalws.com/wines/E-Guigal-Cote-Rotie-Chateau-d-Ampuis-2016-w7914294bv"
+ },
+ {
+  "key": "peter michael winery|lapresmidi|2025|white",
+  "usd": 75,
+  "low": 69,
+  "high": 83,
+  "source": "Shop price",
+  "url": "https://www.klwines.com/products/details/1959191"
+ },
+ {
+  "key": "concha y toro|casillero del diablo malbec||red",
+  "usd": 9,
+  "low": 8,
+  "high": 11,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/malbec/casillero-del-diablo-malbec/p/113897750"
+ },
+ {
+  "key": "bread  butter|bread butter chardonnay|2025|white",
+  "usd": 11.5,
+  "low": 11,
+  "high": 13,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/brand/bread-butter"
+ },
+ {
+  "key": "podere forte|guardiavigna orniello|2018|red",
+  "usd": 270,
+  "low": 230,
+  "high": 275,
+  "source": "Shop price",
+  "url": "https://kensingtonwinemarket.com/product/882829/podere-forte-guardavigna-2018"
+ },
+ {
+  "key": "tenuta san guido|le difese|2021|red",
+  "usd": 36,
+  "low": 30,
+  "high": 45,
+  "source": "Shop price",
+  "url": "https://blog.wineandcheeseplace.com/2023/07/2021-tenuta-san-guido-le-difese-toscana.html"
+ },
+ {
+  "key": "lopez de heredia vina tondonia|tondonia reserva|2007|red",
+  "usd": 62,
+  "low": 50,
+  "high": 80,
+  "source": "Shop price",
+  "url": "https://www.italianwinemerchants.com/wines/Lopez-de-Heredia-Lopez-de-Heredia-Rioja-Reserva-Vina-Tondonia-2007-750ml-2007-w7011133ca"
+ },
+ {
+  "key": "roagna|pira|2012|red",
+  "usd": 120,
+  "low": 97,
+  "high": 150,
+  "source": "Shop price",
+  "url": "https://sf.vervewine.com/products/roagna-barolo-pira-2012"
+ },
+ {
+  "key": "chateau la fleurpetrus|chateau la fleurpetrus pomerol|2014|red",
+  "usd": 218,
+  "low": 190,
+  "high": 230,
+  "source": "Shop price",
+  "url": "https://www.saratogawine.com/product/chateau-la-fleur-petrus-pomerol-2014-750ml/"
+ },
+ {
+  "key": "fontodi|flaccianello della pieve|2018|red",
+  "usd": 200,
+  "low": 150,
+  "high": 310,
+  "source": "Shop price",
+  "url": "https://www.pluckywines.com/wines/Fontodi-Fontodi-Flaccianello-Della-Pieve-Colli-Della-Toscana-Centrale-Igt-2018-w6511972fh"
+ },
+ {
+  "key": "giovanni rosso|cerretta|2019|red",
+  "usd": 80,
+  "low": 70,
+  "high": 84,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/p/232309750-1"
+ },
+ {
+  "key": "francois cotat|monts damnes|2018|white",
+  "usd": 70,
+  "low": 59,
+  "high": 75,
+  "source": "Shop price",
+  "url": "https://ny.vervewine.com/products/francois-cotat-sancerre-monts-damnes-2018"
+ },
+ {
+  "key": "isole e olena|collezione privata|2016|red",
+  "usd": 95,
+  "low": 75,
+  "high": 112,
+  "source": "Shop price",
+  "url": "https://sf.vervewine.com/products/isole-e-olena-igt-toscana-cabernet-sauvignon-collezione-privata-2016"
+ },
+ {
+  "key": "la rioja alta sa|gran reserva 904|2004|red",
+  "usd": 180,
+  "low": 165,
+  "high": 200,
+  "source": "Shop price",
+  "url": "https://www.saratogawine.com/product/la-rioja-alta-rioja-gran-reserva-904-2004-750ml/"
+ },
+ {
+  "key": "chateau musar gaston hochar|chateau musar|1998|red",
+  "usd": 130,
+  "low": 88,
+  "high": 160,
+  "source": "Shop price",
+  "url": "https://bottlebarn.com/products/1998-chateau-musar-rouge"
+ },
+ {
+  "key": "biondisanti|brunello di montalcino|2017|red",
+  "usd": 245,
+  "low": 190,
+  "high": 280,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/sangiovese/biondi-santi-brunello-di-montalcino-docg/p/2126228776"
+ },
+ {
+  "key": "chateau ksara|chateau ksara reserve du couvent|2008|red",
+  "usd": 19,
+  "low": 17,
+  "high": 20,
+  "source": "Shop price",
+  "url": "https://cellar.com/products/chateau-ksara-reserve-du-couvent-2020-750ml"
+ },
+ {
+  "key": "opus one winery baron philippe de rothschild and robert mondavi|opus one|2019|red",
+  "usd": 440,
+  "low": 400,
+  "high": 525,
+  "source": "Shop price",
+  "url": "https://opusonewinery.com/products/opus-one-2019"
+ },
+ {
+  "key": "chateau lynchbages|grand vin grand cru classe|2017|red",
+  "usd": 160,
+  "low": 145,
+  "high": 180,
+  "source": "Shop price",
+  "url": "https://www.saratogawine.com/product/chateau-lynch-bages-pauillac-2017-750ml/"
+ },
+ {
+  "key": "chateau grandpuylacoste|chateau grandpuylacoste grand cru classe|2014|red",
+  "usd": 85,
+  "low": 80,
+  "high": 100,
+  "source": "Shop price",
+  "url": "https://www.saratogawine.com/product/chateau-grand-puy-lacoste-pauillac-2014-750ml-3/"
+ },
+ {
+  "key": "chateau pavie macquin famille corremacquin|chateau pavie macquin|2012|red",
+  "usd": 85,
+  "low": 79,
+  "high": 96,
+  "source": "Shop price",
+  "url": "https://www.lagunacellar.com/chateau-pavie-macquin-2012"
+ },
+ {
+  "key": "burguet|gevrey chambertin mes favorites vieilles vignes|2022|red",
+  "usd": 95,
+  "low": 85,
+  "high": 100,
+  "source": "Shop price",
+  "url": "https://www.houstonwines.com/wines/Domaine-Jean-Luc-and-Eric-Burguet-Gevrey-Chambertin-Mes-Favorites-Vieilles-Vignes--2020-w20533879h"
+ },
+ {
+  "key": "riecine|la gioia rosso toscana|2016|red",
+  "usd": 78,
+  "low": 68,
+  "high": 90,
+  "source": "Shop price",
+  "url": "https://www.superiore.de/en/wine/tuscany-chianti/riecine/la-gioia-rosso-toscana-igt-2018.html"
+ },
+ {
+  "key": "wairau river|reserve marlborough sauvignon blanc|2025|white",
+  "usd": 22,
+  "low": 20,
+  "high": 22,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/white-wine/sauvignon-blanc/wairau-river-reserve-marlborough-sauvignon-blanc/p/2126275980"
+ },
+ {
+  "key": "domaine humbert|gevreychambertin vieilles vignes|2018|red",
+  "usd": 80,
+  "low": 70,
+  "high": 90,
+  "source": "Shop price",
+  "url": "https://vinigrandi.de/en/red/gevrey-chambertin-vieilles-vignes-aoc-2018-domaine-humbert-freres"
+ },
+ {
+  "key": "terre di faiano|primitivo puglia organic||red",
+  "usd": 15,
+  "low": 13,
+  "high": 16,
+  "source": "Shop price",
+  "url": "https://dialabottle.com/shop/wine/red-wine/terre-di-faiano-organic-primitivo-750-ml-bottle"
+ },
+ {
+  "key": "terre di faiano|terre di faiano primitivo organic wine|unknown|red",
+  "usd": 15,
+  "low": 13,
+  "high": 16,
+  "source": "Shop price",
+  "url": "https://dialabottle.com/shop/wine/red-wine/terre-di-faiano-organic-primitivo-750-ml-bottle"
+ },
+ {
+  "key": "chateau des tours|grande reserve|2015|red",
+  "usd": 145,
+  "low": 125,
+  "high": 150,
+  "source": "Shop price",
+  "url": "https://leonandsonwine.com/products/2015-chateau-des-tours-rayas-cotes-du-rhone-grande-reserve-rhone-france"
+ },
+ {
+  "key": "compania vinicola del norte de espana cvne|imperial gran reserva|2015|red",
+  "usd": 90,
+  "low": 79,
+  "high": 100,
+  "source": "Shop price",
+  "url": "https://continentalws.com/wines/CVNE-Imperial-Gran-Reserva-2015-w8862572cz"
+ },
+ {
+  "key": "chateaufuisse domaine vincent|tete de cuvee|2018|white",
+  "usd": 40,
+  "low": 38,
+  "high": 45,
+  "source": "Shop price",
+  "url": "https://www.wine.com/product/chateau-fuisse-pouilly-fuisse-tete-de-cuvee-2018/657547"
+ },
+ {
+  "key": "le ragnaie|brunello di montalcino|2019|red",
+  "usd": 75,
+  "low": 55,
+  "high": 100,
+  "source": "Shop price",
+  "url": "https://bottlebarn.com/collections/red-wine/products/2019-le-ragnaie-brunello-di-montalcino"
+ },
+ {
+  "key": "maison boutinot|edalise|2023|rose",
+  "usd": 20,
+  "low": 17,
+  "high": 25,
+  "source": "Shop price",
+  "url": "https://boutinot.com/wines/maison-boutinot-cuvee-edalise-cotes-de-provence-rose/"
+ },
+ {
+  "key": "domaine taupenotmerme|corton rognet grand cru|2017|red",
+  "usd": 185,
+  "low": 150,
+  "high": 200,
+  "source": "Shop price",
+  "url": "https://www.saratogawine.com/product/domaine-taupenot-merme-corton-grand-cru-le-rognet-et-corton-2017-750ml/"
+ },
+ {
+  "key": "chateau duhartmilon domaines barons de rothschild  lafite|chateau duhartmilon grand cru classe|2021|red",
+  "usd": 75,
+  "low": 70,
+  "high": 83,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/bordeaux-blend/chateau-duhart-milon-pauillac/p/25621750"
+ },
+ {
+  "key": "lopez de heredia|vina bosconia|2012|red",
+  "usd": 42,
+  "low": 35,
+  "high": 45,
+  "source": "Shop price",
+  "url": "https://www.totalwine.com/wine/red-wine/red-blend/lopez-de-heredia-bosconia-reserva/p/113893750"
+ },
+ {
+  "key": "tenuta san francesco|tredici|2025|white",
+  "usd": 25,
+  "low": 22,
+  "high": 29,
+  "source": "Shop price",
+  "url": "https://www.princetoncorkscrew.com/wines/Tenuta-San-Francesco-Tramonti-2023-w99972051q"
+ },
+ {
+  "key": "tredici|tredici costa damalfi bianco|2025|white",
+  "usd": 25,
+  "low": 22,
+  "high": 29,
+  "source": "Shop price",
+  "url": "https://www.princetoncorkscrew.com/wines/Tenuta-San-Francesco-Tramonti-2023-w99972051q"
+ }
+]

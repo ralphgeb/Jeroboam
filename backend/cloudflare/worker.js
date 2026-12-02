@@ -9,6 +9,10 @@
 //   GET  /claude/ping        -> {"ok": true, "key": true|false}: is the proxy set up? (costs nothing)
 //   POST /gemini {"prompt"}  -> Gemini with Google Search grounding (secret GEMINI_API_KEY), for the wine-check comparison
 //   GET  /gemini/ping        -> {"ok": true, "key": true|false}
+//   POST /vision {"image": base64 jpeg} -> Google Cloud Vision web detection (secret GOOGLE_VISION_KEY): page titles, urls, entities
+//   GET  /vision/ping        -> {"ok": true, "key": true|false}
+//   POST /search {"q"}       -> Brave web search (secret BRAVE_API_KEY): top results (title, url, description); answers are kept 30 days per query and shared
+//   GET  /search/ping        -> {"ok": true, "key": true|false}
 //
 // All of them need the header  x-jero-key: <API_KEY secret>.
 
@@ -20,7 +24,7 @@ const clean = (v, n = 120) => String(v ?? "").slice(0, n);
 // ---- Claude proxy
 // The Anthropic key lives only here (secret ANTHROPIC_API_KEY), never in the app. Only Jero-shaped requests go through:
 // always Claude Haiku, short answers, at most two web searches (and only wine-price sites when the app names domains),
-// and a daily spending cap per phone (DEVICE_DAILY_USD, default 0.15) and for everyone together (GLOBAL_DAILY_USD, default 5).
+// and a daily spending cap per phone (DEVICE_DAILY_USD, default 0.2; TESTFLIGHT_DEVICE_DAILY_USD, default 0.5, for builds that send x-jero-tf) and for everyone together (GLOBAL_DAILY_USD, default 5).
 const MODEL = "claude-haiku-5-5";
 const PRICE_SITES = ["wine-searcher.com", "cellartracker.com"];
 const SEARCH_USD = 0.01;
@@ -55,6 +59,9 @@ function shape(b) {
 let winesReady = false;
 async function winesColumns(env) {
   if (winesReady) return;
+  // done once ever: a small marker table remembers it (otherwise every cold start would re-read the whole wines table)
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS jero_meta (k TEXT PRIMARY KEY, v TEXT)").run();
+  if (await env.DB.prepare("SELECT v FROM jero_meta WHERE k = 'wines_columns_v1'").first()) { winesReady = true; return; }
   for (const col of ["grapes TEXT", "grape_percent TEXT", "checked INTEGER"]) {
     try { await env.DB.prepare(`ALTER TABLE wines ADD COLUMN ${col}`).run(); } catch (e) { /* already there */ }
   }
@@ -63,10 +70,31 @@ async function winesColumns(env) {
       grape_percent = (SELECT group_concat(value, ', ') FROM json_each(wines.json, '$.grape_percent')),
       checked = CASE WHEN json_extract(wines.json, '$.checked') = 1 OR json_extract(wines.json, '$.from_database') = 1 THEN 1 ELSE 0 END
     WHERE grapes IS NULL AND json IS NOT NULL AND json_valid(json)`).run();
+  await env.DB.prepare("INSERT OR REPLACE INTO jero_meta (k, v) VALUES ('wines_columns_v1', '1')").run();
   winesReady = true;
 }
 
 /// What a wine's JSON says about its grapes, for the readable columns.
+// Two copies of one wine's details: the better one (checked beats unchecked) wins field by field, and anything it leaves empty
+// (fun fact, aromas, food, critics' scores, drinking window...) is kept from the other, so the next person gets everything.
+function mergeWineJSON(oldText, newText, newWins) {
+  let o, n;
+  try { o = JSON.parse(oldText || "null"); } catch { o = null; }
+  try { n = JSON.parse(newText || "null"); } catch { n = null; }
+  if (!o || typeof o !== "object") return newText || oldText || null;
+  if (!n || typeof n !== "object") return oldText;
+  const [base, other] = newWins ? [n, o] : [o, n];
+  const empty = v => v === undefined || v === null || v === "" || v === 0 || (Array.isArray(v) && v.length === 0);
+  const out = { ...base };
+  for (const k of Object.keys(other)) {
+    if (k === "list_pick" || k === "confidence") continue;
+    if (k === "grape_percent" && !empty(base.grapes)) continue;   // percents belong to the grapes they came with
+    if (empty(out[k]) && !empty(other[k])) out[k] = other[k];
+  }
+  if (out.checked !== true && (o.checked === true || n.checked === true)) out.checked = true;
+  return JSON.stringify(out).slice(0, 8000);
+}
+
 function grapeColumns(text) {
   try {
     const w = JSON.parse(text || "{}");
@@ -77,10 +105,38 @@ function grapeColumns(text) {
   } catch { return { grapes: null, percent: null, checked: 0 }; }
 }
 
+// Starts GitHub's fingerprint check (workflow_dispatch of print-check.yml on main) at most once a minute.
+async function startPrintCheck(env) {
+  try {
+    const now = Math.floor(Date.now() / 1000);
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS print_check_runs (id INTEGER PRIMARY KEY, at INTEGER)").run();
+    const last = await env.DB.prepare("SELECT at FROM print_check_runs WHERE id = 1").first();
+    if (last && now - last.at < 60) return;
+    await env.DB.prepare("INSERT OR REPLACE INTO print_check_runs (id, at) VALUES (1, ?)").bind(now).run();
+    const repo = env.GITHUB_REPO || "ralphgeb/Jeroboam";
+    await fetch(`https://api.github.com/repos/${repo}/actions/workflows/print-check.yml/dispatches`, {
+      method: "POST",
+      headers: { "authorization": `Bearer ${env.GITHUB_TOKEN}`, "accept": "application/vnd.github+json",
+                 "x-github-api-version": "2022-11-28", "user-agent": "jero-worker", "content-type": "application/json" },
+      body: JSON.stringify({ ref: "main" }),
+    });
+  } catch (e) { /* the hourly run picks it up */ }
+}
+
 async function usage(env) {
   await env.DB.prepare(
     "CREATE TABLE IF NOT EXISTS claude_usage (day TEXT NOT NULL, device TEXT NOT NULL, usd REAL NOT NULL DEFAULT 0, calls INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, device))"
   ).run();
+}
+
+// Per-service counters for the owner's page: day, service (claude, claude_web, vision, brave), calls, free (cached) calls and dollars.
+async function countUse(env, service, { calls = 1, cached = 0, usd = 0 } = {}) {
+  try {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS service_use (day TEXT NOT NULL, service TEXT NOT NULL, calls INTEGER NOT NULL DEFAULT 0, cached INTEGER NOT NULL DEFAULT 0, usd REAL NOT NULL DEFAULT 0, PRIMARY KEY (day, service))").run();
+    await env.DB.prepare(`INSERT INTO service_use (day, service, calls, cached, usd) VALUES (?, ?, ?, ?, ?)
+                          ON CONFLICT(day, service) DO UPDATE SET calls = calls + excluded.calls, cached = cached + excluded.cached, usd = usd + excluded.usd`)
+      .bind(day(), service, calls, cached, usd).run();
+  } catch (e) { /* counting never blocks a request */ }
 }
 
 async function spent(env, d, device) {
@@ -106,7 +162,10 @@ async function claude(req, env) {
 
   await usage(env);
   const d = day();
-  const perDevice = Number(env.DEVICE_DAILY_USD || 0.15), all = Number(env.GLOBAL_DAILY_USD || 5);
+  // TestFlight builds send x-jero-tf: 1 and get their own, higher allowance; App Store phones keep DEVICE_DAILY_USD
+  const tf = req.headers.get("x-jero-tf") === "1";
+  const perDevice = tf ? Number(env.TESTFLIGHT_DEVICE_DAILY_USD || 0.5) : Number(env.DEVICE_DAILY_USD || 0.2);
+  const all = Number(env.GLOBAL_DAILY_USD || 5);
   if ((await spent(env, d, device)) >= perDevice) return claudeError("Today's allowance is used up.", 429, "limit");
   if ((await spent(env, d, "*")) >= all) return claudeError("Jero's daily limit is reached. Try again tomorrow.", 429, "limit");
 
@@ -122,6 +181,8 @@ async function claude(req, env) {
     const searches = (u.server_tool_use && u.server_tool_use.web_search_requests) || 0;
     const usd = (u.input_tokens || 0) * 0.10 / 1e6 + (u.output_tokens || 0) * 0.50 / 1e6 + searches * SEARCH_USD;
     if (usd > 0) await addSpend(env, d, device, usd);
+    await countUse(env, "claude", { usd: usd - searches * SEARCH_USD });
+    if (searches) await countUse(env, "claude_web", { calls: searches, usd: searches * SEARCH_USD });
   } catch {}
   return new Response(text, { status: res.status, headers: { "content-type": "application/json" } });
 }
@@ -159,6 +220,73 @@ async function gemini(req, env) {
   return new Response(text, { status: res.status, headers: { "content-type": "application/json", "x-gemini-model": model } });
 }
 
+// ---- Google Cloud Vision web detection (finds the pages that show this picture; the app reads their titles to name the wine).
+// Secret GOOGLE_VISION_KEY. At most VISION_DAILY_CALLS a day (default 300), counted in claude_usage (device 'vision').
+async function vision(req, env) {
+  if (!env.GOOGLE_VISION_KEY) return claudeError("The Vision key is not set up yet.", 503);
+  let b;
+  try { b = await req.json(); } catch { return claudeError("json", 400); }
+  const image = String(b && b.image || "");
+  if (image.length < 100 || image.length > 4000000) return claudeError("Not a Jero request.", 400);
+  await usage(env);
+  const d = day();
+  const row = await env.DB.prepare("SELECT calls FROM claude_usage WHERE day = ? AND device = 'vision'").bind(d).first();
+  if (row && row.calls >= Number(env.VISION_DAILY_CALLS || 300)) return claudeError("The daily image search limit is reached.", 429, "limit");
+  const res = await fetch("https://vision.googleapis.com/v1/images:annotate?key=" + encodeURIComponent(env.GOOGLE_VISION_KEY), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ requests: [{ image: { content: image }, features: [{ type: "WEB_DETECTION", maxResults: 10 }] }] }),
+  });
+  await env.DB.prepare(`INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, 'vision', 0, 1)
+                        ON CONFLICT(day, device) DO UPDATE SET calls = calls + 1`).bind(d).run();
+  await countUse(env, "vision", { usd: 0.0035 });
+  if (!res.ok) return claudeError("Vision answered " + res.status, 502);
+  const j = await res.json();
+  const w = (j.responses && j.responses[0] && j.responses[0].webDetection) || {};
+  return json({
+    entities: (w.webEntities || []).filter((e) => e.description).slice(0, 10).map((e) => ({ d: clean(e.description, 80), s: e.score || 0 })),
+    guesses: (w.bestGuessLabels || []).slice(0, 3).map((g) => clean(g.label, 100)),
+    images: [...(w.fullMatchingImages || []), ...(w.partialMatchingImages || []), ...(w.visuallySimilarImages || [])]
+      .map((i) => clean(i.url, 300)).filter((u) => u.startsWith("http")).slice(0, 8),
+    pages: (w.pagesWithMatchingImages || []).slice(0, 10).map((p) => ({ url: clean(p.url, 200), title: clean(p.pageTitle, 160) })),
+  });
+}
+
+// ---- Brave web search (text). Secret BRAVE_API_KEY. Each query's answer is kept 30 days in D1 (web_cache) and shared: the next phone that asks
+// the same thing gets it free (`cached: true`). At most BRAVE_DAILY_CALLS real Brave calls a day (default 400), counted in claude_usage (device 'brave').
+async function braveSearch(req, env) {
+  if (!env.BRAVE_API_KEY) return claudeError("The search key is not set up yet.", 503);
+  let b;
+  try { b = await req.json(); } catch { return claudeError("json", 400); }
+  const q = clean(b && b.q, 220).trim();
+  if (q.length < 4) return claudeError("Not a Jero request.", 400);
+  await usage(env);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS web_cache (k TEXT PRIMARY KEY, json TEXT, created INTEGER)").run();
+  const k = q.toLowerCase().replace(/\s+/g, " ");
+  const now = Math.floor(Date.now() / 1000);
+  const row = await env.DB.prepare("SELECT json, created FROM web_cache WHERE k = ?").bind(k).first();
+  if (row && now - row.created < 30 * 86400) { try { const hit = { ...JSON.parse(row.json), cached: true }; await countUse(env, "brave", { calls: 0, cached: 1 }); return json(hit); } catch {} }
+  const d = day();
+  const used = await env.DB.prepare("SELECT calls FROM claude_usage WHERE day = ? AND device = 'brave'").bind(d).first();
+  if (used && used.calls >= Number(env.BRAVE_DAILY_CALLS || 400)) return claudeError("The daily web search limit is reached.", 429, "limit");
+  const res = await fetch("https://api.search.brave.com/res/v1/web/search?count=6&q=" + encodeURIComponent(q), {
+    headers: { "x-subscription-token": env.BRAVE_API_KEY, accept: "application/json" },
+  });
+  await env.DB.prepare(`INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, 'brave', 0, 1)
+                        ON CONFLICT(day, device) DO UPDATE SET calls = calls + 1`).bind(d).run();
+  await countUse(env, "brave", { usd: 0.005 });
+  if (!res.ok) return claudeError("Search answered " + res.status, 502);
+  const j = await res.json();
+  const strip = (t) => String(t || "").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").trim();
+  const results = ((j.web && j.web.results) || []).slice(0, 6).map((r) => ({
+    title: clean(strip(r.title), 160), url: clean(r.url, 200), description: clean(strip(r.description), 400),
+    extra: (r.extra_snippets || []).slice(0, 2).map((x) => clean(strip(x), 300)),
+  }));
+  const out = { results };
+  if (results.length) await env.DB.prepare("INSERT OR REPLACE INTO web_cache (k, json, created) VALUES (?, ?, ?)").bind(k, JSON.stringify(out), now).run();
+  return json({ ...out, cached: false });
+}
+
 // Google renames its models often: without GEMINI_MODEL, ask Google which models this key can use and take the current Flash
 // ("gemini-flash-latest" when offered, else the newest plain Flash that can generate content).
 async function geminiModel(env, lite = false) {
@@ -180,11 +308,176 @@ async function geminiModel(env, lite = false) {
   return flash[0] || null;
 }
 
+// the prices table keeps the shop link of each price (added once; older rows have none)
+let pricesReady = false;
+async function pricesColumns(env) {
+  if (pricesReady) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS jero_meta (k TEXT PRIMARY KEY, v TEXT)").run();
+  if (!(await env.DB.prepare("SELECT v FROM jero_meta WHERE k = 'prices_url_v1'").first())) {
+    try { await env.DB.prepare("ALTER TABLE prices ADD COLUMN url TEXT").run(); } catch (e) { /* already there */ }
+    await env.DB.prepare("INSERT OR REPLACE INTO jero_meta (k, v) VALUES ('prices_url_v1', '1')").run();
+  }
+  pricesReady = true;
+}
+
+// ---- corrections: a wrong wine and what it really is. Made in the app ("Not the right wine?"), on the owner's page or by
+// tools/fix_wines.py. Each one is kept in wine_fixes so every phone takes it in (GET /wine/fixes?since=<id>).
+function foldKey(s) {
+  return String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "");
+}
+// the app's WineDB.key: producer|name|vintage, folded
+function wineKey(w) {
+  return [foldKey(w.producer), foldKey(w.name).split(/\s+/).filter(Boolean).join(" "), foldKey(w.vintage)].map((x) => x.trim()).join("|");
+}
+async function fixesTable(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS wine_fixes (id INTEGER PRIMARY KEY AUTOINCREMENT, from_key TEXT NOT NULL, to_key TEXT NOT NULL, json TEXT, at INTEGER)").run();
+}
+// the wrong wine's row goes; its label signature, fingerprints and checks move to the right one
+async function moveWine(env, ctx, from, to) {
+  const old = await env.DB.prepare("SELECT sig FROM wines WHERE key = ?").bind(from).first();
+  if (old && old.sig) await env.DB.prepare("UPDATE wines SET sig = COALESCE(sig, ?) WHERE key = ?").bind(old.sig, to).run();
+  await env.DB.prepare("DELETE FROM wines WHERE key = ?").bind(from).run();
+  try { await env.DB.prepare("UPDATE label_prints SET key = ? WHERE key = ?").bind(to, from).run(); } catch (e) {}
+  try { await env.DB.prepare("DELETE FROM print_checks WHERE key = ?").bind(from).run(); } catch (e) {}
+  if (env.GITHUB_TOKEN && ctx) ctx.waitUntil(startPrintCheck(env));
+}
+async function logFix(env, from, to, json) {
+  await fixesTable(env);
+  await env.DB.prepare("INSERT INTO wine_fixes (from_key, to_key, json, at) VALUES (?, ?, ?, ?)")
+    .bind(from, to, json || null, Math.floor(Date.now() / 1000)).run();
+}
+// fixes one wine: `wine` holds the right details (only the fields to change); the rest is kept from the wrong row
+async function applyFix(env, ctx, from, wine) {
+  await winesColumns(env);
+  const old = await env.DB.prepare("SELECT sig, json FROM wines WHERE key = ?").bind(from).first();
+  let base = {};
+  try { base = JSON.parse((old && old.json) || "{}"); } catch (e) {}
+  const right = Object.assign({}, base, wine, { found: true });
+  delete right.from_database; delete right.list_pick;
+  if (Array.isArray(right.grapes) && right.grapes.length) right.checked = true;
+  if (!right.name) return { error: "The wine needs a name." };
+  const to = wineKey(right);
+  const text = JSON.stringify(right);
+  const g = grapeColumns(text);
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare(
+    `INSERT INTO wines (key, sig, name, producer, vintage, region, country, style, json, grapes, grape_percent, checked, scans, first_seen, last_seen)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+     ON CONFLICT(key) DO UPDATE SET sig = COALESCE(sig, excluded.sig), name = excluded.name, producer = excluded.producer,
+       vintage = excluded.vintage, region = excluded.region, country = excluded.country, style = excluded.style, json = excluded.json,
+       grapes = excluded.grapes, grape_percent = excluded.grape_percent, checked = excluded.checked`
+  ).bind(to, (old && old.sig) || null, clean(right.name, 200), clean(right.producer, 200), clean(right.vintage, 20), clean(right.region, 200),
+         clean(right.country, 100), clean(right.style, 40), text, g.grapes, g.percent, g.checked, now, now).run();
+  if (to !== from) {
+    // the scans of the wrong row count for the right one
+    const sc = await env.DB.prepare("SELECT scans FROM wines WHERE key = ?").bind(from).first();
+    if (sc && sc.scans) await env.DB.prepare("UPDATE wines SET scans = scans + ? WHERE key = ?").bind(sc.scans, to).run();
+    await moveWine(env, ctx, from, to);
+  }
+  await logFix(env, from, to, text);
+  return { ok: true, from, to };
+}
+
+// ---- the owner's page (halopro.xyz/jero): every scanned wine, and how many phones scan each day.
+//   GET /admin/scans  with header  x-jero-admin: <ADMIN_KEY secret>  (a password the owner sets in Cloudflare; the app never has it)
+const ADMIN_CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "x-jero-admin, content-type", "access-control-allow-methods": "GET, POST, OPTIONS" };
+//   POST /admin/fix  {"from": "<wrong key>", "wine": {producer, name, vintage, region, country, style, grapes}}  (same password)
+async function adminFix(req, env, ctx) {
+  const reply = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", ...ADMIN_CORS } });
+  if (req.method === "OPTIONS") return new Response(null, { headers: ADMIN_CORS });
+  if (!env.ADMIN_KEY || req.headers.get("x-jero-admin") !== env.ADMIN_KEY) return reply({ error: "Wrong password." }, 401);
+  let b;
+  try { b = await req.json(); } catch (e) { return reply({ error: "json" }, 400); }
+  const from = clean(b.from, 300);
+  if (!from || !b.wine || typeof b.wine !== "object") return reply({ error: "bad" }, 400);
+  const r = await applyFix(env, ctx, from, b.wine);
+  return reply(r, r.error ? 400 : 200);
+}
+async function adminScans(req, env) {
+  const reply = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", ...ADMIN_CORS } });
+  if (req.method === "OPTIONS") return new Response(null, { headers: ADMIN_CORS });
+  if (!env.ADMIN_KEY) return reply({ error: "Add a secret called ADMIN_KEY to the worker (Settings > Variables), then reload." }, 503);
+  if (req.headers.get("x-jero-admin") !== env.ADMIN_KEY) return reply({ error: "Wrong password." }, 401);
+  const all = async (q) => { try { return (await env.DB.prepare(q).all()).results || []; } catch (e) { return []; } };
+  try { await pricesColumns(env); } catch (e) {}
+  // each wine with the price phones found for it (the app keys prices by wine key + "|" + colour) and the shop's link
+  let wines = await all(`SELECT w.key, w.name, w.producer, w.vintage, w.region, w.country, w.style, w.grapes, w.checked, w.scans,
+      w.first_seen, w.last_seen, w.json, p.usd AS price_usd, p.source AS price_source, p.url AS price_url
+    FROM wines w LEFT JOIN prices p ON p.key = w.key || '|' || lower(COALESCE(w.style, '')) ORDER BY w.last_seen DESC LIMIT 5000`);
+  // the details phones found (aromas, palate, food, critics' scores, drinking window, fun fact) as plain columns
+  for (const w of wines) {
+    let d = {};
+    try { d = JSON.parse(w.json || "{}") || {}; } catch (e) {}
+    const list = v => Array.isArray(v) ? v.filter(Boolean).join(", ") : "";
+    w.aromas = list(d.tasting_notes); w.palate = d.palate || ""; w.food = list(d.food);
+    w.score = d.db_score || ""; w.critics = list(d.db_critics); w.drink_window = d.drink_window || ""; w.fun_fact = d.fun_fact || "";
+    w.grape_percent = Array.isArray(d.grape_percent) ? d.grape_percent.join(", ") : "";
+    if (!w.price_usd && d.price_low) { w.price_usd = d.price_high ? (d.price_low + d.price_high) / 2 : d.price_low; w.price_source = w.price_source || "Estimate (scan)"; }
+    delete w.json;
+  }
+  if (!wines.length) wines = await all("SELECT key, name, producer, vintage, region, country, style, grapes, checked, scans, first_seen, last_seen FROM wines ORDER BY last_seen DESC LIMIT 5000");
+  if (!wines.length) wines = await all("SELECT name, producer, vintage, region, country, style, scans, first_seen, last_seen FROM wines ORDER BY last_seen DESC LIMIT 5000");
+  const days = await all("SELECT day, COUNT(*) AS phones, SUM(scans) AS scans FROM scan_days GROUP BY day ORDER BY day DESC LIMIT 90");
+  const phones = await all("SELECT COUNT(DISTINCT device) AS n FROM scan_days");
+  const ai = await all("SELECT day, COUNT(*) AS phones, SUM(calls) AS calls, ROUND(SUM(usd), 4) AS usd FROM claude_usage WHERE device != 'gemini' GROUP BY day ORDER BY day DESC LIMIT 90");
+  const aiPhones = await all("SELECT COUNT(DISTINCT device) AS n FROM claude_usage WHERE device != 'gemini'");
+  const services = await all("SELECT day, service, calls, cached, ROUND(usd, 4) AS usd FROM service_use ORDER BY day DESC, service LIMIT 400");
+  return reply({ wines, days, services, phones: (phones[0] || {}).n || 0, ai, aiPhones: (aiPhones[0] || {}).n || 0, at: Math.floor(Date.now() / 1000) });
+}
+
+// ---- Label photos (opt-in in the app: Settings > "Share label photos"). Needs an R2 bucket bound as PHOTOS; without it the route says so.
+//   POST /photo?key=<wine key>  (header x-jero-device, body = JPEG, at most 400 KB) -> {"ok": true, "id"}
+//   GET  /admin/photos  (ADMIN_KEY) -> list; GET /admin/photo?id=  (ADMIN_KEY) -> the JPEG
+async function photoTable(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, wine_key TEXT, device TEXT, day TEXT, bytes INTEGER, created INTEGER)").run();
+}
+async function savePhoto(req, env) {
+  if (!env.PHOTOS) return json({ error: "Photo storage is not set up (bind an R2 bucket named PHOTOS)." }, 503);
+  const device = String(req.headers.get("x-jero-device") || "").slice(0, 64);
+  if (!/^[0-9A-Fa-f-]{20,64}$/.test(device)) return json({ error: "device" }, 400);
+  const buf = await req.arrayBuffer();
+  if (buf.byteLength < 2000 || buf.byteLength > 400000) return json({ error: "size" }, 400);
+  const b = new Uint8Array(buf);
+  if (!(b[0] === 0xFF && b[1] === 0xD8)) return json({ error: "Not a JPEG." }, 400);
+  await photoTable(env);
+  const d = day();
+  const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM photos WHERE day = ? AND device = ?").bind(d, device).first();
+  if (n && n.n >= 20) return json({ error: "limit" }, 429);
+  const tot = await env.DB.prepare("SELECT COALESCE(SUM(bytes), 0) AS s FROM photos").first();
+  if (tot && tot.s > Number(env.PHOTOS_MAX_MB || 8000) * 1e6) return json({ error: "full" }, 507);
+  const id = d + "/" + crypto.randomUUID() + ".jpg";
+  await env.PHOTOS.put(id, buf, { httpMetadata: { contentType: "image/jpeg" } });
+  const wk = clean(new URL(req.url).searchParams.get("key"), 300);
+  await env.DB.prepare("INSERT INTO photos (id, wine_key, device, day, bytes, created) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(id, wk, device, d, buf.byteLength, Math.floor(Date.now() / 1000)).run();
+  await countUse(env, "photos", { usd: 0 });
+  return json({ ok: true, id });
+}
+async function adminPhotos(req, env, path) {
+  const ADMIN = { "access-control-allow-origin": "*", "access-control-allow-headers": "x-jero-admin, content-type", "access-control-allow-methods": "GET, OPTIONS" };
+  if (req.method === "OPTIONS") return new Response(null, { headers: ADMIN });
+  if (!env.ADMIN_KEY || req.headers.get("x-jero-admin") !== env.ADMIN_KEY) return new Response(JSON.stringify({ error: "Wrong password." }), { status: 401, headers: { "content-type": "application/json", ...ADMIN } });
+  if (!env.PHOTOS) return new Response(JSON.stringify({ error: "Photo storage is not set up." }), { status: 503, headers: { "content-type": "application/json", ...ADMIN } });
+  await photoTable(env);
+  if (path === "/admin/photo") {
+    const o = await env.PHOTOS.get(new URL(req.url).searchParams.get("id") || "");
+    if (!o) return new Response("none", { status: 404, headers: ADMIN });
+    return new Response(o.body, { headers: { "content-type": "image/jpeg", ...ADMIN } });
+  }
+  const { results } = await env.DB.prepare("SELECT id, wine_key, day, bytes FROM photos ORDER BY created DESC LIMIT 500").all();
+  const tot = await env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS s FROM photos").first();
+  return new Response(JSON.stringify({ photos: results || [], count: tot.n, bytes: tot.s }), { headers: { "content-type": "application/json", ...ADMIN } });
+}
+
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
+    if (new URL(req.url).pathname === "/admin/photos" || new URL(req.url).pathname === "/admin/photo") return adminPhotos(req, env, new URL(req.url).pathname);
+    if (new URL(req.url).pathname === "/admin/scans") return adminScans(req, env);
+    if (new URL(req.url).pathname === "/admin/fix") return adminFix(req, env, ctx);
     if (req.headers.get("x-jero-key") !== env.API_KEY) return json({ error: "no" }, 401);
     const url = new URL(req.url);
 
+    if (url.pathname === "/photo" && req.method === "POST") return savePhoto(req, env);
     if (url.pathname === "/claude/ping") return json({ ok: true, key: !!env.ANTHROPIC_API_KEY });
     if (url.pathname === "/gemini/ping") {
       const model = env.GEMINI_API_KEY ? (env.GEMINI_MODEL || (await geminiModel(env))) : null;
@@ -194,6 +487,16 @@ export default {
     if (url.pathname === "/gemini") {
       if (req.method !== "POST") return json({ error: "method" }, 405);
       return gemini(req, env);
+    }
+    if (url.pathname === "/vision/ping") return json({ ok: true, key: !!env.GOOGLE_VISION_KEY });
+    if (url.pathname === "/search/ping") return json({ ok: true, key: !!env.BRAVE_API_KEY });
+    if (url.pathname === "/search") {
+      if (req.method !== "POST") return json({ error: "method" }, 405);
+      return braveSearch(req, env);
+    }
+    if (url.pathname === "/vision") {
+      if (req.method !== "POST") return json({ error: "method" }, 405);
+      return vision(req, env);
     }
     if (url.pathname === "/claude") {
       if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -219,14 +522,40 @@ export default {
       // keep the 5 newest of each wine
       await env.DB.prepare(`DELETE FROM label_prints WHERE key = ? AND id NOT IN
                             (SELECT id FROM label_prints WHERE key = ? ORDER BY id DESC LIMIT 5)`).bind(key, key).run();
+      // TestFlight fingerprint check: ask GitHub to compare this print now (print-check.yml), instead of waiting for its timer.
+      // Needs the secret GITHUB_TOKEN (fine-grained: this repo, Actions read/write). GitHub queues at most one waiting run.
+      if (env.GITHUB_TOKEN) ctx.waitUntil(startPrintCheck(env));
       return json({ ok: true });
     }
     if (url.pathname === "/prints/export") {
       const limit = Math.max(1, Math.min(20000, Number(url.searchParams.get("limit")) || 5000));
       try {
-        const { results } = await env.DB.prepare("SELECT key, rev, dims, vec, created FROM label_prints ORDER BY id DESC LIMIT ?").bind(limit).all();
+        const since = Number(url.searchParams.get("since")) || 0;
+        const { results } = await env.DB.prepare("SELECT id, key, rev, dims, vec, created FROM label_prints WHERE created >= ? ORDER BY id DESC LIMIT ?").bind(since, limit).all();
         return json({ rows: results || [] });
       } catch { return json({ rows: [] }); }
+    }
+
+    // ---- fingerprint check (TestFlight only, while testing): GitHub's print-check.yml compares each phone print with the shop
+    //   photos' prints and posts the 3 nearest; the app lists them (Settings > TestFlight > Fingerprint check).
+    //   POST /prints/checks {"checks":[{"id","key","created","results"}]}   GET /prints/checks?limit=40
+    if (url.pathname === "/prints/checks") {
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS print_checks (id INTEGER PRIMARY KEY, key TEXT, created INTEGER,
+                            results TEXT, checked INTEGER)`).run();
+      if (req.method === "POST") {
+        let b;
+        try { b = await req.json(); } catch { return json({ error: "json" }, 400); }
+        const list = Array.isArray(b.checks) ? b.checks.slice(0, 500) : [];
+        const now = Math.floor(Date.now() / 1000);
+        for (const c of list) {
+          await env.DB.prepare("INSERT OR REPLACE INTO print_checks (id, key, created, results, checked) VALUES (?, ?, ?, ?, ?)")
+            .bind(Number(c.id) | 0, clean(c.key, 300), Number(c.created) | 0, JSON.stringify(c.results || {}).slice(0, 8000), now).run();
+        }
+        return json({ ok: true, saved: list.length });
+      }
+      const limit = Math.max(1, Math.min(200, Number(url.searchParams.get("limit")) || 40));
+      const { results } = await env.DB.prepare("SELECT id, key, created, results, checked FROM print_checks ORDER BY created DESC LIMIT ?").bind(limit).all();
+      return json({ rows: results || [] });
     }
 
     // ---- for tests run on GitHub (tools/label_match_test.py): the scanned wines that have a label signature, newest first
@@ -239,8 +568,63 @@ export default {
       return json({ rows: results || [] });
     }
 
+    //   GET /prices/export?limit=5000 -> {"rows": [{"key","name","producer","vintage","usd","source","url"}]}  (tools/fix_wines.py)
+    if (url.pathname === "/prices/export") {
+      await pricesColumns(env);
+      const limit = Math.max(1, Math.min(20000, Number(url.searchParams.get("limit")) || 5000));
+      const { results } = await env.DB.prepare(
+        "SELECT key, name, producer, vintage, usd, source, url FROM prices ORDER BY updated DESC LIMIT ?").bind(limit).all();
+      return json({ rows: results || [] });
+    }
+    //   POST /price/drop {"keys": ["<price key>", ...]} -> removes shared prices found wrong (another house's wine and its link)
+    if (url.pathname === "/price/drop" && req.method === "POST") {
+      let b;
+      try { b = await req.json(); } catch { return json({ error: "json" }, 400); }
+      const keys = (Array.isArray(b.keys) ? b.keys : []).map(k => clean(k, 300)).filter(Boolean).slice(0, 500);
+      for (const k of keys) await env.DB.prepare("DELETE FROM prices WHERE key = ?").bind(k).run();
+      return json({ ok: true, dropped: keys.length });
+    }
+
+    // ---- a wine corrected by hand in the app: drop the wrong wine, give its label signature, fingerprints and checks to the right one
+    //   POST /wine/correct {"from": "<wrong key>", "to": "<corrected key>"}
+    if (url.pathname === "/wine/correct" && req.method === "POST") {
+      let b;
+      try { b = await req.json(); } catch { return json({ error: "json" }, 400); }
+      const from = clean(b.from, 300), to = clean(b.to, 300);
+      if (!from || !to || from === to) return json({ error: "bad" }, 400);
+      await moveWine(env, ctx, from, to);
+      // every phone takes the correction in: the right wine as it is now stored
+      const now = await env.DB.prepare("SELECT json FROM wines WHERE key = ?").bind(to).first();
+      await logFix(env, from, to, now && now.json);
+      return json({ ok: true });
+    }
+    //   POST /wine/fix {"from": "<wrong key>", "wine": {...fields to change}}  (tools/fix_wines.py)
+    if (url.pathname === "/wine/fix" && req.method === "POST") {
+      let b;
+      try { b = await req.json(); } catch { return json({ error: "json" }, 400); }
+      const from = clean(b.from, 300);
+      if (!from || !b.wine || typeof b.wine !== "object") return json({ error: "bad" }, 400);
+      const r = await applyFix(env, ctx, from, b.wine);
+      return json(r, r.error ? 400 : 200);
+    }
+    //   GET /wine/fixes?since=<id> -> {"fixes": [{"id", "from", "to", "json"}]}: corrections since the phone's last look
+    if (url.pathname === "/wine/fixes") {
+      await fixesTable(env);
+      const since = Number(url.searchParams.get("since")) || 0;
+      const { results } = await env.DB.prepare("SELECT id, from_key AS \"from\", to_key AS \"to\", json FROM wine_fixes WHERE id > ? ORDER BY id LIMIT 500")
+        .bind(since).all();
+      return json({ fixes: results || [] });
+    }
+
     if (url.pathname === "/wine") {
       if (req.method === "GET") {
+        // ?sib=producer|name : another vintage of the same wine that was checked online (its grapes are known)
+        const sib = clean(url.searchParams.get("sib"), 300);
+        if (sib) {
+          const like = sib.replace(/[\\%_]/g, "\\$&") + "|%";
+          const row = await env.DB.prepare("SELECT json FROM wines WHERE key LIKE ? ESCAPE '\\' AND checked = 1 AND grapes IS NOT NULL AND grapes <> '' ORDER BY scans DESC LIMIT 1").bind(like).first();
+          return row && row.json ? json({ json: row.json }) : json({ error: "none" }, 404);
+        }
         const sig = clean(url.searchParams.get("sig"), 300), key = clean(url.searchParams.get("key"), 300);
         if (!sig && !key) return json({ error: "key" }, 400);
         const row = sig
@@ -255,9 +639,23 @@ export default {
         if (!key || !clean(b.name)) return json({ error: "bad" }, 400);
         await winesColumns(env);
         const now = Math.floor(Date.now() / 1000);
-        const g = grapeColumns(b.json);
+        // keep every detail either copy has (the better copy wins where both have one)
+        const prev = await env.DB.prepare("SELECT json, checked FROM wines WHERE key = ?").bind(key).first();
+        const incoming = b.json ? String(b.json).slice(0, 8000) : null;
+        const newWins = grapeColumns(incoming).checked >= ((prev && prev.checked) || 0);
+        const merged = prev && prev.json ? mergeWineJSON(prev.json, incoming, newWins) : incoming;
+        const g = grapeColumns(merged);
         // a scan counts once: the app also sends the wine again after checking it, with "count": false (older builds send no flag)
         const add = b.count === false ? 0 : 1;
+        // how many phones scan each day (the app's random install number; nothing else about the phone)
+        const dev = clean(req.headers.get("x-jero-device"), 64);
+        if (add && dev) {
+          try {
+            await env.DB.prepare("CREATE TABLE IF NOT EXISTS scan_days (day TEXT NOT NULL, device TEXT NOT NULL, scans INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, device))").run();
+            await env.DB.prepare("INSERT INTO scan_days (day, device, scans) VALUES (?, ?, 1) ON CONFLICT(day, device) DO UPDATE SET scans = scans + 1")
+              .bind(new Date().toISOString().slice(0, 10), dev).run();
+          } catch (e) {}
+        }
         // a checked wine's grapes replace an unchecked guess, never the other way round; region and country fill in when known
         await env.DB.prepare(
           `INSERT INTO wines (key, sig, name, producer, vintage, region, country, style, json, grapes, grape_percent, checked, scans, first_seen, last_seen)
@@ -266,12 +664,12 @@ export default {
              sig = COALESCE(excluded.sig, sig),
              region = COALESCE(NULLIF(excluded.region, ''), region), country = COALESCE(NULLIF(excluded.country, ''), country),
              style = COALESCE(NULLIF(excluded.style, ''), style),
-             json = CASE WHEN excluded.checked >= COALESCE(checked, 0) THEN COALESCE(excluded.json, json) ELSE json END,
-             grapes = CASE WHEN excluded.checked >= COALESCE(checked, 0) THEN COALESCE(excluded.grapes, grapes) ELSE grapes END,
-             grape_percent = CASE WHEN excluded.checked >= COALESCE(checked, 0) THEN COALESCE(excluded.grape_percent, grape_percent) ELSE grape_percent END,
+             json = COALESCE(excluded.json, json),
+             grapes = COALESCE(excluded.grapes, grapes),
+             grape_percent = COALESCE(excluded.grape_percent, grape_percent),
              checked = MAX(COALESCE(checked, 0), excluded.checked)`
         ).bind(key, b.sig ? clean(b.sig, 300) : null, clean(b.name), clean(b.producer), clean(b.vintage, 12), clean(b.region), clean(b.country, 60),
-               clean(b.style, 20), b.json ? String(b.json).slice(0, 8000) : null, g.grapes, g.percent, g.checked, add, now, now, add).run();
+               clean(b.style, 20), merged, g.grapes, g.percent, g.checked, add, now, now, add).run();
         return json({ ok: true });
       }
       return json({ error: "method" }, 405);
@@ -282,7 +680,8 @@ export default {
     if (req.method === "GET") {
       const key = clean(url.searchParams.get("key"), 300);
       if (!key) return json({ error: "key" }, 400);
-      const row = await env.DB.prepare("SELECT usd, low, high, source, rank, hits FROM prices WHERE key = ?").bind(key).first();
+      await pricesColumns(env);
+      const row = await env.DB.prepare("SELECT usd, low, high, source, rank, hits, url FROM prices WHERE key = ?").bind(key).first();
       if (!row) return json({ error: "none" }, 404);
       await env.DB.prepare("UPDATE prices SET hits = hits + 1 WHERE key = ?").bind(key).run();
       return json(row);
@@ -296,15 +695,17 @@ export default {
       const source = clean(b.source, 40) || "Estimate";
       const rank = rankOf(source);
       const low = Number(b.low) > 0 ? Number(b.low) : usd * 0.85, high = Number(b.high) > 0 ? Number(b.high) : usd * 1.2;
+      await pricesColumns(env);
       const existing = await env.DB.prepare("SELECT rank FROM prices WHERE key = ?").bind(key).first();
       // a better source replaces a worse one; an estimate never replaces a real price
       if (existing && existing.rank > rank) return json({ ok: true, kept: true });
       await env.DB.prepare(
-        `INSERT INTO prices (key, name, producer, vintage, usd, low, high, source, rank, hits, updated)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+        `INSERT INTO prices (key, name, producer, vintage, usd, low, high, source, rank, hits, updated, url)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
          ON CONFLICT(key) DO UPDATE SET usd = excluded.usd, low = excluded.low, high = excluded.high,
-           source = excluded.source, rank = excluded.rank, updated = excluded.updated`
-      ).bind(key, clean(b.name), clean(b.producer), clean(b.vintage, 12), usd, low, high, source, rank, Math.floor(Date.now() / 1000)).run();
+           source = excluded.source, rank = excluded.rank, updated = excluded.updated, url = COALESCE(excluded.url, url)`
+      ).bind(key, clean(b.name), clean(b.producer), clean(b.vintage, 12), usd, low, high, source, rank, Math.floor(Date.now() / 1000),
+             /^https?:\/\//.test(String(b.url || "")) ? clean(b.url, 500) : null).run();
       return json({ ok: true });
     }
     return json({ error: "method" }, 405);

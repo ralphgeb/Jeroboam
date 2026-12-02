@@ -232,7 +232,7 @@ struct AromaWheelScreen: View {
                 Image(systemName: cat.icon).font(.system(size: 16)).foregroundStyle(Color(hex: cat.color).mix(with: .black, 0.3))
                 Text(cat.name).font(.sectionTitle).foregroundStyle(Palette.ink)
                 Spacer()
-                Button { selected = nil } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.inkFaint) }
+                Button { selected = nil } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.inkFaint) }.accessibilityLabel("Close")
                     .accessibilityLabel("Close")
             }
             if let n = cat.note { Text(rich(n)).font(.jero(size: 14.5)).foregroundStyle(Palette.inkSoft).lineSpacing(2.5) }

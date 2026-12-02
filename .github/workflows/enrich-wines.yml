@@ -1,0 +1,22 @@
+name: Fill missing wine details
+# tools/enrich_wines.py: Brave search + free page reading + Claude (through the worker, inside its normal daily allowance).
+# Manual run; apply=1 really writes, anything else is a dry run.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: "1 = write the fills to the online list, else a dry run", default: "0" }
+      limit: { description: "max wines", default: "1000" }
+      only: { description: "only keys containing this text (optional)", default: "" }
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      URL: ${{ secrets.PRICE_DB_URL }}
+      KEY: ${{ secrets.PRICE_DB_KEY }}
+      APPLY: ${{ github.event.inputs.apply }}
+      LIMIT: ${{ github.event.inputs.limit }}
+      ONLY: ${{ github.event.inputs.only }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/enrich_wines.py
