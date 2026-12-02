@@ -218,7 +218,7 @@ def main():
             out += describe(r["answer"]) + [""]
     open("label_compare.md", "w").write("\n".join(out) + "\n")
     json.dump({"models": names, "totals": tot, "wines": wines}, open("label_compare.json", "w"), ensure_ascii=False, indent=1)
-    print("\n".join(out[:16]))
+    print("\n".join(out))
 
 
 if __name__ == "__main__":
