@@ -33,3 +33,16 @@ Vogue, Latour Bourgogne, Roumier Bonnes-Mares, Rebourseau, Sancerre x2, Louis La
 - Perrin-type mistake (Claude overrides a clearly printed appellation): an appellation guard on Claude's answers is not built.
 - The list still says Naranjo is white; the shop list should be fixed at the source.
 - TestFlight build 82 carries all of this (run 100, commit d9c2592). Worker must be re-pasted for picture matching.
+
+## Apple review + data round (1–2 Dec 2026)
+- Paywall: `SubscriptionStoreView` when the product loads (3 tries, 1.5 s apart); otherwise the old offer, with no made-up price
+  (lesson from Ahead's 2.1(b) rejection, MyiOSApp commit c8d7092). Settings: Manage subscription / Restore purchases, Privacy, Terms.
+- AI consent (`AIConsent.swift`, `jero.aiConsent`) before any scan (5.1.2(i)); "Share label photos" opt-in (`jero.sharePhotos`,
+  worker POST /photo -> R2 `PHOTOS`). Worker counts every paid service per day (`service_use`), shown on halopro.xyz/jero.
+- Online-check order: appellation rules -> other vintage -> Brave snippets -> free pages (shop + top 4 Brave pages) -> paid web search.
+- Wine list columns 20 (food, `;`) and 21 (fun fact id) + `#fact<TAB>id<TAB>text` lines (prices session, build_app_wines.py):
+  `PriceBook` reads them (`Detail.food/factID`, `facts`), `overlay`/`identity(of:)` fill food + fun fact, and `enrich` only calls
+  Claude for what is still missing (usually the drinking window). Works as soon as the downloaded app_wines.tsv.z has the columns.
+- Data tools: tools/enrich_wines.py, tools/enrich_aromas.py (>= 4 aromas, words from aromas.yaml), fix_wines.py price modes.
+- Open: stray online row `|valbuena 5o|` (delete in D1); LogicTests.testPlaceWordIsNotAProducer fails (older than this round);
+  ~47 wines still on estimated prices; De Nariz Edición Limitada needs "Not the right wine?" on the phone.
