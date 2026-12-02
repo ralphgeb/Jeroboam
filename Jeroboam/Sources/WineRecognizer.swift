@@ -254,6 +254,16 @@ enum WineRecognizer {
             else if needsRefill(hit.identity) { r.pending = .refill(sig: sig) }
             return r
         }
+        // a wine anyone has already scanned and checked (the online list, kept on the phone), found from the label's words:
+        // free and instant, before our shop list, Vision or Claude (owner, 2 Dec)
+        t = Date()
+        if let w = await Task.detached(priority: .userInitiated, operation: { CloudWines.match(lines: lines) }).value {
+            clock.add("Scanned before (online list)", since: t)
+            WineDB.shared.save(w, signature: sig)
+            var r = RecognitionResult(identity: w, usedImage: false, inputTokens: 0, outputTokens: 0)
+            if needsRefill(w) { r.pending = .refill(sig: sig) }
+            return r
+        }
         var visionBilled = false
         let visionAllowed = lastPhoto != nil && DailyBudget.visionFirst && !DailyBudget.hardStop
         // our wine list may name it from the label alone: instant, free, and its grapes come with it (LabelMatcher)

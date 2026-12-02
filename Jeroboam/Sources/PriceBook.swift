@@ -254,6 +254,9 @@ final class PriceBook {
         let rare = q.compactMap { t in index[t].map { (t, $0) } }.sorted { $0.1.count < $1.1.count }.prefix(3)
         guard !rare.isEmpty else { return nil }
         let short = Self.shortNameWords(w)
+        // the wine's own words (its name without the producer's): a shop row must have them, or it is another wine of the house
+        // (Borgogno's Derthona was priced as their Barbera d'Alba, owner 2 Dec)
+        let own = Self.tokens(w.name).subtracting(Self.tokens(w.producer)).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
         var seen = Set<Int32>()
         var cands: [(score: Double, row: Row)] = []
         for (_, posting) in rare where posting.count < 12_000 {
@@ -263,6 +266,7 @@ final class PriceBook {
                 // châteaux (a misread "Château Nâteau" was priced as Château Canon)
                 if !producerWords.isEmpty && producerWords.isDisjoint(with: r.tokens) { continue }
                 if !Self.makerFits(r, q) { continue }
+                if !own.isEmpty && own.intersection(r.tokens).count * 4 < own.count * 3 { continue }
                 let matched = qc.intersection(r.tokens).count
                 let coverage = Double(matched) / Double(qc.count)
                 guard coverage >= 0.75, matched >= min(2, qc.count), Self.linkHas(r, short) else { continue }

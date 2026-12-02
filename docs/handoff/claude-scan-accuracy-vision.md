@@ -77,3 +77,8 @@ Vogue, Latour Bourgogne, Roumier Bonnes-Mares, Rebourseau, Sancerre x2, Louis La
   `known()` also matches the same name spelled differently (`compact`: letters/digits only; producer agrees or is missing).
   Maps: thick white edge only for the single selected/highlighted area. Atlas cards reverted to the earlier design (Old World extras
   kept). Journal: tonight's challenge and classics removed. Widgets dark by default; appearance change cross-fades every window.
+- (2 Dec, night) `CloudWines.swift`: the whole online wines table (`/wines/export`, cached in Caches, refreshed at launch and hourly)
+  is matched against the label's words FIRST (after the phone's own signature memory): producer words (more than half) + the wine's
+  whole own name printed, unique best fit, `contradicts` screen, vintage from the label. Wines scanned before now cost nothing even
+  when the label is read differently. `PriceBook.price(for:)` needs the wine's own name words in the shop row (Borgogno Derthona was
+  priced as their Barbera d'Alba).

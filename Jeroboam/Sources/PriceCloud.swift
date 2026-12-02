@@ -132,6 +132,15 @@ enum PriceCloud {
         return w
     }
 
+    /// Every scanned wine's stored details (JSON strings), newest first: for `CloudWines`.
+    static func exportWines() async -> [String]? {
+        guard var req = request("wines/export", query: [URLQueryItem(name: "limit", value: "5000")]) else { return nil }
+        req.timeoutInterval = 20
+        guard let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let rows = o["rows"] as? [[String: Any]] else { return nil }
+        return rows.compactMap { $0["json"] as? String }
+    }
+
     /// Another vintage of this same wine that someone already checked online (its grapes are known), or nil.
     static func checkedSibling(of w: WineIdentity) async -> WineIdentity? {
         let base = WineDB.keyBase(w)
