@@ -1,0 +1,531 @@
+# "Did you know?" facts for the wine list (shown on a wine's page). Hand-written, only things that are well documented; a legend is
+# said to be one. One sentence each. Built into content/prices/facts/{places,producers}.tsv by tools/prices/build_manual_facts.py.
+#
+# places: country / region / appellation exactly as the wine list spells them (accents and case do not matter; leave "" for a whole
+#   country or region). The app takes the most specific one it has: the winery's fact, else the appellation's, region's, country's,
+#   and last the grape's (content/grapes.yaml).
+# producers: `names` = every spelling of the producer in the list.
+
+places:
+  # ---- countries
+  - {country: France, fact: "France's wine-name protection started with cheese: a 1925 law protected Roquefort's name ten years before the 1935 AOC law covered wine."}
+  - {country: Italy, fact: "The ancient Greeks called Italy Oenotria, 'the land of the vines'; today it has more than 350 officially registered grape varieties."}
+  - {country: United States, fact: "Wine is made in all 50 US states, including Alaska and Hawaii."}
+  - {country: Spain, fact: "Spain has more land under vine than any other country, but its dry climate and wide vine spacing mean it makes far less wine than France or Italy."}
+  - {country: New Zealand, fact: "New Zealand's first vines were planted in 1819 by the missionary Samuel Marsden at Kerikeri, in the far north."}
+  - {country: Germany, fact: "Germany grows more Riesling than any other country, and its steepest Mosel slopes are harvested by hand, some with the help of rope-hauled monorails."}
+  - {country: Australia, fact: "The first Australian vines came with the First Fleet in 1788 and were planted at Farm Cove, in what is now Sydney's Botanic Garden."}
+  - {country: Portugal, fact: "Portugal produces roughly half of the world's cork, the stoppers of most fine wine."}
+  - {country: Austria, fact: "Austria's strict wine laws date from 1985, when some producers were caught sweetening wine with antifreeze (diethylene glycol)."}
+  - {country: Argentina, fact: "French agronomist Michel Aimé Pouget brought the first Malbec cuttings to Argentina in 1853, a grape that is now the country's signature."}
+  - {country: Chile, fact: "Chile's vines have mostly never been attacked by phylloxera, because desert, the Andes, the Pacific and Antarctica isolate the country; many vines are on their own roots."}
+  - {country: South Africa, fact: "The first South African wine was pressed at the Cape on 2 February 1659, recorded in the diary of the Dutch settler Jan van Riebeeck."}
+  - {country: Switzerland, fact: "The Swiss drink almost all their own wine: only about 2% is exported."}
+  - {country: England, fact: "In 1662 the English scientist Christopher Merret described adding sugar to make wine sparkle, years before the Champagne makers perfected it."}
+  - {country: Greece, fact: "Ancient Greeks usually drank wine diluted with water; drinking it neat was thought barbaric."}
+  - {country: Israel, fact: "Baron Edmond de Rothschild financed Israel's modern wine industry in the 1880s, founding the Carmel winery in 1882."}
+  - {country: Georgia, fact: "Pottery fragments from Georgia show winemaking about 8,000 years ago, and wine is still made there in buried clay jars called qvevri."}
+  - {country: Hungary, fact: "Legend says Egri Bikavér, 'Bull's Blood', got its name from the defenders of Eger in 1552, whose beards were stained red by wine."}
+  - {country: Canada, fact: "Canada is the world's largest producer of icewine, made from grapes picked frozen at -8 °C or colder."}
+  - {country: Lebanon, fact: "The Phoenicians, who came from what is now Lebanon, spread wine and vines around the Mediterranean."}
+  - {country: Japan, fact: "Japan's Koshu grape has been grown at the foot of Mount Fuji for centuries; one legend says a monk brought it in 718."}
+  - {country: Mexico, fact: "Mexico has the oldest wine tradition of the Americas: Cortés ordered settlers to plant vines in 1524, and Casa Madero, founded in 1597, is among the oldest wineries in the world."}
+  - {country: Uruguay, fact: "Uruguay's Tannat was brought by Basque settler Pascual Harriague in the 1870s, and it has become the country's signature red."}
+  - {country: Slovenia, fact: "The world's oldest vine still bearing grapes, over 400 years old, grows in the Slovenian city of Maribor."}
+  - {country: Croatia, fact: "DNA tests in 2001 proved that California's Zinfandel is the Croatian grape Crljenak Kaštelanski."}
+  - {country: Armenia, fact: "The Areni-1 cave in Armenia holds the oldest known winery, about 6,100 years old, with a wine press and fermentation vats."}
+  # ---- France
+  - {country: France, region: Burgundy, fact: "Burgundy's vineyards are divided into more than 1,200 tiny named plots called climats, a UNESCO World Heritage site since 2015."}
+  - {country: France, region: Bordeaux, fact: "The famous 1855 Bordeaux Classification has been changed only once: Mouton Rothschild was promoted to First Growth in 1973."}
+  - {country: France, region: Champagne, fact: "Hundreds of kilometres of chalk tunnels lie under Reims and Épernay, some quarried by the Romans, and Champagne is aged in them."}
+  - {country: France, region: Rhône Valley, fact: "The Rhône's mistral wind blows with gusts of more than 100 km/h, which is why many northern vines are tied to individual stakes."}
+  - {country: France, region: Loire Valley, fact: "The pale tuffeau stone that built the Loire's royal châteaux was quarried from caves that now serve as wine cellars."}
+  - {country: France, region: Jura, fact: "Louis Pasteur grew up in the Jura and did early fermentation experiments there, in the town of Arbois."}
+  - {country: France, region: Alsace, fact: "Alsace is one of the driest regions of France: the Vosges mountains shield it, and Colmar gets only about 550 mm of rain a year."}
+  - {country: France, region: Provence, fact: "Greek sailors from Phocaea founded Marseille around 600 BC and planted its first vines, making Provence France's oldest wine region."}
+  - {country: France, region: Languedoc-Roussillon, fact: "Languedoc-Roussillon has more vineyard area than all of Australia, making it the largest wine region in the world."}
+  - {country: France, region: Beaujolais, fact: "Beaujolais Nouveau is released on the third Thursday of November, only weeks after the harvest."}
+  - {country: France, region: Savoie, fact: "Savoie makes little wine and most of it is drunk by local skiers, so very little leaves the Alps."}
+  - {country: France, region: South West France, fact: "Pope John XXII, born in Cahors, helped make Cahors famous: its inky Malbec was nicknamed the 'black wine'."}
+  # ---- Burgundy and Bordeaux appellations
+  - {country: France, region: Burgundy, appellation: Chablis, fact: "Chablis's soil is full of tiny fossil oyster shells, about 150 million years old, which many believe gives the wine its salty, mineral edge."}
+  - {country: France, region: Burgundy, appellation: Meursault, fact: "Every November the Paulée de Meursault, a lavish lunch where growers bring rare bottles to share, ends the Hospices de Beaune weekend."}
+  - {country: France, region: Burgundy, appellation: Gevrey-Chambertin, fact: "Chambertin was reputedly Napoleon's favourite wine, and he is said to have taken it on campaign."}
+  - {country: France, region: Burgundy, appellation: Chambertin, fact: "Chambertin was reputedly Napoleon's favourite wine, and he is said to have taken it on campaign."}
+  - {country: France, region: Burgundy, appellation: Chassagne-Montrachet, fact: "Chassagne-Montrachet was mostly a red wine village until the 1980s; today it is famous for white."}
+  - {country: France, region: Burgundy, appellation: Vosne-Romanée, fact: "Romanée-Conti, in Vosne-Romanée, covers just 1.8 hectares and belongs entirely to one estate, making it one of the world's priciest vineyards."}
+  - {country: France, region: Burgundy, appellation: Puligny-Montrachet, fact: "Puligny added the name of its famous Montrachet vineyard to its own in 1879, which is why the village is called Puligny-Montrachet."}
+  - {country: France, region: Burgundy, appellation: Beaune, fact: "Every November the Hospices de Beaune charity auction, held in a 15th-century hospital with a colourful tiled roof, sets the tone for Burgundy's prices."}
+  - {country: France, region: Burgundy, appellation: Corton-Charlemagne, fact: "Legend says Charlemagne's wife complained that red wine stained his white beard, so he ordered white vines planted on the hill of Corton."}
+  - {country: France, region: Burgundy, appellation: Chambolle-Musigny, fact: "Musigny, the grand cru of Chambolle, covers only about 10.7 hectares, and roughly 7 of them belong to a single domaine, Comte Georges de Vogüé."}
+  - {country: France, region: Burgundy, appellation: Clos de Vougeot, fact: "The walled Clos de Vougeot was built by Cistercian monks in the 12th century and is now shared by more than 80 owners."}
+  - {country: France, region: Bordeaux, appellation: Pauillac, fact: "Pauillac is home to three of Bordeaux's five First Growths: Lafite, Latour and Mouton Rothschild."}
+  - {country: France, region: Bordeaux, appellation: Saint-Émilion, fact: "Saint-Émilion is a UNESCO World Heritage site, with an entire church carved out of a single block of limestone."}
+  - {country: France, region: Bordeaux, appellation: Margaux, fact: "Thomas Jefferson visited Bordeaux in 1787 and named Margaux among the four best wines; actress Margaux Hemingway was later named after the wine."}
+  - {country: France, region: Bordeaux, appellation: Pomerol, fact: "Pomerol has never had an official classification, yet it makes Pétrus, one of the most expensive wines in the world."}
+  - {country: France, region: Bordeaux, appellation: Sauternes & Barsac, fact: "Château d'Yquem is often said to produce only one glass of wine per vine, because the grapes are picked one by one as they shrivel."}
+  - {country: France, region: Bordeaux, appellation: Saint-Julien, fact: "Saint-Julien has no First Growth, yet 11 of its châteaux are classified in the 1855 ranking, a dense line-up for such a small appellation."}
+  - {country: France, region: Bordeaux, appellation: Pessac-Léognan, fact: "Samuel Pepys wrote about drinking 'Ho Bryen' in London in 1663, one of the first mentions of a Bordeaux château's wine."}
+  - {country: France, region: Bordeaux, appellation: Saint-Estèphe, fact: "Saint-Estèphe's heavy clay soils hold water in dry summers, which is why it often does well in hot, dry years."}
+  # ---- Rhône, Loire and the rest of France
+  - {country: France, region: Rhône Valley, appellation: Châteauneuf-du-Pape, fact: "Châteauneuf-du-Pape means 'the pope's new castle', built when the popes moved to Avignon in the 14th century; its bottles carry the crossed keys of St Peter."}
+  - {country: France, region: Rhône Valley, appellation: Côte-Rôtie, fact: "Côte-Rôtie means 'roasted slope', and its Syrah may legally be co-fermented with up to 20% white Viognier."}
+  - {country: France, region: Rhône Valley, appellation: Hermitage, fact: "Legend says the Hermitage hill is named after a crusader knight, Gaspard de Stérimberg, who retired there as a hermit in the 13th century."}
+  - {country: France, region: Rhône Valley, appellation: Condrieu, fact: "Condrieu's Viognier nearly disappeared: only about 8 hectares were left in the mid-1960s."}
+  - {country: France, region: Rhône Valley, appellation: Cornas, fact: "Cornas is said to come from a Celtic word meaning 'burnt earth', a reference to its sun-baked terraces."}
+  - {country: France, region: Loire Valley, appellation: Sancerre, fact: "Before phylloxera, Sancerre was mostly red Pinot Noir; replanting after the disaster with Sauvignon Blanc created the white wine it is now known for."}
+  - {country: France, region: Loire Valley, appellation: Vouvray, fact: "Vouvray's Chenin Blanc is stored in cool caves dug into the same tuffeau stone as the Loire's châteaux."}
+  - {country: France, region: Loire Valley, appellation: Muscadet, fact: "After a savage frost in 1709 wiped out its vines, the Nantes area replanted with the hardy Melon de Bourgogne, now Muscadet's only grape."}
+  - {country: France, region: Jura, appellation: Arbois, fact: "Louis Pasteur kept a house and vineyard in Arbois and studied the fermentation of its wines there."}
+  - {country: France, region: Jura, appellation: Vin Jaune, fact: "Vin Jaune ages for at least six years and three months under a film of yeast, and is sold in a special 62 cl bottle called a clavelin."}
+  - {country: France, region: Provence, appellation: Bandol, fact: "Bandol's Mourvèdre was saved from near extinction by growers who won the Bandol appellation in 1941."}
+  - {country: France, region: Champagne, appellation: Montagne de Reims, fact: "The Montagne de Reims is a forested hill, not a mountain: its slopes are among the best sites for Pinot Noir in Champagne."}
+  # ---- Italy
+  - {country: Italy, region: Piedmont, fact: "Nebbiolo is believed to be named after nebbia, the fog that fills the Langhe hills at harvest time."}
+  - {country: Italy, region: Piedmont, appellation: Barolo, fact: "Barolo is called 'the king of wines and the wine of kings', and the Marchesa di Barolo and a French oenologist are credited with making its first dry version in the 19th century."}
+  - {country: Italy, region: Piedmont, appellation: Barbaresco, fact: "Barbaresco's cooperative, the Produttori del Barbaresco, was relaunched in 1958 by the village priest, Don Fiorino Marengo, and is still among the best in the world."}
+  - {country: Italy, region: Tuscany, fact: "Chianti was once sold in round-bottomed straw-covered flasks called fiaschi, which is why old Italian restaurants use them as candle holders."}
+  - {country: Italy, region: Tuscany, appellation: Chianti Classico, fact: "The black rooster of Chianti Classico comes from a medieval legend: Florence and Siena settled their border by letting two riders race at the first crow of a rooster."}
+  - {country: Italy, region: Tuscany, appellation: Brunello di Montalcino, fact: "Brunello di Montalcino was the first Italian wine to be awarded DOCG, Italy's top quality label, in 1980."}
+  - {country: Italy, region: Tuscany, appellation: Bolgheri, fact: "Sassicaia, born in Bolgheri, is the only Italian wine with a single-estate appellation of its own, Bolgheri Sassicaia, created in 1994."}
+  - {country: Italy, region: Veneto, appellation: Prosecco, fact: "Prosecco is named after a village near Trieste; in 2009 its grape was officially renamed Glera so that the name Prosecco could be protected."}
+  - {country: Italy, region: Veneto, appellation: Amarone, fact: "Legend says Amarone was born by accident when a forgotten barrel of sweet Recioto fermented to dryness; the name means 'the great bitter'."}
+  - {country: Italy, region: Sicily, fact: "Sicily has more vineyard area than any other Italian region."}
+  - {country: Italy, region: Sicily, appellation: Etna, fact: "Etna's vines grow up to 1,000 metres on an active volcano, and many old bush vines survive on their own roots because phylloxera cannot live in volcanic sand."}
+  - {country: Italy, region: Sicily, appellation: Marsala, fact: "Marsala was created in 1773 by the English merchant John Woodhouse, who added spirit to the local wine so it would survive the voyage home."}
+  - {country: Italy, region: Friuli, fact: "In the early 2000s Josko Gravner imported clay qvevri from Georgia and buried them in his cellar, helping to start the modern orange-wine revival."}
+  - {country: Italy, region: Trentino-Alto Adige, appellation: Alto Adige, fact: "The grape Gewürztraminer is thought to be named after Tramin (Termeno), a village in Alto Adige."}
+  - {country: Italy, region: Abruzzo, fact: "Montepulciano d'Abruzzo is a grape, not a place: it has nothing to do with the Tuscan town of Montepulciano, whose Vino Nobile is made from Sangiovese."}
+  - {country: Italy, region: Abruzzo, appellation: Montepulciano d'Abruzzo, fact: "Montepulciano d'Abruzzo is a grape, not a place: it has nothing to do with the Tuscan town of Montepulciano, whose Vino Nobile is made from Sangiovese."}
+  - {country: Italy, region: Lombardy, appellation: Franciacorta, fact: "Franciacorta's name is said to come from curtes francae, medieval monastic lands that were exempt from taxes."}
+  - {country: Italy, region: Campania, fact: "Falernian, the most prized wine of ancient Rome, came from the hills of northern Campania."}
+  - {country: Italy, region: Puglia, fact: "DNA tests in the 1990s showed that Puglia's Primitivo and California's Zinfandel are the same grape."}
+  - {country: Italy, region: Umbria, fact: "Sagrantino, the grape of Montefalco, is often named as one of the most tannic grapes in the world."}
+  - {country: Italy, region: Sardinia, fact: "Sardinia's mountainous Ogliastra area is one of the world's 'Blue Zones' where people live unusually long, and its locals drink Cannonau, a form of Grenache."}
+  - {country: Italy, region: Emilia-Romagna, appellation: Lambrusco, fact: "In the 1980s Riunite Lambrusco became the best-selling imported wine in the United States."}
+  - {country: Italy, region: Tuscany, appellation: Vino Nobile di Montepulciano, fact: "Vino Nobile di Montepulciano is made from Sangiovese and was among the first Italian wines to be awarded DOCG, in 1980."}
+  # ---- Spain, Portugal
+  - {country: Spain, region: Rioja, fact: "Rioja's modern wine began in the 1860s, when Bordeaux winemakers fleeing phylloxera crossed the Pyrenees and brought barrel ageing with them."}
+  - {country: Spain, region: Priorat, fact: "In 1989 a group of friends, including René Barbier and Álvaro Palacios, revived Priorat, then a nearly abandoned region of slate terraces."}
+  - {country: Spain, region: Penedès, fact: "Cava was first made in Penedès in 1872 by Josep Raventós of Codorníu, after he tasted Champagne."}
+  - {country: Spain, appellation: Cava, fact: "Cava was first made in Penedès in 1872 by Josep Raventós of Codorníu, after he tasted Champagne."}
+  - {country: Spain, region: Rías Baixas, fact: "In Rías Baixas, Albariño vines are trained high on granite pergolas to keep the grapes away from the damp ground and rot."}
+  - {country: Spain, region: Canary Islands, fact: "On Lanzarote each vine grows in its own pit dug into volcanic ash and shielded from the wind by a low stone wall."}
+  - {country: Spain, region: La Mancha, fact: "La Mancha is often called the biggest wine-growing area in the world, with roughly 400,000 hectares of vines."}
+  - {country: Spain, region: Jerez (Sherry), fact: "Sherry is aged in soleras, stacked barrels where each is topped up with younger wine, so a bottle can hold traces of wine decades older."}
+  - {country: Spain, region: Jerez (Sherry), appellation: Fino, fact: "Fino Sherry ages under flor, a layer of yeast that floats on the wine and protects it from air."}
+  - {country: Portugal, region: Douro, fact: "In 1756 the Douro became the world's first demarcated wine region, ordered by the Marquis of Pombal."}
+  - {country: Portugal, region: Douro, appellation: Port, fact: "Port houses declare a vintage only in the best years, roughly three times a decade."}
+  - {country: Portugal, region: Madeira, fact: "Madeira is deliberately heated and oxidised during ageing, which is why an opened bottle can stay fresh for months and unopened ones last more than a century."}
+  - {country: Portugal, region: Vinho Verde, fact: "Verde means 'green' and describes the young, fresh style of Vinho Verde, not its colour."}
+  # ---- United States
+  - {country: United States, region: California, fact: "In the 1976 Judgment of Paris, French judges ranked Californian wines above top Bordeaux and Burgundy in a blind tasting, changing the wine world."}
+  - {country: United States, region: Napa Valley, fact: "Napa Valley is only about 30 miles long and a few miles wide, and it makes around 4% of California's wine."}
+  - {country: United States, region: Napa & Sonoma, fact: "Napa Valley is only about 30 miles long and a few miles wide, and it makes around 4% of California's wine."}
+  - {country: United States, region: Oregon, fact: "Oregon's Willamette Valley lies on the same latitude as Burgundy, 45° north, and Pinot Noir pioneer David Lett planted the valley's first Pinot Noir in 1965."}
+  - {country: United States, region: Willamette Valley, fact: "In 1979 an Eyrie Pinot Noir placed highly in a blind tasting in Paris; a rematch the next year, run by Burgundy's Drouhin family, led them to buy land in Oregon."}
+  - {country: United States, region: Washington, fact: "Many Washington vines are on their own roots, because the state's cold winters and sandy soils kept phylloxera out."}
+  - {country: United States, region: Columbia Valley, fact: "Many Washington vines are on their own roots, because the state's cold winters and sandy soils kept phylloxera out."}
+  - {country: United States, region: New York, appellation: Finger Lakes, fact: "The Finger Lakes' deep lakes store summer warmth that protects the vines in winter; in the 1950s Dr Konstantin Frank proved fine European grapes could survive there."}
+  - {country: United States, region: Lodi, fact: "Lodi is famed for old-vine Zinfandel, some vines planted more than a century ago."}
+  - {country: United States, region: California, appellation: Paso Robles, fact: "Paso Robles has one of California's biggest day-to-night temperature swings, often 40 to 50 °F, which keeps its grapes fresh."}
+  - {country: United States, region: California, appellation: Santa Barbara, fact: "The 2004 film Sideways, set in the Santa Ynez Valley, famously boosted Pinot Noir sales while hurting Merlot."}
+  - {country: United States, region: California, appellation: Santa Ynez, fact: "The 2004 film Sideways, set in the Santa Ynez Valley, famously boosted Pinot Noir sales while hurting Merlot."}
+  - {country: United States, region: Napa & Sonoma, appellation: Rutherford, fact: "'Rutherford dust' is the earthy flavour that winemaker André Tchelistcheff said he could taste in Rutherford's Cabernet."}
+  - {country: United States, region: Napa & Sonoma, appellation: Oakville, fact: "Oakville is home to To Kalon, a vineyard first planted in the 1860s and among the most famous in California."}
+  - {country: United States, region: Napa & Sonoma, appellation: Stags Leap District, fact: "In 1976 a Cabernet from Stag's Leap Wine Cellars beat top Bordeaux in the Judgment of Paris."}
+  - {country: United States, region: California, appellation: Santa Cruz Mountains, fact: "In a 2006 rematch of the Judgment of Paris, Ridge's 1971 Monte Bello, grown in the Santa Cruz Mountains, took first place among the reds."}
+  # ---- rest of the world
+  - {country: New Zealand, region: Marlborough, fact: "Marlborough holds about three-quarters of all New Zealand's vines; its first commercial vineyard was planted in 1973."}
+  - {country: New Zealand, region: Central Otago, fact: "Central Otago, near 45° south, is one of the world's southernmost wine regions."}
+  - {country: New Zealand, region: Hawke's Bay, fact: "Hawke's Bay is home to Mission Estate, founded by French Marist missionaries in 1851, New Zealand's oldest winery."}
+  - {country: New Zealand, region: Martinborough, fact: "The 'Abel' clone of Pinot Noir is said to have been smuggled into New Zealand in a gumboot."}
+  - {country: Australia, region: Barossa Valley, fact: "Some Shiraz vines in the Barossa were planted in the 1840s, among the oldest still producing in the world."}
+  - {country: Australia, region: Hunter Valley, fact: "Hunter Valley Semillon is bottled young and lean, with only about 11% alcohol, then turns toasty and honeyed over a decade with no oak."}
+  - {country: Australia, region: Coonawarra, fact: "Coonawarra's terra rossa is a strip of red soil on limestone only about 15 km long and 2 km wide, and it grows some of Australia's finest Cabernet."}
+  - {country: Australia, region: Margaret River, fact: "Margaret River makes about 3% of Australia's wine but a much bigger share of its premium wine."}
+  - {country: Australia, region: Clare Valley, fact: "In 2000 a group of Clare Valley producers bottled their Rieslings under screwcap, starting a trend that changed Australian and New Zealand wine."}
+  - {country: Chile, region: Itata & Bío Bío, fact: "País, brought by Spanish missionaries in the 16th century, is Chile's oldest grape, and some Itata vines are centuries old."}
+  - {country: Argentina, region: Mendoza, fact: "Mendoza gets only about 200 mm of rain a year, so its vines drink Andes snowmelt through irrigation channels first dug by the local Huarpe people."}
+  - {country: Argentina, region: Salta, fact: "Vineyards at Salta climb above 3,000 metres, among the highest in the world."}
+  - {country: South Africa, region: Constantia, fact: "Napoleon drank Constantia's sweet wine in exile on St Helena, and it is mentioned by Jane Austen and Charles Dickens."}
+  - {country: Germany, region: Mosel, fact: "The Calmont vineyard on the Mosel is among Europe's steepest, with slopes of up to about 65 degrees."}
+  - {country: Germany, region: Rheingau, fact: "Legend says Spätlese, late-harvest wine, was discovered in 1775 at Schloss Johannisberg when the messenger carrying permission to pick arrived weeks late."}
+  - {country: Germany, region: Rheinhessen, fact: "Rheinhessen is Germany's biggest wine region, with more than 26,000 hectares of vines."}
+  - {country: Germany, region: Franken, fact: "Franken wines come in a squat, flat-sided flask called the Bocksbeutel, a shape protected by law."}
+  - {country: Austria, region: Wachau, fact: "Wachau's quality levels are named Steinfeder, Federspiel and Smaragd, after a grass, a falconry lure and an emerald lizard."}
+  - {country: Austria, region: Burgenland, fact: "Lake Neusiedl in Burgenland is Europe's largest steppe lake yet only 1 to 2 metres deep, and its autumn mists encourage the noble rot behind Austria's sweet wines."}
+  - {country: Switzerland, region: Valais, fact: "Vineyards at Visperterminen in Valais reach about 1,150 metres, among the highest in Europe."}
+  - {country: Switzerland, region: Vaud, fact: "The terraced vineyards of Lavaux on Lake Geneva have been a UNESCO World Heritage site since 2007."}
+  - {country: Greece, region: Santorini, fact: "Santorini's vines are woven into low baskets called kouloura to shelter the grapes from wind, and the island's volcanic sand has kept phylloxera away."}
+  - {country: Hungary, region: Tokaj, fact: "Tokaj's vineyards were classified in 1737, more than a century before Bordeaux's famous 1855 ranking."}
+  - {country: Hungary, region: Tokaj, appellation: Tokaji, fact: "Louis XIV is said to have called Tokaji 'the wine of kings, the king of wines'."}
+  - {country: Lebanon, region: Bekaa Valley, fact: "The Bekaa Valley's vineyards lie in the shadow of Baalbek, whose Roman temple of Bacchus is among the best-preserved in the world."}
+  - {country: Israel, region: Golan Heights, fact: "Golan Heights vineyards grow on volcanic basalt soil at up to about 1,200 metres, among the highest in Israel."}
+  - {country: Canada, region: British Columbia, appellation: Okanagan, fact: "The southern Okanagan around Osoyoos is Canada's only true pocket desert."}
+  - {country: Georgia, region: Kakheti, fact: "Georgia's Kakheti makes most of the country's wine, much of it in buried clay jars called qvevri, a method on UNESCO's heritage list."}
+  # ---- batch 2: second facts for the biggest places, more appellations
+  - {country: France, fact: "Every wine-growing region of France, from Alsace to Corsica, is protected by its own appellation rules; there are more than 300 AOC wines in all."}
+  - {country: France, region: Burgundy, fact: "In 1395 Duke Philip the Bold banned the Gamay grape from Burgundy as 'a very bad and disloyal plant', handing the region to Pinot Noir."}
+  - {country: France, region: Burgundy, fact: "Burgundy's famous Côte d'Or is only about 50 kilometres long, a narrow east-facing ribbon of slope between Dijon and Santenay."}
+  - {country: France, region: Bordeaux, fact: "Britain's word 'claret' comes from Bordeaux's old pale clairet wine; England ruled the region from 1152 to 1453 and drank much of its output."}
+  - {country: France, region: Bordeaux, fact: "The copper-sulphate-and-lime spray known as 'Bordeaux mixture', which saved Europe's vines from mildew, was discovered in Bordeaux's vineyards in 1882."}
+  - {country: France, region: Champagne, fact: "Legend says Napoleon's cavalry opened Champagne bottles with sabres, the origin of the showy trick called sabrage."}
+  - {country: France, region: Rhône Valley, fact: "DNA tests in 1998 showed that Syrah is a cross between two obscure grapes from the Rhône-Alps area, Dureza and Mondeuse Blanche."}
+  - {country: France, region: Loire Valley, fact: "The Loire is France's longest river, about 1,000 km, and its middle valley with the royal châteaux is a UNESCO World Heritage site."}
+  - {country: France, region: Beaujolais, fact: "In 1395 Burgundy's Duke Philip the Bold banned Gamay as 'a very bad and disloyal plant', so the grape settled in Beaujolais, where it thrives on granite."}
+  - {country: France, region: Alsace, fact: "Unlike most French regions, Alsace labels almost all its wines by grape variety."}
+  - {country: France, region: Jura, fact: "Jura's vin de paille is made from grapes dried on straw mats for at least six weeks, concentrating their sugars into a sweet wine."}
+  - {country: France, region: Provence, fact: "Roughly nine out of ten bottles made in Provence are rosé."}
+  - {country: Italy, fact: "Wine is made in every one of Italy's 20 regions."}
+  - {country: Italy, region: Piedmont, fact: "The Slow Food movement was born in the Piedmont town of Bra in the 1980s, in the heart of Barolo country."}
+  - {country: Italy, region: Tuscany, fact: "Antinori's Tignanello, first made in 1971, helped launch the 'Super Tuscan' movement: Sangiovese aged in small French barrels, with Cabernet added in later vintages."}
+  - {country: Spain, region: Rioja, fact: "A Rioja Gran Reserva must age at least five years before release, two of them in oak barrels."}
+  - {country: Spain, region: Jerez (Sherry), fact: "Shakespeare's Falstaff praises 'sherris-sack', the old English name for sherry."}
+  - {country: Portugal, region: Douro, fact: "Many top Ports are still made by foot-treading the grapes in shallow stone troughs called lagares."}
+  - {country: United States, region: California, fact: "Prohibition nearly wiped out American wine, but households were allowed to make 200 gallons of juice a year, so California grape growers survived by selling to home winemakers."}
+  - {country: United States, region: California, fact: "California makes around 80% of all American wine."}
+  - {country: New Zealand, fact: "More than 90% of New Zealand's wine is sealed with a screwcap."}
+  - {country: Australia, fact: "The wine box, or bag-in-box, was invented in Australia: Thomas Angove patented it in 1965."}
+  - {country: France, region: Burgundy, appellation: Nuits-Saint-Georges, fact: "Nuits-Saint-Georges has no grand cru, but its best vineyards, such as Les Saint-Georges, are rated premier cru and prized by collectors."}
+  - {country: France, region: Burgundy, appellation: Pouilly-Fuisse, fact: "Pouilly-Fuissé's two famous rocks, Vergisson and Solutré, rise above the vineyards; Solutré is also a Stone Age site where horse bones were found by the thousand."}
+  - {country: France, region: Burgundy, appellation: Montrachet, fact: "Montrachet is only about eight hectares shared between Puligny and Chassagne, and a bottle can cost thousands of dollars; the name is said to mean 'bald hill'."}
+  - {country: France, region: Burgundy, appellation: Echezeaux, fact: "Echézeaux is a large grand cru of about 37 hectares split among more than 80 owners, so the quality and price of bottles vary widely."}
+  - {country: France, region: Bordeaux, appellation: Haut-Médoc, fact: "The Haut-Médoc appellation wraps around the famous village appellations of Margaux, Saint-Julien, Pauillac and Saint-Estèphe, and five classified growths, including La Lagune, lie inside it."}
+  - {country: France, region: Bordeaux, appellation: Graves, fact: "Graves is named after the gravel (graves) left by the Garonne river, which stores heat and helps Cabernet ripen."}
+  - {country: France, region: Rhône Valley, appellation: Crozes-Hermitage, fact: "Crozes-Hermitage is the largest appellation in the northern Rhône, many times bigger than the little Hermitage hill it surrounds."}
+  - {country: France, region: Rhône Valley, appellation: Gigondas, fact: "Gigondas lies below the jagged Dentelles de Montmirail cliffs; its name comes from the Latin 'jocunditas', meaning joy."}
+  - {country: France, region: Loire Valley, appellation: Chinon, fact: "The writer François Rabelais was born near Chinon and praised the local wine in his novels."}
+  - {country: France, region: Beaujolais, appellation: Fleurie, fact: "Fleurie is called 'the queen of Beaujolais' for the floral, silky style of its Gamay."}
+  - {country: France, region: Beaujolais, appellation: Morgon, fact: "Morgon's wines age more like Burgundy than most Beaujolais, and a local verb, 'morgonner', describes how they take on cherry and spice with time."}
+  - {country: France, region: Beaujolais, appellation: Moulin-a-Vent, fact: "Moulin-à-Vent takes its name from a windmill that still stands among its vines."}
+  - {country: Italy, region: Piedmont, appellation: Barbera d'Alba, fact: "Barbera was once seen as an everyday red, but in the 1980s growers began ageing it in small barrels and made it a serious wine."}
+  - {country: Italy, region: Veneto, appellation: Valpolicella, fact: "Valpolicella wines may be made in the ripasso style: the wine is refermented over leftover Amarone skins to gain depth."}
+  - {country: Italy, region: Tuscany, appellation: Chianti, fact: "In 1716 Cosimo III de' Medici defined the first Chianti borders, making it one of the world's earliest wine appellations."}
+  - {country: Spain, region: Ribera del Duero, fact: "Ribera del Duero grows Tempranillo at about 800 metres, and its hot days and very cold nights are credited for its deep colour."}
+  - {country: Germany, region: Nahe, fact: "The Nahe region is known for a wide range of soils, from volcanic rock to slate and sandstone, within a short distance."}
+  - {country: United States, region: Napa Valley, fact: "Napa has more than 400 wineries on a valley floor barely 5 miles wide at its widest point."}
+  - {country: New Zealand, region: Marlborough, fact: "Cloudy Bay's first Sauvignon Blanc, in 1985, sold out so fast that it helped make Marlborough famous worldwide."}
+  # ---- batch 3: the biggest places that had only a region or country fact
+  - {country: Italy, region: Piedmont, appellation: Langhe, fact: "The Langhe, Roero and Monferrato hills of Piedmont became a UNESCO World Heritage landscape in 2014."}
+  - {country: Italy, region: Veneto, fact: "Veneto makes more wine than any other Italian region, roughly a fifth of the country's total."}
+  - {country: Germany, region: Pfalz, fact: "The Deutsche Weinstraße through the Pfalz, opened in 1935, was the first wine route in Germany."}
+  - {country: South Africa, region: Stellenbosch, fact: "Stellenbosch, founded in 1679, is the second-oldest town in South Africa and the heart of its wine country."}
+  - {country: France, region: Burgundy, appellation: Batard-Montrachet, fact: "Bâtard-Montrachet's name means 'bastard': the vineyard lies right beside Montrachet, spread over both Puligny and Chassagne."}
+  - {country: Germany, region: Baden, fact: "Baden's Kaiserstuhl is an extinct volcano and Germany's warmest wine area."}
+  - {country: France, region: Bordeaux, appellation: Médoc, fact: "Médoc is said to come from the Latin 'in medio aquae', 'in the middle of the waters', between the Gironde and the Atlantic."}
+  - {country: South Africa, region: Swartland, fact: "Swartland means 'black land', named after the dark renosterbos bush that once covered it."}
+  - {country: France, region: Burgundy, appellation: Corton, fact: "Corton is the only red grand cru on the Côte de Beaune."}
+  - {country: France, region: Burgundy, appellation: La Romanee, fact: "La Romanée, at less than one hectare, is the smallest appellation in France."}
+  - {country: France, region: Burgundy, appellation: Morey-Saint-Denis, fact: "Clos de Tart, a grand cru in Morey-Saint-Denis, has had only four owners since the 12th century."}
+  - {country: France, region: Burgundy, appellation: Marsannay, fact: "Marsannay is the only Burgundy appellation allowed to make rosé."}
+  - {country: France, region: Burgundy, appellation: Musigny, fact: "Musigny is a red-wine grand cru, but one estate makes a tiny amount of white Musigny from Chardonnay, among Burgundy's rarest wines."}
+  - {country: Italy, region: Tuscany, appellation: Rosso di Montalcino, fact: "Rosso di Montalcino, often called 'baby Brunello', is made from the same Sangiovese grapes but released sooner and at a lower price."}
+  - {country: Italy, region: Lombardy, appellation: Valtellina, fact: "Valtellina's steep Nebbiolo terraces in the Alps are held up by some 2,500 kilometres of dry-stone walls."}
+  - {country: United States, region: Mendocino, fact: "Mendocino has one of the highest shares of organic vineyards of any California wine county."}
+  - {country: Australia, region: Yarra Valley, fact: "The Yarra Valley's first vineyard was planted in 1838."}
+  - {country: Italy, region: Piedmont, appellation: Asti & Moscato d'Asti, fact: "Moscato d'Asti is lightly fizzy and only about 5% alcohol, one of the lightest wines in the world."}
+  - {country: Italy, region: Piedmont, appellation: Dolcetto d'Alba, fact: "Dolcetto means 'little sweet one', but the wine is dry; the name refers to the sweet grapes."}
+  - {country: New Zealand, region: Gisborne, fact: "Gisborne is one of the first cities in the world to see the sunrise each day."}
+  - {country: Italy, region: Tuscany, appellation: Super Tuscan, fact: "'Super Tuscan' was coined by journalists in the 1980s for Tuscan wines that broke the appellation rules yet outshone those that followed them."}
+  - {country: France, region: Rhône Valley, appellation: Tavel & Lirac, fact: "Tavel is France's only appellation devoted entirely to rosé."}
+  - {country: Italy, region: Veneto, appellation: Valdobbiadene, fact: "The steep Prosecco hills of Conegliano and Valdobbiadene, picked entirely by hand, became a UNESCO World Heritage site in 2019."}
+  - {country: Portugal, region: Douro, appellation: Tawny, fact: "The 10, 20, 30 or 40 on a tawny Port label is the average age of the blend, not the age of any single wine in it."}
+
+producers:
+  # ---- Burgundy
+  - names: ["Domaine de la Romanee-Conti", "Domaine de la Romanée-Conti"]
+    fact: "Romanée-Conti's pre-phylloxera vines survived until 1945, kept alive with chemical treatments, and the last ones were pulled up that year."
+  - names: ["Domaine Leflaive", "Olivier Leflaive"]
+    fact: "Anne-Claude Leflaive converted Domaine Leflaive to biodynamics in the 1990s, making it one of Burgundy's early adopters."
+  - names: ["Domaine Leroy", "Maison Leroy"]
+    fact: "Lalou Bize-Leroy co-ran Domaine de la Romanée-Conti until 1992, then focused on her own biodynamic Domaine Leroy."
+  - names: ["Domaine Armand Rousseau"]
+    fact: "Armand Rousseau was among the first Burgundy growers to bottle his wine at the estate rather than sell it to merchants, from the 1930s."
+  - names: ["Domaine Dujac"]
+    fact: "Jacques Seysses made Domaine Dujac famous for leaving the stems in the fermentation, a whole-bunch style that many now copy."
+  - names: ["Domaine Comte Georges de Vogue", "Domaine Comte Georges de Vogüé"]
+    fact: "Domaine Comte Georges de Vogüé owns roughly 7 of the 10.7 hectares of the Musigny grand cru, by far the biggest share."
+  - names: ["Jacques-Frederic Mugnier", "Domaine Jacques-Frederic Mugnier", "Domaine Jacques-Frédéric Mugnier"]
+    fact: "Jacques-Frédéric Mugnier took back his family's Château de Chambolle-Musigny in 2004, ending a long lease to Faiveley."
+  - names: ["Domaine Ponsot"]
+    fact: "In 2008 Laurent Ponsot stopped an auction after spotting fake bottles of Clos Saint-Denis, including vintages made before the wine existed, exposing the counterfeiter Rudy Kurniawan, later jailed."
+  - names: ["Domaine des Comtes Lafon"]
+    fact: "Jules Lafon created the Paulée de Meursault in 1923, the lavish harvest lunch that is still held every November."
+  - names: ["Joseph Drouhin", "Drouhin"]
+    fact: "Joseph Drouhin's Domaine Drouhin Oregon, created in 1987, was the first major Burgundy house to make wine in Oregon."
+  - names: ["Bouchard Pere et Fils", "Bouchard Pere & Fils"]
+    fact: "Bouchard Père & Fils keeps old bottles, some from the 1800s, in cellars under the 15th-century Château de Beaune."
+  - names: ["Louis Latour", "Maison Louis Latour"]
+    fact: "Maison Louis Latour is the biggest owner of Corton-Charlemagne, and the family has been in wine since 1797."
+  # ---- Bordeaux
+  - names: ["Château Margaux", "Chateau Margaux"]
+    fact: "Actress Margaux Hemingway, Ernest Hemingway's granddaughter, was named after the wine, and Thomas Jefferson praised the estate in 1787."
+  - names: ["Château Latour", "Chateau Latour"]
+    fact: "Since 2012 Château Latour no longer sells its wine as young barrel samples (en primeur) and releases it only when it is ready to drink."
+  - names: ["Chateau Lafite Rothschild"]
+    fact: "Lafite comes from 'la hite', an old Gascon word for a small hill."
+  - names: ["Chateau Haut-Brion", "Haut Brion", "Château Haut-Brion"]
+    fact: "The diarist Samuel Pepys wrote in 1663 about drinking 'Ho Bryen' in a London tavern, one of the first mentions of a Bordeaux château's wine."
+  - names: ["Chateau d'Yquem", "Château d'Yquem"]
+    fact: "Château d'Yquem sometimes skips a vintage entirely when quality falls short, as in 1992 and 2012."
+  - names: ["Chateau Mouton Rothschild", "Château Mouton Rothschild"]
+    fact: "Since 1945 each Mouton Rothschild label has featured art by a famous artist, from Picasso and Chagall to Warhol."
+  - names: ["Petrus", "Pétrus"]
+    fact: "Pétrus has no grand château: its 11 hectares, nearly all Merlot, sit around a modest farmhouse, and the wine is among the most expensive in the world."
+  - names: ["Château Cheval Blanc", "Chateau Cheval Blanc"]
+    fact: "More than half of Cheval Blanc's vineyard is planted with Cabernet Franc, rare for Saint-Émilion, where most estates use Merlot."
+  - names: ["Chateau Figeac", "Château Figeac"]
+    fact: "Cheval Blanc was carved out of Château Figeac's land in 1832."
+  - names: ["Chateau Lynch-Bages", "Château Lynch-Bages"]
+    fact: "Lynch-Bages is named after the Irish Lynch family who owned it in the 18th century, one of Bordeaux's many Irish connections."
+  - names: ["Château Palmer", "Chateau Palmer"]
+    fact: "Château Palmer is named after the English general Charles Palmer, who bought the estate in 1814 after fighting Napoleon."
+  - names: ["Chateau Beychevelle", "Château Beychevelle"]
+    fact: "Beychevelle is said to come from 'baisse voile', lower the sail: ships passing the estate on the Gironde lowered their sails in salute to the Duke of Épernon."
+  - names: ["Château Talbot", "Chateau Talbot"]
+    fact: "Château Talbot is named after the English general John Talbot, who was killed at the Battle of Castillon in 1453."
+  - names: ["Chateau Calon Segur", "Château Calon Ségur"]
+    fact: "Calon-Ségur's label carries a heart because the Marquis de Ségur, who also owned Lafite and Latour, said his heart was at Calon."
+  - names: ["Château Pontet-Canet", "Chateau Pontet-Canet"]
+    fact: "Château Pontet-Canet farms biodynamically, ploughs with horses and ages part of its wine in clay amphorae."
+  - names: ["Chateau Angelus", "Château Angélus"]
+    fact: "Angélus is named after the Angelus prayer: from its vineyard you can hear the bells of three churches ringing at the same time."
+  - names: ["Chateau Ausone", "Château Ausone"]
+    fact: "Ausone is said to be named after the Roman poet Ausonius, who owned a villa near here in the 4th century."
+  - names: ["Chateau Valandraud", "Château Valandraud"]
+    fact: "Jean-Luc Thunevin made the first Valandraud in 1991 in a converted garage, giving rise to the term 'garage wine'."
+  - names: ["Château Pape Clément", "Château Pape Clement"]
+    fact: "Pape Clément belonged to Bertrand de Got, archbishop of Bordeaux, who became Pope Clement V in 1305 and gave the estate its name."
+  - names: ["Chateau Carbonnieux", "Château Carbonnieux"]
+    fact: "Benedictine monks at Carbonnieux are said to have sold their white wine to the Ottoman court labelled 'mineral water', to get around the Muslim ban on wine."
+  - names: ["Chateau Smith Haut Lafitte", "Château Smith Haut Lafitte"]
+    fact: "The Cathiard family at Smith Haut Lafitte launched the Caudalie skincare brand in 1993 with grape-seed extracts from their vineyard."
+  - names: ["Château Cos d'Estournel", "Cos d`Estournel", "Cos d'Estournel"]
+    fact: "The pagoda-style towers of Cos d'Estournel recall its founder, who shipped his wine to India and loved the Orient."
+  - names: ["Château Rauzan-Ségla", "Château Rauzan-Segla"]
+    fact: "Rauzan-Ségla has belonged to the Wertheimer family, owners of Chanel, since 1994."
+  - names: ["Château Lagrange", "Chateau Lagrange"]
+    fact: "Château Lagrange has been owned by the Japanese drinks company Suntory since 1983."
+  - names: ["Château Léoville Barton", "Château Leoville Barton"]
+    fact: "The Barton family came to Bordeaux from Ireland in the 1720s and have owned Léoville-Barton since 1826."
+  - names: ["Château Chasse-Spleen", "Chateau Chasse-Spleen"]
+    fact: "Chasse-Spleen is said to have been named after Lord Byron, who wrote that the wine would 'chase away the spleen'."
+  - names: ["Château D'Issan", "Chateau d'Issan"]
+    fact: "Château d'Issan is said to have supplied the wine at the 1152 wedding of Eleanor of Aquitaine and Henry II of England."
+  - names: ["Chateau La Mission Haut-Brion", "Chateau La Mission Haut-Brion"]
+    fact: "La Mission Haut-Brion lies across the road from Haut-Brion, and the two have shared the same owners since 1983."
+  - names: ["Ducru-Beaucaillou", "Château Ducru-Beaucaillou"]
+    fact: "Beaucaillou means 'beautiful pebbles', a reference to the estate's gravel soil."
+  # ---- Champagne and sparkling
+  - names: ["Dom Perignon", "Dom Pérignon"]
+    fact: "The line 'Come quickly, I am tasting the stars!' attributed to the monk Dom Pérignon was a 19th-century advertising slogan, not his words."
+  - names: ["Krug"]
+    fact: "Krug's Grande Cuvée is blended from about 120 different wines from 10 or more vintages."
+  - names: ["Bollinger"]
+    fact: "Bollinger has been James Bond's drink on screen since the Roger Moore era."
+  - names: ["Veuve Clicquot"]
+    fact: "Madame Clicquot is credited with inventing the riddling table in 1816, a rack that lets sediment slide to the cork."
+  - names: ["Moët & Chandon"]
+    fact: "Moët & Chandon's cellars run for about 28 kilometres under Épernay."
+  - names: ["Taittinger"]
+    fact: "Taittinger ages its Champagne in chalk cellars dug by Roman quarrymen and in the crypt of a 13th-century abbey."
+  - names: ["Pol Roger"]
+    fact: "Winston Churchill drank so much Pol Roger that the house named its top cuvée after him, Cuvée Sir Winston Churchill."
+  - names: ["Ruinart"]
+    fact: "Ruinart, founded in 1729, is considered the oldest Champagne house."
+  - names: ["Perrier-Jouet", "Perrier-Jouët"]
+    fact: "Perrier-Jouët's Belle Epoque bottle, with its painted anemones, was designed by Émile Gallé in 1902 and forgotten in a cellar until 1964."
+  - names: ["Salon"]
+    fact: "Salon makes a single wine, a Blanc de Blancs from one village, Le Mesnil-sur-Oger, and only in exceptional years."
+  - names: ["Louis Roederer", "Cristal"]
+    fact: "Cristal was created in 1876 for Tsar Alexander II, and legend says its clear glass bottle was designed so that no assassin could hide anything in it."
+  - names: ["Laurent-Perrier"]
+    fact: "Laurent-Perrier's Cuvée Rosé gets its colour from Pinot Noir skins left to macerate in the juice, a method rare in Champagne."
+  - names: ["Charles Heidsieck"]
+    fact: "Charles-Camille Heidsieck, nicknamed 'Champagne Charlie', was arrested in New Orleans during the American Civil War on suspicion of spying."
+  - names: ["Gosset"]
+    fact: "Gosset, founded in Aÿ in 1584, claims to be the oldest wine house in Champagne."
+  # ---- Rhône, Loire, Alsace, others
+  - names: ["E. Guigal", "Guigal"]
+    fact: "Guigal's three single-vineyard Côte-Rôties, La Mouline, La Landonne and La Turque, are nicknamed 'the La-Las'."
+  - names: ["M. Chapoutier", "Maison M. Chapoutier", "Chapoutier"]
+    fact: "Chapoutier has printed its labels in Braille since 1996."
+  - names: ["Domaine Jean Louis Chave", "Chave"]
+    fact: "The Chave family has made wine in Hermitage since 1481, through 16 generations."
+  - names: ["Paul Jaboulet Aine", "Paul Jaboulet Aîné"]
+    fact: "Jaboulet's Hermitage La Chapelle 1961 is regarded by many as one of the great wines of the 20th century."
+  - names: ["Famille Perrin"]
+    fact: "The Perrins grow all 13 grape varieties permitted in Châteauneuf-du-Pape at Château de Beaucastel."
+  - names: ["Domaine Tempier"]
+    fact: "Lucien Peyraud of Domaine Tempier championed Mourvèdre and helped win Bandol its appellation in 1941."
+  - names: ["Château d'Esclans", "Chateau d'Esclans"]
+    fact: "Château d'Esclans makes Garrus, one of the world's priciest rosés, partly fermented in oak."
+  - names: ["Trimbach"]
+    fact: "The Trimbach family has made wine in Alsace since 1626, and Clos Sainte Hune, its top Riesling, comes from a 1.67-hectare plot."
+  - names: ["Hugel"]
+    fact: "The Hugel family has made wine in Riquewihr, Alsace, since 1639."
+  - names: ["Domaine Zind-Humbrecht"]
+    fact: "In 1989 Olivier Humbrecht of Zind-Humbrecht became the first Frenchman to earn the title Master of Wine."
+  - names: ["Gerard Bertrand"]
+    fact: "Gérard Bertrand was a professional rugby player before turning to biodynamic wine in the Languedoc."
+  # ---- Italy
+  - names: ["Antinori", "Marchesi Antinori"]
+    fact: "The Antinori family has made wine in Florence since 1385, across more than 25 generations."
+  - names: ["Gaja"]
+    fact: "In 1996 Angelo Gaja declassified his single-vineyard Barbarescos to the humble Langhe appellation so he could blend in a little Barbera."
+  - names: ["Vietti"]
+    fact: "Vietti helped rescue the Arneis grape from near extinction in the 1960s."
+  - names: ["Bruno Giacosa"]
+    fact: "Bruno Giacosa's top wines carry a red label, used only for Riserva in the best years; in weak vintages he did not make them."
+  - names: ["Produttori del Barbaresco"]
+    fact: "Produttori del Barbaresco is a cooperative of about 50 growers whose single-vineyard Riservas, made only in top years, rival the best estates."
+  - names: ["Bartolo Mascarello"]
+    fact: "Bartolo Mascarello was so devoted to tradition that a label of his once read 'No Barrique, No Berlusconi'."
+  - names: ["Cappellano"]
+    fact: "Cappellano is credited with inventing Barolo Chinato, Barolo infused with quinine bark and spices."
+  - names: ["Giacomo Conterno"]
+    fact: "Giacomo Conterno's Monfortino spends about seven years in large oak barrels and is made only in exceptional vintages."
+  - names: ["Fontanafredda"]
+    fact: "Fontanafredda began as a royal estate bought in 1858 by King Victor Emmanuel II for his beloved Rosa Vercellana, nicknamed 'La Bela Rosin'."
+  - names: ["Ceretto"]
+    fact: "Ceretto commissioned the artists Sol LeWitt and David Tremlett to paint a colourful chapel in its vineyards at La Morra."
+  - names: ["Marchesi di Barolo"]
+    fact: "Marchesa Giulia Falletti di Barolo, who gave this estate its name, and a French oenologist made the first dry Barolo in the 1830s."
+  - names: ["Ornellaia"]
+    fact: "Every year since 2009 an artist has designed the 'Vendemmia d'Artista' label for a special Ornellaia bottling."
+  - names: ["Masseto"]
+    fact: "Masseto is 100% Merlot grown on a single hill of blue clay at Ornellaia, and is one of Italy's most expensive wines."
+  - names: ["Tenuta San Guido", "Sassicaia"]
+    fact: "Sassicaia, first made commercially in 1968 on the Tuscan coast, was the original 'Super Tuscan'."
+  - names: ["Biondi Santi"]
+    fact: "The Biondi-Santi family is credited with creating Brunello di Montalcino in the 1880s by isolating a Sangiovese clone."
+  - names: ["Casanova di Neri"]
+    fact: "Casanova di Neri's Brunello Tenuta Nuova 2001 was named Wine of the Year by Wine Spectator in 2006."
+  - names: ["Montevertine"]
+    fact: "Montevertine left the Chianti Classico appellation so that it could make 100% Sangiovese its own way."
+  - names: ["Barone Ricasoli"]
+    fact: "Baron Bettino Ricasoli wrote the first Chianti recipe, a blend led by Sangiovese, in 1872."
+  - names: ["Frescobaldi"]
+    fact: "The Frescobaldi family has been making wine in Tuscany for more than 700 years."
+  - names: ["Castello di Ama"]
+    fact: "Castello di Ama commissions contemporary art installations for its vineyards and buildings, by artists such as Louise Bourgeois and Anish Kapoor."
+  - names: ["Donnafugata"]
+    fact: "Donnafugata is named after Tomasi di Lampedusa's novel The Leopard, where it is the fictional estate of a Sicilian prince."
+  - names: ["Frank Cornelissen"]
+    fact: "Belgian-born Frank Cornelissen makes wine on Mount Etna in buried clay amphorae without adding sulphites."
+  - names: ["Foradori"]
+    fact: "Elisabetta Foradori rescued the Teroldego grape and now ferments in terracotta amphorae."
+  - names: ["Radikon"]
+    fact: "Radikon ferments white grapes such as Ribolla Gialla on their skins for months, turning the wine amber: a pioneer of Friuli's 'orange' wines."
+  - names: ["Quintarelli Giuseppe"]
+    fact: "Giuseppe Quintarelli was nicknamed 'the maestro of Valpolicella' for his traditional Amarone."
+  - names: ["Santa Margherita"]
+    fact: "Santa Margherita helped turn Pinot Grigio into America's favourite Italian white."
+  - names: ["Mastroberardino"]
+    fact: "Mastroberardino replanted vines among the ruins of Pompeii with the ancient local grapes Piedirosso and Sciascinoso."
+  # ---- Spain, Portugal
+  - names: ["Vega Sicilia"]
+    fact: "Vega Sicilia's Único spends years in barrel and bottle and is released only after about ten years; in poor years it is not made at all."
+  - names: ["Lopez de Heredia"]
+    fact: "López de Heredia deliberately leaves the cobwebs on the walls of its Haro cellar, and releases its white Viña Tondonia only after more than a decade."
+  - names: ["Familia Torres", "Torres"]
+    fact: "In 1979 Torres's Gran Coronas 1970 beat Château Latour 1970 in a blind tasting in Paris."
+  - names: ["Concha Y Toro"]
+    fact: "Concha y Toro's Casillero del Diablo is said to be named after a rumour that the devil lived in the cellar, spread to keep thieves away."
+  - names: ["Montes"]
+    fact: "Aurelio Montes plays Gregorian chant to the barrels in his cellar."
+  - names: ["Catena Zapata"]
+    fact: "Catena Zapata's winery in Mendoza is built in the shape of a Mayan pyramid."
+  - names: ["Zuccardi"]
+    fact: "Zuccardi's Piedra Infinita winery in the Uco Valley is built from the very stones of its vineyard."
+  - names: ["Kopke"]
+    fact: "Kopke, founded in 1638, is the oldest Port house."
+  - names: ["Niepoort"]
+    fact: "Niepoort was founded in 1842 by a Dutch family, and is still run by the family's descendants."
+  - names: ["Graham's"]
+    fact: "The Scottish textile merchants Graham took on barrels of Port in 1820 as payment of a bad debt and became Port shippers."
+  - names: ["Sandeman"]
+    fact: "Sandeman's 'Don', a figure in a black cape and hat, was created in 1928 and is one of the oldest brand logos."
+  - names: ["Quinta do Noval"]
+    fact: "Quinta do Noval's Nacional, from a tiny plot of ungrafted vines that survived phylloxera, is among the world's most expensive Ports."
+  # ---- United States
+  - names: ["Sine Qua Non"]
+    fact: "Sine Qua Non gives every wine a new name and a new label every vintage, so no two releases have the same name."
+  - names: ["Screaming Eagle"]
+    fact: "A six-litre bottle of Screaming Eagle 1992 sold for $500,000 at the Napa Valley Wine Auction in 2000."
+  - names: ["Opus One"]
+    fact: "Opus One was created in 1979 as a joint venture between Robert Mondavi and Baron Philippe de Rothschild of Mouton."
+  - names: ["Dominus Estate"]
+    fact: "Dominus in Napa Valley is run by Christian Moueix, the man behind Pétrus in Bordeaux."
+  - names: ["Silver Oak"]
+    fact: "Silver Oak ages its Cabernet only in American oak, and owns the cooperage that makes its barrels."
+  - names: ["Stag's Leap Wine Cellars"]
+    fact: "Stag's Leap Wine Cellars' 1973 Cabernet beat top Bordeaux at the 1976 Judgment of Paris, the tasting that put California on the map."
+  - names: ["Ridge"]
+    fact: "Ridge's 1971 Monte Bello won a 2006 rematch of the Judgment of Paris, ahead of top Bordeaux."
+  - names: ["Joseph Phelps"]
+    fact: "Joseph Phelps's Insignia, first made in 1974, is credited as the first Napa Bordeaux blend sold under a proprietary name."
+  - names: ["Robert Mondavi", "Robert Mondavi Winery"]
+    fact: "Robert Mondavi coined the name 'Fumé Blanc' for Sauvignon Blanc in 1968 to make the grape sound more appealing."
+  - names: ["Kendall-Jackson"]
+    fact: "Kendall-Jackson's Vintner's Reserve Chardonnay won a gold medal in 1982 with a bit of residual sugar left by an accident, a style that became its signature."
+  - names: ["Williams Selyem"]
+    fact: "Williams Selyem combines its founders' surnames, adopted after a legal dispute forced them to drop their original name."
+  # ---- Australia, NZ, Germany and others
+  - names: ["Penfolds"]
+    fact: "When managers ordered Penfolds to stop making Grange in 1957, Max Schubert kept making it in secret, and it was reinstated in 1960."
+  - names: ["Yalumba"]
+    fact: "Yalumba, founded in 1849, is Australia's oldest family-owned winery."
+  - names: ["Henschke"]
+    fact: "Henschke's Hill of Grace vineyard includes Shiraz vines planted in the 1860s, among the oldest in the world."
+  - names: ["d'Arenberg"]
+    fact: "d'Arenberg's Dead Arm Shiraz is named after a vine disease that kills one arm of the vine but concentrates the flavour."
+  - names: ["19 Crimes"]
+    fact: "19 Crimes labels show convicts transported to Australia, and an app makes them come to life when you point a phone at the bottle."
+  - names: ["Yealands"]
+    fact: "Yealands uses Babydoll sheep to tend its Marlborough vineyards and aims to be carbon-neutral."
+  - names: ["Brancott Estate"]
+    fact: "The Brancott site in Marlborough, planted by Montana in 1973, was the region's first commercial vineyard."
+  - names: ["Egon Muller"]
+    fact: "Egon Müller's Scharzhofberger Trockenbeerenauslese, picked grape by grape, can sell for thousands of euros a bottle."
+  - names: ["Prum", "Joh. Jos. Prum"]
+    fact: "J. J. Prüm's Wehlener Sonnenuhr vineyard is named after a giant sundial built among its vines in 1842."
+  - names: ["Chateau Musar", "Château Musar"]
+    fact: "Château Musar kept making wine through Lebanon's 1975-1990 civil war; its founder Serge Hochar reportedly crossed the front line to bring in grapes."
+  - names: ["Château Montrose", "Montrose", "Chateau Montrose"]
+    fact: "Château Montrose is said to be named after the pink heather that covered its hill, mont rose."
+  - names: ["Chateau Canon", "Château Canon"]
+    fact: "Château Canon has belonged to the Wertheimers, the family behind Chanel, since 1996."
+  - names: ["Château Cantenac Brown", "Chateau Cantenac Brown"]
+    fact: "Cantenac Brown is named after John Lewis Brown, an Englishman who owned the estate in the 19th century."
+  - names: ["Château Gruaud Larose", "Chateau Gruaud Larose"]
+    fact: "Gruaud-Larose's motto is 'le roi des vins, le vin des rois', the king of wines, the wine of kings."
+  - names: ["Philipponnat"]
+    fact: "Philipponnat's Clos des Goisses is a steep walled vineyard near Mareuil-sur-Aÿ, often called Champagne's steepest."
+  - names: ["Nikolaihof"]
+    fact: "Nikolaihof, an estate in the Wachau with Roman origins, has farmed biodynamically since 1971, among the earliest in Europe."
+  - names: ["Peter Michael"]
+    fact: "Sir Peter Michael, a British electronics pioneer who founded the broadcast technology firm Quantel, started his Sonoma winery in 1982."
+  - names: ["Domaine Meo Camuzet", "Meo Camuzet", "Meo-Camuzet"]
+    fact: "The great Henri Jayer farmed Méo-Camuzet's best vineyards until 1988, and taught the family his methods."
+  - names: ["Domaine Faiveley"]
+    fact: "Faiveley owns Clos des Cortons-Faiveley, a Corton grand cru that belongs to a single estate."
+  - names: ["Louis Jadot", "Domaine Louis Jadot", "Jadot"]
+    fact: "Louis Jadot owns Clos des Ursules, a premier cru in Beaune that belongs to a single estate."
+  - names: ["Antinori", "Marchesi Antinori"]
+    fact: "Antinori's Tignanello, first made in 1971, helped launch the 'Super Tuscan' movement: Sangiovese aged in small French barrels, with Cabernet added in later vintages."
+  - names: ["Gaja"]
+    fact: "Gaja's Darmagi, a Cabernet from Barbaresco, is named after his father's reaction to the planting: 'what a pity' (darmagi in Piedmontese)."
+  - names: ["Penfolds"]
+    fact: "In 2001 Penfolds Grange was declared a South Australian Heritage Icon."
+  - names: ["Prunotto"]
+    fact: "Prunotto, founded in 1904, was bought by the Antinori family in 1994."
+  - names: ["Domaine Bruno Clair"]
+    fact: "Bruno Clair owns a large part of Clos Saint-Jacques, a Gevrey-Chambertin premier cru that many rank with the grand crus."
+  - names: ["Huet"]
+    fact: "Domaine Huet turned to biodynamics in 1990, among the first in the Loire."
+  - names: ["Banfi"]
+    fact: "Castello Banfi was founded in Montalcino in 1978 by the Mariani brothers, the importers who had made Riunite Lambrusco America's best-selling imported wine."
+  - names: ["Château Léoville-Las Cases", "Chateau Leoville Las Cases", "Château Léoville Las Cases"]
+    fact: "The walled vineyard of Léoville-Las Cases lies right next to Château Latour."

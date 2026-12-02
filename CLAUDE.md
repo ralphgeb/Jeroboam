@@ -239,13 +239,20 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   string catalog for localization, splitting Journal.swift.
 
 ## Wine price list (rebuilt Nov 2026, content/prices/README.md)
-- ~198k wines from 80 shops. Shopify shops are listed in `tools/prices/shops.json` and harvested on a runner (`harvest_shops.yml`, one job per shop)
+- ~203k wines from 80 shops (+ Tesco and Waitrose Cellar shelf checks). Black Market prices cases (`case_priced`); merge keeps colours apart. Shopify shops are listed in `tools/prices/shops.json` and harvested on a runner (`harvest_shops.yml`, one job per shop)
   into the `shop-data` branch; `shopify_to_sources.py` -> `legacy_details.py` -> `merge_prices.py` -> `enrich_details.py` -> `build_app_wines.py` / `build_app_prices.py`.
 - Cleaning rules in `tools/prices/wine_clean.py`: no non-wine (spirits, beer, food, sets, tastings, alcohol-free), no fake producers (importers,
   consignor codes, agent numbers, shop names, "Chateau"), per-bottle prices from every price option. Blocked shops: In Vintage Tokyo, Nourished Communities, Good Earth Shop.
 - CaskCartel only as a last resort: kept only for a wine + vintage + size no other shop sells (`price_note = high reseller price`).
 - Removed: the `*_shopify_new.csv` companion files and their workflow (wrong shops, importer producers, copied descriptions) and the old per-source
   CSVs (`us_wine_shops`, `europe_wine_shops`, `more_wine_shops*`; all re-harvested). Non-Shopify English wineries live in `sources/other_shops.csv`.
+
+- **Aromas, food, fun facts (1 Dec 2026):** `tools/prices/pairings.py` (called by enrich_details.py) tops every wine up to >= 3 aromas (shop aromas first, then
+  appellation / grape / colour; only aroma-wheel words) and writes up to 4 food pairings (`food` column). Fun facts are hand-written in
+  `content/wine_facts.yaml` (a Haiku batch test was not good enough) -> `tools/prices/build_manual_facts.py` -> `content/prices/facts/*.tsv`;
+  a wine gets its winery's fact, else its place's, else its grape's. `app_wines.tsv.z` has two new columns at the end of each wine row
+  (20 = food `;`-separated, 21 = fact id) and the facts once each as `#fact<TAB>id<TAB>text` lines at the end. The app does not read them yet.
+  `wine_details.csv` no longer writes `notes` (GitHub's 100 MB file limit).
 
 ## Aromas from the wine list
 - `wine_details.csv` uses 134 aroma words. Wheel families in content/aromas.yaml carry `also: [...]` (Cherry, Citrus, Plum, Graphite,

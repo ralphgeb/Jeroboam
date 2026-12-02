@@ -1,0 +1,62 @@
+name: Wine fun facts (Haiku batch)
+
+# Writes the "Did you know?" fun facts of the wine list (tools/prices/wine_facts.py): Claude Haiku 5.5 through the Message Batches API
+# (half price), then a second Haiku pass checks every fact. Needs the ANTHROPIC_API_KEY repository secret.
+# Start it by pushing tools/prices/wine_facts_run.txt with `smoke` (a ~130 request sample, about 15 cents) or `full` (~64k requests, about $2)
+# on a claude/** branch. Results go to the `wine-facts` branch: <mode>/{labels,producers,places}.tsv, generated.jsonl, report.md.
+on:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "tools/prices/wine_facts_run.txt"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wine-facts
+  cancel-in-progress: false
+
+jobs:
+  facts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Key and mode
+        id: m
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::error::The ANTHROPIC_API_KEY repository secret is not set"; exit 1; fi
+          LINE=$(grep -v '^#' tools/prices/wine_facts_run.txt | grep . | head -1)
+          MODE=$(echo "$LINE" | awk '{print $1}'); MAXREQ=$(echo "$LINE" | awk '{print $2}')
+          echo "maxreq=$MAXREQ" >> "$GITHUB_OUTPUT"
+          case "$MODE" in smoke|full) ;; *) echo "wine_facts_run.txt has no mode (smoke or full): nothing to do"; echo "mode=" >> "$GITHUB_OUTPUT"; exit 0;; esac
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+      - name: Facts
+        if: steps.m.outputs.mode != ''
+        run: |
+          pip install -q anthropic
+          MODE="${{ steps.m.outputs.mode }}"
+          OUT="out/$MODE"; mkdir -p "$OUT"
+          python3 tools/prices/wine_facts.py build "$OUT" "$MODE" "${{ steps.m.outputs.maxreq }}"
+          python3 tools/prices/wine_facts.py generate "$OUT"
+          python3 tools/prices/wine_facts.py verify "$OUT"
+          python3 tools/prices/wine_facts.py write "$OUT"
+          cat "$OUT/report.md" >> "$GITHUB_STEP_SUMMARY"
+          rm -f "$OUT/requests.jsonl"
+      - name: Push to wine-facts
+        if: steps.m.outputs.mode != ''
+        run: |
+          git config --global user.name "github-actions[bot]"; git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          MODE="${{ steps.m.outputs.mode }}"
+          mkdir /tmp/wf && cd /tmp/wf && git init -q -b wine-facts
+          git fetch -q --depth 1 "$URL" wine-facts && git reset -q --hard FETCH_HEAD || echo "new branch"
+          mkdir -p "$MODE" && cp "$GITHUB_WORKSPACE"/out/"$MODE"/* "$MODE"/
+          git add -A && git commit -qm "wine facts: $MODE" && for i in 1 2 3 4 5; do git push -q "$URL" HEAD:wine-facts && exit 0; git fetch -q --depth 1 "$URL" wine-facts && git rebase -q FETCH_HEAD; done
+          exit 1

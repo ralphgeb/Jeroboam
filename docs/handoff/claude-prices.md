@@ -7,6 +7,56 @@ How the price list is built: `content/prices/README.md`. Short version in `CLAUD
 
 ---
 
+## 2 Dec 2026: merged into main (with the app session's fixes)
+
+- Both of us had fixed the Black Market pack prices (mine: `case_priced` / `case_size`; the app session's: `packs` / `fix_pack_prices.pack_of`).
+  Kept THEIRS (shops.json `"packs": true`, `fix_pack_prices.py`): same rule, already documented in their handoff. Mine is gone.
+- The app session's `fix_places.py` (wrong "Bordeaux blends", description words taken for places) now runs in the rebuild right after
+  `enrich_details.py`. Full order: shopify_to_sources -> legacy_details -> merge_prices -> enrich_details -> fix_places ->
+  build_manual_facts -> build_app_wines -> build_app_prices.
+- The app side already reads my two new columns and the `#fact` lines (PriceBook: food = col 20, fact id = col 21).
+- Result: 202,568 wines, 198,154 with >= 3 aromas, 198,372 with food, 192,296 with a fun fact.
+
+## 1 Dec 2026: aromas, food pairings, fun facts
+
+Ralph asked for: at least 3 aromas per wine, food pairings, and a real "fun fact" (winery / wine / region) like the app's scan screen shows.
+
+- **Aromas (rules, `tools/prices/pairings.py`, called from `enrich_details.py`):** a wine with fewer than 3 aromas is topped up to 4 from its
+  appellation / style, then its grapes (grapes.yaml), then its colour; only words of the aroma wheel. The shop's own aromas stay first;
+  `aromas_source` says "... + typical". Wines with <3 aromas: 62,300 -> only those with no colour and no grapes left.
+- **Colour guess:** a wine with no colour gets one only when its name is plainly red-only / white-only (Chambertin, Aligoté ...).
+- **Food (`food` column of wine_details.csv, up to 4 dishes):** style lists for sparkling / sweet / fortified / rosé / orange; for red and
+  white the region's dishes first (Chianti -> pizza, bistecca ...), then the grape's (grapes.yaml), then generic ones.
+- **Fun facts:** Haiku 5.5 (batch, `tools/prices/wine_facts.py` + `wine_facts.yml`, ~$3 for everything) was tried on a 130 request sample
+  (report on the `wine-facts` branch, smoke/): NOT good enough. It never says "certain", writes dull "founded in 18xx" lines,
+  contradicts itself between two bottlings and invents details (Pol Roger, Joseph Drouhin, Laurent-Perrier rosé). The full run was not
+  started (Ralph had allowed up to $3.5). Instead the facts are HAND-WRITTEN in `content/wine_facts.yaml` (places: countries, regions,
+  appellations; producers: a list of famous names) and turned into `content/prices/facts/{places,producers}.tsv` by
+  `tools/prices/build_manual_facts.py`. Only well-documented facts; a legend is said to be one. To add more, append to the YAML, run
+  build_manual_facts.py then build_app_wines.py. Today: ~150 places + ~145 producer names -> 95% of the wines have a fact
+  (winery's, else place's, else the grape's from grapes.yaml).
+- **App file format (for the app session):** two new columns at the END of each wine row: 20 = food (`;` separated), 21 = fun fact id
+  (`f12`, empty if none). The facts themselves are stored once each at the end of the file as lines `#fact<TAB>f12<TAB>text` (fewer than
+  8 columns, so the current `PriceBook` parser skips them). Fallback order per wine: its own fact, its winery's, its place's, its main
+  grape's (grapes.yaml `fact`, 66 hand-written ones). Not wired into the app yet: `PriceBook.Detail` needs `food` and `fact`, and the
+  scan's `.enrich` Claude call can skip food / fun fact when the list has them.
+
+## 27 Nov 2026 (evening): Black Market cases, colours, Tesco and Waitrose Cellar (202,756 rows)
+
+- **Black Market prices were case prices** (the app session's note; ~10,500 wines 6x, ~1,500 12x too high, e.g. Trivento Reserve
+  Malbec NZ$119.94 = 6 x 19.99). `shops.json` `"case_priced": true` + `shopify_to_sources.case_size`: the case size (6/12/3) whose
+  bottle price reads like a shop price; one-bottle prices (spirits) stay. Mixed cases dropped. Rare miss: Cristal 2015 NZ$379.50 read as 6.
+- **Colour merges fixed:** both merge steps refuse to join a red with a white/rosé (colour from the full name; the key drops colour
+  words). ~2,700 wines were split, e.g. Domaine de Chevalier Blanc/Rouge, Pavillon Blanc/Rouge, Château Musar red/Blanc.
+- **Tesco** (Ralph's PDF of tesco.com, 99 products): 77 confirmed, 2 prices fixed (Bella Cucina Prosecco 4.39, Vineyards Fruity Red
+  3.49), 19 added with tesco.com product links. Shelf price, not Clubcard.
+- **Waitrose Cellar** (19 PDFs, 418 wines): 265 already in the list (63%), 153 new; all 415 bottles (gift sets/cases skipped) added at
+  full bottle price, never the 25%-off-6 offer; sizes from the price per litre.
+- Fingerprints for these: `fingerprint_wines.py` reads the product page's og:image when a host has no catalogue on shop-data.
+  Run 27 Nov: trolley.co.uk 2,218 of 2,218 supermarket pages fingerprinted (all supermarkets, incl. the 77 Tesco wines that
+  have a trolley link). tesco.com (19 new wines) and waitrosecellar.com (380) gave no photo to the runner (blocked or no og:image):
+  0 prints. Total now 184,530 prints from 69 shops.
+
 ## 27 Nov 2026: label fingerprints — result: NOT good enough to name a wine (nothing switched on)
 
 Full run done (fingerprints.yml, run 45930538958): **182,312 shop photos from 68 shops**, all Vision revision 2, 768 numbers.
