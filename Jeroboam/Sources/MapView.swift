@@ -73,7 +73,21 @@ final class MapGeometry {
         let parent: String?
         let grapes: String?
         let area: CGFloat
+        /// 0 = the parent's own colour; 1–3 = darker / lighter / darkest, so neighbouring areas of one family stay apart.
+        var shade: Int = 0
+        /// A level this map does not show (MapPlan): kept only so lessons can still highlight it by id.
+        var hidden = false
         var index: Int { color }
+        /// The area's colour: its family's colour (the region or denomination it belongs to) in its own shade.
+        var tone: Color {
+            let c = Palette.mapColor(color)
+            switch shade {
+            case 1: return c.mix(with: .black, 0.16)
+            case 2: return c.mix(with: .white, 0.2)
+            case 3: return c.mix(with: .black, 0.3)
+            default: return c
+            }
+        }
     }
 
     let map: WineMapV2
@@ -110,7 +124,7 @@ final class MapGeometry {
     /// An already decoded map, or nil (never decodes).
     static func cached(_ id: String) -> MapGeometry? {
         lock.lock(); defer { lock.unlock() }
-        return cache[id]
+        return cache[id + MapPlan.signature(id)]
     }
 
     /// The map, decoded now if it is not in memory (full-size maps: explorer, lesson and region cards).
@@ -135,12 +149,13 @@ final class MapGeometry {
                 ?? Bundle.main.url(forResource: id, withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let m = try? JSONDecoder().decode(WineMapV2.self, from: data) else { return nil }
-        return MapGeometry(m)
+        return MapGeometry(m, id: id)
     }
 
     private static func store(_ id: String, _ g: MapGeometry) {
         lock.lock(); defer { lock.unlock() }
-        if cache[id] == nil { cache[id] = g }
+        let key = id + MapPlan.signature(id)
+        if cache[key] == nil { cache[key] = g }
     }
 
     private static func pts(_ f: [Int], k: CGFloat = 1) -> [CGPoint] {
@@ -169,7 +184,7 @@ final class MapGeometry {
         return p
     }
 
-    private init(_ m: WineMapV2) {
+    private init(_ m: WineMapV2, id mapID: String) {
         map = m
         land = Self.poly(m.land)
         focus = Self.poly(m.focus)
@@ -193,7 +208,7 @@ final class MapGeometry {
                                             size: CGSize(width: CGFloat($0.w ?? 0) / k, height: CGFloat($0.h ?? 0) / k), area: CGFloat($0.a ?? 0) / (k * k)) }))
         }
         insets = insetList
-        lod = (m.lod ?? [1.9, 3.2]).map { CGFloat($0) }
+        let rawLod = (m.lod ?? [1.9, 3.2]).map { CGFloat($0) }
         landMask = mask
         borders = Self.lines(m.borders ?? [])
         communes = Self.lines(m.communes ?? [], close: true)
@@ -219,6 +234,49 @@ final class MapGeometry {
                              centroid: CGPoint(x: CGFloat(a.cx) / k, y: CGFloat(a.cy) / k), label: lab, parent: a.parent,
                              grapes: a.g, area: total))
         }
+        // MapPlan: the levels this map shows. A hidden level's areas stay (lessons highlight them by id) but are not drawn or
+        // numbered; their children hang from the nearest shown ancestor.
+        let rawByID = Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        func shownAncestor(_ id: String?) -> String? {
+            var cur = id
+            var guardCount = 0
+            while let c = cur, let a = rawByID[c], MapPlan.shown(mapID, raw: a.level) == nil, guardCount < 8 { cur = a.parent; guardCount += 1 }
+            return cur.flatMap { rawByID[$0] != nil ? $0 : nil }
+        }
+        var lodFor: [Int: CGFloat] = [:]
+        for raw in 1..<max(2, rawLod.count + 1) {
+            if let s = MapPlan.shown(mapID, raw: raw), s >= 1, lodFor[s] == nil, raw - 1 < rawLod.count { lodFor[s] = rawLod[raw - 1] }
+        }
+        list = list.map { a in
+            let shown = MapPlan.shown(mapID, raw: a.level)
+            var b = Area(id: a.id, name: a.name, level: shown ?? max(0, (MapPlan.shown(mapID, raw: max(0, a.level - 1)) ?? 0)),
+                         color: a.color, path: a.path, centroid: a.centroid, label: a.label,
+                         parent: shownAncestor(a.parent), grapes: a.grapes, area: a.area)
+            b.hidden = shown == nil
+            return b
+        }
+        // Colours by family (owner, 2 Dec): an area takes the colour of the region or denomination it belongs to, in a shade of
+        // its own that differs from its touching siblings (the Portuguese sub-regions were all one red).
+        var byID = Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let order = list.indices.sorted { list[$0].level < list[$1].level }
+        var shadesTaken: [String: [(CGRect, Int)]] = [:]
+        for i in order where !list[i].hidden {
+            guard let pid = list[i].parent, let parent = byID[pid], !parent.hidden else { continue }
+            let box = list[i].path.boundingRect
+            let grown = box.insetBy(dx: -box.width * 0.05 - 1, dy: -box.height * 0.05 - 1)
+            let near = (shadesTaken[pid] ?? []).filter { $0.0.intersects(grown) }.map(\.1)
+            // a child on the same level as its parent (a nested AVA) never takes the parent's own shade
+            let start = parent.level == list[i].level ? 1 : 0
+            let used = Set(near + (parent.level == list[i].level ? [parent.shade] : []))
+            let pick = ([0, 1, 2, 3].filter { $0 >= start }.first { !used.contains($0) }) ?? (shadesTaken[pid]?.count ?? 0) % 4
+            list[i] = Area(id: list[i].id, name: list[i].name, level: list[i].level, color: parent.color, path: list[i].path,
+                           centroid: list[i].centroid, label: list[i].label, parent: pid, grapes: list[i].grapes, area: list[i].area,
+                           shade: pick, hidden: false)
+            shadesTaken[pid, default: []].append((box, pick))
+            byID[list[i].id] = list[i]
+        }
+        let shownMax = list.filter { !$0.hidden }.map(\.level).max() ?? 0
+        lod = (1...max(1, shownMax)).map { lodFor[$0] ?? (rawLod.indices.contains($0 - 1) ? rawLod[$0 - 1] : CGFloat($0) * 1.6) }
         // painter's order: big regions at the back, the appellations inside them on top. By level first, and within a
         // level the larger area first, so a DOC nested in another DOC of the same level is never hidden.
         areas = list.enumerated().sorted { x, y in
@@ -228,8 +286,8 @@ final class MapGeometry {
         }.map(\.element)
         tints = (m.tints ?? []).map { (Self.poly($0.shapes), $0.c) }
         vines = Self.poly(m.vines ?? [])
-        hasChildren = Set(list.compactMap(\.parent))
-        maxLevel = list.map(\.level).max() ?? 0
+        hasChildren = Set(list.filter { !$0.hidden }.compactMap(\.parent))
+        maxLevel = list.filter { !$0.hidden }.map(\.level).max() ?? 0
     }
 
     static func area(_ p: [CGPoint]) -> CGFloat {
@@ -249,17 +307,14 @@ final class MapGeometry {
     }
 
     func numbered(level: Int, zoom: CGFloat = 1) -> [Area] {
-        areas.filter { a in
-            if a.level > level { return false }
-            if hasChildren.contains(a.id) && a.level < level { return false }
-            return true
-        }
+        // only the areas of the chosen level (owner, 2 Dec): in Regions you pick regions, in Appellations appellations
+        areas.filter { $0.level == level && !$0.hidden }
         .sorted { ($0.centroid.y / 120).rounded() == ($1.centroid.y / 120).rounded() ? $0.centroid.x < $1.centroid.x : $0.centroid.y < $1.centroid.y }
     }
 
     /// The deepest visible area containing a point (map units).
-    func hit(_ pt: CGPoint, maxLevel lv: Int) -> Area? {
-        areas.filter { $0.level <= lv && $0.path.contains(pt) }
+    func hit(_ pt: CGPoint, maxLevel lv: Int, exact: Bool = false) -> Area? {
+        areas.filter { !$0.hidden && (exact ? $0.level == lv : $0.level <= lv) && $0.path.contains(pt) }
             .sorted { ($0.level, -$0.area) > ($1.level, -$1.area) }
             .first
     }
@@ -396,7 +451,7 @@ struct MapRenderer {
             let hatch: Path = {
                 var p = Path()
                 let vis = CGRect(x: -offset.width / s, y: -offset.height / s, width: size.width / s, height: size.height / s)
-                let step = 5.0 / s
+                let step = (thumb ? 2.5 : 5.0) / s   // thumbnails: half the spacing (owner, 2 Dec)
                 var x = vis.minX - vis.height
                 while x < vis.maxX {
                     p.move(to: CGPoint(x: x, y: vis.maxY)); p.addLine(to: CGPoint(x: x + vis.height, y: vis.minY))
@@ -404,14 +459,14 @@ struct MapRenderer {
                 }
                 return p
             }()
-            for a in g.areas where a.level <= (regionsOnly ? 0 : drawLevel) {
-                let isContainer = g.hasChildren.contains(a.id) && a.level < drawLevel
-                var color = Palette.mapColor(a.color)
-                if a.level >= 2 { color = color.mix(with: .black, 0.18) }
+            for a in g.areas where a.level <= (regionsOnly ? 0 : drawLevel) && (!a.hidden || highlight.contains(a.id)) {
+                // everything above the level shown is background: a hatch in its colour (owner, 2 Dec)
+                let isContainer = (g.hasChildren.contains(a.id) || !thumb) && a.level < drawLevel && a.level < g.maxLevel
+                let color = a.tone
                 let isHL = highlight.contains(a.id) || selected == a.id
                 if regionsOnly {
                     // regions view: each region as a hatch in its color, no solid fill
-                    let base = Palette.mapColor(a.color)
+                    let base = a.tone
                     let dim = anyHL && !isHL ? 0.45 : 1.0
                     regions.fill(a.path, with: .color(dark ? base.opacity(0.16 * dim) : base.mix(with: .white, 0.88).opacity(dim)))
                     var hc = regions
@@ -423,13 +478,15 @@ struct MapRenderer {
                 }
                 if focusOnly && !isHL && !highlight.contains(a.parent ?? "") && !g.areas.contains(where: { highlight.contains($0.id) && $0.parent == a.id }) {
                     // not part of the lesson: a quiet outline only
-                    regions.stroke(a.path, with: .color(Palette.mapColor(a.color).opacity(solo ? 0.16 : 0.35)), lineWidth: hair * 0.8)
+                    regions.stroke(a.path, with: .color(a.tone.opacity(solo ? 0.16 : 0.35)), lineWidth: hair * 0.8)
                     continue
                 }
                 if (isContainer || (a.level == 0 && g.maxLevel > 0)) && !isHL {
-                    // big regions: a faint tint plus a faded hatch in the region's color; appellations stay solid
-                    let base = Palette.mapColor(a.color)
-                    let dim = anyHL && !(highlight.contains(a.parent ?? "")) ? 0.5 : 1.0
+                    // big regions: a faint tint plus a faded hatch in the region's color; appellations stay solid. Once the
+                    // finer level is drawn on top, the hatch steps back to half strength.
+                    let base = a.tone
+                    let under = a.level < lv ? 0.5 : 1.0
+                    let dim = (anyHL && !(highlight.contains(a.parent ?? "")) ? 0.5 : 1.0) * under
                     // the regions and zones under the appellations stay clearly hatched, so both layers read together
                     regions.fill(a.path, with: .color(dark ? base.opacity(0.18 * dim) : base.mix(with: .white, 0.84).opacity(dim)))
                     var hc = regions
@@ -441,7 +498,7 @@ struct MapRenderer {
                 var opacity: Double = 1
                 if anyHL && !isHL && !(highlight.contains(a.parent ?? "") ) && !isContainer { opacity *= 0.28 }
                 regions.fill(a.path, with: .color(color.opacity(opacity)))
-                regions.stroke(a.path, with: .color(isContainer ? Palette.mapColor(a.color).opacity(0.55) : Palette.focusLand.opacity(0.95)),
+                regions.stroke(a.path, with: .color(isContainer ? a.tone.opacity(0.55) : Palette.focusLand.opacity(0.95)),
                                lineWidth: hair * (isContainer ? 0.9 : 1.6))
                 if !isContainer {
                     // a fine dark edge inside the white gap, so neighbouring appellations always read as separate
@@ -452,16 +509,17 @@ struct MapRenderer {
                 }
             }
             // where the vines really grow: small dark parcels over the areas, fading in as you zoom
-            if !thumb && !g.vines.isEmpty && rel >= 1.3 {
+            let deepest = lv >= g.maxLevel   // vines, commune lines and village names only at the finest level (owner, 2 Dec)
+            if !thumb && deepest && !g.vines.isEmpty && rel >= 1.3 {
                 let t = min(1, (rel - 1.3) / 0.9)
                 regions.fill(g.vines, with: .color((dark ? Color.black : Palette.ink).opacity((dark ? 0.42 : 0.26) * t)))
             }
             let communeZoom = g.insets.isEmpty ? LOD.communes : (g.lod.count > 1 ? g.lod[1] * 1.3 : LOD.communes)
-            if !thumb && (rel >= communeZoom || (forcedLevel ?? 0) >= 2) && g.insets.isEmpty {
+            if !thumb && deepest && (rel >= communeZoom || (forcedLevel ?? 0) >= 2) && g.insets.isEmpty {
                 regions.stroke(g.communes, with: .color(Palette.focusLand.opacity(0.75)), lineWidth: hair * 0.7)
             }
             // the commune lines of the wine regions: fine line work over the appellations, from a modest zoom on
-            if !thumb && rel >= 2.2 {
+            if !thumb && deepest && rel >= 2.2 {
                 for i in g.insets { regions.stroke(i.communes, with: .color(Palette.focusLand.opacity(0.7)), lineWidth: hair * 0.6) }
             }
             layer.fill(g.lakes, with: .color(Palette.sea))
@@ -547,11 +605,7 @@ struct MapRenderer {
         let shownLevel = lv
         let numbers = g.numbering(level: shownLevel, zoom: zoom)
         let calloutID = calloutArea
-        let candidates = g.areas.filter { a in
-            if a.level > shownLevel { return false }
-            if g.hasChildren.contains(a.id) && a.level < shownLevel && rel > (g.lod.first ?? 1.9) * 1.4 { return false }
-            return true
-        }.sorted { a, b in
+        let candidates = g.areas.filter { $0.level == shownLevel && !$0.hidden }.sorted { a, b in
             if a.level != b.level { return a.level > b.level }
             return a.area < b.area
         }
@@ -574,7 +628,7 @@ struct MapRenderer {
                 UIColor(c).getRed(&r, green: &gr, blue: &b, alpha: &al)
                 return 0.299 * r + 0.587 * gr + 0.114 * b
             }
-            let nameList = g.areas.filter { $0.level <= shownLevel }.sorted { a, b in
+            let nameList = g.areas.filter { $0.level == shownLevel && !$0.hidden }.sorted { a, b in
                 if a.level != b.level { return a.level > b.level }
                 return a.area < b.area
             }
@@ -587,8 +641,7 @@ struct MapRenderer {
                 let sb = CGRect(x: b.minX * s + offset.width, y: b.minY * s + offset.height, width: b.width * s, height: b.height * s)
                 guard sb.width >= 22, sb.height >= 12, full.intersects(sb) else { continue }
                 let hatched = regionsOnly || ((isContainer || (a.level == 0 && g.maxLevel > 0)) && !isHL)
-                var fill = Palette.mapColor(a.color)
-                if a.level >= 2 { fill = fill.mix(with: .black, 0.18) }
+                let fill = a.tone
                 // areas faded behind a selection are pale: dark text there too
                 let faded = (!highlight.isEmpty || selected != nil) && !isHL && !highlight.contains(a.parent ?? "") && !isContainer
                 let ink: Color = (hatched || faded) ? Palette.ink.opacity(0.85) : (luminance(fill) < 0.6 ? .white : Palette.ink)
@@ -632,11 +685,11 @@ struct MapRenderer {
             let c = screen(a.centroid)
             let b = a.path.boundingRect
             if let n = numbers[a.id], max(b.width * s, b.height * s) >= 3 {
-                badge(n, color: Palette.mapColor(a.color), at: c)
+                badge(n, color: a.tone, at: c)
             }
         }
 
-        if rel >= LOD.villages || ((forcedLevel ?? 0) >= 2 && rel >= 2), let vs = g.map.villages {
+        if lv >= g.maxLevel, rel >= LOD.villages || ((forcedLevel ?? 0) >= 2 && rel >= 2), let vs = g.map.villages {
             for v in vs {
                 let p = screen(CGPoint(x: CGFloat(v.x), y: CGFloat(v.y)))
                 guard full.contains(p) else { continue }
@@ -924,8 +977,9 @@ extension MapGeometry {
         let fit = size.width / W
         let pad: CGFloat = tight ? 0.015 : 0.07
         let content = min(size.width * (1 - 2 * pad) / max(1, t.width), size.height * (1 - 2 * pad) / max(1, t.height)) * (tight ? 1.08 : 1)
-        // Always fit the whole country (tall ones like Portugal included); the edges fade if the map runs short.
-        let s = content
+        // Fit the whole country, but never smaller than the map itself: a map narrower than the card left sea-blue bands
+        // down both sides (Germany). A tall country may then lose a sliver top and bottom.
+        let s = max(content, max(size.width / W, size.height / H))
         func axis(_ v: CGFloat, view: CGFloat, content: CGFloat) -> CGFloat {
             if content <= view { return (view - content) / 2 }
             return min(0, max(view - content, v))
@@ -1034,7 +1088,7 @@ struct ZoomableWineMap: View {
                     r.forcedLevel = forcedLevel
                     r.deepen = deepen
                     r.regionsOnly = regionsOnly
-                    if let a = g.hit(m, maxLevel: r.visibleLevel()) {
+                    if let a = g.hit(m, maxLevel: r.visibleLevel(), exact: true) {
                         Haptics.tap()
                         withAnimation(.easeInOut(duration: 0.2)) { selected = a.id }
                     } else {
@@ -1117,6 +1171,8 @@ struct MapExplorer: View {
     let mapID: String
     var highlight: Set<String> = []
     var focus: String? = nil
+    /// The level it opens on (snapshot tests); else the deepest.
+    var startLayer: Int? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.coverClose) private var coverClose
     @State private var selected: String? = nil
@@ -1152,7 +1208,7 @@ struct MapExplorer: View {
         .onAppear {
             if highlight.count == 1 { selected = highlight.first }
             // open on the appellations (the deepest level), with the regions as hatches behind
-            if layer == nil, let g = MapGeometry.get(mapID), g.maxLevel > 0 { layer = min(2, g.maxLevel) }
+            if layer == nil, let g = MapGeometry.get(mapID), g.maxLevel > 0 { layer = min(startLayer ?? 2, g.maxLevel) }
         }
     }
 

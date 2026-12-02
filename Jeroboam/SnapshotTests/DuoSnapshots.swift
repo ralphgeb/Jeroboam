@@ -397,6 +397,21 @@ final class DuoSnapshots: XCTestCase {
         snap("great-wines", settle: 3.0) { NavigationStack { GreatWinesScreen() } }
     }
 
+    /// Maps round 4 (2 Dec): family colours, two levels for most countries, three (or two) for France, Italy and Spain.
+    func testMapsRound4() {
+        snap("r4-atlas", settle: 4.0) { NavigationStack { RegionListView() } }
+        for id in ["portugal", "california", "germany", "chile", "south-africa"] {
+            for l in 0...1 { snap("r4-\(id)-\(l)", settle: 4.0) { MapExplorer(mapID: id, startLayer: l) } }
+        }
+        for three in [true, false] {
+            UserDefaults.standard.set(three, forKey: MapPlan.threeLevelsKey)
+            for id in ["france", "italy", "spain"] {
+                for l in 0...(three ? 2 : 1) { snap("r4-\(id)\(three ? "3" : "2")-\(l)", settle: 4.0) { MapExplorer(mapID: id, startLayer: l) } }
+            }
+        }
+        UserDefaults.standard.removeObject(forKey: MapPlan.threeLevelsKey)
+    }
+
     /// Every big atlas map in its explorer, to review them one by one.
     func testMapsTidy() {
         for id in ["france", "italy", "spain", "portugal", "germany", "california", "oregon", "australia", "new-zealand", "south-africa", "chile", "argentina"] {

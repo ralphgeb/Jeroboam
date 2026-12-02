@@ -10,15 +10,24 @@ struct MapTerms {
     /// What the place names written on the map at the closest zoom are (towns and villages inside the areas).
     var places = "Villages"
 
+    /// The names of the levels as the map shows them (after `MapPlan`).
     static func `for`(_ mapID: String) -> MapTerms {
+        let raw = rawTerms(mapID)
+        let levels = (0..<3).map { raw.name(MapPlan.rawName(mapID, shown: $0)) }
+        let hints = (0..<3).map { raw.line(MapPlan.rawName(mapID, shown: $0)) }
+        return MapTerms(level: levels, hint: hints, places: raw.places)
+    }
+
+    private static func rawTerms(_ mapID: String) -> MapTerms {
         switch mapID {
         case "france":
             return MapTerms(level: ["Regions", "Sub-regions", "Appellations"],
                             hint: ["The big wine regions", "The large areas inside each region", "Appellations (AOC), village by village"],
                             places: "Communes")
         case "italy":
-            return MapTerms(level: ["Regions", "Zones", "Denominations (DOC/DOCG)"],
-                            hint: ["The wine regions", "Zones of each region", "Denominations (DOC/DOCG)"])
+            return MapTerms(level: ["Regions", "Denominations (DOC/DOCG)", "Communes"],
+                            hint: ["The wine regions", "Denominations (DOC/DOCG) inside them", "The communes of Barolo, Barbaresco and Chianti Classico"],
+                            places: "Communes")
         case "bordeaux":
             return MapTerms(level: ["Appellations", "Communal AOCs"], hint: ["Regional appellations (AOC)", "Communal appellations (AOC)"], places: "Communes")
         case "burgundy":
@@ -60,12 +69,12 @@ struct MapTerms {
                             hint: ["The wine regions (Geographical Indications)", "Smaller GIs inside them", "GIs inside those (Waipara Valley)"],
                             places: "Towns")
         case "south-africa":
-            return MapTerms(level: ["Regions", "Districts", "Wards"],
-                            hint: ["Wine of Origin regions", "Districts inside the regions", "Wards (Constantia, Durbanville)"],
+            return MapTerms(level: ["Regions", "Districts & wards", "Districts & wards"],
+                            hint: ["Wine of Origin regions", "Districts and wards (Constantia, Durbanville)", "Districts and wards"],
                             places: "Towns")
         case "chile":
-            return MapTerms(level: ["Regions", "Valleys", "Zones & areas"],
-                            hint: ["The six wine regions (DO)", "Sub-regions: the valleys", "Zones and areas (comunas) inside the valleys"],
+            return MapTerms(level: ["Regions", "Valleys & zones", "Valleys & zones"],
+                            hint: ["The six wine regions (DO)", "The valleys and the zones inside them", "Zones and areas (comunas) inside the valleys"],
                             places: "Comunas")
         case "argentina":
             return MapTerms(level: ["Provinces", "Regions (IG)"], hint: ["The wine provinces", "Regions and departments (IG/DOC)"],
@@ -81,4 +90,47 @@ struct MapTerms {
     /// The same name without the bracketed abbreviation, short enough for a button on one line.
     func button(_ l: Int) -> String { name(l).components(separatedBy: " (").first ?? name(l) }
     func line(_ l: Int) -> String { hint[min(max(l, 0), hint.count - 1)] }
+}
+
+/// How many levels of detail each map shows (owner, 2 Dec): two for most countries, three only where it helps (France, Italy,
+/// Spain; TestFlight can switch those to two to compare). Raw levels from the map file are kept, merged into one, or hidden.
+enum MapPlan {
+    /// TestFlight switch: France, Italy and Spain with three levels (default) or two.
+    static let threeLevelsKey = "jero.mapThreeLevels"
+    static var threeLevels: Bool { UserDefaults.standard.object(forKey: threeLevelsKey) as? Bool ?? true }
+
+    /// For each raw level of the file, the level shown (nil = hidden: not drawn, numbered or listed; still found by id for lessons).
+    static func shown(_ mapID: String, raw: Int) -> Int? {
+        switch mapID {
+        case "france":
+            // regions > sub-regions (Médoc, Côte de Nuits) > appellations; two levels skip the sub-regions
+            if threeLevels { return raw }
+            return raw == 1 ? nil : (raw == 0 ? 0 : 1)
+        case "italy", "spain":
+            // regions > DOC/DOCG (DO/DOCa) > communes (pagos); two levels stop at the denominations
+            if threeLevels { return raw }
+            return raw >= 2 ? nil : raw
+        case "portugal":
+            // Norte/Centro... are administrative; the wine map is the DOCs and the sub-regions inside them
+            return raw == 0 ? nil : min(raw - 1, 1)
+        default:
+            // everyone else: two levels, the third (a few nested appellations) joins the second
+            return min(raw, 1)
+        }
+    }
+
+    /// The raw level whose name a shown level takes.
+    static func rawName(_ mapID: String, shown: Int) -> Int {
+        switch mapID {
+        case "france": return threeLevels ? shown : [0, 2][min(shown, 1)]
+        case "italy", "spain": return shown
+        case "portugal": return shown + 1
+        default: return shown
+        }
+    }
+
+    /// Part of the cache key: a map decoded under another plan is decoded again.
+    static func signature(_ mapID: String) -> String {
+        ["france", "italy", "spain"].contains(mapID) ? (threeLevels ? "3" : "2") : ""
+    }
 }
