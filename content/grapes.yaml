@@ -66,6 +66,8 @@
 - id: pinot-grigio
   name: Pinot Grigio
   berry: pink
+  aka:
+  - Ruländer
   aka: [Pinot Gris, Grauburgunder]
   pronounce: PEE-no GREE-jo
   origin: Burgundy, France (a color mutation of Pinot Noir)
@@ -617,6 +619,8 @@
 - id: grenache
   name: Grenache
   berry: black
+  aka:
+  - Garnatxa
   aka: [Garnacha, Cannonau]
   pronounce: greh-NASH
   origin: Spain (Aragón)
@@ -913,6 +917,8 @@
 - id: carignan
   name: Carignan
   berry: black
+  aka:
+  - Carinyena
   aka: [Cariñena, Mazuelo, Samsó]
   origin: Aragón, Spain
   summary: "High in acidity, tannin and color. Once a bulk grape; old bush vines in Priorat, Languedoc and Chile now make serious wines."
@@ -1141,4 +1147,342 @@
   regions: [mount-lebanon]
   food: [Mezze, Roast chicken, Kibbeh]
   glass: lemon
+  level: 3
+
+# ---- grapes found in scanned wines (2 Dec 2026)
+- id: graciano
+  name: Graciano
+  berry: black
+  pronounce: grah-thee-AH-no
+  origin: Rioja, Spain
+  summary: Low-yielding and late-ripening, with deep colour, fresh acidity and perfumed black fruit. A small part of the best Rioja blends.
+  body: 3
+  acidity: 4
+  tannin: 4
+  alcohol: 3
+  sweetness: 1
+  aromas: [Blackberry, Black plum, Violet, Liquorice, Dried herbs]
+  regions: [rioja, navarra]
+  styles: Mostly a seasoning grape in Rioja Reserva and Gran Reserva blends; a few varietal wines.
+  food: [Roast lamb, Chorizo, Grilled meat]
+  ageing: Adds acidity and colour that help Rioja age for decades.
+  glass: purple
+  fact: La Rioja Alta's Gran Reserva 904 and 890 lean on a little Graciano for their long life.
+  level: 3
+- id: grenache-blanc
+  name: Grenache Blanc
+  berry: white
+  aka: [Garnacha Blanca]
+  pronounce: greh-NASH BLAHN
+  origin: Spain (Aragón, Catalonia)
+  summary: 'The white form of Grenache: round, ripe and soft in acidity, with pear, herbs and a gentle bitter finish.'
+  body: 4
+  acidity: 2
+  tannin: 0
+  alcohol: 4
+  sweetness: 1
+  aromas: [Pear, Green apple, Fennel, Dried herbs, Almond]
+  regions: [rhone, chateauneuf-du-pape, cotes-du-rhone, languedoc]
+  styles: Blended in Southern Rhône whites and Spanish whites (Terra Alta, Priorat).
+  food: [Roast chicken, Grilled fish, Mediterranean vegetables]
+  glass: lemon
+  level: 3
+- id: bourboulenc
+  name: Bourboulenc
+  berry: white
+  pronounce: boor-boo-LAHNK
+  origin: Southern France
+  summary: Late-ripening and fresh, with citrus, white flowers and a salty note. Keeps Southern Rhône and Languedoc whites lively.
+  body: 2
+  acidity: 4
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Grapefruit, Acacia, Saline]
+  regions: [rhone, chateauneuf-du-pape, languedoc]
+  styles: A blending grape in white Châteauneuf-du-Pape, Côtes du Rhône and La Clape.
+  food: [Shellfish, Grilled fish, Goat cheese]
+  glass: lemon-green
+  level: 3
+- id: counoise
+  name: Counoise
+  berry: black
+  pronounce: koon-WAHZ
+  origin: Southern Rhône, France
+  summary: Light in colour and tannin, with red fruit, pepper and spice. One of the 13 grapes allowed in Châteauneuf-du-Pape.
+  body: 2
+  acidity: 4
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Raspberry, Black pepper, Sweet spice]
+  regions: [chateauneuf-du-pape, rhone]
+  styles: A small part of Châteauneuf-du-Pape blends; a few varietal wines in California.
+  food: [Charcuterie, Roast chicken, Grilled sausages]
+  glass: ruby
+  level: 3
+- id: falanghina
+  name: Falanghina
+  berry: white
+  pronounce: fah-lahn-GHEE-nah
+  origin: Campania, Italy
+  summary: An ancient grape of Campania, fresh and fragrant, with citrus, apple and white flowers.
+  body: 2
+  acidity: 4
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Green apple, Orange blossom, Pear, Wet stones]
+  regions: [campania]
+  styles: Dry, unoaked whites; some sparkling and sweet.
+  food: [Seafood pasta, Mozzarella, Fried fish]
+  glass: lemon
+  fact: Some think Falanghina made Falernian, the most famous wine of ancient Rome.
+  level: 3
+- id: biancolella
+  name: Biancolella
+  berry: white
+  pronounce: bee-ahn-ko-LEL-la
+  origin: Ischia, Campania, Italy
+  summary: The island grape of Ischia and the Amalfi Coast, light and salty, with citrus and herbs.
+  body: 2
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Peach, Dried herbs, Saline]
+  regions: [campania]
+  styles: Dry whites from Ischia and the Costa d'Amalfi, alone or with Falanghina.
+  food: [Grilled fish, Shellfish, Lemon pasta]
+  glass: lemon-green
+  level: 3
+- id: carricante
+  name: Carricante
+  berry: white
+  pronounce: kah-ree-KAHN-teh
+  origin: Mount Etna, Sicily
+  summary: Grown high on Etna's volcanic slopes, with sharp acidity, citrus and a smoky, mineral edge that can develop petrol notes with age.
+  body: 2
+  acidity: 5
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Green apple, Flint, Saline, Petrol]
+  regions: [sicily]
+  styles: Etna Bianco (at least 60% Carricante); Etna Bianco Superiore from Milo.
+  food: [Raw fish, Grilled swordfish, Sicilian salads]
+  ageing: The best age 10 years or more.
+  glass: lemon-green
+  level: 3
+- id: sagrantino
+  name: Sagrantino
+  berry: black
+  pronounce: sah-gran-TEE-no
+  origin: Montefalco, Umbria, Italy
+  summary: Perhaps the most tannic grape in the world, with dark fruit, spice and earth. Needs years of ageing.
+  body: 5
+  acidity: 4
+  tannin: 5
+  alcohol: 4
+  sweetness: 1
+  aromas: [Blackberry, Black plum, Sweet spice, Earth, Leather]
+  regions: [umbria]
+  styles: Montefalco Sagrantino DOCG (dry) and Passito (sweet, from dried grapes).
+  food: [Wild boar, Braised beef, Aged pecorino]
+  ageing: Montefalco Sagrantino spends at least 37 months ageing before release and can last 20+ years.
+  glass: purple
+  level: 3
+- id: rondinella
+  name: Rondinella
+  berry: black
+  pronounce: ron-dee-NEL-la
+  origin: Veneto, Italy
+  summary: The reliable partner of Corvina in Valpolicella and Amarone, adding colour, cherry and herbal notes.
+  body: 3
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Red plum, Dried herbs]
+  regions: [veneto]
+  styles: Blended in Valpolicella, Ripasso, Amarone and Bardolino.
+  food: [Risotto, Pasta with ragù, Salami]
+  glass: ruby
+  level: 3
+- id: hondarrabi-zuri
+  name: Hondarrabi Zuri
+  berry: white
+  pronounce: on-dah-RAH-bee SOO-ree
+  origin: Basque Country, Spain
+  summary: 'The grape of Txakoli, the Basque white wine: light, sharp and salty, with green apple and citrus.'
+  body: 1
+  acidity: 5
+  tannin: 0
+  alcohol: 2
+  sweetness: 1
+  aromas: [Green apple, Lemon, Grass, Saline]
+  regions: [spain]
+  styles: Txakoli from Getaria, Bizkaia and Álava; often lightly spritzy and poured from a height.
+  food: [Pintxos, Anchovies, Grilled fish]
+  glass: lemon-green
+  level: 3
+- id: bobal
+  name: Bobal
+  berry: black
+  pronounce: boh-BAHL
+  origin: Utiel-Requena, Spain
+  summary: 'Spain''s third most planted red grape: deep colour, fresh acidity and dark fruit, once used only in bulk wine and now in fine old-vine reds.'
+  body: 4
+  acidity: 4
+  tannin: 4
+  alcohol: 3
+  sweetness: 1
+  aromas: [Blackberry, Blueberry, Violet, Liquorice]
+  regions: [utiel-requena, la-mancha]
+  styles: Fresh rosados and old-vine reds.
+  food: [Paella with meat, Grilled lamb, Stews]
+  glass: purple
+  level: 3
+- id: sumoll
+  name: Sumoll
+  berry: black
+  pronounce: soo-MOYL
+  origin: Catalonia, Spain
+  summary: 'An old Catalan grape nearly lost after phylloxera, now revived: light, very fresh and red-fruited.'
+  body: 2
+  acidity: 5
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Cranberry, Dried herbs, Earth]
+  regions: [penedes]
+  styles: Light reds and rosés from Penedès, often natural wines.
+  food: [Charcuterie, Grilled vegetables, Mushrooms]
+  glass: ruby
+  level: 3
+- id: arinto
+  name: Arinto
+  berry: white
+  aka: [Pedernã]
+  pronounce: ah-REEN-too
+  origin: Portugal
+  summary: 'Portugal''s great acid-keeper: lemony, mineral and fresh even in hot places, and able to age.'
+  body: 2
+  acidity: 5
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Lime, Green apple, Wet stones]
+  regions: [lisboa, vinho-verde, alentejo, tejo]
+  styles: Bucelas whites, Vinho Verde blends and sparkling wines.
+  food: [Grilled sardines, Shellfish, Salt cod]
+  glass: lemon-green
+  level: 3
+- id: loureiro
+  name: Loureiro
+  berry: white
+  pronounce: lo-RAY-roo
+  origin: Vinho Verde, Portugal
+  summary: Floral and light, with laurel (its name means bay leaf), lime and orange blossom.
+  body: 1
+  acidity: 4
+  tannin: 0
+  alcohol: 2
+  sweetness: 1
+  aromas: [Orange blossom, Lime, Dried herbs, Green apple]
+  regions: [vinho-verde]
+  styles: Vinho Verde, alone or blended with Arinto and Trajadura.
+  food: [Shellfish, Salads, Grilled white fish]
+  glass: lemon-green
+  level: 3
+- id: trincadeira
+  name: Trincadeira
+  berry: black
+  aka: [Tinta Amarela]
+  pronounce: treen-kah-DAY-rah
+  origin: Portugal
+  summary: Warm-climate Portuguese red with juicy plum, spice and herbs; tricky to grow but lively in the glass.
+  body: 3
+  acidity: 4
+  tannin: 3
+  alcohol: 4
+  sweetness: 1
+  aromas: [Red plum, Raspberry, Black pepper, Dried herbs]
+  regions: [alentejo, tejo]
+  styles: Alentejo red blends; part of the Douro and Port mix (as Tinta Amarela).
+  food: [Roast pork, Grilled chorizo, Stews]
+  glass: ruby
+  level: 3
+- id: castelao
+  name: Castelão
+  berry: black
+  aka: [Periquita, João de Santarém]
+  pronounce: kash-teh-LOWN
+  origin: Portugal
+  summary: Southern Portugal's red workhorse, with red fruit and a smoky, earthy side; best on the sands of Setúbal.
+  body: 3
+  acidity: 3
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Redcurrant, Smoke, Earth]
+  regions: [setubal, lisboa, tejo]
+  styles: Easy reds and rosés; old-vine reds from Palmela.
+  food: [Grilled meats, Pizza, Chouriço]
+  glass: ruby
+  level: 3
+- id: alicante-bouschet
+  name: Alicante Bouschet
+  berry: black
+  aka: [Garnacha Tintorera]
+  pronounce: ah-lee-KAHN-teh boo-SHAY
+  origin: France (a 19th-century cross)
+  summary: A rare grape with red flesh as well as red skin, so its wines are deeply coloured, with dark fruit and firm tannin.
+  body: 4
+  acidity: 3
+  tannin: 4
+  alcohol: 4
+  sweetness: 1
+  aromas: [Blackberry, Black cherry, Chocolate, Sweet spice]
+  regions: [alentejo]
+  styles: Rich Alentejo reds and blends; Garnacha Tintorera in Spain.
+  food: [Roast lamb, Grilled steak, Hard cheese]
+  glass: purple
+  fact: Its juice is red, unlike almost every other wine grape, whose juice is clear.
+  level: 3
+- id: petite-sirah
+  name: Petite Sirah
+  berry: black
+  aka: [Durif]
+  pronounce: peh-TEET sih-RAH
+  origin: France (Durif, a cross of Syrah and Peloursin)
+  summary: Inky, tannic and full of blackberry, blueberry and pepper; a California favourite.
+  body: 5
+  acidity: 3
+  tannin: 5
+  alcohol: 5
+  sweetness: 1
+  aromas: [Blackberry, Blueberry, Black pepper, Chocolate, Black plum]
+  regions: [lodi, napa-valley]
+  styles: Bold California reds and a colour-giving part of Zinfandel blends.
+  food: [Barbecue, Braised short ribs, Aged cheddar]
+  glass: purple
+  level: 3
+- id: pais
+  name: País
+  berry: black
+  aka: [Listán Prieto, Mission, Criolla Chica]
+  pronounce: pah-EES
+  origin: Spain (brought to the Americas by missionaries)
+  summary: The first grape planted in the Americas, light and rustic, with red fruit and earth; old bush vines in Chile now make fine natural reds.
+  body: 2
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Strawberry, Earth, Dried herbs]
+  regions: [maule, chile]
+  styles: Light, fresh reds from old dry-farmed vines in Maule and Itata.
+  food: [Empanadas, Grilled chicken, Charcuterie]
+  glass: ruby
   level: 3
