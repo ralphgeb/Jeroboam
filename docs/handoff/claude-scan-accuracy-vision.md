@@ -70,3 +70,4 @@ Vogue, Latour Bourgogne, Roumier Bonnes-Mares, Rebourseau, Sancerre x2, Louis La
   tool in one TestFlight-only sheet ("TestFlight tools"); About you: three plain rows, all on by default (label photos now ON by
   default, privacy page updated), erase alert; onboarding photo card removed; maps: selected area lifted with a white edge,
   others dimmer, small More details pill, commune names white/grey without outlines.
+- (2 Dec) Owner's rule: every build runs build-ios.yml with for_app_store=true (App Store review build) unless Ralph asks otherwise.

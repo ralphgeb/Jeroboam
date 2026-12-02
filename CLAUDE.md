@@ -126,6 +126,8 @@ Jeroboam/Sources/        Swift app
 DEBUG builds accept `-screen <name>` (onboarding, welcomeback, learn, lesson, photo, wines, wine, style, journalempty, feedback, blank, match, complete, practice, library, grapes, grape, regions, region, map, explorer, tuscany, lebanon, portugal, icons, aromas, colors, styles, tasting, cards, boldness, labels, guide, journal, tastings, scan, blind, profile); journal screens seed sample bottles — see `DebugScreens.swift`. Not compiled into Release.
 
 ## Release procedure
+**Owner's rule (2 Dec 2026): every build from now on runs build-ios.yml with "For App Store review" ticked
+(`-f inputs[for_app_store]=true`)**, so reviewers never see the TestFlight folder. Only build without it if Ralph asks for a test build.
 Same as Ahead: push to `main`, run build-ios.yml; never claim an upload without evidence. The TestFlight build number is NOT the run
 number: Xcode's upload renumbers to the next free number (run 80 = build 65). `asc-status.yml` lists the latest builds and their state.
 
