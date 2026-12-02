@@ -245,16 +245,27 @@ final class JournalStore {
             }.value
             guard let i = cellar.firstIndex(where: { $0.id == b.id }) else { continue }
             if upgraded.fromDatabase == true, upgraded != wine { cellar[i].wine = upgraded; WineDB.shared.save(upgraded) }
-            if let src = b.price?.source, src.hasPrefix("Cheapest of") || src.hasPrefix("Shop price"),
-               let p = fresh, let old = b.price, abs(p.average - old.average) > 0.5 || p.url != old.url {
+            let src = b.price?.source ?? ""
+            let shopPriced = src.hasPrefix("Cheapest of") || src.hasPrefix("Shop price")
+            if let p = fresh, !shopPriced || abs(p.average - (b.price?.average ?? 0)) > 0.5 || p.url != b.price?.url {
+                // a shop price replaces an older one, and also an estimate or no price at all (owner, 2 Dec: 904 2004 stayed at an
+                // estimate of £55 while the shops sell it near £100)
                 cellar[i].price = p
                 WineDB.shared.save(upgraded.fromDatabase == true ? upgraded : wine, price: p)
-            } else if fresh == nil, let src = b.price?.source, src.hasPrefix("Cheapest of") || src.hasPrefix("Shop price"),
-                      PriceBook.shared.hasList {
-                // the list no longer gives this wine a shop price: the old one was another house's wine (and its link)
+            } else if fresh == nil, shopPriced, PriceBook.shared.hasList, !Self.linkNamesProducer(b.price?.url, wine) {
+                // the list no longer gives this wine a shop price and the old link is another house's wine: back to an estimate.
+                // A link that names this producer is kept (it was right; the list just has no row for this exact bottle today).
                 cellar[i].price = PriceInfo.estimate(from: wine)
             }
         }
+    }
+
+    /// The shop link's own words include the producer's (a "la-rioja-alta-gran-reserva-904-2004" page for La Rioja Alta).
+    static func linkNamesProducer(_ url: String?, _ w: WineIdentity) -> Bool {
+        guard let url, !url.isEmpty else { return false }
+        let slug = PriceBook.tokens(url.replacingOccurrences(of: "-", with: " ").replacingOccurrences(of: "_", with: " "))
+        let maker = PriceBook.tokens(w.producer).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
+        return !maker.isEmpty && !maker.isDisjoint(with: slug)
     }
 
     func upsert(_ b: CellarBottle) {

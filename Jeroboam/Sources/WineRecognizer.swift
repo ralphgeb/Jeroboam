@@ -1345,7 +1345,10 @@ extension WineRecognizer {
         // wine of the same place (fixed after build 94): it is looked up again instead of being trusted.
         let shop = await Task.detached(priority: .userInitiated) { PriceBook.shared.price(for: w) }.value
         let listSaysNo = shop == nil && PriceBook.shared.hasList
-        func stale(_ p: PriceInfo) -> Bool { listSaysNo && (p.source.hasPrefix("Shop price") || p.source.hasPrefix("Cheapest of")) }
+        // a shop link that names this producer is not stale: the list just has no row for this exact bottle
+        func stale(_ p: PriceInfo) -> Bool {
+            listSaysNo && (p.source.hasPrefix("Shop price") || p.source.hasPrefix("Cheapest of")) && !JournalStore.linkNamesProducer(p.url, w)
+        }
         // the list's own match for this exact wine comes first: a stored price may be left over from another wine (a corrected bottle
         // used to keep the wrong wine's price and shop link)
         if let p = shop { WineDB.shared.save(w, price: p); return (p, 0) }
