@@ -74,7 +74,11 @@ struct RecognitionResult {
 /// Wines already in the phone's or the shared database are free and never count.
 enum DailyBudget {
     /// $0.20 a day per phone in the App Store; $0.50 in TestFlight builds (more testing, and Vision costs 0.35 cent a scan).
-    static var limitUSD: Double { Distribution.isTestFlight ? 0.50 : 0.20 }
+    static var limitUSD: Double { Distribution.isTestFlight ? 0.50 : 0.25 }
+    /// The first 15 cents a day: Google Vision looks at every new photo from the start, side by side with everything else, so a
+    /// new user's first 20–30 scans get the web's picture match as a cross-check. After that the cheaper order runs (Vision only
+    /// for unclear labels), and web checks stop at `limitUSD`.
+    static var visionFirst: Bool { !testLimit && spent < 0.15 }
     private static let testKey = "jero.testLimit"
     /// TestFlight switch (Settings) to see what happens when the limit is reached.
     static var testLimit: Bool {
@@ -250,16 +254,36 @@ enum WineRecognizer {
             else if needsRefill(hit.identity) { r.pending = .refill(sig: sig) }
             return r
         }
+        // while the day's first 15 cents last, Google Vision starts now, side by side with the list and Claude
+        var visionBilled = false
+        if let jpeg = lastPhoto, DailyBudget.visionFirst, !DailyBudget.hardStop {
+            visionTask = Task { await gatherVision(jpeg) }
+        }
         // our wine list may name it from the label alone: instant, free, and its grapes come with it (LabelMatcher)
         t = Date()
         if let w = await Task.detached(priority: .userInitiated, operation: { PriceBook.shared.wine(fromLabel: lines) }).value {
             clock.add("Our wine list", since: t)
-            var r = RecognitionResult(identity: w, usedImage: false, inputTokens: 0, outputTokens: 0)
-            // named and its grapes known: only the fun fact, food and drinking window are left for Claude (after it is shown)
-            if w.fromDatabase == true { WineDB.shared.save(w, signature: sig); r.pending = .enrich(sig: sig) } else { r.pending = .fresh(sig: sig) }
-            return r
+            var disagree = false
+            if let vt = visionTask {
+                t = Date()
+                if let vd = await firstOfVision(vt, within: 3) {
+                    visionBilled = true; lastVision = vd; evidenceText = vd.evidence
+                    disagree = visionDisagrees(w, vd)
+                    clock.add(disagree ? "Google Vision names another wine: Claude decides" : "Google Vision agrees", since: t)
+                } else {
+                    Task { if await vt.value != nil { DailyBudget.add(visionUSD) } }
+                }
+            }
+            if !disagree {
+                var r = RecognitionResult(identity: w, usedImage: false, inputTokens: 0, outputTokens: 0)
+                if visionBilled { DailyBudget.add(visionUSD); r.extraUSD += visionUSD; clock.addCost("Google Vision", visionUSD) }
+                // named and its grapes known: only the fun fact, food and drinking window are left for Claude (after it is shown)
+                if w.fromDatabase == true { WineDB.shared.save(w, signature: sig); r.pending = .enrich(sig: sig) } else { r.pending = .fresh(sig: sig) }
+                return r
+            }
+        } else {
+            clock.add("List (not found)", since: t)
         }
-        clock.add("List (not found)", since: t)
         // someone else may have scanned this label already: their result is kept online, so this scan costs nothing
         let cloud = Task { () -> WineIdentity? in
             guard let sig, let w = await PriceCloud.wine(sig: sig) else { return nil }
@@ -275,12 +299,20 @@ enum WineRecognizer {
             throw RecognizerError.limit
         }
         // Google Vision FIRST: the pages and pictures the web matches to this photo are read before Claude is asked, and Claude gets them
-        var visionBilled = false
         // a clearly read label (many real words) does not need the web image search (0.35 c): Claude and Brave settle it
         let longWords = Set(Search.fold(lines.joined(separator: " ")).split(separator: " ").filter { $0.count >= 4 })
         let clearLabel = longWords.count >= 10
-        if clearLabel { ScanClock.shared.add("Google Vision skipped (label text is clear)", since: Date()) }
-        if let jpeg = lastPhoto, !DailyBudget.reached, !clearLabel {
+        if let vt = visionTask, !visionBilled {
+            // started at the beginning (the day's first 15 cents)
+            if let vd = await firstOfVision(vt, within: 7) {
+                lastVision = vd; evidenceText = vd.evidence; visionBilled = true
+            } else {
+                Task { if await vt.value != nil { DailyBudget.add(visionUSD) } }
+            }
+        } else if visionTask != nil {
+            // already read while checking the list's answer
+        } else if clearLabel { ScanClock.shared.add("Google Vision skipped (label text is clear)", since: Date()) }
+        else if let jpeg = lastPhoto, !DailyBudget.reached {
             let vt = Task { await gatherVision(jpeg) }
             visionTask = vt
             if let vd = await firstOfVision(vt, within: 7) {
@@ -321,6 +353,9 @@ enum WineRecognizer {
             if let y = Int(r.identity.vintage), y < 1950 || y > next || LabelMatcher.isFoundingYear(r.identity.vintage, lines: lines) {
                 r.identity.vintage = LabelMatcher.vintage(lines)
             }
+            // the year printed on its own line beats a year Claude took from a date ("prélevé le 25 avril 2023" on an Ausone 2022)
+            if let s = LabelMatcher.standaloneYear(lines), r.identity.vintage != s,
+               !LabelMatcher.years(lines).vintages.contains(Int(r.identity.vintage) ?? 0) { r.identity.vintage = s }
             r.identity = await Task.detached(priority: .userInitiated) { [id = r.identity] in PriceBook.shared.overlay(withLabelTier(id, lines: lines)) }.value
             if var alt = r.alternative {
                 alt = tidy(alt)
@@ -688,6 +723,21 @@ enum WineRecognizer {
     /// now confirmed (then the paid web search is skipped).
     /// Google Cloud Vision Web Detection: $3.50 per 1,000 images (the first 1,000 a month are free).
     static let visionUSD = 0.0035
+
+    /// Google's pages for this photo never mention the wine our list picked (by its producer's or its own words): the list is
+    /// probably wrong (a négociant's "Pomerol" for a Château La Fleur-Pétrus label). Places and generic words don't count.
+    static func visionDisagrees(_ w: WineIdentity, _ vd: VisionData) -> Bool {
+        let titles = vd.list.split(separator: "\n")
+        guard titles.count >= 3 else { return false }
+        let fold: (String) -> [String] = { $0.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+            .split { !$0.isLetter && !$0.isNumber }.map(String.init) }
+        let seen = Set(fold(vd.list))
+        let place = Set(fold(w.region + " " + w.country))
+        let core = Set(fold(w.producer + " " + w.name)).filter { $0.count >= 3 && Int($0) == nil }
+            .subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise).subtracting(place)
+        guard !core.isEmpty else { return false }
+        return core.isDisjoint(with: seen)
+    }
     /// Brave Search: $5 per 1,000 searches (the monthly free credit is not subtracted).
     static let braveUSD = 0.005
 
@@ -903,6 +953,7 @@ enum WineRecognizer {
         let producer = fold(w.producer)
         guard producer.hasPrefix("chateau") || producer.hasPrefix("ch.") || producer.hasPrefix("clos ") || producer.hasPrefix("domaine") else { return w.name }
         let boiler: Set<String> = ["grand", "vin", "cru", "crus", "classe", "classes", "premier", "1er", "deuxieme", "troisieme",
+                                   "2e", "3e", "4e", "5e", "2eme", "3eme", "4eme", "second", "seconds", "1855", "medoc", "saint", "st",
                                    "quatrieme", "cinquieme", "5eme", "bourgeois", "exceptionnel", "superieur", "superieure", "de", "du",
                                    "en", "b", "a", "appellation", "controlee", "aoc", "ac", "aop", "ap", "dop", "igp", "doc", "docg", "mis", "bouteille", "au", "chateau", "the", "red", "wine"]
         let place = Set(fold(w.region + " " + w.country).split { !$0.isLetter && !$0.isNumber }.map(String.init))
@@ -1115,7 +1166,7 @@ enum WineRecognizer {
     (for example "López de Heredia Viña Tondonia"). If you can name the producer or the wine, set found=true and give your best guess, \
     lowering confidence when unsure. \
     name is the wine's own name exactly as the label prints it (the cuvée, vineyard or appellation, for example "Delicado" or "Tondonia Reserva"), \
-    never a grape or style you invented. On Burgundy-style labels the name is the vineyard or village plus its rank as printed (\"Bâtard-Montrachet Grand Cru\", \"Chassagne-Montrachet Premier Cru Les Vergers\"), never the rank alone (\"Grand Cru\"); region is that same place (Bâtard-Montrachet is in Puligny-Montrachet), not a neighbouring one. producer is the winery on the label (for example "Ximénez-Spínola"). On a Bordeaux label the château is the producer and the wine (\"Château Montrose\", \"Château d'Angludet\"), even when its name is in script or only in the small print (\"Société Civile du Château d'Angludet\"); a négociant, distributor or importer (\"distribué par Peter A. Sichel négociant\", \"imported by\") is never the producer, and the appellation alone (\"Saint-Estèphe\", \"Margaux\") is never the name. \
+    never a grape or style you invented. On Burgundy-style labels the name is the vineyard or village plus its rank as printed (\"Bâtard-Montrachet Grand Cru\", \"Chassagne-Montrachet Premier Cru Les Vergers\"), never the rank alone (\"Grand Cru\"); region is that same place (Bâtard-Montrachet is in Puligny-Montrachet), not a neighbouring one. When a Burgundy label prints only the producer and a village (\"Domaine Dureuil-Janthial\" + \"Rully\", \"Arnaud Baillot\" + \"Vosne-Romanée\"), the name is that village as printed (\"Rully\", \"Vosne-Romanée\"), never the producer again, and region is that village. producer is the winery on the label (for example "Ximénez-Spínola"). On a Bordeaux label the château is the producer and the wine (\"Château Montrose\", \"Château d'Angludet\"), even when its name is in script or only in the small print (\"Société Civile du Château d'Angludet\"); a négociant, distributor or importer (\"distribué par Peter A. Sichel négociant\", \"imported by\") is never the producer, and the appellation alone (\"Saint-Estèphe\", \"Margaux\") is never the name. \
     Read the largest words on the label first and do not replace them with a better-known wine. \
     Some labels do not print the producer in large type (Château Rayas's "La Pialade" shows only La Pialade and Côtes du Rhône): \
     if you know which estate makes the named wine, give that estate as producer; if you do not, leave producer empty and set \

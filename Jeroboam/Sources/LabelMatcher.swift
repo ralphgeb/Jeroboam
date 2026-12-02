@@ -472,13 +472,15 @@ struct LabelMatcher {
         var all: [Int] = [], founded = Set<Int>()
         for l in lines {
             let low = l.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+            // a dated line ("Échantillon prélevé le 25 avril 2023", "bottled on 3 May 2024") gives a date, never the vintage (Ausone 2022)
+            let dated = dateWords.contains { low.contains($0) }
             var run = "", before = ""
             for ch in low + " " {
                 if ch.isASCII && ch.isNumber { run.append(ch); continue }
                 if run.count == 4, let y = Int(run), y >= 1900, y <= next {
                     // the word just before the year (punctuation and spaces skipped)
                     let prev = before.split(whereSeparator: { !$0.isLetter }).last.map(String.init) ?? ""
-                    if founding.contains(prev) { founded.insert(y) } else { all.append(y) }
+                    if founding.contains(prev) || dated { founded.insert(y) } else { all.append(y) }
                 }
                 if !run.isEmpty { before += run }
                 run = ""
@@ -488,7 +490,23 @@ struct LabelMatcher {
         return (all, founded)
     }
 
+    private static let dateWords = ["echantillon", "preleve", "sample", "bottled on", "imbottigliato il", "embotellado el", "abgefullt am",
+        "janvier", "fevrier", "mars ", "avril", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre",
+        "january", "february", "april", "june", "july", "august", "september", "october", "november", "december"]
+
+    /// A year printed on a line of its own ("2022" under the château's name): the vintage, whatever else the label dates.
+    static func standaloneYear(_ lines: [String]) -> String? {
+        let next = Calendar.current.component(.year, from: Date()) + 1
+        let ys = lines.compactMap { l -> Int? in
+            let t = l.filter { $0.isLetter || $0.isNumber }
+            guard t.count == 4, let y = Int(t), y >= 1900, y <= next else { return nil }
+            return y
+        }
+        return ys.max().map(String.init)
+    }
+
     static func vintage(_ lines: [String]) -> String {
+        if let s = standaloneYear(lines) { return s }
         let y = years(lines)
         let best = y.vintages.max() ?? 0
         return best > 0 ? String(best) : ""

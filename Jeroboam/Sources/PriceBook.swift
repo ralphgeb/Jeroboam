@@ -324,7 +324,47 @@ final class PriceBook {
         // a producer that is only a landscape word ("The Valley") is on every Napa Valley / Walla Walla Valley label: never settles it
         let core = Self.tokens(id.producer).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
         if !core.isEmpty, core.isSubset(of: Self.landscapeWords) { return nil }
-        return id
+        if Self.otherEstate(id, lines: lines) || Self.otherAppellation(id, lines: lines) { return nil }
+        var out = id
+        out.name = WineRecognizer.chateauName(id)   // "2e Grand Cru classé Saint-Estèphe AC" is Cos d'Estournel's own wine
+        return out
+    }
+
+    private static func foldWords(_ s: String) -> [String] {
+        s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+            .split { !$0.isLetter && !$0.isNumber }.map(String.init)
+    }
+
+    /// The label names an estate ("Château La Fleur-Pétrus") that is not the list wine's: a négociant's generic "Pomerol" from
+    /// Jean-Pierre Moueix (whose name is in the small print) is not it.
+    static func otherEstate(_ w: WineIdentity, lines: [String]) -> Bool {
+        let mine = Set(foldWords(w.producer + " " + w.name))
+        let small: Set<String> = ["la", "le", "les", "l", "d", "de", "du", "des", "et", "a", "au", "aux"]
+        for l in lines {
+            let ws = foldWords(l)
+            for (i, word) in ws.enumerated() where word == "chateau" || word == "domaine" || word == "clos" {
+                // the estate's first real word after Château/Domaine ("Mis en bouteille au château" names none)
+                guard let first = ws.dropFirst(i + 1).first(where: { !small.contains($0) && $0.count >= 3 }) else { continue }
+                if ["proprietaire", "proprietaires", "mis", "mise", "par", "bouteille", "france", "gironde", "bordeaux", "viticole", "familial", "familiale"].contains(first) { continue }
+                if !mine.contains(first) { return true }
+            }
+        }
+        return false
+    }
+
+    /// "Appellation Vosne-Romanée Contrôlée" printed, and the list wine is from another appellation (Arnaud Baillot's Vosne-Romanée
+    /// matched a list row "Arnaud Chassagne-Montrachet").
+    static func otherAppellation(_ w: WineIdentity, lines: [String]) -> Bool {
+        let mine = Set(foldWords(w.region + " " + w.name))
+        guard !mine.isEmpty else { return false }
+        let filler: Set<String> = ["d", "de", "du", "origine", "protegee", "controlee", "controllata", "garantita", "appellation"]
+        for l in lines {
+            let ws = foldWords(l)
+            guard let a = ws.firstIndex(of: "appellation"), let c = ws.lastIndex(where: { $0.hasPrefix("control") || $0 == "protegee" }), c > a + 1 else { continue }
+            let named = ws[(a + 1)..<c].filter { !filler.contains($0) && $0.count >= 3 }
+            if !named.isEmpty, !Set(named).isSubset(of: mine) { return true }
+        }
+        return false
     }
 
     /// Words a producer's name can be made only of when it is really just a place or a landscape.
