@@ -18,7 +18,7 @@ struct WineProfile: Equatable {
 
     static func estimate(_ w: WineIdentity) -> WineProfile? {
         let grapes = w.grapes.compactMap(matchGrape)
-        guard !grapes.isEmpty else { return nil }
+        guard !grapes.isEmpty else { return byStyle(w) }
         // weights: the blend percentages when known, else the first grape counts most
         var weights: [Double] = grapes.indices.map { $0 == 0 ? 2 : 1 }
         if let p = w.grapePercent, p.count == w.grapes.count {
@@ -27,8 +27,30 @@ struct WineProfile: Equatable {
         }
         let total = weights.reduce(0, +)
         func mix(_ k: KeyPath<Grape, Int>) -> Double { zip(grapes, weights).map { Double($0[keyPath: k]) * $1 }.reduce(0, +) / total }
-        var sweet = mix(\.sweetness), body = mix(\.body), tannin = mix(\.tannin), acid = mix(\.acidity), alc = mix(\.alcohol)
+        let sweet = mix(\.sweetness), body = mix(\.body), tannin = mix(\.tannin), acid = mix(\.acidity), alc = mix(\.alcohol)
 
+        return finish(w, sweet: sweet, body: body, tannin: tannin, acid: acid, alc: alc)
+    }
+
+    /// No grape we know (a rare local variety, or none given): the typical wine of its colour and style, nudged for the place
+    /// the same way, so every bottle still gets a profile (owner, 3 Dec: some Greek wines had none).
+    static func byStyle(_ w: WineIdentity) -> WineProfile? {
+        let style = w.style.lowercased()
+        guard w.found || !w.name.isEmpty || !style.isEmpty else { return nil }
+        let red = style.contains("red") || style.contains("fortified")
+        let pink = style.contains("ros")
+        let orange = style.contains("orange")
+        // sweet, body, tannin, acidity, alcohol before the style and place nudges
+        let base: (Double, Double, Double, Double, Double) =
+            red ? (1, 3.2, 3.2, 3.2, 3.4) : pink ? (1.2, 2.4, 1, 3.4, 3) : orange ? (1, 3, 2.2, 3.4, 3.2) : (1, 2.6, 1, 3.6, 3)
+        return finish(w, sweet: base.0, body: base.1, tannin: base.2, acid: base.3, alc: base.4)
+    }
+
+    /// True when the profile comes from the style alone (no grape we know).
+    static func fromStyleOnly(_ w: WineIdentity) -> Bool { w.grapes.compactMap(matchGrape).isEmpty }
+
+    private static func finish(_ w: WineIdentity, sweet s0: Double, body b0: Double, tannin t0: Double, acid a0: Double, alc l0: Double) -> WineProfile {
+        var sweet = s0, body = b0, tannin = t0, acid = a0, alc = l0
         let style = w.style.lowercased()
         if style.contains("spark") { body -= 0.8; alc -= 1; acid += 0.6; tannin = 1 }
         if style.contains("ros") { body -= 0.6; tannin = 1 }
@@ -97,7 +119,9 @@ struct BottleProfileCard: View {
                         }
                     }
                 }
-                Text(mine == nil ? "What to expect, from its grapes, style and where it grows."
+                Text(WineProfile.fromStyleOnly(wine) ? (mine == nil ? "What to expect from a wine of this style and place."
+                                                                    : "What to expect from its style, and what you noted when you tasted it.")
+                     : mine == nil ? "What to expect, from its grapes, style and where it grows."
                                  : "What to expect, and what you noted when you tasted it.")
                     .font(.jero(size: 13)).foregroundStyle(Palette.inkSoft).padding(.top, -6)
                 VStack(spacing: 11) {

@@ -26,7 +26,8 @@ def load(name):
         return yaml.safe_load(f)
 
 # ---------------- library
-grapes = load("grapes.yaml")
+grapes = load("grapes.yaml") + (load("grapes_more.yaml") or [])   # grapes_more: reference pages (extra: true)
+quiz_grapes = None   # set below: the grapes the study guide and questions use (not the reference pages)
 regions = load("regions.yaml")
 aromas = load("aromas.yaml")
 colors = load("colors.yaml")
@@ -45,6 +46,7 @@ def _relevel():
     def nth(key, i): seen[key] = seen.get(key, -1) + 1; return seen[key]
     for g in grapes:
         o = g["level"]; g["old_level"] = o
+        if g.get("extra"): g["level"] = 5; continue
         g["level"] = 1 if o == 1 else (3 if o == 2 else (4 if nth("g3", 0) < 20 else 5))
     for r in regions:
         o = r["level"]; r["old_level"] = o
@@ -82,12 +84,27 @@ for grp in aromas:
             if k in aroma_items: err(f"aroma '{it}' in both {aroma_items[k]} and {cat['id']}")
             aroma_items[k] = cat["id"]
 
+quiz_grapes = [g for g in grapes if not g.get("extra")]
+# extra maps' places count as grape regions too (a Georgian grape links to Kakheti)
+_extra_ids = set()
+for _fp in glob.glob(os.path.join(SRC, "extra", "*.yaml")):
+    _sp = yaml.safe_load(open(_fp, encoding="utf-8"))
+    _extra_ids.add(_sp["map"]); _extra_ids |= {r["id"] for r in _sp.get("regions") or []}
+# a grape without its own bunch picture shows a look-alike's (same berry and glass colour)
+_GRAPE_PNG = os.path.join(ROOT, "Jeroboam", "Resources", "Grapes")
+_LOOK = {"lemon-green": "sauvignon-blanc", "lemon": "vermentino", "gold": "viognier", "amber": "furmint", "pink": "pinot-grigio",
+         "salmon": "gamay", "ruby": "pinot-noir", "purple": "syrah", "garnet": "nebbiolo", "tawny": "nebbiolo"}
+for g in grapes:
+    if not os.path.exists(os.path.join(_GRAPE_PNG, g["id"] + ".png")):
+        alt = "pinot-grigio" if g.get("berry") == "pink" else _LOOK.get(g.get("glass"), "chardonnay" if g.get("berry") == "white" else "merlot")
+        if g.get("berry") == "white" and alt in ("pinot-noir", "syrah", "nebbiolo", "gamay"): alt = "chardonnay"
+        g["picture"] = alt
 for g in grapes:
     for k in ("name", "berry", "origin", "summary", "body", "acidity", "tannin", "alcohol", "sweetness", "aromas", "regions", "food", "glass", "level"):
         if k not in g: err(f"grape {g['id']} missing {k}")
     if g.get("berry") not in ("black", "white", "pink"): err(f"grape {g['id']} bad berry")
     for r in g.get("regions", []):
-        if r not in rset: err(f"grape {g['id']} -> unknown region {r}")
+        if r not in rset and r not in _extra_ids: err(f"grape {g['id']} -> unknown region {r}")
     if g.get("glass") not in cset: err(f"grape {g['id']} -> unknown glass color {g.get('glass')}")
     unknown = [a for a in g.get("aromas", []) if a.lower() not in aroma_items]
     if unknown: warn(f"grape {g['id']} aromas not in lexicon: {unknown}")
@@ -229,8 +246,8 @@ def _region_questions(rs, rnd):
         gs = [gbyid[x] for x in r.get("grapes", []) if x in gbyid]
         if not gs: continue
         g = gs[0]
-        wrong = [x["name"] for x in grapes if x["berry"] == g["berry"] and x["id"] not in r.get("grapes", [])]
-        if len(wrong) < 3: wrong = [x["name"] for x in grapes if x["id"] not in r.get("grapes", [])]
+        wrong = [x["name"] for x in quiz_grapes if x["berry"] == g["berry"] and x["id"] not in r.get("grapes", [])]
+        if len(wrong) < 3: wrong = [x["name"] for x in quiz_grapes if x["id"] not in r.get("grapes", [])]
         opts = rnd.sample(wrong, 3) + [g["name"]]; rnd.shuffle(opts)
         qs.append({"choice": f"Which grape is most associated with **{r['name']}**?", "options": opts, "a": g["name"],
                    "explain": f"{r['name']}: {_plain(r['summary'])}"})
@@ -253,11 +270,11 @@ def _chunks(xs, n):
 def study_units(n):
     rnd = _rnd.Random(n * 7919)
     units = []
-    gs = [g for g in grapes if g["level"] == n]
+    gs = [g for g in quiz_grapes if g["level"] == n]
     lessons = []
     for part in _chunks(gs, 6):
         title = "Grape files: " + ", ".join(g["name"] for g in part[:2]) + ("…" if len(part) > 2 else "")
-        lessons.append({"title": title, "cards": [_grape_card(g) for g in part] + _grape_questions(part, grapes, rnd)})
+        lessons.append({"title": title, "cards": [_grape_card(g) for g in part] + _grape_questions(part, quiz_grapes, rnd)})
     if lessons:
         units.append((f"study-l{n}-grapes", {"title": "Grape files", "summary": f"Every Level {n} grape on one card: aromas, structure, origin and where it grows.",
                                             "icon": "leaf", "lessons": lessons}))

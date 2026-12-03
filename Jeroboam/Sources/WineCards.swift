@@ -105,6 +105,8 @@ enum GrapeImages {
     private static var cache: [String: UIImage] = [:]
     static func image(_ id: String) -> UIImage? {
         if let i = cache[id] { return i }
+        // a grape without its own picture shows a look-alike's (`picture` in the content)
+        if let alt = ContentStore.shared.grapesByID[id]?.picture, alt != id, let img = image(alt) { cache[id] = img; return img }
         guard let url = Bundle.main.url(forResource: id, withExtension: "png", subdirectory: "Grapes")
                 ?? Bundle.main.url(forResource: id, withExtension: "png"),
               let img = UIImage(contentsOfFile: url.path) else { return nil }
@@ -121,7 +123,7 @@ struct GrapeBadge: View {
     var body: some View {
         ZStack {
             if disc { Circle().fill(WineCardView.tint(for: grape).opacity(0.07)) }
-            if let img = GrapeImages.image(grape.id) {
+            if let img = GrapeImages.image(grape.imageID) {
                 Image(uiImage: img).resizable().interpolation(.high).scaledToFit()
                     .frame(width: size * 0.9, height: size * 0.9)
                     .shadow(color: .black.opacity(0.12), radius: size * 0.04, y: size * 0.03)

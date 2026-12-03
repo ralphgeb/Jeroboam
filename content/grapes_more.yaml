@@ -1,0 +1,2500 @@
+# Grapes found in the wine list and in scans (3 Dec 2026): full pages in the Atlas, a wine profile for every bottle made from them.
+# `extra: true` keeps them out of the study guide and practice quizzes (they are reference pages, not exam material).
+# Same fields as grapes.yaml; regions may be Atlas ids or ids from content/extra/*.yaml.
+
+# ---------------- white ----------------
+- id: malvasia
+  name: Malvasia
+  berry: white
+  aka: [Malvasia Bianca, Malvasía, Malvazija, Malvazija Istarska, Malvasia di Candia, Malvasia Istriana, Malmsey]
+  origin: Greece (named after the port of Monemvasia)
+  summary: A big, ancient family of aromatic grapes around the Mediterranean, from fresh dry whites in Istria and Friuli to sweet Malmsey Madeira.
+  body: 3
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 2
+  aromas: [Apricot, Peach, Orange blossom, Honey, Almond]
+  regions: [friuli, sicily, croatia, portugal, spain]
+  styles: Dry and fragrant in Istria and Friuli, sweet passito in the Lipari islands (Malvasia delle Lipari), rich fortified Malmsey on Madeira.
+  food: [Prosciutto, Shellfish, Fruit tarts]
+  glass: gold
+  fact: Malmsey, the sweetest Madeira, is Malvasia; a barrel of it is said to have drowned the Duke of Clarence in 1478.
+  level: 3
+  extra: true
+- id: savagnin
+  name: Savagnin
+  berry: white
+  aka: [Savagnin Blanc, Naturé, Heida, Païen]
+  origin: Jura, France (one of the oldest European varieties)
+  summary: The Jura's signature white, made fresh or aged under a veil of yeast into nutty, salty vin jaune.
+  body: 3
+  acidity: 5
+  tannin: 0
+  alcohol: 4
+  sweetness: 1
+  aromas: [Walnut, Green apple, Saline, Hazelnut, Dried herbs]
+  regions: [jura, switzerland]
+  styles: Ouillé (topped-up, fresh) or sous voile (oxidative, under flor); vin jaune is aged six years and three months.
+  food: [Comté, Chicken with morels, Curry]
+  glass: gold
+  fact: Vin jaune is sold in a stubby 62 cl clavelin, said to be what is left of a litre after its long ageing.
+  level: 3
+  extra: true
+- id: aligote
+  name: Aligoté
+  berry: white
+  aka: [Aligote]
+  origin: Burgundy, France
+  summary: Burgundy's other white grape, sharp and lemony; old vines in Bouzeron make it serious, and it is the base of the original Kir.
+  body: 2
+  acidity: 5
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Green apple, White peach, Wet stones]
+  regions: [burgundy, bouzeron, cote-chalonnaise, moldova]
+  styles: Bourgogne Aligoté and Bouzeron (its own village appellation since 1998); also widely planted in Eastern Europe.
+  food: [Gougères, Snails, Oysters]
+  glass: lemon-green
+  fact: A Kir is Aligoté with a splash of cassis, named after Félix Kir, a mayor of Dijon.
+  level: 3
+  extra: true
+- id: clairette
+  name: Clairette
+  berry: white
+  aka: [Clairette Blanche]
+  origin: Southern France
+  summary: A soft, floral Mediterranean white, part of many Rhône and Languedoc blends and the base of the gently sparkling Clairette de Die.
+  body: 3
+  acidity: 2
+  tannin: 0
+  alcohol: 4
+  sweetness: 1
+  aromas: [Pear, White peach, Fennel, Blossom]
+  regions: [rhone, languedoc, provence, chateauneuf-du-pape]
+  styles: Blended white Châteauneuf-du-Pape and Côtes du Rhône; Clairette du Languedoc; sparkling Clairette de Die with Muscat.
+  food: [Bouillabaisse, Grilled fish, Goat's cheese]
+  glass: lemon
+  level: 3
+  extra: true
+- id: grillo
+  name: Grillo
+  berry: white
+  pronounce: GREE-loh
+  origin: Sicily, Italy
+  summary: A hot-climate Sicilian white that keeps its freshness, lemony and herbal, and the traditional base of Marsala.
+  body: 3
+  acidity: 4
+  tannin: 0
+  alcohol: 4
+  sweetness: 1
+  aromas: [Lemon, Grapefruit, Dried herbs, Saline, Almond]
+  regions: [sicily]
+  styles: Crisp dry whites from western Sicily; oxidative, fortified Marsala.
+  food: [Swordfish, Pasta with sardines, Caponata]
+  glass: lemon
+  level: 3
+  extra: true
+- id: catarratto
+  name: Catarratto
+  berry: white
+  aka: [Catarratto Bianco]
+  origin: Sicily, Italy
+  summary: Sicily's most planted white, simple and citrusy in bulk, fuller and herbal from hill sites around Alcamo.
+  body: 3
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Green apple, Almond, Dried herbs]
+  regions: [sicily]
+  styles: Dry Sicilia DOC and Alcamo whites, often blended with Grillo or Inzolia; part of Marsala.
+  food: [Fried calamari, Arancini, Grilled vegetables]
+  glass: lemon
+  level: 3
+  extra: true
+- id: muller-thurgau
+  name: Müller-Thurgau
+  berry: white
+  aka: [Rivaner, Muller-Thurgau]
+  origin: Germany (a 1882 cross by Hermann Müller from Thurgau)
+  summary: A Riesling × Madeleine Royale cross that ripens early anywhere; soft and flowery, at its best from the high vineyards of Alto Adige.
+  body: 2
+  acidity: 2
+  tannin: 0
+  alcohol: 2
+  sweetness: 2
+  aromas: [Peach, Blossom, Green apple, Nutmeg]
+  regions: [germany, rheinhessen, franken, trentino-alto-adige]
+  styles: Light, off-dry German whites; crisp mountain wines in Alto Adige and Trentino; Rivaner in Luxembourg.
+  food: [Asparagus, Freshwater fish, Salads]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: friulano
+  name: Friulano
+  berry: white
+  aka: [Tocai Friulano, Tocai, Sauvignonasse, Sauvignon Vert]
+  origin: Friuli, Italy (the same grape as Sauvignonasse)
+  summary: Friuli's everyday white, round and almondy with a hint of grass; it lost the name Tocai in 2007 to avoid confusion with Tokaji.
+  body: 3
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Almond, Pear, Grass, Green apple, Dried herbs]
+  regions: [friuli]
+  styles: Dry, unoaked whites from Collio and Colli Orientali; often in white blends.
+  food: [Prosciutto di San Daniele, Frico, Asparagus]
+  glass: lemon
+  fact: In Friuli you order "un tajut", a little glass of Friulano, as an aperitivo.
+  level: 3
+  extra: true
+- id: ribolla-gialla
+  name: Ribolla Gialla
+  berry: white
+  aka: [Rebula, Ribolla]
+  origin: Friuli, Italy and Goriška Brda, Slovenia
+  summary: A thick-skinned border grape, zesty and lean when young, and the classic grape of long-macerated orange wines.
+  body: 2
+  acidity: 4
+  tannin: 1
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Green apple, Hazelnut, Dried apricot]
+  regions: [friuli, goriska-brda, slovenia]
+  styles: Fresh still and sparkling whites; amber wines aged on their skins in amphora (Gravner, Radikon).
+  food: [Seafood risotto, Sushi, Aged cheese]
+  glass: gold
+  level: 3
+  extra: true
+- id: colombard
+  name: Colombard
+  berry: white
+  aka: [French Colombard]
+  origin: Charente and Gascony, France
+  summary: A high-acid grape once grown for Cognac and Armagnac; today crisp, tropical and cheap in Gascony, South Africa and California.
+  body: 2
+  acidity: 4
+  tannin: 0
+  alcohol: 2
+  sweetness: 1
+  aromas: [Grapefruit, Passion fruit, Lime, Green apple]
+  regions: [southwest, south-africa, usa]
+  styles: Côtes de Gascogne whites, often with Ugni Blanc; brandy base wine.
+  food: [Salads, Fish tacos, Thai food]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: arneis
+  name: Arneis
+  berry: white
+  pronounce: ar-NAYZ
+  origin: Roero, Piedmont, Italy
+  summary: Piedmont's white "little rascal", nearly extinct in the 1970s, now the fresh, pear-scented white of Roero.
+  body: 3
+  acidity: 2
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Pear, Almond, White peach, Blossom]
+  regions: [roero, piedmont]
+  styles: Roero Arneis DOCG, dry and unoaked.
+  food: [Vitello tonnato, Vegetable antipasti, Trout]
+  glass: lemon
+  fact: Its name means "little rascal" in Piedmontese, for a vine that is tricky to grow.
+  level: 3
+  extra: true
+- id: godello
+  name: Godello
+  berry: white
+  aka: [Gouveio, Verdello]
+  origin: Galicia, Spain
+  summary: A Galician white rescued from near extinction in the 1970s; textured and mineral, like a cross between Chardonnay and Albariño.
+  body: 3
+  acidity: 4
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Pear, Lemon, Wet stones, Almond, Dried herbs]
+  regions: [valdeorras, bierzo, ribeira-sacra, douro]
+  styles: Valdeorras and Bierzo whites, often lees-aged or lightly oaked; Gouveio in the Douro's white blends.
+  food: [Octopus, Scallops, Roast chicken]
+  glass: lemon
+  level: 3
+  extra: true
+- id: pecorino
+  name: Pecorino
+  berry: white
+  origin: Marche and Abruzzo, Italy
+  summary: A mountain grape rediscovered in the 1980s, crisp and herbal with real body; named, the story goes, because sheep loved to eat it.
+  body: 3
+  acidity: 4
+  tannin: 0
+  alcohol: 4
+  sweetness: 1
+  aromas: [Lemon, Green apple, Dried herbs, Saline, Acacia]
+  regions: [marche, abruzzo]
+  styles: Offida Pecorino DOCG and Abruzzo whites.
+  food: [Pecorino cheese, Fritto misto, Brodetto]
+  glass: lemon
+  level: 3
+  extra: true
+- id: picpoul
+  name: Picpoul
+  berry: white
+  aka: [Piquepoul, Picpoul Blanc]
+  origin: Languedoc, France
+  summary: The "lip stinger", a lemony, salty seaside white grown beside the Étang de Thau oyster beds.
+  body: 2
+  acidity: 5
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Lime, Saline, Green apple]
+  regions: [languedoc]
+  styles: Picpoul de Pinet, unoaked and drunk young; a minor grape in Châteauneuf-du-Pape.
+  food: [Oysters, Moules, Grilled sardines]
+  glass: lemon-green
+  fact: Picpoul de Pinet comes in a tall green bottle embossed with a Languedoc cross.
+  level: 3
+  extra: true
+- id: petit-manseng
+  name: Petit Manseng
+  berry: white
+  origin: Jurançon, South West France
+  summary: Tiny, thick-skinned berries left to shrivel on the vine for luscious, high-acid sweet wines; also dry and rich in Virginia.
+  body: 4
+  acidity: 5
+  tannin: 0
+  alcohol: 4
+  sweetness: 4
+  aromas: [Pineapple, Mango, Honey, Orange peel, Ginger]
+  regions: [southwest, monticello]
+  styles: Sweet Jurançon (late-harvested, passerillé) and Pacherenc du Vic-Bilh; dry whites in Virginia.
+  food: [Foie gras, Blue cheese, Fruit tarts]
+  glass: gold
+  fact: Legend says the infant Henri IV had his lips rubbed with garlic and Jurançon at his baptism.
+  level: 3
+  extra: true
+- id: gros-manseng
+  name: Gros Manseng
+  berry: white
+  origin: South West France
+  summary: 'Petit Manseng''s bigger-berried cousin, mostly made dry: tangy, tropical whites in Gascony and Jurançon Sec.'
+  body: 3
+  acidity: 5
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Grapefruit, Pineapple, Passion fruit, Ginger]
+  regions: [southwest]
+  styles: Jurançon Sec, Côtes de Gascogne and Pacherenc du Vic-Bilh.
+  food: [Thai salad, Bayonne ham, Fish]
+  glass: lemon
+  level: 3
+  extra: true
+- id: verdelho
+  name: Verdelho
+  berry: white
+  origin: Madeira, Portugal
+  summary: A Madeira grape giving medium-dry fortified wines with smoky, nutty tang; also fresh, tropical table wines in Australia.
+  body: 3
+  acidity: 4
+  tannin: 0
+  alcohol: 3
+  sweetness: 2
+  aromas: [Lime, Pineapple, Honey, Walnut, Smoke]
+  regions: [portugal, hunter-valley, australia]
+  styles: Medium-dry Madeira; dry, fruity table whites in Australia and the Douro.
+  food: [Consommé, Smoked fish, Spicy prawns]
+  glass: gold
+  level: 3
+  extra: true
+- id: sercial
+  name: Sercial
+  berry: white
+  aka: [Esgana Cão]
+  origin: Madeira, Portugal
+  summary: The driest, sharpest Madeira grape, grown on the island's coolest sites; razor-edged, nutty and almost endlessly long-lived.
+  body: 2
+  acidity: 5
+  tannin: 0
+  alcohol: 4
+  sweetness: 1
+  aromas: [Lemon zest, Almond, Walnut, Saline]
+  regions: [portugal]
+  styles: Dry Madeira, served chilled as an aperitif.
+  food: [Olives, Almonds, Consommé]
+  glass: amber
+  fact: In mainland Portugal it is called Esgana Cão, "dog strangler", for its acidity.
+  level: 3
+  extra: true
+- id: bual
+  name: Bual
+  berry: white
+  aka: [Boal, Malvasia Fina]
+  origin: Madeira, Portugal
+  summary: 'The medium-sweet Madeira grape, between Verdelho and Malmsey: raisins, caramel and smoke with Madeira''s bright acidity.'
+  body: 4
+  acidity: 4
+  tannin: 0
+  alcohol: 4
+  sweetness: 3
+  aromas: [Raisin, Caramel, Walnut, Orange peel]
+  regions: [portugal]
+  styles: Medium-rich Madeira; Malvasia Fina also in white Douro blends.
+  food: [Hard cheese, Pecan pie, Dried fruit]
+  glass: amber
+  level: 3
+  extra: true
+- id: chasselas
+  name: Chasselas
+  berry: white
+  aka: [Fendant, Gutedel, Perlan, Dorin]
+  origin: Lake Geneva, Switzerland
+  summary: Switzerland's white grape, delicate and mineral; it shows where it grows better than how it tastes, from Lavaux terraces to the Valais.
+  body: 2
+  acidity: 2
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lime, Pear, Blossom, Wet stones, Almond]
+  regions: [switzerland, vaud, lavaux, valais, alsace, baden]
+  styles: Fendant (Valais), Dézaley and Calamin (Lavaux), Gutedel in Baden; often with a gentle prickle.
+  food: [Raclette, Fondue, Lake perch]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: rkatsiteli
+  name: Rkatsiteli
+  berry: white
+  pronounce: r-kat-see-TEL-ee
+  origin: Kakheti, Georgia
+  summary: One of the world's most planted grapes in Soviet times; crisp and appley, or tannic and amber after months on its skins in qvevri.
+  body: 3
+  acidity: 4
+  tannin: 1
+  alcohol: 3
+  sweetness: 1
+  aromas: [Green apple, Quince, Dried apricot, Walnut, Honey]
+  regions: [georgia, kakheti, tsinandali, moldova, bulgaria]
+  styles: European-style fresh whites, or Kakhetian amber wines fermented and aged on skins in clay qvevri.
+  food: [Khachapuri, Pkhali, Roast pork]
+  glass: amber
+  fact: Qvevri winemaking, buried clay jars sealed for months, is on UNESCO's list of intangible heritage.
+  level: 3
+  extra: true
+- id: mtsvane
+  name: Mtsvane
+  berry: white
+  aka: [Mtsvane Kakhuri, Kakhuri Mtsvane]
+  origin: Kakheti, Georgia
+  summary: '"Green" in Georgian: an aromatic, mineral white, often blended with Rkatsiteli in Tsinandali or made amber in qvevri.'
+  body: 3
+  acidity: 4
+  tannin: 1
+  alcohol: 3
+  sweetness: 1
+  aromas: [Pear, Peach, Citrus, Acacia, Wet stones]
+  regions: [georgia, kakheti, tsinandali]
+  styles: Tsinandali (with Rkatsiteli), dry varietal whites and qvevri amber wines.
+  food: [Grilled trout, Herb salads, Sulguni cheese]
+  glass: lemon
+  level: 3
+  extra: true
+- id: kisi
+  name: Kisi
+  berry: white
+  aka: [Kisi Kakhuri]
+  origin: Kakheti, Georgia
+  summary: A once-rare Kakhetian grape now loved for amber wines tasting of dried apricot, marigold and tea.
+  body: 3
+  acidity: 3
+  tannin: 2
+  alcohol: 4
+  sweetness: 1
+  aromas: [Dried apricot, Orange peel, Honey, Walnut]
+  regions: [georgia, kakheti]
+  styles: Mostly qvevri amber wines; some fresh European-style.
+  food: [Chakapuli, Mushrooms, Hard cheese]
+  glass: amber
+  level: 3
+  extra: true
+- id: tsolikouri
+  name: Tsolikouri
+  berry: white
+  origin: Imereti, western Georgia
+  summary: Western Georgia's main white, zesty and floral; Imeretian amber wines get only a short time on the skins, so they stay fresh.
+  body: 2
+  acidity: 4
+  tannin: 1
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Pear, Blossom, Dried herbs]
+  regions: [imereti, georgia]
+  styles: Dry whites and light amber wines; part of semi-sweet Tvishi.
+  food: [Fish, Imeruli khachapuri, Vegetable dishes]
+  glass: lemon
+  level: 3
+  extra: true
+- id: chinuri
+  name: Chinuri
+  berry: white
+  origin: Kartli, Georgia
+  summary: Kartli's crisp, delicate white, used for Georgian sparkling wine and for light, fresh amber wines.
+  body: 2
+  acidity: 4
+  tannin: 1
+  alcohol: 2
+  sweetness: 1
+  aromas: [Green apple, Pear, Lemon, Bread]
+  regions: [kartli, georgia]
+  styles: Traditional-method sparkling, fresh whites and qvevri wines.
+  food: [Fish, Salads, Fresh cheese]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: timorasso
+  name: Timorasso
+  berry: white
+  origin: Colli Tortonesi, Piedmont, Italy
+  summary: Brought back from a handful of vines by Walter Massa in the 1980s; a powerful, mineral white that ages like Riesling.
+  body: 4
+  acidity: 4
+  tannin: 0
+  alcohol: 4
+  sweetness: 1
+  aromas: [Lemon, Honey, Flint, Petrol, Almond]
+  regions: [piedmont]
+  styles: Colli Tortonesi Timorasso and the new Derthona name; aged several years before release.
+  food: [Truffled pasta, Roast chicken, Aged cheese]
+  glass: lemon
+  level: 3
+  extra: true
+- id: bacchus
+  name: Bacchus
+  berry: white
+  origin: Germany (a 1933 cross)
+  summary: An early-ripening German cross that has become England's signature still white, with elderflower and nettle like a gentle Sauvignon.
+  body: 2
+  acidity: 4
+  tannin: 0
+  alcohol: 2
+  sweetness: 1
+  aromas: [Elderflower, Nettle, Grapefruit, Gooseberry]
+  regions: [england-wales, kent, sussex, franken, germany]
+  styles: Crisp still English whites; off-dry wines in Franken and Rheinhessen.
+  food: [Asparagus, Goat's cheese, Fish and chips]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: scheurebe
+  name: Scheurebe
+  berry: white
+  aka: [Scheu, Sämling 88]
+  origin: Germany (bred by Georg Scheu in 1916)
+  summary: A Riesling cross with wild aromatics, pink grapefruit and blackcurrant leaf, dry in the Pfalz and gorgeous sweet in Austria.
+  body: 3
+  acidity: 4
+  tannin: 0
+  alcohol: 3
+  sweetness: 2
+  aromas: [Grapefruit, Blackcurrant leaf, Passion fruit, Honey]
+  regions: [pfalz, rheinhessen, neusiedlersee]
+  styles: Dry and off-dry German whites; Beerenauslese and Trockenbeerenauslese in Burgenland.
+  food: [Thai curry, Asian salads, Fruit desserts]
+  glass: lemon
+  level: 3
+  extra: true
+- id: kerner
+  name: Kerner
+  berry: white
+  origin: Württemberg, Germany (Trollinger × Riesling, 1929)
+  summary: Named after a poet-doctor, a hardy cross with Riesling-like freshness; its best wines come from the steep slopes of Alto Adige's Eisack valley.
+  body: 3
+  acidity: 4
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Green apple, Peach, Nutmeg, Blossom]
+  regions: [trentino-alto-adige, wurttemberg, germany]
+  styles: Dry mountain whites in Südtirol; off-dry German wines.
+  food: [Speck, Dumplings, Trout]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: sauvignon-gris
+  name: Sauvignon Gris
+  berry: pink
+  aka: [Sauvignon Rose]
+  origin: Bordeaux, France
+  summary: A pink-skinned mutation of Sauvignon Blanc, rounder and less herbaceous, adding weight to Bordeaux whites and Chilean blends.
+  body: 3
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Grapefruit, White peach, Blossom, Wet stones]
+  regions: [bordeaux, graves, chile]
+  styles: White Bordeaux blends; varietal wines in Chile and the Loire.
+  food: [Crab, Asparagus, Goat's cheese]
+  glass: lemon
+  level: 3
+  extra: true
+- id: inzolia
+  name: Inzolia
+  berry: white
+  aka: [Ansonica, Insolia]
+  origin: Sicily and Tuscany, Italy
+  summary: A nutty, citrusy island grape, Inzolia in Sicily and Ansonica on the Tuscan coast and Isola del Giglio.
+  body: 3
+  acidity: 2
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Almond, Lemon, Dried herbs, Pear]
+  regions: [sicily, tuscany, maremma]
+  styles: Sicilian white blends, Marsala, and Ansonica Costa dell'Argentario.
+  food: [Grilled fish, Seafood pasta, Fresh cheese]
+  glass: lemon
+  level: 3
+  extra: true
+- id: xarel-lo
+  name: Xarel·lo
+  berry: white
+  aka: [Xarel-lo, Xarello, Pansa Blanca]
+  origin: Penedès, Catalonia, Spain
+  summary: The backbone of Cava and Corpinnat, giving body and structure; increasingly bottled alone as a savoury, ageworthy still white.
+  body: 3
+  acidity: 4
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Green apple, Lemon, Fennel, Almond, Saline]
+  regions: [penedes, alella, spain]
+  styles: With Macabeo and Parellada in Cava; still Penedès whites; Pansa Blanca in Alella.
+  food: [Pa amb tomàquet, Seafood, Romesco]
+  glass: lemon
+  level: 3
+  extra: true
+- id: parellada
+  name: Parellada
+  berry: white
+  origin: Catalonia, Spain
+  summary: The lightest, most floral of Cava's three grapes, grown higher up in the Penedès hills.
+  body: 1
+  acidity: 4
+  tannin: 0
+  alcohol: 2
+  sweetness: 1
+  aromas: [Green apple, Lemon, Blossom, Pear]
+  regions: [penedes, conca-de-barbera, costers-del-segre]
+  styles: Cava and Corpinnat blends; light still whites.
+  food: [Tapas, Salads, Light fish]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: harslevelu
+  name: Hárslevelű
+  berry: white
+  aka: [Harslevelu]
+  pronounce: HARSH-leh-veh-loo
+  origin: Tokaj, Hungary
+  summary: Furmint's aromatic partner in Tokaji, smelling of linden blossom and honey; also rich dry wines in Somló and Villány.
+  body: 3
+  acidity: 4
+  tannin: 0
+  alcohol: 4
+  sweetness: 2
+  aromas: [Honey, Blossom, Apricot, Sweet spice]
+  regions: [tokaj, hungary, somlo]
+  styles: Tokaji Aszú and dry Tokaji blends; varietal dry whites.
+  food: [Foie gras, Spicy dishes, Blue cheese]
+  glass: gold
+  fact: Its name means "linden leaf", for the shape of its leaves and its linden-blossom scent.
+  level: 3
+  extra: true
+- id: passerina
+  name: Passerina
+  berry: white
+  origin: Marche, Italy
+  summary: A crisp, citrusy white of the Adriatic coast, named, they say, for the sparrows (passeri) that eat its grapes.
+  body: 2
+  acidity: 4
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Green apple, Blossom, Almond]
+  regions: [marche, abruzzo]
+  styles: Fresh still, sparkling and passito wines; Offida Passerina DOCG.
+  food: [Fried olives, Shellfish, Light pasta]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: muscadelle
+  name: Muscadelle
+  berry: white
+  origin: Bordeaux, France (not a Muscat)
+  summary: A floral minor grape in Sauternes and Bergerac blends, and the source of Rutherglen's treacly fortified "Topaque".
+  body: 3
+  acidity: 2
+  tannin: 0
+  alcohol: 3
+  sweetness: 3
+  aromas: [Blossom, Green grape, Honey, Toffee]
+  regions: [bordeaux, sauternes, southwest, rutherglen]
+  styles: Part of sweet Sauternes and Monbazillac; Rutherglen Topaque (formerly Tokay).
+  food: [Fruit tarts, Blue cheese, Sticky toffee pudding]
+  glass: gold
+  level: 3
+  extra: true
+- id: mauzac
+  name: Mauzac
+  berry: white
+  origin: Gaillac and Limoux, South West France
+  summary: An old southern grape tasting of crunchy apples, behind Limoux's Blanquette, a sparkling wine older than Champagne's.
+  body: 2
+  acidity: 4
+  tannin: 0
+  alcohol: 2
+  sweetness: 2
+  aromas: [Red apple, Pear, Dried apple, Blossom]
+  regions: [southwest, languedoc]
+  styles: Blanquette de Limoux, Gaillac perlé and méthode ancestrale sparklers.
+  food: [Apple tart, Charcuterie, Salads]
+  glass: lemon
+  fact: The monks of Saint-Hilaire are recorded making sparkling Blanquette in 1531.
+  level: 3
+  extra: true
+- id: malagousia
+  name: Malagousia
+  berry: white
+  aka: [Malagouzia, Μαλαγουζιά]
+  pronounce: mah-lah-goo-ZYAH
+  origin: Western Greece
+  summary: Saved from extinction in the 1970s by Evangelos Gerovassiliou; a perfumed, peachy white with jasmine and basil.
+  body: 3
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Peach, Jasmine, Orange blossom, Dried herbs, Lemon]
+  regions: [greece]
+  styles: Dry aromatic whites from Epanomi (Macedonia), Attica and the Peloponnese.
+  food: [Greek salad, Grilled fish, Spanakopita]
+  glass: lemon
+  level: 3
+  extra: true
+- id: roditis
+  name: Roditis
+  berry: pink
+  aka: [Rhoditis, Ροδίτης]
+  origin: Peloponnese, Greece
+  summary: A pink-skinned workhorse of Greece, fresh and lemony; the base of many Retsinas and of Patras whites.
+  body: 2
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Green apple, Melon, Dried herbs]
+  regions: [patras, greece]
+  styles: Patras PDO whites, Retsina (with Savatiano), light rosés.
+  food: [Meze, Grilled octopus, Feta]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: moschofilero
+  name: Moschofilero
+  berry: pink
+  aka: [Μοσχοφίλερο]
+  pronounce: mos-ko-FEE-leh-ro
+  origin: Mantinia, Peloponnese, Greece
+  summary: A grey-pink grape of Mantinia's cool plateau, light and floral like a delicate Gewürztraminer.
+  body: 2
+  acidity: 4
+  tannin: 0
+  alcohol: 2
+  sweetness: 1
+  aromas: [Rose, Lychee, Lemon, Blossom]
+  regions: [mantinia, greece]
+  styles: Mantinia PDO dry whites, pale rosés and sparkling.
+  food: [Shellfish, Asian dishes, Salads]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: savatiano
+  name: Savatiano
+  berry: white
+  aka: [Σαββατιανό]
+  origin: Attica, Greece
+  summary: Greece's most planted white and the grape of Retsina; old, dry-farmed bush vines in Attica now give serious, textured whites.
+  body: 3
+  acidity: 2
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Pear, Dried herbs, Pine]
+  regions: [greece]
+  styles: Retsina (with pine resin), unresinated dry whites from old Attic vines.
+  food: [Meze, Fried fish, Taramasalata]
+  glass: lemon
+  fact: Retsina's pine-resin taste goes back to amphorae sealed with resin in antiquity.
+  level: 3
+  extra: true
+- id: robola
+  name: Robola
+  berry: white
+  aka: [Ρομπόλα]
+  origin: Kefalonia, Greece
+  summary: Kefalonia's mountain white, grown on limestone scree around Mount Ainos; lemony, smoky and mineral.
+  body: 3
+  acidity: 4
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Flint, Wet stones, Peach]
+  regions: [greece]
+  styles: Robola of Kefalonia PDO.
+  food: [Grilled fish, Kefalonian meat pie, Seafood]
+  glass: lemon
+  level: 3
+  extra: true
+- id: vidiano
+  name: Vidiano
+  berry: white
+  aka: [Βιδιανό]
+  origin: Crete, Greece
+  summary: A Cretan grape saved from near extinction, full and apricot-scented with good freshness; one of Greece's rising whites.
+  body: 4
+  acidity: 3
+  tannin: 0
+  alcohol: 4
+  sweetness: 1
+  aromas: [Apricot, Peach, Dried herbs, Blossom]
+  regions: [crete, greece]
+  styles: Dry whites, sometimes lees-aged or lightly oaked.
+  food: [Dakos, Roast chicken, Cretan cheese]
+  glass: gold
+  level: 3
+  extra: true
+- id: xynisteri
+  name: Xynisteri
+  berry: white
+  aka: [Ξυνιστέρι]
+  origin: Cyprus
+  summary: Cyprus's native white, grown high in the Troodos mountains; light, citrusy and saline, and part of sweet Commandaria.
+  body: 2
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Green apple, Saline, Blossom]
+  regions: [cyprus, limassol-troodos, commandaria]
+  styles: Fresh dry whites; with Mavro in Commandaria.
+  food: [Halloumi, Grilled fish, Meze]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: romorantin
+  name: Romorantin
+  berry: white
+  origin: Loire Valley, France
+  summary: A rare Loire grape said to have come from Burgundy for King François I; found only in Cour-Cheverny, honeyed and tense.
+  body: 3
+  acidity: 5
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Honey, Quince, Wet stones]
+  regions: [loire, touraine]
+  styles: Cour-Cheverny AOC, dry to off-dry.
+  food: [Goat's cheese, River fish, Chicken in cream]
+  glass: lemon
+  level: 3
+  extra: true
+- id: jacquere
+  name: Jacquère
+  berry: white
+  aka: [Jacquere]
+  origin: Savoie, France
+  summary: Savoie's everyday white, light, floral and alpine, made for fondue and raclette.
+  body: 1
+  acidity: 4
+  tannin: 0
+  alcohol: 2
+  sweetness: 1
+  aromas: [Lemon, Green apple, Blossom, Wet stones]
+  regions: [savoie]
+  styles: Vin de Savoie crus such as Apremont and Abymes.
+  food: [Fondue, Raclette, Tartiflette]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: altesse
+  name: Altesse
+  berry: white
+  aka: [Roussette]
+  origin: Savoie, France
+  summary: Savoie's finest white grape, fuller than Jacquère with notes of bergamot and almond; it ages surprisingly well.
+  body: 3
+  acidity: 4
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon zest, Almond, Pear, Honey]
+  regions: [savoie]
+  styles: Roussette de Savoie and Roussette du Bugey.
+  food: [Lake fish, Beaufort cheese, Chicken]
+  glass: lemon
+  level: 3
+  extra: true
+- id: grechetto
+  name: Grechetto
+  berry: white
+  aka: [Grechetto di Orvieto, Pignoletto, Grechetto Gentile]
+  origin: Umbria, Italy
+  summary: Umbria's characterful white, nutty and slightly bitter, giving body to Orvieto and its own varietal wines.
+  body: 3
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Almond, Pear, Lemon, Dried herbs]
+  regions: [umbria, emilia-romagna]
+  styles: Orvieto blends, Grechetto di Todi; Pignoletto (Grechetto Gentile) in Emilia.
+  food: [Porchetta, Lentil soup, Truffle pasta]
+  glass: lemon
+  level: 3
+  extra: true
+- id: vernaccia
+  name: Vernaccia
+  berry: white
+  aka: [Vernaccia di San Gimignano]
+  origin: San Gimignano, Tuscany, Italy
+  summary: 'The white of the towered town of San Gimignano, Italy''s first DOC (1966): crisp, almondy and slightly bitter.'
+  body: 3
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Almond, Lemon, Green apple, Saline]
+  regions: [san-gimignano, tuscany]
+  styles: Vernaccia di San Gimignano DOCG, fresh or Riserva.
+  food: [Saffron risotto, Pecorino, Fish]
+  glass: lemon
+  fact: Dante placed a pope in Purgatory for his love of eels steeped in Vernaccia.
+  level: 3
+  extra: true
+- id: erbaluce
+  name: Erbaluce
+  berry: white
+  origin: Caluso, Piedmont, Italy
+  summary: A high-acid Piedmontese white, "dawn light" for the coppery glow of its ripe grapes; dry, sparkling and sweet passito.
+  body: 2
+  acidity: 5
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Green apple, Hay, Almond]
+  regions: [piedmont]
+  styles: Erbaluce di Caluso DOCG, dry, spumante or passito.
+  food: [Fritto misto, Lake fish, Fresh cheese]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: encruzado
+  name: Encruzado
+  berry: white
+  origin: Dão, Portugal
+  summary: The Dão's great white, often compared to white Burgundy for its texture, freshness and ability to age.
+  body: 4
+  acidity: 4
+  tannin: 0
+  alcohol: 4
+  sweetness: 1
+  aromas: [Lemon, Pear, Flint, Toast, Dried herbs]
+  regions: [dao, portugal]
+  styles: Varietal or blended Dão Branco, often barrel-fermented.
+  food: [Bacalhau, Roast chicken, Creamy cheese]
+  glass: lemon
+  level: 3
+  extra: true
+- id: viosinho
+  name: Viosinho
+  berry: white
+  origin: Douro, Portugal
+  summary: A low-yielding Douro white adding body, freshness and floral notes to white blends and white Port.
+  body: 3
+  acidity: 4
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Peach, Blossom, Lemon, Pear]
+  regions: [douro]
+  styles: Douro Branco blends with Rabigato, Gouveio and Códega.
+  food: [Grilled fish, Chicken, Salads]
+  glass: lemon
+  level: 3
+  extra: true
+- id: rabigato
+  name: Rabigato
+  berry: white
+  origin: Douro, Portugal
+  summary: A high-acid, mineral grape of the upper Douro, the citrus spine of the best white Douro blends.
+  body: 2
+  acidity: 5
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Lime, Wet stones, Blossom]
+  regions: [douro]
+  styles: Douro Branco blends and white Port.
+  food: [Oysters, Grilled sardines, Salads]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: bical
+  name: Bical
+  berry: white
+  origin: Bairrada and Dão, Portugal
+  summary: A fresh, aromatic white of Bairrada, much used for its sparkling wines and in white blends.
+  body: 2
+  acidity: 4
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Peach, Lemon, Blossom, Green apple]
+  regions: [bairrada, dao]
+  styles: Bairrada sparkling and still whites.
+  food: [Leitão (suckling pig), Seafood, Salads]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: fernao-pires
+  name: Fernão Pires
+  berry: white
+  aka: [Maria Gomes, Fernao Pires]
+  origin: Portugal
+  summary: Portugal's most planted white, aromatic and spicy, from Tejo and Lisboa to Bairrada's sparkling wines.
+  body: 3
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Lemon, Orange blossom, Peach, Sweet spice]
+  regions: [tejo, lisboa, bairrada]
+  styles: Dry aromatic whites, sparkling Bairrada, late-harvest wines.
+  food: [Bacalhau, Curry, Salads]
+  glass: lemon
+  level: 3
+  extra: true
+- id: treixadura
+  name: Treixadura
+  berry: white
+  aka: [Trajadura]
+  origin: Galicia, Spain and Minho, Portugal
+  summary: A fragrant grape of Ribeiro and Vinho Verde, adding apple, peach and body to blends with Albariño and Loureiro.
+  body: 3
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red apple, Peach, Blossom, Lemon]
+  regions: [ribeiro, rias-baixas, vinho-verde]
+  styles: Ribeiro whites, Rías Baixas blends, Vinho Verde.
+  food: [Pulpo a la gallega, Shellfish, Empanada]
+  glass: lemon
+  level: 3
+  extra: true
+- id: airen
+  name: Airén
+  berry: white
+  aka: [Airen]
+  origin: La Mancha, Spain
+  summary: Once the world's most planted white grape, covering La Mancha's dry plains; neutral and fresh, much of it for brandy.
+  body: 2
+  acidity: 2
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Green apple, Lemon, Melon, Banana]
+  regions: [la-mancha, valdepenas]
+  styles: Simple young whites, base wine for Brandy de Jerez.
+  food: [Manchego, Tortilla, Salads]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: petite-arvine
+  name: Petite Arvine
+  berry: white
+  origin: Valais, Switzerland
+  summary: The Valais's prized native white, salty and grapefruit-bright; dry or late-picked sweet, also in Valle d'Aosta.
+  body: 3
+  acidity: 5
+  tannin: 0
+  alcohol: 4
+  sweetness: 1
+  aromas: [Grapefruit, Saline, Lime, Honey]
+  regions: [valais, switzerland, italy]
+  styles: Dry Valais whites, flétri (late-harvest) sweet wines, Valle d'Aosta DOC.
+  food: [Raclette, Lake fish, Asparagus]
+  glass: lemon
+  level: 3
+  extra: true
+- id: vidal
+  name: Vidal
+  berry: white
+  aka: [Vidal Blanc]
+  origin: France (a hybrid of Ugni Blanc, bred in the 1930s)
+  summary: 'A winter-hardy hybrid that hangs on the vine until it freezes: the grape of most Canadian icewine.'
+  body: 4
+  acidity: 4
+  tannin: 0
+  alcohol: 2
+  sweetness: 5
+  aromas: [Apricot, Pineapple, Honey, Peach]
+  regions: [niagara-peninsula, canada-east, finger-lakes]
+  styles: Icewine (grapes picked frozen at −8 °C or colder), late-harvest and dry whites.
+  food: [Fruit desserts, Foie gras, Blue cheese]
+  glass: gold
+  level: 3
+  extra: true
+- id: seyval-blanc
+  name: Seyval Blanc
+  berry: white
+  aka: [Seyval]
+  origin: France (a 1920s hybrid)
+  summary: A cold-hardy hybrid, crisp and citrusy, important for English sparkling and for wineries in the eastern US and Canada.
+  body: 2
+  acidity: 4
+  tannin: 0
+  alcohol: 2
+  sweetness: 1
+  aromas: [Lemon, Green apple, Grass, Melon]
+  regions: [england-wales, new-york, canada-east]
+  styles: Light still whites and sparkling blends.
+  food: [Salads, Oysters, Light fish]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: grasevina
+  name: Graševina
+  berry: white
+  aka: [Grasevina, Welschriesling, Olaszrizling, Laški Rizling, Riesling Italico]
+  origin: Central Europe (not related to Riesling)
+  summary: 'Croatia''s most planted grape and Austria''s Welschriesling: fresh, appley and almondy dry wines, and superb sweet ones by Lake Neusiedl.'
+  body: 2
+  acidity: 4
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Green apple, Almond, Lemon, Blossom]
+  regions: [slavonia-danube, croatia, neusiedlersee, steiermark, hungary, podravje]
+  styles: Dry Slavonian whites; Austrian TBA and Ausbruch; Hungarian Olaszrizling from Balaton.
+  food: [Fish paprikash, Schnitzel, Strudel]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: posip
+  name: Pošip
+  berry: white
+  aka: [Posip]
+  origin: Korčula, Croatia
+  summary: A Dalmatian island white found as a wild seedling on Korčula; full, apricot-scented and almondy.
+  body: 4
+  acidity: 3
+  tannin: 0
+  alcohol: 4
+  sweetness: 1
+  aromas: [Apricot, Almond, Fig, Dried herbs]
+  regions: [dalmatia, croatia]
+  styles: Dry Dalmatian whites, Croatia's first protected white wine (Pošip Čara, 1967).
+  food: [Grilled fish, Black risotto, Octopus salad]
+  glass: gold
+  level: 3
+  extra: true
+- id: feteasca-alba
+  name: Fetească Albă
+  berry: white
+  aka: [Feteasca Alba, Leányka]
+  origin: Moldova and Romania
+  summary: The "white maiden", a soft, floral grape of Romania and Moldova with peach and a hint of Muscat.
+  body: 3
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 2
+  aromas: [Peach, Blossom, Lemon, Honey]
+  regions: [romania, moldova, transylvania]
+  styles: Dry to semi-sweet whites; sparkling base wine (Cricova).
+  food: [Sarmale, Chicken, Fresh cheese]
+  glass: lemon
+  level: 3
+  extra: true
+- id: feteasca-regala
+  name: Fetească Regală
+  berry: white
+  aka: [Feteasca Regala]
+  origin: Transylvania, Romania (1930s)
+  summary: The "royal maiden", Romania's most planted white, crisp and grapey; Transylvania makes it dry, fresh and sparkling.
+  body: 3
+  acidity: 4
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Green apple, Peach, Grapefruit, Blossom]
+  regions: [transylvania, romania, moldova]
+  styles: Dry and off-dry whites, sparkling.
+  food: [Fish, Pork, Salads]
+  glass: lemon
+  level: 3
+  extra: true
+- id: dimyat
+  name: Dimyat
+  berry: white
+  origin: Bulgaria
+  summary: Bulgaria's native white, grown near the Black Sea; soft and floral, for easy dry whites and brandy.
+  body: 3
+  acidity: 2
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Pear, Blossom, Melon, Dried herbs]
+  regions: [bulgaria, black-sea]
+  styles: Dry whites and rakia base wine.
+  food: [Shopska salad, Grilled fish, Banitsa]
+  glass: lemon
+  level: 3
+  extra: true
+- id: narince
+  name: Narince
+  berry: white
+  pronounce: nah-RIN-jeh
+  origin: Tokat, Turkey
+  summary: Turkey's leading native white, "delicately" in Turkish; citrus and acacia, gaining honeyed depth with age or oak.
+  body: 3
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Grapefruit, Acacia, Pear, Honey]
+  regions: [tokat, turkey]
+  styles: Dry whites, unoaked or barrel-aged; its leaves wrap Turkish dolma.
+  food: [Dolma, Meze, Grilled fish]
+  glass: lemon
+  level: 3
+  extra: true
+- id: emir
+  name: Emir
+  berry: white
+  origin: Cappadocia, Turkey
+  summary: A crisp, mineral white grown on Cappadocia's volcanic tuff at high altitude; Turkey's answer to a light, lemony Chablis.
+  body: 2
+  acidity: 4
+  tannin: 0
+  alcohol: 2
+  sweetness: 1
+  aromas: [Lemon, Green apple, Wet stones, Pear]
+  regions: [cappadocia, turkey]
+  styles: Light dry and sparkling whites.
+  food: [Meze, Grilled fish, Salads]
+  glass: lemon-green
+  level: 3
+  extra: true
+- id: voskehat
+  name: Voskehat
+  berry: white
+  origin: Armenia
+  summary: Armenia's "golden berry", grown on volcanic soils at altitude; honeyed and apricot-scented, dry or sweet.
+  body: 3
+  acidity: 3
+  tannin: 0
+  alcohol: 3
+  sweetness: 1
+  aromas: [Apricot, Honey, Dried herbs, Blossom]
+  regions: [armenia, aragatsotn, vayots-dzor]
+  styles: Dry whites, sometimes in clay karas; sweet dessert wines.
+  food: [Lavash and herbs, Trout, Cheese]
+  glass: gold
+  level: 3
+  extra: true
+- id: koshu
+  name: Koshu
+  berry: pink
+  aka: [甲州]
+  origin: Yamanashi, Japan (Silk Road ancestry)
+  summary: 'Japan''s own grape, lilac-skinned and delicate: light, citrusy whites made for sushi.'
+  body: 1
+  acidity: 3
+  tannin: 0
+  alcohol: 2
+  sweetness: 1
+  aromas: [Yuzu, Lemon, Pear, Blossom]
+  regions: [yamanashi, katsunuma, japan]
+  styles: Dry, light whites, often sur lie; some skin-contact and sparkling.
+  food: [Sushi, Tempura, Sashimi]
+  glass: lemon-green
+  fact: Koshu has grown in Yamanashi for over a thousand years, first as a table grape.
+  level: 3
+  extra: true
+- id: zilavka
+  name: Žilavka
+  berry: white
+  aka: [Zilavka]
+  origin: Herzegovina, Bosnia and Herzegovina
+  summary: The white of Mostar, grown on stony karst; full, apricot-scented and almondy with a firm finish.
+  body: 3
+  acidity: 3
+  tannin: 0
+  alcohol: 4
+  sweetness: 1
+  aromas: [Apricot, Almond, Dried herbs, Pear]
+  regions: []
+  styles: Dry Herzegovinian whites.
+  food: [Trout, Grilled meats, Cheese]
+  glass: gold
+  level: 3
+  extra: true
+
+# ---------------- black ----------------
+- id: nerello-mascalese
+  name: Nerello Mascalese
+  berry: black
+  pronounce: neh-REL-loh mas-kah-LAY-zeh
+  origin: Etna, Sicily, Italy
+  summary: Etna's red grape, grown on old volcanic terraces up to 1,000 m; pale, perfumed and firm, often called the Burgundy of the Mediterranean.
+  body: 3
+  acidity: 4
+  tannin: 4
+  alcohol: 4
+  sweetness: 1
+  aromas: [Red cherry, Raspberry, Smoke, Dried herbs, Earth]
+  regions: [sicily]
+  styles: Etna Rosso (with Nerello Cappuccio), rosato and sparkling.
+  food: [Lamb, Mushroom pasta, Tuna]
+  glass: ruby
+  level: 3
+  extra: true
+- id: nerello-cappuccio
+  name: Nerello Cappuccio
+  berry: black
+  aka: [Nerello Mantellato]
+  origin: Etna, Sicily, Italy
+  summary: Nerello Mascalese's softer partner on Etna, adding colour and dark fruit with gentler tannin.
+  body: 3
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Black cherry, Raspberry, Sweet spice, Earth]
+  regions: [sicily]
+  styles: Mostly blended into Etna Rosso; a few varietal wines.
+  food: [Pizza, Grilled sausages, Pasta alla Norma]
+  glass: ruby
+  level: 3
+  extra: true
+- id: frappato
+  name: Frappato
+  berry: black
+  pronounce: frap-PAH-toh
+  origin: Vittoria, Sicily, Italy
+  summary: Sicily's light, juicy red, all strawberries and flowers; with Nero d'Avola it makes Cerasuolo di Vittoria, the island's only DOCG.
+  body: 2
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Strawberry, Red cherry, Violet, Pomegranate]
+  regions: [sicily]
+  styles: Light varietal reds, served cool; Cerasuolo di Vittoria DOCG blend.
+  food: [Tuna, Pizza, Grilled vegetables]
+  glass: ruby
+  level: 3
+  extra: true
+- id: trousseau
+  name: Trousseau
+  berry: black
+  aka: [Bastardo, Merenzao]
+  origin: Jura, France
+  summary: A Jura red, darker and spicier than Poulsard; as Bastardo it is in Port and Madeira, and as Merenzao in Galicia.
+  body: 3
+  acidity: 4
+  tannin: 3
+  alcohol: 4
+  sweetness: 1
+  aromas: [Red cherry, Raspberry, Earth, Black pepper]
+  regions: [jura, douro, portugal, ribeira-sacra]
+  styles: Arbois reds; Port and Douro blends; Galician reds.
+  food: [Morteau sausage, Roast poultry, Mushrooms]
+  glass: ruby
+  level: 3
+  extra: true
+- id: poulsard
+  name: Poulsard
+  berry: black
+  aka: [Ploussard]
+  origin: Jura, France
+  summary: A thin-skinned Jura grape giving reds so pale they look like rosé, yet savoury and delicate; Pupillin is its home.
+  body: 1
+  acidity: 4
+  tannin: 1
+  alcohol: 3
+  sweetness: 1
+  aromas: [Redcurrant, Strawberry, Rose, Earth]
+  regions: [jura]
+  styles: Light Arbois reds; part of Crémant du Jura rosé.
+  food: [Charcuterie, Comté, Roast chicken]
+  glass: salmon
+  level: 3
+  extra: true
+- id: touriga-franca
+  name: Touriga Franca
+  berry: black
+  aka: [Touriga Francesa]
+  origin: Douro, Portugal
+  summary: The Douro's most planted grape, perfumed and supple; it partners Touriga Nacional in most Ports and red Douro blends.
+  body: 4
+  acidity: 3
+  tannin: 4
+  alcohol: 4
+  sweetness: 1
+  aromas: [Blackberry, Violet, Rose, Black cherry]
+  regions: [douro, portugal]
+  styles: Port and Douro DOC red blends.
+  food: [Roast lamb, Stews, Hard cheese]
+  glass: purple
+  level: 3
+  extra: true
+- id: tinta-barroca
+  name: Tinta Barroca
+  berry: black
+  origin: Douro, Portugal
+  summary: An early-ripening Douro grape that brings sweet, jammy fruit and softness to Port blends.
+  body: 4
+  acidity: 2
+  tannin: 3
+  alcohol: 4
+  sweetness: 1
+  aromas: [Blackberry, Black cherry, Jammy fruit, Earth]
+  regions: [douro]
+  styles: Port and Douro red blends.
+  food: [Stews, Grilled meats, Cheese]
+  glass: purple
+  level: 3
+  extra: true
+- id: tinta-cao
+  name: Tinta Cão
+  berry: black
+  aka: [Tinto Cão, Tinta Cao]
+  origin: Douro, Portugal
+  summary: A low-yielding Douro grape kept alive by research in the 1980s, giving finesse, spice and long life to blends.
+  body: 3
+  acidity: 4
+  tannin: 4
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Raspberry, Black pepper, Violet]
+  regions: [douro, dao]
+  styles: Port and Douro and Dão blends.
+  food: [Game, Roast pork, Cheese]
+  glass: ruby
+  level: 3
+  extra: true
+- id: sousao
+  name: Sousão
+  berry: black
+  aka: [Souzão, Vinhão, Sousón]
+  origin: Minho, Portugal
+  summary: A deeply coloured, high-acid red-fleshed grape; Vinhão makes the inky red Vinho Verde, Sousão adds colour to Port.
+  body: 3
+  acidity: 5
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Blackberry, Blueberry, Black plum, Violet]
+  regions: [vinho-verde, douro, rias-baixas]
+  styles: Red Vinho Verde, Port and Douro blends, Galician reds.
+  food: [Grilled sardines, Pork, Rich stews]
+  glass: purple
+  level: 3
+  extra: true
+- id: alfrocheiro
+  name: Alfrocheiro
+  berry: black
+  aka: [Alfrocheiro Preto]
+  origin: Dão, Portugal
+  summary: A Dão grape giving deep colour and bright red fruit with soft tannins, in blends or alone.
+  body: 3
+  acidity: 3
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Strawberry, Blackberry, Sweet spice, Violet]
+  regions: [dao, alentejo]
+  styles: Dão red blends with Touriga Nacional and Jaen.
+  food: [Roast kid, Sausages, Cheese]
+  glass: ruby
+  level: 3
+  extra: true
+- id: tinta-negra
+  name: Tinta Negra
+  berry: black
+  aka: [Tinta Negra Mole, Negramoll]
+  origin: Madeira and the Canary Islands
+  summary: Madeira's main grape, making most of its wine at every sweetness level; Negramoll on La Palma.
+  body: 3
+  acidity: 4
+  tannin: 2
+  alcohol: 4
+  sweetness: 3
+  aromas: [Caramel, Walnut, Dried fruit, Orange peel]
+  regions: [portugal, spain]
+  styles: Madeira of every style; Canary Island reds.
+  food: [Nuts, Cake, Cheese]
+  glass: tawny
+  level: 3
+  extra: true
+- id: pineau-daunis
+  name: Pineau d'Aunis
+  berry: black
+  aka: [Chenin Noir]
+  origin: Loire Valley, France
+  summary: An old Loire grape, pale and famously peppery; light reds and rosés from the Coteaux du Loir and Touraine.
+  body: 2
+  acidity: 4
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Black pepper, Strawberry, Redcurrant, Dried herbs]
+  regions: [loire, touraine]
+  styles: Coteaux du Loir, Coteaux du Vendômois (gris), Touraine reds and rosés.
+  food: [Charcuterie, Pork rillettes, Roast chicken]
+  glass: ruby
+  level: 3
+  extra: true
+- id: canaiolo
+  name: Canaiolo
+  berry: black
+  aka: [Canaiolo Nero]
+  origin: Tuscany, Italy
+  summary: Sangiovese's traditional softening partner in Chianti and Vino Nobile, adding floral, fruity charm.
+  body: 3
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Violet, Strawberry, Earth]
+  regions: [tuscany, chianti, chianti-classico, montepulciano]
+  styles: Chianti and Vino Nobile blends; some varietal Toscana IGT.
+  food: [Ribollita, Pasta al ragù, Salami]
+  glass: ruby
+  fact: Baron Ricasoli's 1872 Chianti recipe was 7 parts Sangiovese, 2 Canaiolo and 1 Malvasia.
+  level: 3
+  extra: true
+- id: colorino
+  name: Colorino
+  berry: black
+  origin: Tuscany, Italy
+  summary: A deeply coloured Tuscan grape once used to darken Chianti; a few growers bottle it alone.
+  body: 4
+  acidity: 3
+  tannin: 4
+  alcohol: 3
+  sweetness: 1
+  aromas: [Black cherry, Blackberry, Violet, Earth]
+  regions: [tuscany, chianti]
+  styles: Small part of Chianti blends; rare varietal wines.
+  food: [Bistecca, Game, Stews]
+  glass: purple
+  level: 3
+  extra: true
+- id: ciliegiolo
+  name: Ciliegiolo
+  berry: black
+  origin: Tuscany, Italy
+  summary: '"Little cherry", a juicy, cherry-scented Tuscan red, related to Sangiovese and lovely slightly chilled.'
+  body: 2
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Strawberry, Violet, Dried herbs]
+  regions: [tuscany, maremma, umbria]
+  styles: Light Maremma and Umbrian reds; Chianti blends.
+  food: [Pizza, Cured meats, Pasta]
+  glass: ruby
+  level: 3
+  extra: true
+- id: saperavi
+  name: Saperavi
+  berry: black
+  pronounce: sah-peh-RAH-vee
+  origin: Kakheti, Georgia
+  summary: 'Georgia''s great red, a teinturier with red flesh: inky, high in acid and tannin, and long-lived, from dry to semi-sweet.'
+  body: 5
+  acidity: 4
+  tannin: 4
+  alcohol: 4
+  sweetness: 1
+  aromas: [Blackberry, Black cherry, Black plum, Liquorice, Tobacco]
+  regions: [georgia, kakheti, mukuzani, kindzmarauli, napareuli, akhasheni]
+  styles: Dry Mukuzani and Napareuli, semi-sweet Kindzmarauli and Akhasheni; qvevri reds.
+  food: [Mtsvadi (grilled meat), Chakapuli, Walnut sauces]
+  glass: purple
+  fact: 'Saperavi means "dye" in Georgian: even its juice is red.'
+  level: 3
+  extra: true
+- id: freisa
+  name: Freisa
+  berry: black
+  origin: Piedmont, Italy
+  summary: A Nebbiolo relative with raspberry and rose, firm tannins and lively acid; often lightly fizzy (frizzante).
+  body: 3
+  acidity: 4
+  tannin: 4
+  alcohol: 3
+  sweetness: 1
+  aromas: [Raspberry, Rose, Strawberry, Earth]
+  regions: [piedmont]
+  styles: Freisa d'Asti, Freisa di Chieri; still or frizzante.
+  food: [Salami, Agnolotti, Bollito misto]
+  glass: ruby
+  level: 3
+  extra: true
+- id: lagrein
+  name: Lagrein
+  berry: black
+  origin: Alto Adige, Italy
+  summary: Bolzano's dark, velvety red, with plum, chocolate and a bitter edge; also a deep rosé (Kretzer).
+  body: 4
+  acidity: 3
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Black plum, Black cherry, Chocolate, Violet]
+  regions: [trentino-alto-adige]
+  styles: Südtirol Lagrein (Dunkel) and Kretzer rosé.
+  food: [Speck, Venison, Goulash]
+  glass: purple
+  level: 3
+  extra: true
+- id: schiava
+  name: Schiava
+  berry: black
+  aka: [Vernatsch, Trollinger]
+  origin: Alto Adige, Italy
+  summary: A pale, light Alpine red with candy-floss and almond notes, the everyday wine of Südtirol and Württemberg.
+  body: 1
+  acidity: 3
+  tannin: 1
+  alcohol: 2
+  sweetness: 1
+  aromas: [Strawberry, Red cherry, Almond, Violet]
+  regions: [trentino-alto-adige, wurttemberg]
+  styles: St. Magdalener and Lago di Caldaro; Trollinger in Württemberg.
+  food: [Speck, Charcuterie, Lake fish]
+  glass: ruby
+  level: 3
+  extra: true
+- id: teroldego
+  name: Teroldego
+  berry: black
+  origin: Trentino, Italy
+  summary: The red of Trentino's Rotaliano plain, deeply coloured and juicy with dark berries and a tarry edge.
+  body: 4
+  acidity: 4
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Blackberry, Black cherry, Violet, Liquorice]
+  regions: [trentino-alto-adige]
+  styles: Teroldego Rotaliano DOC.
+  food: [Polenta with game, Sausages, Mushrooms]
+  glass: purple
+  level: 3
+  extra: true
+- id: refosco
+  name: Refosco
+  berry: black
+  aka: [Refosco dal Peduncolo Rosso, Refošk, Teran, Terrano]
+  origin: Friuli, Italy and Istria
+  summary: A dark, tangy, slightly bitter red family of Friuli, Slovenia and Istria; Teran grows on the iron-red soils of the Kras.
+  body: 3
+  acidity: 4
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Black plum, Blackberry, Black pepper, Almond]
+  regions: [friuli, kras, istria, slovenia]
+  styles: Varietal Friulian reds; Teran PTP on the Kras.
+  food: [Pršut, Cevapi, Game]
+  glass: purple
+  level: 3
+  extra: true
+- id: st-laurent
+  name: St. Laurent
+  berry: black
+  aka: [Sankt Laurent, Saint Laurent, Svatovavřinecké]
+  origin: Austria
+  summary: A Pinot-like Austrian red, darker and silkier, with sour cherry and plum; a parent of Zweigelt.
+  body: 3
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Black plum, Earth, Violet]
+  regions: [thermenregion, neusiedlersee, austria, carnuntum]
+  styles: Varietal reds from Thermenregion and Burgenland.
+  food: [Duck, Wiener schnitzel, Mushrooms]
+  glass: ruby
+  level: 3
+  extra: true
+- id: grignolino
+  name: Grignolino
+  berry: black
+  origin: Monferrato, Piedmont, Italy
+  summary: A pale, peppery Piedmontese red with surprising tannin from its many pips; anarchic, as its growers say.
+  body: 2
+  acidity: 4
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Strawberry, White pepper, Rose, Redcurrant]
+  regions: [piedmont]
+  styles: Grignolino d'Asti and del Monferrato Casalese.
+  food: [Antipasti, Vitello tonnato, Fish stew]
+  glass: salmon
+  level: 3
+  extra: true
+- id: ruche
+  name: Ruchè
+  berry: black
+  aka: [Ruche]
+  origin: Castagnole Monferrato, Piedmont, Italy
+  summary: A perfumed Piedmontese rarity with rose, geranium and pepper, revived by a local priest in the 1960s.
+  body: 3
+  acidity: 3
+  tannin: 3
+  alcohol: 4
+  sweetness: 1
+  aromas: [Rose, Violet, Black cherry, Black pepper]
+  regions: [piedmont]
+  styles: Ruchè di Castagnole Monferrato DOCG.
+  food: [Spiced dishes, Roast duck, Aged cheese]
+  glass: ruby
+  level: 3
+  extra: true
+- id: pelaverga
+  name: Pelaverga
+  berry: black
+  aka: [Pelaverga Piccolo]
+  origin: Verduno, Piedmont, Italy
+  summary: A pale, strikingly peppery red of Verduno, at the edge of Barolo; light, spicy and fun.
+  body: 2
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [White pepper, Strawberry, Rose, Red cherry]
+  regions: [piedmont, barolo]
+  styles: Verduno Pelaverga DOC.
+  food: [Antipasti, Tajarin, Grilled fish]
+  glass: ruby
+  level: 3
+  extra: true
+- id: vespolina
+  name: Vespolina
+  berry: black
+  aka: [Ughetta]
+  origin: Northern Piedmont, Italy
+  summary: A peppery grape blended with Nebbiolo in Ghemme, Gattinara and Boca; a Nebbiolo offspring.
+  body: 2
+  acidity: 4
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Black pepper, Red cherry, Violet, Dried herbs]
+  regions: [piedmont, lombardy]
+  styles: Alto Piemonte blends; Oltrepò Pavese.
+  food: [Salami, Risotto, Game]
+  glass: ruby
+  level: 3
+  extra: true
+- id: croatina
+  name: Croatina
+  berry: black
+  origin: Oltrepò Pavese, Italy
+  summary: A soft, dark, fruity grape of Lombardy and Emilia, sold there as "Bonarda"; often lightly sparkling.
+  body: 3
+  acidity: 3
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Black cherry, Blackberry, Violet, Black plum]
+  regions: [lombardy, emilia-romagna, piedmont]
+  styles: Bonarda dell'Oltrepò Pavese (still or frizzante); Gutturnio blends.
+  food: [Salumi, Lasagne, Risotto]
+  glass: purple
+  level: 3
+  extra: true
+- id: bonarda
+  name: Bonarda
+  berry: black
+  aka: [Douce Noir, Charbono, Bonarda Argentina]
+  origin: Savoie, France (as Douce Noir); now Argentina
+  summary: Argentina's second red after Malbec, juicy, soft and plummy; it is not the Italian "Bonarda" (Croatina).
+  body: 3
+  acidity: 3
+  tannin: 2
+  alcohol: 4
+  sweetness: 1
+  aromas: [Black cherry, Black plum, Violet, Sweet spice]
+  regions: [mendoza, argentina]
+  styles: Fruity varietal reds from eastern Mendoza and San Juan; Charbono in California.
+  food: [Empanadas, Pizza, Asado]
+  glass: purple
+  level: 3
+  extra: true
+- id: lambrusco
+  name: Lambrusco
+  berry: black
+  aka: [Lambrusco Grasparossa, Lambrusco di Sorbara, Lambrusco Salamino, Lambrusco Maestri, Lambrusco Marani]
+  origin: Emilia-Romagna, Italy
+  summary: A family of grapes and the fizzy red of Modena and Reggio, from pale, tart Sorbara to dark, tannic Grasparossa.
+  body: 2
+  acidity: 4
+  tannin: 2
+  alcohol: 2
+  sweetness: 2
+  aromas: [Strawberry, Black cherry, Violet, Raspberry]
+  regions: [emilia-romagna]
+  styles: Frizzante reds and rosés, dry (secco) to sweet (amabile); some bottle-fermented.
+  food: [Mortadella, Parmigiano, Tortellini]
+  glass: purple
+  fact: Made dry and fizzy, Lambrusco cuts through Emilia's rich pork and Parmigiano.
+  level: 3
+  extra: true
+- id: piedirosso
+  name: Piedirosso
+  berry: black
+  aka: [Per'e Palummo]
+  origin: Campania, Italy
+  summary: '"Red foot", for its red stalks like a pigeon''s feet: a soft, smoky red of Vesuvius and the Campi Flegrei.'
+  body: 3
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Smoke, Violet, Dried herbs]
+  regions: [campania]
+  styles: Lacryma Christi del Vesuvio, Campi Flegrei; blended with Aglianico.
+  food: [Pizza margherita, Pasta with tomatoes, Grilled fish]
+  glass: ruby
+  level: 3
+  extra: true
+- id: valdiguie
+  name: Valdiguié
+  berry: black
+  aka: [Valdiguie, Napa Gamay]
+  origin: South West France
+  summary: A light, juicy red once sold in California as "Napa Gamay"; now loved there for chillable, nouveau-style wines.
+  body: 2
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Raspberry, Strawberry, Red cherry, Violet]
+  regions: [usa, napa-valley]
+  styles: Light, fruity reds, often carbonic.
+  food: [Burgers, Tacos, Charcuterie]
+  glass: ruby
+  level: 3
+  extra: true
+- id: mondeuse
+  name: Mondeuse
+  berry: black
+  aka: [Mondeuse Noire]
+  origin: Savoie, France
+  summary: Savoie's peppery red, dark-fruited and fresh, a relative of Syrah.
+  body: 3
+  acidity: 4
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Black pepper, Blackberry, Violet, Red plum]
+  regions: [savoie]
+  styles: Vin de Savoie Mondeuse, Arbin.
+  food: [Diots (sausages), Game, Tomme]
+  glass: purple
+  level: 3
+  extra: true
+- id: molinara
+  name: Molinara
+  berry: black
+  origin: Valpolicella, Veneto, Italy
+  summary: A pale, high-acid grape that once filled Valpolicella blends; now a small part, giving freshness.
+  body: 1
+  acidity: 4
+  tannin: 1
+  alcohol: 2
+  sweetness: 1
+  aromas: [Red cherry, Strawberry, Almond]
+  regions: [veneto]
+  styles: Valpolicella, Bardolino and Amarone blends.
+  food: [Pasta, Salads, Light meats]
+  glass: ruby
+  level: 3
+  extra: true
+- id: corvinone
+  name: Corvinone
+  berry: black
+  origin: Valpolicella, Veneto, Italy
+  summary: Long thought a clone of Corvina, a big-berried grape that dries well and gives body to Amarone.
+  body: 4
+  acidity: 3
+  tannin: 3
+  alcohol: 4
+  sweetness: 1
+  aromas: [Black cherry, Black plum, Raisin, Cinnamon]
+  regions: [veneto]
+  styles: Amarone, Ripasso and Valpolicella blends.
+  food: [Brasato, Risotto all'Amarone, Aged cheese]
+  glass: ruby
+  level: 3
+  extra: true
+- id: susumaniello
+  name: Susumaniello
+  berry: black
+  origin: Brindisi, Puglia, Italy
+  summary: A rediscovered Apulian grape, dark and velvety with plum and spice, once named for loading a donkey (somarello) with grapes.
+  body: 4
+  acidity: 3
+  tannin: 3
+  alcohol: 4
+  sweetness: 1
+  aromas: [Black plum, Black cherry, Sweet spice, Earth]
+  regions: [puglia]
+  styles: Varietal Salento reds and rosati.
+  food: [Orecchiette, Grilled lamb, Burrata]
+  glass: purple
+  level: 3
+  extra: true
+- id: nero-di-troia
+  name: Nero di Troia
+  berry: black
+  aka: [Uva di Troia]
+  origin: Northern Puglia, Italy
+  summary: The red of Castel del Monte, firmer and more floral than other Apulian reds, with violet and dark cherry.
+  body: 4
+  acidity: 3
+  tannin: 4
+  alcohol: 4
+  sweetness: 1
+  aromas: [Violet, Black cherry, Black plum, Tobacco]
+  regions: [puglia]
+  styles: Castel del Monte DOCG reds.
+  food: [Lamb, Bombette, Pecorino]
+  glass: purple
+  level: 3
+  extra: true
+- id: negrette
+  name: Négrette
+  berry: black
+  aka: [Negrette]
+  origin: Fronton, South West France
+  summary: The violet-scented red of Fronton, near Toulouse, soft and fragrant with liquorice.
+  body: 3
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Violet, Black cherry, Liquorice, Raspberry]
+  regions: [southwest]
+  styles: Fronton reds and rosés.
+  food: [Toulouse sausage, Cassoulet, Duck]
+  glass: purple
+  level: 3
+  extra: true
+- id: dornfelder
+  name: Dornfelder
+  berry: black
+  origin: Württemberg, Germany (1955 cross)
+  summary: Germany's second red, deeply coloured, soft and fruity, from simple sweetish reds to oak-aged dry ones.
+  body: 3
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 2
+  aromas: [Black cherry, Blackberry, Black plum, Violet]
+  regions: [pfalz, rheinhessen, germany]
+  styles: Dry and off-dry reds.
+  food: [Sausages, Pork roast, Pizza]
+  glass: purple
+  level: 3
+  extra: true
+- id: limniona
+  name: Limniona
+  berry: black
+  aka: [Λημνιώνα]
+  origin: Thessaly, Greece
+  summary: A Greek red saved from near extinction in the 1990s; elegant and peppery, with red fruit and herbs.
+  body: 3
+  acidity: 4
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Black pepper, Dried herbs, Violet]
+  regions: [greece]
+  styles: Varietal reds from Thessaly and Karditsa.
+  food: [Lamb kleftiko, Moussaka, Grilled meats]
+  glass: ruby
+  level: 3
+  extra: true
+- id: mavrodaphne
+  name: Mavrodaphne
+  berry: black
+  aka: [Μαυροδάφνη]
+  origin: Patras, Greece
+  summary: The "black laurel", best known for sweet fortified Mavrodaphne of Patras; dry versions are dark, spicy and herbal.
+  body: 4
+  acidity: 3
+  tannin: 3
+  alcohol: 4
+  sweetness: 3
+  aromas: [Raisin, Prune, Coffee, Chocolate, Bay leaf]
+  regions: [patras, greece]
+  styles: Mavrodaphne of Patras (fortified, sweet), dry reds from Achaia and Kefalonia.
+  food: [Chocolate desserts, Blue cheese, Dried figs]
+  glass: garnet
+  level: 3
+  extra: true
+- id: kotsifali
+  name: Kotsifali
+  berry: black
+  aka: [Κοτσιφάλι]
+  origin: Crete, Greece
+  summary: Crete's soft, spicy, high-alcohol red, usually blended with darker Mandilari for colour and tannin.
+  body: 3
+  acidity: 2
+  tannin: 2
+  alcohol: 5
+  sweetness: 1
+  aromas: [Red plum, Strawberry, Sweet spice, Dried herbs]
+  regions: [crete]
+  styles: Peza and Archanes PDO blends with Mandilari.
+  food: [Lamb with greens, Stifado, Cheese pies]
+  glass: ruby
+  level: 3
+  extra: true
+- id: mandilaria
+  name: Mandilaria
+  berry: black
+  aka: [Mandilari, Μανδηλαριά]
+  origin: Aegean islands, Greece
+  summary: An inky, tannic island grape with modest alcohol, blended with Kotsifali on Crete and grown on Santorini and Rhodes.
+  body: 3
+  acidity: 4
+  tannin: 5
+  alcohol: 2
+  sweetness: 1
+  aromas: [Blackberry, Black plum, Dried herbs, Earth]
+  regions: [crete, santorini, greece]
+  styles: Cretan blends; reds of Rhodes, Paros and Santorini.
+  food: [Grilled lamb, Stews, Hard cheese]
+  glass: purple
+  level: 3
+  extra: true
+- id: liatiko
+  name: Liatiko
+  berry: black
+  aka: [Λιάτικο]
+  origin: Crete, Greece
+  summary: A pale, ancient Cretan red tasting of dried cherries and spice; dry, or sweet from sun-dried grapes (Malvasia of Sitia blends).
+  body: 2
+  acidity: 3
+  tannin: 2
+  alcohol: 4
+  sweetness: 1
+  aromas: [Red cherry, Dried fruit, Sweet spice, Earth]
+  regions: [crete]
+  styles: Dafnes and Sitia PDO reds; sweet sun-dried wines.
+  food: [Roast pork, Cretan cheese, Mushrooms]
+  glass: garnet
+  level: 3
+  extra: true
+- id: maratheftiko
+  name: Maratheftiko
+  berry: black
+  origin: Cyprus
+  summary: Cyprus's finest native red, dark and fragrant with violet and berries; tricky to grow since its flowers need a pollinator.
+  body: 4
+  acidity: 3
+  tannin: 4
+  alcohol: 4
+  sweetness: 1
+  aromas: [Blackberry, Violet, Black cherry, Sweet spice]
+  regions: [cyprus, limassol-troodos]
+  styles: Varietal reds, often oak-aged.
+  food: [Kleftiko, Souvla, Halloumi]
+  glass: purple
+  level: 3
+  extra: true
+- id: trepat
+  name: Trepat
+  berry: black
+  origin: Conca de Barberà, Catalonia, Spain
+  summary: A pale Catalan red, peppery and strawberry-scented, used for rosé Cava and light still reds.
+  body: 2
+  acidity: 4
+  tannin: 2
+  alcohol: 2
+  sweetness: 1
+  aromas: [Strawberry, White pepper, Redcurrant, Dried herbs]
+  regions: [conca-de-barbera, costers-del-segre]
+  styles: Rosé Cava, light reds.
+  food: [Calçots, Charcuterie, Grilled fish]
+  glass: ruby
+  level: 3
+  extra: true
+- id: prieto-picudo
+  name: Prieto Picudo
+  berry: black
+  origin: León, Spain
+  summary: León's own grape, dark and spicy with bright acidity; also made into fizzy, pale "aguja" rosados.
+  body: 3
+  acidity: 4
+  tannin: 3
+  alcohol: 4
+  sweetness: 1
+  aromas: [Blackberry, Black pepper, Red plum, Dried herbs]
+  regions: [tierra-de-leon]
+  styles: Tierra de León reds and rosados.
+  food: [Cecina, Roast lamb, Botillo]
+  glass: purple
+  level: 3
+  extra: true
+- id: hondarrabi-beltza
+  name: Hondarrabi Beltza
+  berry: black
+  origin: Basque Country, Spain
+  summary: The red grape of Txakoli, close to Cabernet Franc; light, crunchy reds and rosados.
+  body: 2
+  acidity: 5
+  tannin: 2
+  alcohol: 2
+  sweetness: 1
+  aromas: [Raspberry, Green bell pepper, Redcurrant, Saline]
+  regions: [getariako-txakolina, bizkaiko-txakolina]
+  styles: Txakoli rosé (Ojo de Gallo) and red.
+  food: [Pintxos, Grilled fish, Txistorra]
+  glass: ruby
+  level: 3
+  extra: true
+- id: marselan
+  name: Marselan
+  berry: black
+  origin: France (Cabernet Sauvignon × Grenache, 1961)
+  summary: 'A modern French cross that has found a home in China, Israel and Uruguay: supple, dark and spicy.'
+  body: 4
+  acidity: 3
+  tannin: 3
+  alcohol: 4
+  sweetness: 1
+  aromas: [Blackberry, Black cherry, Sweet spice, Mint]
+  regions: [china, ningxia, languedoc, uruguay]
+  styles: Varietal reds and blends.
+  food: [Peking duck, Lamb skewers, Barbecue]
+  glass: purple
+  level: 3
+  extra: true
+- id: kadarka
+  name: Kadarka
+  berry: black
+  origin: Balkans; Hungary's classic red
+  summary: Once Hungary's main red and part of the original Bull's Blood; pale, spicy and silky, now revived in Szekszárd.
+  body: 2
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Sweet spice, Black pepper, Raspberry]
+  regions: [szekszard, eger, hungary, bulgaria]
+  styles: Light varietal reds; Bikavér and Bikavér-style blends.
+  food: [Goulash, Paprika chicken, Sausages]
+  glass: ruby
+  level: 3
+  extra: true
+- id: gaglioppo
+  name: Gaglioppo
+  berry: black
+  origin: Calabria, Italy
+  summary: The red of Cirò, in Calabria, pale but grippy, with dried cherry and herbs.
+  body: 3
+  acidity: 3
+  tannin: 4
+  alcohol: 4
+  sweetness: 1
+  aromas: [Red cherry, Dried herbs, Earth, Sweet spice]
+  regions: [italy]
+  styles: Cirò Rosso and Cirò Rosato DOC.
+  food: [Nduja, Grilled meats, Pecorino]
+  glass: garnet
+  level: 3
+  extra: true
+- id: cesanese
+  name: Cesanese
+  berry: black
+  origin: Lazio, Italy
+  summary: Lazio's best red, from the hills south-east of Rome; spicy and floral with juicy red fruit.
+  body: 3
+  acidity: 3
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Violet, Black pepper, Strawberry]
+  regions: [italy]
+  styles: Cesanese del Piglio DOCG.
+  food: [Abbacchio (lamb), Carbonara, Porchetta]
+  glass: ruby
+  level: 3
+  extra: true
+- id: brachetto
+  name: Brachetto
+  berry: black
+  origin: Piedmont, Italy
+  summary: A rose-scented Piedmontese grape for sweet, gently sparkling red Brachetto d'Acqui.
+  body: 1
+  acidity: 3
+  tannin: 1
+  alcohol: 1
+  sweetness: 4
+  aromas: [Rose, Strawberry, Raspberry, Lychee]
+  regions: [piedmont]
+  styles: Brachetto d'Acqui (sweet, sparkling); dry versions are rare.
+  food: [Strawberries, Chocolate desserts, Fruit tarts]
+  glass: ruby
+  level: 3
+  extra: true
+- id: schioppettino
+  name: Schioppettino
+  berry: black
+  aka: [Ribolla Nera]
+  origin: Friuli, Italy
+  summary: A peppery Friulian rarity saved in the 1970s; its name may come from the "pop" of its crunchy berries.
+  body: 3
+  acidity: 4
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Black pepper, Raspberry, Violet, Blackberry]
+  regions: [friuli]
+  styles: Varietal reds from Colli Orientali (Prepotto).
+  food: [Game, Mushroom dishes, Sausages]
+  glass: ruby
+  level: 3
+  extra: true
+- id: rossese
+  name: Rossese
+  berry: black
+  aka: [Tibouren]
+  origin: Liguria, Italy (Tibouren in Provence)
+  summary: A light, fragrant red of Dolceacqua on the Ligurian Riviera; in Provence, Tibouren gives fine, savoury rosés.
+  body: 2
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Strawberry, Rose, Dried herbs, Red cherry]
+  regions: [italy, provence]
+  styles: Rossese di Dolceacqua; Provence rosés (Clos Cibonne).
+  food: [Rabbit, Pesto, Fish soup]
+  glass: ruby
+  level: 3
+  extra: true
+- id: sciaccarellu
+  name: Sciaccarellu
+  berry: black
+  aka: [Sciaccarello, Mammolo]
+  origin: Corsica, France (Mammolo in Tuscany)
+  summary: Corsica's most aromatic red, pale and peppery with maquis herbs, at its best on Ajaccio's granite.
+  body: 2
+  acidity: 3
+  tannin: 2
+  alcohol: 4
+  sweetness: 1
+  aromas: [Raspberry, Black pepper, Garrigue, Red cherry]
+  regions: [france]
+  styles: Ajaccio and Sartène reds and rosés.
+  food: [Figatellu, Wild boar, Brocciu]
+  glass: ruby
+  level: 3
+  extra: true
+- id: malvasia-nera
+  name: Malvasia Nera
+  berry: black
+  origin: Puglia and Tuscany, Italy
+  summary: A dark Malvasia, soft and perfumed, blended with Negroamaro in Salento and with Sangiovese in Tuscany.
+  body: 3
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Black cherry, Rose, Black plum, Sweet spice]
+  regions: [puglia, tuscany]
+  styles: Salice Salentino blends; some varietal and sweet wines.
+  food: [Orecchiette, Grilled meats, Cheese]
+  glass: ruby
+  level: 3
+  extra: true
+- id: marzemino
+  name: Marzemino
+  berry: black
+  origin: Trentino, Italy
+  summary: A light, violet-scented Trentino red, toasted by Don Giovanni in Mozart's opera.
+  body: 2
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Violet, Red plum, Red cherry, Earth]
+  regions: [trentino-alto-adige, lombardy]
+  styles: Trentino Marzemino; sweet passito in Lombardy.
+  food: [Canederli, Charcuterie, Mushrooms]
+  glass: ruby
+  fact: '"Versa il vino! Eccellente Marzimino!" sings Don Giovanni at his last supper.'
+  level: 3
+  extra: true
+- id: raboso
+  name: Raboso
+  berry: black
+  aka: [Raboso Piave]
+  origin: Piave, Veneto, Italy
+  summary: A fiercely acidic, tannic Venetian red ("angry" in dialect) that needs years or drying of the grapes to soften.
+  body: 3
+  acidity: 5
+  tannin: 4
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Blackberry, Earth, Violet]
+  regions: [veneto]
+  styles: Piave Malanotte DOCG (partly dried grapes).
+  food: [Braised meats, Duck, Hard cheese]
+  glass: purple
+  level: 3
+  extra: true
+- id: mavrud
+  name: Mavrud
+  berry: black
+  origin: Thracian Valley, Bulgaria
+  summary: 'Bulgaria''s most famous native red, from around Plovdiv: dark, spicy and plummy with firm tannin.'
+  body: 4
+  acidity: 3
+  tannin: 4
+  alcohol: 4
+  sweetness: 1
+  aromas: [Black plum, Blackberry, Sweet spice, Earth]
+  regions: [thracian-valley, bulgaria]
+  styles: Varietal reds and blends, often oak-aged.
+  food: [Kavarma, Kebapche, Grilled meats]
+  glass: purple
+  level: 3
+  extra: true
+- id: melnik
+  name: Melnik
+  berry: black
+  aka: [Shiroka Melnishka, Broad-leaved Melnik]
+  origin: Struma Valley, Bulgaria
+  summary: The grape of Melnik in Bulgaria's warm south-west, with cherry, tobacco and herbs; light and ageworthy.
+  body: 3
+  acidity: 3
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Tobacco, Dried herbs, Leather]
+  regions: [struma-valley, bulgaria]
+  styles: Varietal reds; Melnik 55 (an early-ripening offspring).
+  food: [Stews, Lamb, Cheese]
+  glass: garnet
+  level: 3
+  extra: true
+- id: feteasca-neagra
+  name: Fetească Neagră
+  berry: black
+  aka: [Feteasca Neagra]
+  origin: Moldova and Romania
+  summary: 'The "black maiden", Romania''s flagship red: smooth, with black plum, dried fruit and spice.'
+  body: 4
+  acidity: 3
+  tannin: 3
+  alcohol: 4
+  sweetness: 1
+  aromas: [Black plum, Black cherry, Sweet spice, Chocolate]
+  regions: [romania, moldova, muntenia-oltenia, purcari]
+  styles: Dry reds, often oaked; Dealu Mare and Moldovan blends.
+  food: [Mici, Sarmale, Roast pork]
+  glass: purple
+  level: 3
+  extra: true
+- id: plavac-mali
+  name: Plavac Mali
+  berry: black
+  aka: [Plavac]
+  origin: Dalmatia, Croatia (a child of Zinfandel)
+  summary: Dalmatia's big red, grown on sun-baked slopes above the sea; powerful, figgy and tannic, from Dingač and Postup.
+  body: 5
+  acidity: 3
+  tannin: 4
+  alcohol: 5
+  sweetness: 1
+  aromas: [Fig, Blackberry, Dried herbs, Liquorice]
+  regions: [dalmatia, peljesac, croatia]
+  styles: Dingač and Postup (Pelješac), Hvar reds.
+  food: [Pašticada, Peka (lamb), Pršut]
+  glass: garnet
+  level: 3
+  extra: true
+- id: vranac
+  name: Vranac
+  berry: black
+  origin: Montenegro and North Macedonia
+  summary: The "black stallion", dark, plummy and robust, the main red of Montenegro and North Macedonia.
+  body: 4
+  acidity: 3
+  tannin: 3
+  alcohol: 4
+  sweetness: 1
+  aromas: [Black plum, Blackberry, Black cherry, Sweet spice]
+  regions: []
+  styles: Varietal reds, from simple to oak-aged.
+  food: [Grilled meats, Stuffed peppers, Cheese]
+  glass: purple
+  level: 3
+  extra: true
+- id: prokupac
+  name: Prokupac
+  berry: black
+  origin: Serbia
+  summary: 'Serbia''s ancient native red, revived since 2000: spicy, fresh and red-fruited, from Župa and southern Serbia.'
+  body: 3
+  acidity: 4
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Black pepper, Raspberry, Earth]
+  regions: []
+  styles: Varietal reds and rosés.
+  food: [Ćevapi, Sarma, Grilled meats]
+  glass: ruby
+  level: 3
+  extra: true
+- id: areni
+  name: Areni
+  berry: black
+  aka: [Areni Noir]
+  origin: Vayots Dzor, Armenia
+  summary: Armenia's great red, grown ungrafted at 1,000–1,700 m; fresh, peppery and red-fruited, like a mountain Pinot.
+  body: 3
+  acidity: 4
+  tannin: 3
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Black pepper, Pomegranate, Dried herbs]
+  regions: [vayots-dzor, areni, armenia]
+  styles: Varietal reds, oak or clay (karas) aged.
+  food: [Khorovats (barbecue), Dolma, Lamb]
+  glass: ruby
+  fact: The world's oldest known winery, about 6,100 years old, was found in a cave near the village of Areni.
+  level: 3
+  extra: true
+- id: kalecik-karasi
+  name: Kalecik Karası
+  berry: black
+  aka: [Kalecik Karasi]
+  origin: Ankara, Turkey
+  summary: A light, fragrant Anatolian red saved from extinction in the 1970s; strawberries, cotton candy and spice.
+  body: 2
+  acidity: 3
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Strawberry, Red cherry, Sweet spice, Violet]
+  regions: [kalecik, central-anatolia, turkey]
+  styles: Light reds and rosés.
+  food: [Meze, Grilled fish, Mantı]
+  glass: ruby
+  level: 3
+  extra: true
+- id: okuzgozu
+  name: Öküzgözü
+  berry: black
+  aka: [Okuzgozu]
+  pronounce: er-kooz-gur-ZOO
+  origin: Elazığ, eastern Turkey
+  summary: 'The "ox eye", a big-berried eastern Anatolian grape: juicy and fresh, often blended with tannic Boğazkere.'
+  body: 3
+  acidity: 4
+  tannin: 2
+  alcohol: 3
+  sweetness: 1
+  aromas: [Red cherry, Raspberry, Red plum, Sweet spice]
+  regions: [elazig, eastern-anatolia, turkey]
+  styles: Varietal reds and blends with Boğazkere.
+  food: [Kebabs, Lahmacun, Pide]
+  glass: ruby
+  level: 3
+  extra: true
+- id: bogazkere
+  name: Boğazkere
+  berry: black
+  aka: [Bogazkere]
+  origin: Diyarbakır, south-eastern Turkey
+  summary: '"Throat burner": Turkey''s most tannic grape, dark and powerful, softened by Öküzgözü in blends.'
+  body: 5
+  acidity: 3
+  tannin: 5
+  alcohol: 4
+  sweetness: 1
+  aromas: [Blackberry, Black plum, Liquorice, Leather]
+  regions: [diyarbakir, eastern-anatolia, turkey]
+  styles: Varietal reds and blends.
+  food: [Grilled lamb, Spiced kebabs, Hard cheese]
+  glass: purple
+  level: 3
+  extra: true
+- id: muscat-bailey-a
+  name: Muscat Bailey A
+  berry: black
+  origin: Niigata, Japan (bred by Zenbei Kawakami in 1927)
+  summary: Japan's most planted red, a hybrid with candied strawberry and cotton-candy aromas; light and soft.
+  body: 2
+  acidity: 3
+  tannin: 1
+  alcohol: 2
+  sweetness: 2
+  aromas: [Strawberry, Raspberry, Jammy fruit, Sweet spice]
+  regions: [japan, yamanashi]
+  styles: Light reds, rosés and sweet wines.
+  food: [Teriyaki, Yakitori, Sukiyaki]
+  glass: ruby
+  level: 3
+  extra: true
+- id: grolleau
+  name: Grolleau
+  berry: black
+  aka: [Groslot, Grolleau Noir]
+  origin: Loire Valley, France
+  summary: A pale, light Loire grape, the base of Rosé d'Anjou; natural winemakers now bottle it as a crunchy, peppery red.
+  body: 1
+  acidity: 4
+  tannin: 1
+  alcohol: 2
+  sweetness: 1
+  aromas: [Redcurrant, Strawberry, White pepper, Earth]
+  regions: [loire, anjou, touraine]
+  styles: Rosé d'Anjou (off-dry), Rosé de Loire, light Vin de France reds.
+  food: [Rillettes, Charcuterie, Salads]
+  glass: ruby
+  level: 3
+  extra: true

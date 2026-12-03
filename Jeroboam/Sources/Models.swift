@@ -112,6 +112,11 @@ struct Grape: Decodable, Identifiable, Hashable {
     let glass: String
     let fact: String?
     let level: Int
+    /// A reference page (grapes found in the wine list): not in the study guide or practice quizzes.
+    var extra: Bool? = nil
+    /// The bunch picture to show when this grape has none of its own (a look-alike grape's id).
+    var picture: String? = nil
+    var imageID: String { picture ?? id }
 
     static func == (a: Grape, b: Grape) -> Bool { a.id == b.id }
     func hash(into h: inout Hasher) { h.combine(id) }

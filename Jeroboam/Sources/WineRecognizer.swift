@@ -34,6 +34,10 @@ struct WineIdentity: Codable, Hashable {
     var checked: Bool? = nil
     /// Claude's pick from the shortlist of Jero's wines sent with the label (1-based; 0 or nil = none of them).
     var listPick: Int? = nil
+    /// A label printed in another script (Greek, Cyrillic, Georgian, Japanese…): the producer and wine as printed, and their English
+    /// translation. `producer` and `name` stay in Latin letters (our list, prices and the cloud match on those).
+    var labelName: String? = nil
+    var labelEnglish: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case found, name, producer, region, country, grapes, vintage, style, palate, food, currency, confidence
@@ -42,11 +46,64 @@ struct WineIdentity: Codable, Hashable {
         case dbCritics = "db_critics", dbCriticLinks = "db_critic_links"
         case checked
         case listPick = "list_pick"
+        case labelName = "label_name", labelEnglish = "label_english"
     }
 
     static let empty = WineIdentity(found: false, name: "", producer: "", region: "", country: "", grapes: [], vintage: "",
                                     style: "red", tastingNotes: [], palate: "", food: [], priceLow: 0, priceHigh: 0,
                                     currency: "USD", confidence: "low", funFact: "")
+}
+
+extension WineIdentity {
+    /// Kept only when it really is in another script (a Latin copy of the name adds nothing).
+    mutating func setLabelName(_ native: String, english: String) {
+        let n = native.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard Script.isNonLatin(n) else { labelName = nil; labelEnglish = nil; return }
+        labelName = n
+        let e = english.trimmingCharacters(in: .whitespacesAndNewlines)
+        labelEnglish = e.isEmpty || Script.isNonLatin(e) ? nil : e
+    }
+
+    /// The wine's title as printed: the label's own script when it has one, else producer and name.
+    var printedTitle: String? { labelName }
+    /// The English line under a title in another script: the translation, else the Latin spelling.
+    var englishTitle: String? {
+        guard labelName != nil else { return nil }
+        if let e = labelEnglish, !e.isEmpty { return e }
+        let latin = [producer, name].filter { !$0.isEmpty }.joined(separator: " · ")
+        return latin.isEmpty ? nil : latin
+    }
+}
+
+/// Which alphabet a piece of text is written in.
+enum Script {
+    /// True when most of its letters are not Latin (Greek, Cyrillic, Georgian, Armenian, Hebrew, Arabic, CJK, Thai…).
+    static func isNonLatin(_ s: String) -> Bool {
+        var latin = 0, other = 0
+        for u in s.unicodeScalars where u.properties.isAlphabetic {
+            if u.value < 0x250 || (0x1E00...0x1EFF).contains(u.value) { latin += 1 } else { other += 1 }
+        }
+        return other >= 2 && other > latin
+    }
+    /// Label lines that are in another script (at least two letters of it).
+    static func nonLatinLines(_ lines: [String]) -> [String] { lines.filter(isNonLatin) }
+
+    /// Greek and Cyrillic capitals that look like Latin ones: a Latin label read as Cyrillic comes out in these.
+    private static let lookalikes: [Character: Character] = [
+        "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P", "С": "C", "Т": "T", "Х": "X", "У": "Y",
+        "І": "I", "Ј": "J", "Ѕ": "S", "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I", "Κ": "K", "Μ": "M", "Ν": "N",
+        "Ο": "O", "Ρ": "P", "Τ": "T", "Υ": "Y", "Χ": "X"]
+    /// The other-alphabet lines that are really in that alphabet: not a Latin line read again in look-alike letters
+    /// ("ВОRDЕАUХ"), and with at least one letter Latin has no twin for.
+    static func real(_ other: [String], latin: [String]) -> [String] {
+        let latinText = latin.joined(separator: " ").uppercased().filter(\.isLetter)
+        return other.filter { l in
+            let up = l.uppercased().filter(\.isLetter)
+            let mapped = String(up.map { lookalikes[$0] ?? $0 })
+            let own = up.contains { c in lookalikes[c] == nil && c.unicodeScalars.allSatisfy { $0.value >= 0x370 } }
+            return own && isNonLatin(l) && !(mapped.count >= 3 && latinText.contains(mapped))
+        }
+    }
 }
 
 struct RecognitionResult {
@@ -163,11 +220,33 @@ enum WineRecognizer {
     static func readText(_ image: UIImage) async -> [String] {
         guard let cg = image.cgImage else { return [] }
         let orientation = CGImagePropertyOrientation(image.imageOrientation)
+        // other alphabets (Cyrillic, CJK, Arabic…, and Greek where iOS reads it) are read side by side; only their lines are kept
+        let other = Task.detached(priority: .userInitiated) { otherScripts(cg, orientation) }
         let first = await Task.detached(priority: .userInitiated) { ocr(cg, orientation, hints: [], roi: nil) }.value
-        guard !first.lines.isEmpty else { return [] }
+        guard !first.lines.isEmpty else { return Script.real(await other.value, latin: []) }
         let hints = await Task.detached(priority: .userInitiated) { PriceBook.shared.ocrHints(lines: first.lines) }.value
         let second = await Task.detached(priority: .userInitiated) { ocr(cg, orientation, hints: hints, roi: first.box) }.value
-        return mergeReads(second.lines, first.lines)
+        let read = mergeReads(second.lines, first.lines)
+        return read + Script.real(await other.value, latin: read)
+    }
+
+    /// The label's lines in a non-Latin alphabet, read with every such language this phone's text reader knows. Empty for a Latin label.
+    private static func otherScripts(_ cg: CGImage, _ orientation: CGImagePropertyOrientation) -> [String] {
+        let req = VNRecognizeTextRequest()
+        req.recognitionLevel = .accurate
+        let latin = ["en", "fr", "it", "es", "de", "pt", "nl", "sv", "da", "no", "nb", "nn", "fi", "pl", "cs", "ro", "tr", "vi", "hr", "hu", "sk", "sl"]
+        let langs = ((try? req.supportedRecognitionLanguages()) ?? []).filter { l in
+            !latin.contains(String(l.prefix(2))) && !l.hasPrefix("yue")
+        }
+        guard !langs.isEmpty else { return [] }
+        req.recognitionLanguages = langs
+        req.usesLanguageCorrection = true
+        req.automaticallyDetectsLanguage = true
+        req.minimumTextHeight = 0.015
+        let handler = VNImageRequestHandler(cgImage: cg, orientation: orientation, options: [:])
+        do { try handler.perform([req]) } catch { return [] }
+        return (req.results ?? []).sorted { $0.boundingBox.height > $1.boundingBox.height }
+            .compactMap { $0.topCandidates(1).first?.string }.filter(Script.isNonLatin)
     }
 
     private static func ocr(_ cg: CGImage, _ orientation: CGImagePropertyOrientation, hints: [String], roi: CGRect?) -> (lines: [String], box: CGRect?) {
@@ -258,7 +337,10 @@ enum WineRecognizer {
         // a wine anyone has already scanned and checked (the online list, kept on the phone), found from the label's words:
         // free and instant, before our shop list, Vision or Claude (owner, 2 Dec)
         t = Date()
-        if let w = await Task.detached(priority: .userInitiated, operation: { CloudWines.match(lines: lines) }).value {
+        // a label in another alphabet (Greek, Georgian, Japanese…): our Latin lists can't read it, so Gemini reads the photo
+        let foreign = !Script.nonLatinLines(lines).isEmpty
+        if foreign { clock.add("Label in another alphabet: Gemini reads it", since: t) }
+        if !foreign, let w = await Task.detached(priority: .userInitiated, operation: { CloudWines.match(lines: lines) }).value {
             clock.add("Scanned before (online list)", since: t)
             WineDB.shared.save(w, signature: sig)
             var r = RecognitionResult(identity: w, usedImage: false, inputTokens: 0, outputTokens: 0)
@@ -270,7 +352,7 @@ enum WineRecognizer {
         let visionAllowed = !useGemini && lastPhoto != nil && DailyBudget.visionFirst && !DailyBudget.hardStop
         // our wine list may name it from the label alone: instant, free, and its grapes come with it (LabelMatcher)
         t = Date()
-        if var w = await Task.detached(priority: .userInitiated, operation: { PriceBook.shared.wine(fromLabel: lines) }).value {
+        if !foreign, var w = await Task.detached(priority: .userInitiated, operation: { PriceBook.shared.wine(fromLabel: lines) }).value {
             clock.add("Our wine list", since: t)
             var disagree = false
             // a strong match (the producer and the wine's whole name printed) needs no web check; a weaker one is checked by
@@ -1044,6 +1126,7 @@ enum WineRecognizer {
         if o.region.isEmpty { o.region = c.region }       // a list row without its place (Trivento, Penfolds had none)
         if o.country.isEmpty { o.country = c.country }
         if (o.drinkWindow ?? "").isEmpty { o.drinkWindow = c.drinkWindow }
+        if o.labelName == nil, c.labelName != nil { o.labelName = c.labelName; o.labelEnglish = c.labelEnglish }
         // tasting notes stay the list's own: Claude's would be a guess, and a guess is never shown as a fact
         return (o, spent)
     }
@@ -1054,6 +1137,7 @@ enum WineRecognizer {
         let v = w.vintage.trimmingCharacters(in: .whitespaces)
         if !v.isEmpty, w.name.hasSuffix(" " + v) { w.name = String(w.name.dropLast(v.count + 1)).trimmingCharacters(in: .whitespaces) }
         w.name = chateauName(w)
+        w.setLabelName(w.labelName ?? "", english: w.labelEnglish ?? "")
         return w
     }
 
@@ -1114,6 +1198,7 @@ enum WineRecognizer {
             if (o.drinkWindow ?? "").isEmpty { o.drinkWindow = r.identity.drinkWindow }
             if o.vintage.isEmpty { o.vintage = r.identity.vintage }
             o.listPick = n
+            o.labelName = r.identity.labelName; o.labelEnglish = r.identity.labelEnglish
             r.identity = o
             ScanClock.shared.add("Claude picked from our list (#\(n) of \(short.count))", since: Date())
         } else if !short.isEmpty {
@@ -1329,7 +1414,8 @@ enum WineRecognizer {
     grape_percent: the usual blend in whole percent, in the same order as grapes, adding up to 100 (a single-variety wine is [100]). Keep every field concise. \
     list_pick: when the message lists numbered wines from Jero's wine list, give the number of the one that IS this wine (same producer \
     and same wine; any vintage), or 0 when none of them is. The list is only a help: never pick a wine just because it is listed, and \
-    when none fits, identify the wine yourself as usual. Without a list, give 0.
+    when none fits, identify the wine yourself as usual. Without a list, give 0. \
+    \(nativeNameRule)
     """
 
     private static var schema: [String: Any] {
@@ -1348,7 +1434,7 @@ enum WineRecognizer {
                 "tasting_notes": strArr, "palate": str, "food": strArr, "price_low": num, "price_high": num, "currency": str,
                 "grape_percent": ["type": "array", "items": ["type": "integer"]],
                 "confidence": ["type": "string", "enum": ["high", "medium", "low"]], "fun_fact": str, "drink_window": str,
-                "list_pick": ["type": "integer"]
+                "list_pick": ["type": "integer"], "label_name": str, "label_english": str
             ]
         ]
     }
@@ -1569,6 +1655,13 @@ extension CGImagePropertyOrientation {
 /// archive/label-scan-2026-12/.
 extension WineRecognizer {
     static let useGemini = true
+    /// Labels in another alphabet: the name as printed AND an English line (owner, 3 Dec: Greek labels).
+    static let nativeNameRule = "If the producer or the wine's name is printed in a non-Latin script (Greek, Cyrillic, Georgian, "
+        + "Armenian, Hebrew, Arabic, Chinese, Japanese, Korean, Thai…), still give producer and name in the Latin spelling the winery "
+        + "uses abroad (else a standard transliteration), grapes in their usual English spelling, and add label_name: the producer and "
+        + "wine name exactly as printed in that script, and label_english: their English translation (for example label_name "
+        + "\"Κτήμα Γεροβασιλείου Μαλαγουζιά\", label_english \"Gerovassiliou Estate, Malagousia\"). For a label printed only in "
+        + "Latin letters, label_name and label_english are \"\"."
     static let geminiModel = "gemini-3.5-flash-lite"
     /// Gemini 3.5 Flash-Lite: $0.30 / MTok in, $2.50 / MTok out; Google Search $0.014 a query after Google's free 5,000 a month.
     static let geminiInUSD = 0.30, geminiOutUSD = 2.50, groundingUSD = 0.014
@@ -1584,7 +1677,8 @@ extension WineRecognizer {
             + "name, vintage, region, country, style, grapes, grape_percent, tasting_notes, palate, food, price_low, price_high, currency, "
             + "drink_window, fun_fact, confidence, list_pick. grapes, grape_percent, tasting_notes and food are lists; price_low and "
             + "price_high are numbers in US dollars for one 750 ml bottle; vintage is the harvest year printed on the label (\"\" if none). "
-            + "Pick a wine from our list only when its producer or its own name is printed on the label; a shared region (Rioja) is not enough."
+            + "Pick a wine from our list only when its producer or its own name is printed on the label; a shared region (Rioja) is not enough. "
+            + nativeNameRule
         let label = usefulText(lines).map { "Text read from the label by the phone's camera (may contain errors):\n" + $0 } ?? ""
         let slipText = slips.isEmpty ? "" : "Probable camera misreads: "
             + slips.map { "\($0.key.uppercased()) = \($0.value.uppercased())" }.sorted().joined(separator: ", ")
@@ -1603,6 +1697,7 @@ extension WineRecognizer {
             if x.vintage.isEmpty { x.vintage = w.vintage }
             if x.tastingNotes.isEmpty { x.tastingNotes = w.tastingNotes }
             x.listPick = n
+            x.labelName = w.labelName; x.labelEnglish = w.labelEnglish
             w = x
             ScanClock.shared.add("Gemini picked from our list (#\(n) of \(short.count))", since: Date())
         }
@@ -1640,6 +1735,8 @@ extension WineRecognizer {
     /// left out) are printed on the label (a label with no readable words backs nothing).
     static func geminiDoubtful(_ w: WineIdentity, lines: [String]) -> Bool {
         if !w.found || w.name.isEmpty && w.producer.isEmpty || w.confidence == "low" { return true }
+        // read from the photo in its own alphabet (Greek, Georgian…): the phone's Latin words can't confirm it, and needn't
+        if w.labelName != nil { return false }
         let label = PriceBook.tokens(lines.joined(separator: " "))
         let place = PriceBook.tokens(w.region + " " + w.country)
         let core = PriceBook.tokens(w.producer + " " + w.name)
@@ -1697,7 +1794,9 @@ extension WineRecognizer {
     static func geminiFacts(_ about: String) async -> WineIdentity? {
         let format = "Reply with only one JSON object with these keys: found, producer, name, vintage, region, country, style, grapes, "
             + "grape_percent, tasting_notes, palate, food, price_low, price_high, currency, drink_window, fun_fact, confidence. "
-            + "grapes, grape_percent, tasting_notes and food are lists; price_low and price_high are numbers in US dollars for one 750 ml bottle."
+            + "grapes, grape_percent, tasting_notes and food are lists; price_low and price_high are numbers in US dollars for one 750 ml bottle. "
+            + "Add label_name and label_english when the winery prints its labels in another alphabet (Greek, Georgian, Cyrillic, "
+            + "Japanese…) and you are sure how; otherwise leave them \"\"."
         guard let o = await geminiJSON(prompt: format + "\n\n" + system + "\n\nThe wine: " + about, search: false, what: "fun fact & food")
         else { return nil }
         return geminiIdentity(o)
@@ -1733,6 +1832,7 @@ extension WineRecognizer {
         w.funFact = s("fun_fact")
         let dw = s("drink_window"); w.drinkWindow = dw.isEmpty ? nil : dw
         w.listPick = (o["list_pick"] as? NSNumber)?.intValue
+        w.setLabelName(s("label_name"), english: s("label_english"))
         return w
     }
 

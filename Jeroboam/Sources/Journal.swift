@@ -33,7 +33,7 @@ struct JournalEntry: Codable, Identifiable, Hashable {
     /// Up to 3 photos added to the notes (JPEG, 900 px, kept inside the tasting so they go to iCloud with it).
     var notePhotos: [Data]? = nil
 
-    var title: String { wine.name.isEmpty ? "Untitled wine" : wine.name }
+    var title: String { wine.labelName ?? (wine.name.isEmpty ? "Untitled wine" : wine.name) }
     /// The rating on the 100-point scale (older 1–10 ratings are converted).
     var points: Int { rating <= 10 ? 50 + rating * 5 : rating }
     var isBlind: Bool { blind == true }
@@ -53,7 +53,7 @@ struct CellarBottle: Codable, Identifiable, Hashable {
     /// A tiny picture of the bottle, kept in iCloud so the cellar looks the same on every phone.
     var thumb: Data? = nil
 
-    var title: String { wine.name.isEmpty ? "Untitled wine" : wine.name }
+    var title: String { wine.labelName ?? (wine.name.isEmpty ? "Untitled wine" : wine.name) }
     var value: Double { (price?.average ?? 0) * Double(quantity) }
     var paidTotal: Double? { paidUSD.map { $0 * Double(quantity) } }
     /// Sets what you paid; when no market price is known, it also stands in as the bottle's value.
@@ -795,8 +795,12 @@ struct WineInfoCard: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
                 if !w.producer.isEmpty { Eyebrow(w.producer, color: styleColor(w.style)) }
-                Text([w.name, w.vintage].filter { !$0.isEmpty }.joined(separator: " ")).font(.system(size: 20, weight: .semibold))
+                Text([w.labelName ?? w.name, w.vintage].filter { !$0.isEmpty }.joined(separator: " ")).font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(Palette.ink)
+                // a label in another alphabet: the name as printed above, its English translation under it
+                if let en = w.englishTitle {
+                    Text(en).font(.system(size: 14, weight: .medium)).italic().foregroundStyle(Palette.inkSoft)
+                }
                 Text([w.region, w.country].filter { !$0.isEmpty }.joined(separator: " · ")).font(.system(size: 14)).foregroundStyle(Palette.inkSoft)
             }
             Picker("Info", selection: $tab) {
@@ -2129,21 +2133,54 @@ struct TastingFlow: View {
 }
 
 func matchGrape(_ name: String?) -> Grape? {
-    guard let n = name?.lowercased(), !n.isEmpty else { return nil }
-    func find(_ n: String) -> Grape? {
-        ContentStore.shared.library.grapes.first { g in
-            g.name.lowercased() == n || n.contains(g.name.lowercased()) || (g.aka ?? []).contains { $0.lowercased() == n }
+    guard var n = name?.lowercased(), !n.isEmpty else { return nil }
+    // names garbled by a wrong text encoding in some shop data ("mourvã¨dre", "sã©millon")
+    if n.contains("ã") {
+        for (bad, good) in [("ã¨", "è"), ("ã©", "é"), ("ã¼", "ü"), ("ã±", "ñ"), ("ã­", "í"), ("ã¡", "á"), ("ã³", "ó"), ("ã¢", "â"), ("ã´", "ô")] {
+            n = n.replacingOccurrences(of: bad, with: good)
         }
     }
-    if let g = find(n) { return g }
-    // "Ruländer (Pinot Gris)", "Pinot Gris / Grigio": each part on its own, and other names inside a longer one
-    for part in n.components(separatedBy: CharacterSet(charactersIn: "()/,;")).map({ $0.trimmingCharacters(in: .whitespaces) })
-        where part.count >= 3 && part != n {
-        if let g = find(part) { return g }
+    return GrapeIndex.shared.match(n)
+}
+
+/// Grape names and other names, looked up exactly first, then the longest name inside a longer one ("Malvasia Nera" is
+/// Malvasia Nera, not Malvasia; "Lambrusco Grasparossa" is Lambrusco). Built once from the library.
+final class GrapeIndex {
+    static let shared = GrapeIndex()
+    private let exact: [String: Grape]
+    private let names: [(String, Grape)]     // longest first, folded
+
+    private init() {
+        func fold(_ s: String) -> String { s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
+        var e: [String: Grape] = [:], all: [(String, Grape)] = []
+        for g in ContentStore.shared.library.grapes {
+            for n in [g.name] + (g.aka ?? []) {
+                let f = fold(n)
+                if e[f] == nil { e[f] = g }
+                all.append((f, g))
+            }
+        }
+        exact = e
+        names = all.sorted { $0.0.count > $1.0.count }
     }
-    let folded = n.folding(options: .diacriticInsensitive, locale: nil)
-    return ContentStore.shared.library.grapes.first { g in
-        (g.aka ?? []).contains { a in a.count >= 5 && folded.contains(a.lowercased().folding(options: .diacriticInsensitive, locale: nil)) }
+
+    private func fold(_ s: String) -> String { s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
+
+    func match(_ raw: String) -> Grape? {
+        let n = fold(raw).trimmingCharacters(in: .whitespaces)
+        if let g = exact[n] { return g }
+        // "Ruländer (Pinot Gris)", "Pinot Gris / Grigio": each part on its own
+        for part in n.components(separatedBy: CharacterSet(charactersIn: "()/,;")).map({ $0.trimmingCharacters(in: .whitespaces) })
+            where part.count >= 3 && part != n {
+            if let g = exact[part] { return g }
+        }
+        // the longest known name inside it, as whole words ("old vine zinfandel", "lambrusco grasparossa")
+        let padded = " " + n.map { $0.isLetter || $0.isNumber ? $0 : " " }.reduce(into: "") { $0.append($1) } + " "
+        for (f, g) in names where f.count >= 4 {
+            let p = " " + f.map { $0.isLetter || $0.isNumber ? $0 : " " }.reduce(into: "") { $0.append($1) } + " "
+            if padded.contains(p) { return g }
+        }
+        return nil
     }
 }
 
@@ -2204,7 +2241,7 @@ struct EntryDetailView: View {
                     }
                     HStack(alignment: .top) {
                         ScreenHeader(eyebrow: (e.isBlind ? "Blind · " : "") + e.date.formatted(date: .abbreviated, time: .omitted), title: e.title,
-                                     subtitle: [e.wine.vintage, e.wine.producer, e.wine.region].filter { !$0.isEmpty }.joined(separator: " · "))
+                                     subtitle: [e.wine.englishTitle ?? "", e.wine.vintage, e.wine.labelName == nil ? e.wine.producer : "", e.wine.region].filter { !$0.isEmpty }.joined(separator: " · "))
                         VStack(spacing: 0) {
                             Text("\(e.points)").font(.system(size: 30, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.bordeaux)
                             Text(e.score != nil ? "/100" : "/10").font(.system(size: 12)).foregroundStyle(Palette.inkFaint)
@@ -2339,7 +2376,7 @@ struct CellarDetailView: View {
                         TappablePhoto(image: img)   // a tap shows the whole picture
                     }
                     ScreenHeader(eyebrow: "In your cellar", title: b.title,
-                                 subtitle: [b.wine.producer, "Added " + b.added.formatted(date: .abbreviated, time: .omitted)].filter { !$0.isEmpty }.joined(separator: " · "))
+                                 subtitle: [b.wine.englishTitle ?? b.wine.producer, "Added " + b.added.formatted(date: .abbreviated, time: .omitted)].filter { !$0.isEmpty }.joined(separator: " · "))
                     Button { editing = true } label: {
                         Label("Not the right wine? Correct its name", systemImage: "pencil").font(.system(size: 13, weight: .semibold))
                     }

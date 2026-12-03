@@ -54,7 +54,7 @@ struct ScanHistoryView: View {
             }
             .frame(width: 46, height: 58).clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(w.name).font(.jero(size: 15, weight: .medium)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(w.labelName ?? w.name).font(.jero(size: 15, weight: .medium)).foregroundStyle(Palette.ink).lineLimit(1)
                 Text([w.producer, w.region, w.country].filter { !$0.isEmpty }.joined(separator: " · ")).font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).lineLimit(1)
                 Text("Scanned " + (e.lastSeen ?? e.saved).formatted(date: .abbreviated, time: .omitted) + ((e.scans ?? 1) > 1 ? " · \(e.scans ?? 1) times" : ""))
                     .font(.system(size: 11.5, weight: .medium)).foregroundStyle(Palette.wine).lineLimit(1)

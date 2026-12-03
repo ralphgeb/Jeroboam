@@ -140,7 +140,7 @@ enum QuizGenerator {
     /// Returns a stable key (template + subject, for the repeat memory) and the card.
     private static func make(_ kind: Kind, maxLevel: Int) -> (String, Card)? {
         let lib = content.library
-        let grapes = lib.grapes.filter { $0.level <= maxLevel }
+        let grapes = lib.grapes.filter { $0.level <= maxLevel && $0.extra != true }
         let regions = lib.regions.filter { $0.level <= maxLevel && $0.kind != "country" }
         func k(_ t: String, _ id: String) -> String { t + ":" + id }
 

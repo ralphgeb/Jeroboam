@@ -24,6 +24,7 @@
 - id: sauvignon-blanc
   name: Sauvignon Blanc
   berry: white
+  aka: [Fumé Blanc]
   pronounce: SO-vin-yon BLONK
   origin: Loire Valley & Bordeaux, France
   summary: "Zesty, aromatic and instantly recognizable: high acidity with green, herbaceous aromas and citrus or tropical fruit."
@@ -68,7 +69,7 @@
   berry: pink
   aka:
   - Ruländer
-  aka: [Pinot Gris, Grauburgunder]
+  aka: [Pinot Gris, Grauburgunder, Pinot Beurot, Ruländer, Szürkebarát]
   pronounce: PEE-no GREE-jo
   origin: Burgundy, France (a color mutation of Pinot Noir)
   summary: "Two styles from one grape: light, crisp and neutral as Italian Pinot Grigio, or rich, spicy and textured as Alsace Pinot Gris."
@@ -90,6 +91,7 @@
 - id: chenin-blanc
   name: Chenin Blanc
   berry: white
+  aka: [Steen]
   pronounce: SHEN-in BLONK
   origin: Loire Valley, France
   summary: "A chameleon with piercing acidity, made in every style: dry, off-dry, sweet and sparkling. Honeyed, apple-scented and capable of great age."
@@ -130,6 +132,7 @@
 - id: gewurztraminer
   name: Gewürztraminer
   berry: pink
+  aka: [Traminer, Traminac, Tramini]
   pronounce: geh-VURTZ-trah-mee-ner
   origin: Alto Adige, Italy (Tramin) & Alsace
   summary: "The most perfumed grape of all: rose petals, lychee and ginger. Low acidity, deep color and an oily texture."
@@ -149,7 +152,7 @@
 - id: muscat
   name: Muscat
   berry: white
-  aka: [Moscato, Moscatel, Muskateller]
+  aka: [Moscato, Moscatel, Muskateller, Zibibbo, Moscadello, Tămâioasă Românească, Muscat Ottonel]
   pronounce: MUSS-kat
   origin: Ancient Mediterranean; a family of related grapes
   summary: "The one grape whose wine smells exactly of grapes. Floral, peachy and orange-scented, from feather-light Moscato d'Asti to syrupy Rutherglen Muscat."
@@ -241,6 +244,7 @@
 - id: furmint
   name: Furmint
   berry: white
+  aka: [Šipon]
   pronounce: FOOR-mint
   origin: Hungary
   summary: "The great grape of Tokaj: searing acidity, smoky minerality and a strong affinity for noble rot."
@@ -295,6 +299,7 @@
 - id: garganega
   name: Garganega
   berry: white
+  aka: [Grecanico]
   pronounce: gar-GAH-neh-gah
   origin: Veneto, Italy
   summary: "The grape of Soave: almond, lemon and white flowers, with a gentle, textured finish."
@@ -312,6 +317,7 @@
 - id: glera
   name: Glera
   berry: white
+  aka: [Prosecco]
   pronounce: GLAIR-ah
   origin: Veneto & Friuli, Italy
   summary: "The grape of Prosecco: light, fresh, with pear, apple and white flowers."
@@ -361,6 +367,7 @@
 - id: verdicchio
   name: Verdicchio
   berry: white
+  aka: [Turbiana, Trebbiano di Lugana]
   origin: Marche, Italy
   summary: "Central Italy's finest white: high acidity, lemon, green almond and a gently bitter finish; ages surprisingly well."
   body: 3
@@ -455,7 +462,7 @@
 - id: trebbiano
   name: Trebbiano
   berry: white
-  aka: [Ugni Blanc]
+  aka: [Ugni Blanc, Procanico, Trebbiano Toscano]
   origin: Italy
   summary: "High-yielding and neutral with high acidity. Across Italy it makes simple whites; in France, as Ugni Blanc, it is distilled into Cognac and Armagnac."
   body: 2
@@ -471,7 +478,7 @@
 - id: vermentino
   name: Vermentino
   berry: white
-  aka: [Rolle]
+  aka: [Rolle, Pigato, Favorita]
   origin: Mediterranean coast
   summary: "Herbal, citrusy and saline: the Mediterranean seaside white of Sardinia, Liguria, coastal Tuscany and Provence (as Rolle)."
   body: 2
@@ -503,7 +510,7 @@
 - id: macabeo
   name: Macabeo
   berry: white
-  aka: [Viura]
+  aka: [Viura, Macabeu]
   origin: Spain
   summary: "The main white grape of Rioja (as Viura) and a key Cava grape. Neutral and fresh, or nutty when aged in old oak."
   body: 2
@@ -520,6 +527,7 @@
 - id: silvaner
   name: Silvaner
   berry: white
+  aka: [Sylvaner]
   origin: Central Europe
   summary: "Earthy, herbal and quietly mineral; at its best in Franken, bottled in the squat Bocksbeutel flask."
   body: 2
@@ -621,7 +629,7 @@
   berry: black
   aka:
   - Garnatxa
-  aka: [Garnacha, Cannonau]
+  aka: [Garnacha, Cannonau, Garnatxa, Grenache Noir]
   pronounce: greh-NASH
   origin: Spain (Aragón)
   summary: "Thin-skinned and generous: high alcohol, soft tannin, ripe strawberry and raspberry with white pepper and herbs. Loves heat and wind."
@@ -640,7 +648,7 @@
 - id: tempranillo
   name: Tempranillo
   berry: black
-  aka: [Tinta Roriz, Tinto Fino, Aragonez]
+  aka: [Tinta Roriz, Tinto Fino, Aragonez, Tinta de Toro, Tinta del País, Cencibel, Ull de Llebre]
   pronounce: tem-prah-NEE-yo
   origin: Rioja, Spain
   summary: "Spain's noble grape: red cherry, plum and leather, with vanilla and coconut from traditional American oak."
@@ -660,7 +668,7 @@
 - id: sangiovese
   name: Sangiovese
   berry: black
-  aka: [Brunello, Prugnolo Gentile, Morellino]
+  aka: [Brunello, Prugnolo Gentile, Morellino, Nielluccio, Niellucciu]
   pronounce: san-jo-VAY-zay
   origin: Tuscany, Italy
   summary: "Italy's most planted grape: sour cherry, tomato leaf and dried herbs, with high acidity and firm tannin. Made for food."
@@ -919,7 +927,7 @@
   berry: black
   aka:
   - Carinyena
-  aka: [Cariñena, Mazuelo, Samsó]
+  aka: [Cariñena, Mazuelo, Samsó, Carignano]
   origin: Aragón, Spain
   summary: "High in acidity, tannin and color. Once a bulk grape; old bush vines in Priorat, Languedoc and Chile now make serious wines."
   body: 4
@@ -935,6 +943,7 @@
 - id: cinsault
   name: Cinsault
   berry: black
+  aka: [Cinsaut]
   origin: Southern France
   summary: "Light, fragrant and low in tannin: strawberry and flowers. Important in rosé and as a parent of Pinotage."
   body: 2
@@ -997,7 +1006,7 @@
 - id: blaufrankisch
   name: Blaufränkisch
   berry: black
-  aka: [Lemberger, Kékfrankos]
+  aka: [Lemberger, Kékfrankos, Frankovka, Blaufränkisch]
   origin: Central Europe
   summary: "Austria's serious red: dark cherry, pepper and mineral, with bright acidity and firm tannin."
   body: 3
@@ -1013,6 +1022,7 @@
 - id: zweigelt
   name: Zweigelt
   berry: black
+  aka: [Rotburger]
   origin: Austria (St. Laurent × Blaufränkisch, 1922)
   summary: "Austria's most planted red: juicy red cherry, soft tannins and fresh acidity."
   body: 2

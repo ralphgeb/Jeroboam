@@ -303,7 +303,7 @@ struct TastedHero: View {
                 if !w.producer.isEmpty {
                     Text(w.producer).font(.jero(size: 13, weight: .semibold)).foregroundStyle(Palette.inkSoft).lineLimit(1)
                 }
-                Text([w.name.isEmpty ? "Your wine" : w.name, w.vintage].filter { !$0.isEmpty }.joined(separator: " "))
+                Text([w.labelName ?? (w.name.isEmpty ? "Your wine" : w.name), w.vintage].filter { !$0.isEmpty }.joined(separator: " "))
                     .font(.jero(size: 21, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(3).minimumScaleFactor(0.8)
                 if !w.region.isEmpty || !w.country.isEmpty {
                     Text([w.region, w.country].filter { !$0.isEmpty }.joined(separator: " · "))
