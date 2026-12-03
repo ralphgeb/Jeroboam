@@ -55,6 +55,9 @@ struct JeroboamApp: App {
             }
             .tint(Palette.wine)
             .task { await Plus.shared.refresh() }
+            // the subscription is loaded at launch, so the Jero Plus sheet opens in its final form (it used to open small with our
+            // own offer, then grow into Apple's subscription sheet once the product arrived: owner, 3 Dec)
+            .task { await Plus.shared.loadProduct() }
             .task { await Plus.shared.listen() }
             .task { await Currency.refresh() }
             // the wine list's search index is built in the background at launch, so the first scan does not wait for it

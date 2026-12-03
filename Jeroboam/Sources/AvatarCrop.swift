@@ -22,23 +22,29 @@ struct SquareCropView: View {
         NavigationStack {
             GeometryReader { geo in
                 let s = max(100, min(geo.size.width, geo.size.height) - 32)
-                ZStack {
-                    Color.black
-                    Image(uiImage: image).resizable()
-                        .frame(width: shown.width, height: shown.height)
-                        .offset(offset)
-                    // everything outside the square is dimmed
-                    Path { p in
-                        p.addRect(CGRect(origin: .zero, size: geo.size))
-                        p.addRect(CGRect(x: (geo.size.width - s) / 2, y: (geo.size.height - s) / 2, width: s, height: s))
+                // the picture sits in an overlay so zooming never changes the layout: the dimmed frame and the square stay put
+                // (owner, 3 Dec: the borders grew with the picture)
+                Color.black
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .overlay {
+                        Image(uiImage: image).resizable()
+                            .frame(width: shown.width, height: shown.height)
+                            .offset(offset)
                     }
-                    .fill(Color.black.opacity(0.6), style: FillStyle(eoFill: true))
-                    .allowsHitTesting(false)
-                    Rectangle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5).frame(width: s, height: s)
+                    .clipped()
+                    .overlay {
+                        ZStack {
+                            // everything outside the square is dimmed
+                            Path { p in
+                                p.addRect(CGRect(origin: .zero, size: geo.size))
+                                p.addRect(CGRect(x: (geo.size.width - s) / 2, y: (geo.size.height - s) / 2, width: s, height: s))
+                            }
+                            .fill(Color.black.opacity(0.6), style: FillStyle(eoFill: true))
+                            Rectangle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5).frame(width: s, height: s)
+                        }
+                        .frame(width: geo.size.width, height: geo.size.height)
                         .allowsHitTesting(false)
-                }
-                .frame(width: geo.size.width, height: geo.size.height)
-                .clipped()
+                    }
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture()

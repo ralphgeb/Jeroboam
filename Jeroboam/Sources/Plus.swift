@@ -370,6 +370,8 @@ struct PlusSheet: View {
     @State private var showPrivacy = false
     @State private var note: String?
     @State private var shimmer = false
+    /// True once the App Store has answered (or given up): until then a quiet placeholder holds the sheet's final size.
+    @State private var ready = Plus.shared.product != nil
     private var plus: Plus { Plus.shared }
 
     enum Step { case offer, paying, done }
@@ -378,6 +380,9 @@ struct PlusSheet: View {
         Group {
             if step == .done {
                 welcome.transition(.opacity.combined(with: .scale(scale: 0.96)))
+            } else if !ready {
+                ProgressView().controlSize(.large).tint(Palette.wine)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if plus.product != nil {
                 // the App Store's own subscription sheet: Apple shows the name, length and price, the renewal terms, Restore
                 // Purchases and the policy links exactly as App Review expects (Guideline 3.1.2)
@@ -391,14 +396,15 @@ struct PlusSheet: View {
             }
         }
         .background(Palette.paper.ignoresSafeArea())
-        .presentationDetents(plus.product != nil && step != .done ? [.fraction(0.9)] : [.height(590)])
+        // one size from the start: switching detents when the product arrived looked like a second sheet opening on top
+        .presentationDetents(step == .done ? [.height(590)] : [.fraction(0.9)])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(28)
         .animation(.smooth(duration: 0.35), value: step)
         .animation(.smooth(duration: 0.25), value: note)
         .sensoryFeedback(.success, trigger: step == .done)
         .interactiveDismissDisabled(step == .paying)
-        .task { await plus.loadProduct() }
+        .task { await plus.loadProduct(); withAnimation(.smooth(duration: 0.25)) { ready = true } }
         .sheet(isPresented: $showPrivacy) {
             NavigationStack {
                 JeroPrivacyView()
