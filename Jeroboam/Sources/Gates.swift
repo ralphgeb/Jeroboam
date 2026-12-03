@@ -58,52 +58,63 @@ extension Region {
     return false
 }
 
-/// Plus-only data (owner, 3 Dec, like Halo): the cards still show, blurred, under a lock; tapping anywhere opens Jero Plus.
-/// `message` puts the full callout at the top (long sections); without it a small "Jero Plus" pill sits in the middle.
+/// Plus-only data (owner, 3 Dec, like Halo): the cards still show under a soft, light blur with a Bordeaux lock; tapping
+/// anywhere opens Jero Plus. `message` adds one quiet line under the lock (long sections, where the lock sits near the top).
 struct PlusLocked: ViewModifier {
     var message: String? = nil
     var reason = "Unlock your cellar, its value and your charts with Jero Plus."
     func body(content: Content) -> some View {
         let locked = !Plus.shared.active
         content
-            .blur(radius: locked ? 5 : 0)
-            .saturation(locked ? 0.7 : 1)
-            .opacity(locked ? 0.8 : 1)
+            .blur(radius: locked ? 3.2 : 0, opaque: false)
+            .saturation(locked ? 0.85 : 1)
             .allowsHitTesting(!locked)
             .accessibilityHidden(locked)
-            .overlay(alignment: message == nil ? .center : .top) {
+            .overlay {
                 if locked {
-                    Group {
-                        if let message {
-                            PlusCallout(title: "With Jero Plus", message: message).padding(.top, 24)
-                        } else {
-                            PlusLockPill()
-                        }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: message == nil ? .infinity : nil)
-                    .contentShape(Rectangle())
-                    .onTapGesture { PaywallPresenter.shared.show(reason) }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(message ?? "Locked. Part of Jero Plus")
-                    .accessibilityAddTraits(.isButton)
+                    // a faint porcelain veil keeps the blurred cards calm instead of smudged
+                    LinearGradient(colors: [Palette.paper.opacity(0.10), Palette.paper.opacity(0.35)], startPoint: .top, endPoint: .bottom)
+                        .allowsHitTesting(false)
                 }
             }
-            .overlay { if locked { Color.clear.contentShape(Rectangle()).onTapGesture { PaywallPresenter.shared.show(reason) } } }
+            .overlay(alignment: message == nil ? .center : .top) {
+                if locked {
+                    PlusLockMark(caption: message).padding(.top, message == nil ? 0 : 36)
+                }
+            }
+            .overlay {
+                if locked {
+                    Color.clear.contentShape(Rectangle())
+                        .onTapGesture { PaywallPresenter.shared.show(reason) }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(message ?? "Locked. Part of Jero Plus")
+                        .accessibilityAddTraits(.isButton)
+                }
+            }
     }
 }
 
-/// The small badge on a locked card: a lock and "Jero Plus" on a frosted pill.
-struct PlusLockPill: View {
+/// The lock on a locked card: a Bordeaux disc with a white lock, and an optional short line on a frosted pill.
+struct PlusLockMark: View {
+    var caption: String? = nil
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "lock.fill").font(.system(size: 12, weight: .semibold))
-            Text("Jero Plus").font(.system(size: 13, weight: .semibold))
+        VStack(spacing: 10) {
+            ZStack {
+                Circle().fill(Palette.bordeaux)
+                Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1)
+                Image(systemName: "lock.fill").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+            }
+            .frame(width: 42, height: 42)
+            .shadow(color: Palette.bordeaux.opacity(0.28), radius: 10, y: 4)
+            if let caption {
+                Text(caption)
+                    .font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .frame(maxWidth: 280)
+            }
         }
-        .foregroundStyle(Palette.bordeaux)
-        .padding(.horizontal, 14).frame(height: 32)
-        .background(.regularMaterial, in: Capsule())
-        .overlay(Capsule().stroke(Palette.line, lineWidth: 0.5))
-        .shadow(color: .black.opacity(0.16), radius: 12, y: 4)
     }
 }
 
