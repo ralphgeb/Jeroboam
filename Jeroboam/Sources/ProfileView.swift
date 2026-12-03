@@ -30,7 +30,6 @@ struct ProfileView: View {
     @State private var tfPrint = false
     @State private var tfManage = false
     @AppStorage("jero.freshJournal") private var freshJournal = false
-    @AppStorage(MapPlan.threeLevelsKey) private var threeMapLevels = true
     @State private var sidePane = 0   // Duo sideways: 0 collection, 1 achievements on the right
     @Environment(\.coverClose) private var coverClose
     @State private var widgetTheme = WidgetSettings.theme
@@ -229,15 +228,6 @@ struct ProfileView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Fresh journal").font(.jero(size: 16)).foregroundStyle(Palette.ink)
                                     Text("Hide my wines and show the journal as new. Nothing is deleted.").font(.system(size: 12.5)).foregroundStyle(Palette.inkSoft)
-                                }
-                            }
-                            .tint(Palette.wine).padding(.vertical, 10)
-                            Hairline()
-                            // France, Italy and Spain with three levels of detail or two, to compare (owner, 2 Dec)
-                            Toggle(isOn: $threeMapLevels) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Three map levels").font(.jero(size: 16)).foregroundStyle(Palette.ink)
-                                    Text("France, Italy and Spain: regions, sub-regions and appellations. Off: regions, then sub-regions and appellations together as one level.").font(.system(size: 12.5)).foregroundStyle(Palette.inkSoft)
                                 }
                             }
                             .tint(Palette.wine).padding(.vertical, 10)

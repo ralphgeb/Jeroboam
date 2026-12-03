@@ -102,9 +102,9 @@ struct MapTerms {
 /// How many levels of detail each map shows (owner, 2 Dec): two for most countries, three only where it helps (France, Italy,
 /// Spain; TestFlight can switch those to two to compare). Raw levels from the map file are kept, merged into one, or hidden.
 enum MapPlan {
-    /// TestFlight switch: France, Italy and Spain with three levels (default) or two.
-    static let threeLevelsKey = "jero.mapThreeLevels"
-    static var threeLevels: Bool { UserDefaults.standard.object(forKey: threeLevelsKey) as? Bool ?? true }
+    /// Every map has two levels (owner, 4 Dec, v1.0.1): the regions, then everything inside them as one level, the bigger
+    /// areas drawn under the smaller ones. (France, Italy and Spain had three; the TestFlight switch is gone.)
+    static let threeLevels = false
 
     /// For each raw level of the file, the level shown (nil = hidden: not drawn, numbered or listed; still found by id for lessons).
     static func shown(_ mapID: String, raw: Int) -> Int? {

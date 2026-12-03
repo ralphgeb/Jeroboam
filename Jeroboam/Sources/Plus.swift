@@ -495,14 +495,21 @@ struct PlusSheet: View {
                 if let note {
                     Text(note).font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).multilineTextAlignment(.center)
                 }
-                // our own Restore button: Apple's ran the App Store sync but never told the app, so nothing happened
-                Button { restore() } label: {
-                    if step == .paying { ProgressView() } else { Text("Restore purchases") }
-                }
-                .font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Palette.wine)
-                .disabled(step == .paying)
             }
             .padding(.horizontal, 20).padding(.top, 10)
+        }
+        // our own Restore link, small, under Apple's subscribe button (owner, 4 Dec: inside the marketing area it was styled as
+        // the big button and the subscribe button looked secondary). Apple's own Restore ran the sync but never told the app.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button { restore() } label: {
+                if step == .paying { ProgressView() } else { Text("Already subscribed? Restore purchases") }
+            }
+            .buttonStyle(.plain)
+            .font(.system(size: 13.5, weight: .medium)).foregroundStyle(Palette.wine)
+            .disabled(step == .paying)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(Palette.paper)
         }
         .subscriptionStoreControlStyle(.buttons)
         .storeButton(.hidden, for: .restorePurchases)
