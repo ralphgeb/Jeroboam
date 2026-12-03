@@ -236,6 +236,8 @@ struct ColorDetailSheet: View {
             .padding(Metrics.margin).padding(.top, 8)
         }
         .background(Palette.paper.ignoresSafeArea())
+        // the "3 of 5 free" pill stays in view while a colour is open (owner, 3 Dec)
+        .overlay(alignment: .topTrailing) { QuotaPill(section: "colors").padding(.top, 14).padding(.trailing, Metrics.margin) }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .onAppear { Tilt.shared.start() }

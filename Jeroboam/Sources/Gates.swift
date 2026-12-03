@@ -35,6 +35,8 @@ struct PlusGate<Content: View>: View {
                     }
             }
         }
+        // the "3 of 5 free" pill stays top right on the card's own page too (owner, 3 Dec)
+        .toolbar { if let q = quota { QuotaToolbar(section: q) } }
         .onAppear {
             guard granted == nil else { return }
             if plusOnly || countryLocked { granted = false }
