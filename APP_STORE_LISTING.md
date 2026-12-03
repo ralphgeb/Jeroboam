@@ -126,12 +126,25 @@ The build workflow already made the group, the product `com.ralphgeb.jero.plus.m
 - Contact: your name, phone and email (Apple only, not shown to users).
 - Notes (paste):
 ```
-Jero is a wine-learning app: short lessons, an atlas of grapes and regions, and a journal.
-No account is needed and there is no sign-in. Progress, tastings and cellar sync through the user's own iCloud (Settings > Sync with iCloud), and Settings > Erase all my data deletes everything from the phone and iCloud.
-To try it: finish onboarding, open the Journal tab and tap "Scan a wine" (camera) or type a wine. The label text is read on the device, and the wine details come from our wine database, then Google Gemini (Google Lens via SerpApi for labels nothing else can name, Claude as a fallback). A small label copy is kept only if Settings > Privacy > Share label photos is on.
-Before the first scan the app asks the user to allow sending the label to AI services (Settings > Privacy can switch it off).
-Jero Plus is an auto-renewing monthly subscription (com.ralphgeb.jero.plus.monthly). Levels 2-5, all countries, unlimited scans and blind tasting are in Plus; Level 1, France, the user's own cellar and 2 scans a month are free. Please test it with the sandbox account.
-All photos, map data and wine facts are original, public domain or Creative Commons and credited in the app (Settings > Regions & maps). The app is not affiliated with any wine school or brand.
+Jero is a wine-learning app: short lessons, an atlas of grapes and wine regions with maps, and a wine journal.
+
+ACCOUNT
+No account and no sign-in. Progress, tastings and cellar sync through the user's own iCloud (Profile > Settings > About you > Sync with iCloud). "Erase all my data" in the same place deletes everything from the phone and iCloud.
+
+HOW TO TEST
+1. Finish onboarding (any answers; the placement quiz can be skipped).
+2. Learn tab: open any lesson in your starting level.
+3. Atlas tab: France is free; open a region, then "Full map" to explore its appellations.
+4. Journal tab: tap "Scan a wine" and point the camera at any wine bottle label (a photo from the library works too).
+
+AI AND PRIVACY
+Before the first scan the app asks permission to send the label to AI services; it can be switched off any time in Profile > Settings > Privacy. The label text is read on the device. The wine is then looked up in our own wine list first; if it is new, the label photo and text go through our server to Google Gemini (Google Lens via SerpApi only when nothing else can name it, Anthropic Claude as a fallback). A small copy of the label photo is kept to improve the shared wine list only if Settings > Privacy > Share label photos is on. No personal data is collected and nothing is linked to the user.
+
+JERO PLUS
+Auto-renewing monthly subscription (com.ralphgeb.jero.plus.monthly). Free: the starting level, practice and mock exams, France in the atlas, the user's own cellar, 2 scans and a few atlas cards a month. Plus: every level, every country, the whole atlas, unlimited scans and blind tasting. Please test with the sandbox account; Restore Purchases is on the subscription screen and in Settings.
+
+CONTENT
+Photos, map data and wine facts are original, public domain or Creative Commons and credited in the app (Settings > Regions & maps). The app is not affiliated with any wine school, producer or brand. Wine details and prices are estimates.
 ```
 
 ## 8. Export compliance
