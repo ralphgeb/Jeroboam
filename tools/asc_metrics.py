@@ -98,6 +98,12 @@ def main():
 
     yesterday = (date.today() - timedelta(days=2)).isoformat()
     rows, err = report("SALES", "SUMMARY", yesterday, ["1_1", "1_0"])
+    if err and VENDOR and err[0] == 400 and "vendor" in err[1].lower():
+        # Apple says "invalid vendor number" until the account's first daily report exists (no download or sale yet)
+        print("No App Store reports yet for vendor", VENDOR, "(Apple: invalid vendor number). They start the day after the first download.")
+        send({"updated": int(time.time()), "app": {"name": name, "id": app_id}, "days": [],
+              "note": "Apple has no reports for this account yet. They start the day after Jero's first download on the App Store."})
+        return
     if err:
         code, msg = err
         if code in (401, 403):
@@ -177,6 +183,10 @@ def main():
     out = {"updated": int(time.time()), "app": {"name": name, "id": app_id}, "days": days, "problems": problems[-20:]}
     if problems:
         print("problems:", *problems[-10:], sep="\n  ")
+    send(out)
+
+
+def send(out):
     base, admin = os.environ.get("PRICE_DB_URL", "").rstrip("/"), os.environ.get("ADMIN_KEY", "")
     if not base or not admin:
         print("PRICE_DB_URL / ADMIN_KEY missing: not sent")
