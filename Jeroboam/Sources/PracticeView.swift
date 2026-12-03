@@ -94,9 +94,13 @@ struct PracticeView: View {
             SectionTitle(text: "Mock exams")
             VStack(spacing: 0) {
                 ForEach(1...5, id: \.self) { lv in
-                    let open = true   // every mock exam is open from the start: they are for testing yourself, not a reward
+                    // free users: the mock exam of their free level only; every other level's exam is Jero Plus (owner, 4 Dec)
+                    let open = Plus.shared.active || lv == Plus.freeLevel(startLevel: progress.data.startLevel)
                     let i = info[lv - 1]
-                    Button { if open { session = QuizGenerator.exam(level: lv) } } label: {
+                    Button {
+                        if open { session = QuizGenerator.exam(level: lv) }
+                        else { PaywallPresenter.shared.show("Every level's mock exam comes with Jero Plus.") }
+                    } label: {
                         HStack(spacing: 14) {
                             ZStack(alignment: .bottom) {
                                 RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -110,7 +114,7 @@ struct PracticeView: View {
                                 Text("Level \(lv) · \(i.1)").font(.jero(size: 12, weight: .semibold))
                                     .foregroundStyle(open ? Palette.wine : Palette.inkFaint)
                                 Text(i.0).font(.jero(size: 17, weight: .semibold)).foregroundStyle(open ? Palette.ink : Palette.inkFaint)
-                                Text(open ? i.2 : "Finish Level \(lv - 1) to unlock").font(.jero(size: 13)).foregroundStyle(Palette.inkSoft)
+                                Text(open ? i.2 : "With Jero Plus").font(.jero(size: 13)).foregroundStyle(Palette.inkSoft)
                                     .lineLimit(2).multilineTextAlignment(.leading)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -129,7 +133,6 @@ struct PracticeView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(RowPressStyle())
-                    .disabled(!open)
                     if lv < 5 { Hairline().padding(.leading, 80) }
                 }
             }
@@ -140,7 +143,7 @@ struct PracticeView: View {
     // MARK: topics
 
     private var topics: some View {
-        let kinds = QuizGenerator.Kind.allCases.filter { $0 != .mixed && $0 != .maps }
+        let kinds = QuizGenerator.Kind.allCases.filter { $0 != .mixed && $0 != .maps && $0 != .regions }
         return VStack(alignment: .leading, spacing: 10) {
             SectionTitle(text: "By topic")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 12)], spacing: 12) {

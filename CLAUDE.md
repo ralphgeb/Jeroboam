@@ -480,6 +480,8 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
 - Free-tier counters, the free level (`Plus.freeLevel`) and the install number live in the Keychain (`SecureStore.swift`).
 - One-off scan tests and their workflows (label-match, shortlist-test, lens-test, compare-check, label-compare, paid-scans,
   recent-scans, free-steps, duo, print_check) moved to `archive/tests-2026-12/` (README there). print-check.yml was deleted.
+- v1.0.1 also: Practice has no "Regions & countries" topic (it crashed; regions questions are out of the daily mix and exams too);
+  mock exams: free users get only their free level's exam (`Plus.freeLevel`), the others open the paywall.
 - Appetize builds can carry a demo cellar (appetize.yml input demo_cellar, `tools/seed_cellar.py`, `DemoCellar.swift`; needs the
   GitHub secret ADMIN_KEY for label photos).
 
