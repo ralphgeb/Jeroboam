@@ -259,9 +259,8 @@ struct CollapsingPage<Content: View>: View {
                 Spacer(minLength: 8)
                 // streak and XP stay in view while you scroll, next to your picture
                 if !showStatus || collapse > 0.5 {
-                    StreakXPPill()
+                    StatusCluster()
                         .opacity(showStatus ? collapse : 1)
-                    AvatarButton(size: 30)
                 }
             }
         }

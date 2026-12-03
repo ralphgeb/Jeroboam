@@ -549,8 +549,8 @@ struct JournalHome: View {
                 .buttonStyle(PressableStyle())
             } else {
                 Button { PaywallPresenter.shared.show(cellarReason) } label: {
-                    openCellarLabel(icon: "lock.fill", title: "Subscribe to Jero Plus to unlock your cellar",
-                                    detail: "Open your bottles, their value and when each is ready")
+                    openCellarLabel(icon: "lock.fill", title: "Subscribe to unlock your cellar",
+                                    detail: "\(journal.bottleCount) \(journal.bottleCount == 1 ? "bottle" : "bottles") · value, charts and drinking windows")
                 }
                 .buttonStyle(PressableStyle())
             }
@@ -563,7 +563,7 @@ struct JournalHome: View {
                 .frame(width: 38, height: 38).background(Circle().fill(Palette.onWine.opacity(0.16)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.onWine)
-                    .lineLimit(2).minimumScaleFactor(0.85)
+                    .lineLimit(1).minimumScaleFactor(0.85)
                 Text(detail)
                     .font(.system(size: 12.5)).foregroundStyle(Palette.onWine.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.8)
             }

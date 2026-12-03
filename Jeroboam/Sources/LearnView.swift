@@ -263,6 +263,15 @@ struct TopStatusBar: View {
         HStack(spacing: 10) {
             Wordmark(size: 22)
             Spacer()
+            StatusCluster()
+        }
+    }
+}
+
+/// Streak/XP pill + profile picture, the same on every page (one spacing, one size) so it never shifts between tabs.
+struct StatusCluster: View {
+    var body: some View {
+        HStack(spacing: 10) {
             StreakXPPill()
             AvatarButton(size: 30)
         }

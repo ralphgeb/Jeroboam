@@ -81,7 +81,8 @@ struct PlusLocked: ViewModifier {
             }
             .overlay(alignment: message == nil ? .center : .top) {
                 if locked {
-                    PlusLockMark(caption: message).padding(.top, message == nil ? 0 : 36)
+                    // just the Bordeaux lock, no text (owner, 3 Dec); long sections keep it near their top
+                    PlusLockMark().padding(.top, message == nil ? 0 : 36)
                 }
             }
             .overlay {
