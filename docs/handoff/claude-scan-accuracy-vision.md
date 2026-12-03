@@ -98,3 +98,13 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
 ## 3 Dec 2026
 - Non-Latin labels -> Gemini with native name + English subtitle; 140 reference grapes; style-based profiles; widget bottle mask fix;
   map texts for all 1,266 map areas (content/area_info). Commits 4c777a6, 54e097f, 0f1f166 on main. Not on TestFlight (owner hold).
+
+## 3 Dec (later): big houses, back-label text, map guide crash
+- `LabelMatcher.isProse/frontLines`: lines of running text (5+ words, 3+ starting lower case) never carry a wine's name.
+  `CloudWines.match` needs the own name in front lines (D.V. Catena label's story "married Angélica Zapata in 1934" matched
+  Angélica Zapata Malbec as "Scanned before").
+- `WineRecognizer.sureOfName`: own name on front lines; for a big house (>= 5 wines in our list or the scanned list,
+  `PriceBook.producerRange` / `CloudWines.rangeSize`) its distinctive name words (not grape/colour) on one line or two in a row.
+  `strongListMatch` requires it; an online-list hit that is not sure is read by Gemini (its answer wins if it names another wine).
+- Maps: a guide opened from the full map (`MapExplorer.regionGuide`, env `inMapExplorer`) has no Full map button and its map
+  taps never open a second full map (it crashed).
