@@ -1220,6 +1220,7 @@ struct MapExplorer: View {
     @State private var viewport: CGRect? = nil
 
     @Environment(\.windowWidth) private var pageWidth
+    @Environment(\.railColumn) private var railColumn
     private var isWide: Bool { pageWidth >= AdaptiveLayout.twoPaneThreshold }
 
     var body: some View {
@@ -1417,7 +1418,9 @@ struct MapExplorer: View {
                         .padding(.horizontal, 12)
                         .padding(.bottom, 8)
                 }
-            } }
+            }
+            // the closed Duo: the tab rail stands in a column on the right; the cards stop before it
+            .padding(.trailing, railColumn) }
         }
     }
 

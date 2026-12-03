@@ -28,7 +28,9 @@ private struct SessionPaneModifier: ViewModifier {
     func body(content: Content) -> some View {
         if width >= AdaptiveLayout.twoPaneThreshold {
             HStack(spacing: 0) {
-                content.frame(width: width / 2)
+                content
+                    .environment(\.windowWidth, width / 2).environment(\.isWide, false)
+                    .frame(width: width / 2)
                 Rectangle().fill(Palette.line.opacity(0.6)).frame(width: 0.5).ignoresSafeArea()
                 Group {
                     if let s = session {

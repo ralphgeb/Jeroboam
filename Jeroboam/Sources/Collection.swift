@@ -100,7 +100,8 @@ struct CollectionView: View {
     @State private var picked: Stamp? = nil
     @State private var sheet: Stamp? = nil
 
-    private var wide: Bool { width >= AdaptiveLayout.twoPaneThreshold }
+    // the album is shown in one column everywhere (centred like Achievements); a stamp opens as a sheet
+    private var wide: Bool { false }
     private var tried: Tried { Tried.of(journal.persist ? journal.entries : []) }
 
     struct Stamp: Identifiable, Hashable {
@@ -181,9 +182,6 @@ struct CollectionView: View {
         .background(Palette.paper.ignoresSafeArea())
         .pageChrome()
         .onAppear { progress.checkAchievements() }
-        .rightPane {
-            if let s = picked { StampDetail(stamp: s).id(s) } else { emptyDetail }
-        }
         .sheet(item: $sheet) { s in
             NavigationStack { StampDetail(stamp: s) }
                 .presentationDetents([.medium, .large])

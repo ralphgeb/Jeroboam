@@ -182,6 +182,7 @@ struct RootView: View {
                                     if let c = covers.content {
                                         c.background(Palette.paper.ignoresSafeArea()).ignoresSafeArea()
                                             .environment(\.windowWidth, g.size.width - reserve)
+                                            .environment(\.railColumn, inColumn ? inset : 0)
                                             .transition(.move(edge: .bottom))
                                     }
                                 }

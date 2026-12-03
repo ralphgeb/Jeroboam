@@ -40,8 +40,10 @@ private struct DetailPaneModifier: ViewModifier {
                     }
                 }
                 .frame(width: width / 2 - 0.5)
+                .frame(maxHeight: .infinity)
                 .background(Palette.paper.ignoresSafeArea())
             }
+            .background(Palette.paper.ignoresSafeArea())
         } else {
             content
         }
@@ -102,8 +104,9 @@ private struct RightPaneModifier<R: View>: ViewModifier {
             HStack(spacing: 0) {
                 content.frame(width: width / 2)
                 Rectangle().fill(Palette.line.opacity(0.6)).frame(width: 0.5).ignoresSafeArea()
-                right().frame(width: width / 2 - 0.5).background(Palette.paper.ignoresSafeArea())
+                right().frame(width: width / 2 - 0.5).frame(maxHeight: .infinity).background(Palette.paper.ignoresSafeArea())
             }
+            .background(Palette.paper.ignoresSafeArea())
         } else {
             content
         }

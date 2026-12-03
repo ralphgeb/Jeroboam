@@ -389,7 +389,10 @@ struct StyleDetailView: View {
 
 struct TastingScreen: View {
     @State private var open: TastingStep? = nil
+    @State private var paneStep: TastingStep? = nil
     @Environment(\.isWide) private var isWide
+    @Environment(\.windowWidth) private var width
+    private var twoPane: Bool { width >= AdaptiveLayout.twoPaneThreshold }
 
     var body: some View {
         let secs = ContentStore.shared.library.sat
@@ -399,7 +402,11 @@ struct TastingScreen: View {
                              subtitle: "Four steps, the same every time. Tap a step to learn what to look for.")
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: isWide ? 4 : 2), spacing: 12) {
                     ForEach(Array(TastingStep.all.enumerated()), id: \.offset) { i, step in
-                        Button { open = step } label: { TastingStepCard(step: step, number: i + 1) }
+                        Button { if twoPane { withAnimation(.snappy) { paneStep = step } } else { open = step } } label: {
+                            TastingStepCard(step: step, number: i + 1)
+                                .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous)
+                                    .strokeBorder(twoPane && (paneStep ?? TastingStep.all[0]) == step ? Palette.wine.opacity(0.5) : .clear, lineWidth: 1.2))
+                        }
                             .buttonStyle(PressableStyle())
                     }
                 }
@@ -423,7 +430,7 @@ struct TastingScreen: View {
             .readable(720)
         }
         .background(Palette.paper.ignoresSafeArea())
-        .halfPage()
+        .halfPage(right: twoPane ? AnyView(stepPane) : nil)
         .pageChrome()
         .sheet(item: $open) { step in
             TastingStepSheet(step: step, section: secs.first { $0.title == step.satTitle })
@@ -435,6 +442,14 @@ struct TastingScreen: View {
             if DebugScreens.screen == "tastestep" { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { open = TastingStep.all[1] } }
             #endif
         }
+    }
+
+    /// Duo sideways: the chosen step (the first one to start) fills the right half.
+    private var stepPane: some View {
+        let step = paneStep ?? TastingStep.all[0]
+        return TastingStepSheet(step: step, section: ContentStore.shared.library.sat.first { $0.title == step.satTitle })
+            .id(step)
+            .background(Palette.paper.ignoresSafeArea())
     }
 }
 
@@ -582,6 +597,8 @@ struct SATScaleRow: View {
 struct PairingScreen: View {
     @State private var open: Pairing? = nil
     @State private var dish = "Red meat"
+    @Environment(\.windowWidth) private var width
+    private var twoPane: Bool { width >= AdaptiveLayout.twoPaneThreshold }
     private let dishes: [(String, String, [String])] = [
         ("Red meat", "flame", ["steak", "ribeye", "beef", "asado", "lamb", "game", "venison"]),
         ("Chicken", "bird", ["chicken", "turkey", "pork"]),
@@ -592,6 +609,39 @@ struct PairingScreen: View {
         ("Cheese", "square.grid.3x3", ["cheese", "comté", "stilton", "manchego", "parmesan"]),
         ("Dessert", "birthday.cake", ["dessert", "tart", "chocolate", "crème brûlée", "foie gras"]),
     ]
+
+    @ViewBuilder private func matchList(_ lib: Library) -> some View {
+        let keys = dishes.first { $0.0 == dish }?.2 ?? []
+        let matches = Array((lib.wines ?? []).filter { w in w.food.contains { f in keys.contains { f.lowercased().contains($0) } } }.prefix(5))
+        VStack(alignment: .leading, spacing: 8) {
+                        Text("With \(dish.lowercased()), try").font(.jero(size: 14, weight: .semibold)).foregroundStyle(Palette.inkSoft)
+                            .padding(.top, 4)
+                        if matches.isEmpty {
+                            Text("No classic match in the catalog yet.").font(.jero(size: 14)).foregroundStyle(Palette.inkSoft)
+                        } else {
+                            GroupCard {
+                                ForEach(matches) { w in
+                                    NavigationLink(value: w) { WineRow(wine: w, last: w == matches.last) }.buttonStyle(RowPressStyle())
+                                }
+                            }
+                .id(dish)
+                .transition(.opacity)
+            }
+        }
+    }
+
+    /// Duo sideways: the wines for the chosen dish on the right.
+    private var pairPane: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                ScreenHeader(eyebrow: "Food & wine", title: dish, subtitle: "Classic wines to pour with it.")
+                matchList(ContentStore.shared.library)
+            }
+            .padding(.horizontal, Metrics.margin).padding(.vertical, 16)
+        }
+        .scrollIndicators(.hidden)
+        .background(Palette.paper.ignoresSafeArea())
+    }
 
     var body: some View {
         let lib = ContentStore.shared.library
@@ -627,23 +677,7 @@ struct PairingScreen: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    let keys = dishes.first { $0.0 == dish }?.2 ?? []
-                    let matches = Array((lib.wines ?? []).filter { w in w.food.contains { f in keys.contains { f.lowercased().contains($0) } } }.prefix(5))
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("With \(dish.lowercased()), try").font(.jero(size: 14, weight: .semibold)).foregroundStyle(Palette.inkSoft)
-                            .padding(.top, 4)
-                        if matches.isEmpty {
-                            Text("No classic match in the catalog yet.").font(.jero(size: 14)).foregroundStyle(Palette.inkSoft)
-                        } else {
-                            GroupCard {
-                                ForEach(matches) { w in
-                                    NavigationLink(value: w) { WineRow(wine: w, last: w == matches.last) }.buttonStyle(RowPressStyle())
-                                }
-                            }
-                            .id(dish)
-                            .transition(.opacity)
-                        }
-                    }
+                    if !twoPane { matchList(lib) }
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     SectionTitle(text: "What food does to wine")
@@ -664,7 +698,7 @@ struct PairingScreen: View {
         }
         .scrollIndicators(.hidden)
         .background(Palette.paper.ignoresSafeArea())
-        .halfPage()
+        .halfPage(right: twoPane ? AnyView(pairPane) : nil)
         .pageChrome()
         .sheet(item: $open) { p in
             ScrollView {

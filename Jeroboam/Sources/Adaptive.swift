@@ -64,6 +64,16 @@ extension View {
 
 // MARK: - Duo helpers
 
+private struct RailColumnKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
+extension EnvironmentValues {
+    /// Width of the right-hand column the tab rail stands in, for covers that run under it (the full map on the closed Duo):
+    /// cards keep clear of it.
+    var railColumn: CGFloat {
+        get { self[RailColumnKey.self] }
+        set { self[RailColumnKey.self] = newValue }
+    }
+}
+
 private struct CoverCloseKey: EnvironmentKey { static let defaultValue: (() -> Void)? = nil }
 extension EnvironmentValues {
     /// Set while a cover is drawn inside the window (not as a system full-screen cover): how to close it.
@@ -160,10 +170,11 @@ extension View {
 
     /// A page with no side detail: it takes the left half of a two-pane screen, like the pages that do have one,
     /// and the right half stays quiet.
-    func halfPage() -> some View { modifier(HalfPage()) }
+    func halfPage(right: AnyView? = nil) -> some View { modifier(HalfPage(right: right)) }
 }
 
 private struct HalfPage: ViewModifier {
+    var right: AnyView? = nil
     @Environment(\.windowWidth) private var width
     func body(content: Content) -> some View {
         if width >= AdaptiveLayout.twoPaneThreshold {
@@ -173,9 +184,18 @@ private struct HalfPage: ViewModifier {
                     .environment(\.isWide, false)
                     .frame(width: width / 2)
                 Rectangle().fill(Palette.line.opacity(0.6)).frame(width: 0.5).ignoresSafeArea()
-                ZStack { Palette.paper; SplashMark().frame(width: 90, height: 90).opacity(0.08) }
-                    .frame(width: width / 2 - 0.5)
+                Group {
+                    if let right {
+                        right.environment(\.windowWidth, width / 2).environment(\.isWide, false)
+                    } else {
+                        ZStack { Palette.paper.ignoresSafeArea(); SplashMark().frame(width: 90, height: 90).opacity(0.08) }
+                    }
+                }
+                .frame(width: width / 2 - 0.5)
+                .frame(maxHeight: .infinity)
+                .background(Palette.paper.ignoresSafeArea())
             }
+            .background(Palette.paper.ignoresSafeArea())
         } else {
             content
         }
