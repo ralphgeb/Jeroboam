@@ -1,0 +1,53 @@
+# Romania and Slovenia. See france.yaml for the format.
+# ---- Romania
+banat-crisana: {soil: "Clay, loess and sand.", fact: "Banat and Crișana, in the west, were long under Habsburg rule and grow Austrian and Serbian grapes."}
+moldavia-romania: {soil: "Chernozem and loess.", fact: "Moldavia has about a third of Romania's vineyards."}
+transylvania: {soil: "Clay and marl on a high plateau.", fact: "Transylvania's cool plateau makes Romania's crispest whites, often from Saxon villages."}
+muntenia-oltenia: {soil: "Clay, loess and sand on the Carpathian foothills.", fact: "Muntenia and Oltenia have the south's sunny Carpathian hills, home of Romania's best reds."}
+crisana: {soil: "Clay and loam.", grapes: [Fetească Regală, Mustoasă de Măderat], fact: "Crișana's Miniș-Măderat hills have made wine since Roman times."}
+dobrogea: {soil: "Loess over limestone.", fact: "Dobrogea between the Danube and the Black Sea is Romania's driest, sunniest region."}
+cotesti: {soil: "Chernozem and clay.", grapes: [Fetească Neagră, Merlot], fact: "Cotești, in Vrancea, is known for full reds."}
+lechinta: {soil: "Clay and marl.", grapes: [Fetească Regală, Riesling, Traminer], fact: "Lechința is a cool northern Transylvanian area of aromatic whites."}
+husi: {soil: "Chernozem and loess.", grapes: [Zghihară de Huși], fact: "Huși's Zghihară is a sharp local white grape."}
+tarnave: {soil: "Clay and marl.", grapes: [Fetească Regală, Riesling, Sauvignon Blanc], fact: "Târnave's Jidvei is one of Europe's largest vineyard estates."}
+sebes-apold: {soil: "Clay and marl.", grapes: [Fetească Albă, Riesling], fact: "Sebeș-Apold was settled by Saxons in the 12th century."}
+mehedinti: {soil: "Loess and sand.", grapes: [Fetească Neagră, Merlot, Cabernet Sauvignon], fact: "Mehedinți lies at the Iron Gates, where the Danube cuts through the Carpathians."}
+sarica-niculitel: {soil: "Chernozem and limestone.", grapes: [Aligoté, Fetească Neagră], fact: "Sarica Niculițel is near the Danube Delta, Europe's biggest wetland."}
+babadag: {soil: "Loess and limestone.", grapes: [Merlot, Cabernet Sauvignon], fact: "Babadag lies near an old Ottoman town and a lagoon of the Black Sea."}
+dealu-mare: {soil: "Red-brown forest soils and clay.", grapes: [Fetească Neagră, Merlot, Cabernet Sauvignon], fact: "Dealu Mare, \"big hill\", is Romania's most famous red-wine area."}
+banu-maracine: {soil: "Sand and loam.", grapes: [Fetească Regală, Merlot], fact: "Banu Mărăcine near Craiova has a university research vineyard."}
+iasi: {soil: "Chernozem and clay.", grapes: [Fetească Albă, Grasă de Cotnari], fact: "Iași, Moldavia's old capital, has been a wine town since the Middle Ages."}
+banat: {soil: "Clay, loess and sand.", grapes: [Cadarcă, Burgund Mare, Riesling], fact: "Banat is a multi-ethnic region where Serbian, Hungarian and German winemakers shared grapes."}
+dealu-bujorului: {soil: "Chernozem.", grapes: [Fetească Neagră, Băbească Neagră], fact: "Dealu Bujorului means \"peony hill\"."}
+murfatlar: {soil: "Loess over limestone.", grapes: [Chardonnay, Pinot Gris, Merlot], fact: "Murfatlar is famous for late-harvest sweet whites from its warm, dry hills."}
+minis: {soil: "Volcanic and clay soils.", grapes: [Cadarcă, Mustoasă de Măderat], fact: "Miniș is Cadarcă's home in Romania; its dry reds were praised in Vienna."}
+oltina: {soil: "Loess and limestone.", grapes: [Merlot, Cabernet Sauvignon, Fetească Neagră], fact: "Oltina lies by a lake on the Danube, near the Bulgarian border."}
+aiud: {soil: "Clay and marl.", grapes: [Fetească Regală, Riesling], fact: "Aiud lies on the Mureș river in central Transylvania."}
+dragasani: {soil: "Sand and clay on terraces.", grapes: [Crâmpoșie Selecționată, Novac, Negru de Drăgășani], fact: "Drăgășani's terraces above the Olt have their own grapes, bred there in the 20th century."}
+bohotin: {soil: "Chernozem.", grapes: [Busuioacă de Bohotin], fact: "Bohotin's pink Busuioacă is named after basil (busuioc) for its scent."}
+nicoresti: {soil: "Chernozem and loess.", grapes: [Băbească Neagră], fact: "Nicorești is the home of Băbească Neagră, the \"grandmother's black\" grape."}
+cotnari: {soil: "Limestone and clay.", grapes: [Grasă de Cotnari, Fetească Albă, Tămâioasă Românească], fact: "Cotnari's sweet wine was a favourite of Stephen the Great and was called the Tokaji of Moldavia."}
+alba-iulia: {soil: "Clay and marl.", grapes: [Fetească Albă, Riesling, Muscat Ottonel], fact: "Alba Iulia is where Romania's union was proclaimed in 1918."}
+insuratei: {soil: "Chernozem and sand.", grapes: [Fetească Regală, Merlot], fact: "Însurăței lies on the Bărăgan plain, Romania's granary."}
+panciu: {soil: "Clay and loess.", grapes: [Fetească Albă, Fetească Regală], fact: "Panciu is Romania's centre for sparkling wine."}
+stefanesti: {soil: "Clay and loam.", grapes: [Fetească Regală, Tămâioasă Românească], fact: "Ștefănești near Pitești is an old vineyard area of the Argeș hills."}
+iana: {soil: "Chernozem.", grapes: [Fetească Albă, Fetească Neagră], fact: "Iana is a small vineyard area in Vaslui county."}
+odobesti: {soil: "Clay and loess.", grapes: [Galbenă de Odobești, Fetească Albă], fact: "Odobești, in Vrancea, is the home of the old white grape Galbenă de Odobești."}
+recas: {soil: "Clay and loam.", grapes: [Fetească Regală, Sauvignon Blanc, Merlot], fact: "Recaș's winery is one of Romania's biggest exporters."}
+adamclisi: {soil: "Loess and limestone.", grapes: [Merlot, Cabernet Sauvignon], fact: "Adamclisi has a Roman victory monument from 109 AD."}
+samburesti: {soil: "Sand and loam.", grapes: [Cabernet Sauvignon, Merlot], fact: "Sâmburești was a famous Cabernet estate in communist times."}
+segarcea: {soil: "Loess and chernozem.", grapes: [Cabernet Sauvignon, Pinot Noir, Tămâioasă Românească], fact: "Segarcea's estate supplied wine to the Romanian royal court."}
+pietroasa: {soil: "Limestone and loess.", grapes: [Tămâioasă Românească], fact: "Pietroasa is famous for sweet Tămâioasă and for a Gothic gold treasure found in 1837."}
+# ---- Slovenia
+podravje: {soil: "Marl, clay and sand.", fact: "Podravje is Slovenia's largest wine region, in the north-east along the Drava."}
+posavje: {fact: "Posavje's Cviček is a light, low-alcohol blend of red and white grapes."}
+primorska: {soil: "Marl, flysch and red terra rossa.", fact: "Primorska borders Italy, and many of its families have vineyards on both sides."}
+stajerska: {soil: "Marl and clay.", fact: "Maribor's Old Vine, over 400 years old, is the oldest vine in the world still bearing fruit."}
+bizeljcan: {soil: "Marl and sand.", grapes: [Laški Rizling, Blaufränkisch], fact: "Bizeljsko is famous for repnice, cellars dug into sand."}
+prekmurje: {soil: "Sand, clay and loam.", fact: "Prekmurje, across the Mura river, is Slovenia's flattest and most Pannonian region."}
+vipavska-dolina: {soil: "Marl and flysch.", fact: "The Vipava valley's strong bora wind dries the grapes and keeps them healthy."}
+cvicek: {soil: "Marl and clay.", grapes: [Žametovka, Blaufränkisch], fact: "Cviček is a pale, light red that by law blends red and white grapes."}
+goriska-brda: {soil: "Ponca: layered marl and sandstone.", fact: "Brda is the cradle of Slovenia's orange wines, Rebula left on its skins."}
+slovenska-istra: {soil: "Flysch and terra rossa.", fact: "Slovenian Istria's Refošk is its main red."}
+kras: {soil: "Red terra rossa on limestone.", grapes: [Teran, Vitovska], fact: "Kras gives its name to karst; Teran there is a protected wine of Refošk."}
+teran: {soil: "Red terra rossa on limestone.", grapes: [Teran], fact: "Kras Teran was once given to new mothers for its iron."}

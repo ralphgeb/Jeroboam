@@ -1,0 +1,96 @@
+# Bulgaria, Croatia, Cyprus, England & Wales. See france.yaml for the format.
+# ---- Bulgaria
+yuzhno-chernomorie: {soil: "Sandy and alluvial soils near the coast.", grapes: [Dimyat, Muscat Ottonel, Chardonnay], fact: "Southern Black Sea vineyards around Pomorie and Burgas make mostly crisp whites."}
+struma-valley: {soil: "Sandy and alluvial soils, sandstone.", fact: "The Struma valley is Bulgaria's warmest wine area, near the Greek border, with Mediterranean air."}
+black-sea: {soil: "Chernozem and limestone.", fact: "Bulgaria's Black Sea coast is its white-wine country, cooled by the sea."}
+danube-plain: {soil: "Loess and chernozem.", fact: "The Danube Plain runs along the river border with Romania; Gamza is its local red grape."}
+thracian-valley: {soil: "Cinnamon forest soils and alluvium.", fact: "Thrace was famous for wine in Homer's time; the Thracians buried their kings with wine vessels."}
+sungurlare: {soil: "Clay and limestone.", grapes: [Red Misket], fact: "Sungurlare is the home of Red Misket, a pink-skinned grape that makes an aromatic white."}
+karnobat: {soil: "Clay and chernozem.", grapes: [Dimyat, Merlot], fact: "Karnobat has Bulgaria's national institute for vine and wine research."}
+haskovo: {soil: "Cinnamon forest soils.", grapes: [Merlot, Mavrud], fact: "Haskovo is known for soft, ripe Merlot."}
+nova-zagora: {soil: "Cinnamon forest soils and chernozem.", grapes: [Cabernet Sauvignon, Merlot], fact: "Nova Zagora lies in the warm heart of the Thracian plain."}
+plovdiv: {soil: "Alluvial and cinnamon forest soils.", grapes: [Mavrud, Rubin], fact: "Plovdiv is one of Europe's oldest cities, about 8,000 years old."}
+stara-zagora: {soil: "Cinnamon forest soils.", grapes: [Cabernet Sauvignon, Merlot], fact: "Stara Zagora's Neolithic dwellings are among the best preserved in Europe."}
+lyubimets: {soil: "Cinnamon forest soils on granite.", grapes: [Cabernet Sauvignon, Merlot, Syrah], fact: "Lyubimets lies at the foot of the Sakar hills, one of Bulgaria's sunniest spots."}
+vratsa: {soil: "Chernozem and limestone.", grapes: [Gamza, Cabernet Sauvignon], fact: "Vratsa sits below the Balkan Mountains' dramatic limestone cliffs."}
+pomorie: {soil: "Sandy soils near the coast.", grapes: [Muscat Ottonel, Dimyat], fact: "Pomorie is famous for its salt pans and its brandy as well as wine."}
+yambol: {soil: "Chernozem.", grapes: [Cabernet Sauvignon, Merlot], fact: "Yambol is a large red-wine area on the Tundzha river."}
+sliven: {soil: "Cinnamon forest soils.", grapes: [Merlot, Pamid, Cabernet Sauvignon], fact: "Sliven, \"the town of a hundred voivodes\", has one of Bulgaria's largest wineries."}
+pleven: {soil: "Loess and chernozem.", grapes: [Gamza, Cabernet Sauvignon], fact: "Pleven has Bulgaria's oldest wine museum, in a cave in Kaylaka park."}
+montana: {soil: "Chernozem and loess.", grapes: [Gamza, Cabernet Sauvignon], fact: "Montana is a northwestern Danube Plain region of red wines."}
+veliki-preslav: {soil: "Chernozem and limestone.", grapes: [Chardonnay, Traminer, Riesling], fact: "Veliki Preslav was the capital of the First Bulgarian Empire and is known for its whites."}
+varna: {soil: "Chernozem and limestone.", grapes: [Chardonnay, Dimyat, Sauvignon Blanc], fact: "Varna's gold, found in 1972, is the oldest worked gold in the world."}
+vidin: {soil: "Loess and alluvial soils.", grapes: [Gamza], fact: "Vidin's Baba Vida is the only fully preserved medieval castle in Bulgaria."}
+ruse: {soil: "Loess and chernozem.", grapes: [Riesling, Traminer, Cabernet Sauvignon], fact: "Ruse, on the Danube, is called Little Vienna for its 19th-century buildings."}
+karlovo: {soil: "Cinnamon forest soils.", grapes: [Red Misket, Muscat Ottonel], fact: "Karlovo lies in the Rose Valley, which grows much of the world's rose oil."}
+targovishte: {soil: "Chernozem.", grapes: [Chardonnay, Sauvignon Blanc, Traminer], fact: "Targovishte is known for crisp white wines in northeast Bulgaria."}
+lovech: {soil: "Loess and limestone.", grapes: [Gamza, Cabernet Sauvignon], fact: "Lovech has a covered wooden bridge across the Osam river."}
+slavyantsi: {soil: "Clay and limestone.", grapes: [Red Misket, Dimyat], fact: "Slavyantsi lies in the Sungurlare valley of Red Misket."}
+svishtov: {soil: "Loess.", grapes: [Cabernet Sauvignon, Merlot], fact: "Svishtov is Bulgaria's most northern town, on the Danube."}
+varbitsa: {soil: "Chernozem and limestone.", grapes: [Dimyat, Chardonnay], fact: "Varbitsa is a small area in the eastern Balkan foothills."}
+ivaylovgrad: {soil: "Cinnamon forest soils.", grapes: [Mavrud, Merlot], fact: "Ivaylovgrad has a Roman villa with fine floor mosaics near its vineyards."}
+harsovo: {soil: "Sandy soils.", grapes: [Shiroka Melnishka, Cabernet Sauvignon], fact: "Harsovo lies in the warm Struma valley, near Melnik."}
+suhindol: {soil: "Loess and chernozem.", grapes: [Gamza, Cabernet Sauvignon], fact: "Suhindol had Bulgaria's first wine cooperative, founded in 1909."}
+pazardzhik: {soil: "Alluvial soils.", grapes: [Mavrud, Cabernet Sauvignon], fact: "Pazardzhik lies on the Maritsa river, below the Rhodope mountains."}
+melnik: {soil: "Sand and sandstone pyramids.", grapes: [Shiroka Melnishka], fact: "Melnik is Bulgaria's smallest town, among sandstone pyramids; Churchill loved its wine."}
+lyaskovets: {soil: "Loess and chernozem.", grapes: [Aligoté, Cabernet Sauvignon], fact: "Lyaskovets, near Veliko Tarnovo, is known for sparkling wine."}
+lom: {soil: "Loess.", grapes: [Gamza], fact: "Lom is an old Danube port town in northwest Bulgaria."}
+dragoevo: {soil: "Chernozem.", grapes: [Chardonnay, Sauvignon Blanc], fact: "Dragoevo is a small area near the old capital of Veliki Preslav."}
+evksinograd: {soil: "Chernozem and limestone.", grapes: [Chardonnay, Riesling], fact: "Evksinograd is the former royal summer palace near Varna, which still makes wine."}
+oryahovitsa: {soil: "Cinnamon forest soils.", grapes: [Cabernet Sauvignon, Merlot], fact: "Oryahovitsa's estate has made wine since the 1940s near Stara Zagora."}
+asenovgrad: {soil: "Cinnamon forest soils.", grapes: [Mavrud], fact: "Asenovgrad, at the foot of the Rhodopes, is Mavrud's home town."}
+brestnik: {soil: "Cinnamon forest soils.", grapes: [Mavrud, Rubin], fact: "Brestnik, south of Plovdiv, is a small Mavrud village."}
+hisarya: {soil: "Alluvial and cinnamon forest soils.", grapes: [Red Misket, Cabernet Sauvignon], fact: "Hisarya is a spa town with Roman walls and over 20 mineral springs."}
+sakar: {soil: "Cinnamon forest soils on granite.", grapes: [Merlot, Cabernet Sauvignon, Syrah], fact: "Sakar's warm hills give some of Bulgaria's ripest reds."}
+pavlikeni: {soil: "Loess.", grapes: [Gamza, Cabernet Sauvignon], fact: "Pavlikeni has a Roman pottery and kiln complex near its vineyards."}
+bolyarovo: {soil: "Cinnamon forest soils.", grapes: [Merlot, Cabernet Sauvignon], fact: "Bolyarovo lies in the Sakar hills, close to Turkey."}
+shivachevo: {soil: "Cinnamon forest soils.", grapes: [Merlot, Cabernet Sauvignon], fact: "Shivachevo lies in the sub-Balkan valley near Sliven."}
+lozitsa: {soil: "Loess.", grapes: [Gamza], fact: "Lozitsa's name comes from loza, Bulgarian for vine."}
+stambolovo: {soil: "Cinnamon forest soils.", grapes: [Merlot, Mavrud], fact: "Stambolovo is known for its reserve Merlot."}
+novi-pazar: {soil: "Chernozem.", grapes: [Chardonnay, Riesling], fact: "Novi Pazar is a small white-wine area in northeast Bulgaria."}
+novo-selo: {soil: "Loess and alluvial soils.", grapes: [Gamza], fact: "Novo Selo on the Danube is one of the best places for Gamza."}
+# ---- Croatia
+coastal-croatia: {soil: "Limestone and red terra rossa.", grapes: [Plavac Mali, Malvazija Istarska, Pošip], fact: "Coastal Croatia's vines grow from Istria down to Dubrovnik, on steep limestone shores and islands."}
+plateau: {soil: "Clay, loam and marl.", fact: "Continental Croatia's hills around Zagreb make fresh whites, much like Slovenia and Austria."}
+slavonia-danube: {soil: "Loess and clay.", fact: "Slavonia's oak forests supply many of the world's large wine casks."}
+dalmatia: {fact: "Zinfandel's ancestor, Crljenak Kaštelanski, was found in Dalmatia in 2001."}
+istria-kvarner: {fact: "Istria's Teran and Malvazija grow on red and white soils on the same peninsula."}
+pokuplje: {soil: "Clay and loam.", grapes: [Graševina, Chardonnay], fact: "Pokuplje lies along the Kupa river, south of Zagreb."}
+prigorje-bilogora: {soil: "Clay and loam.", grapes: [Graševina, Kraljevina], fact: "Prigorje-Bilogora surrounds Zagreb, and its Kraljevina is a local white."}
+zagorje-meimurje: {soil: "Marl and clay.", grapes: [Pušipel, Sauvignon Blanc, Pinot Gris], fact: "Međimurje's Pušipel is the same grape as Furmint."}
+moslavina: {soil: "Clay and loam.", grapes: [Škrlet, Graševina], fact: "Moslavina is the home of Škrlet, a rare light white grape."}
+plesivica: {soil: "Limestone and marl.", grapes: [Chardonnay, Pinot Noir, Riesling], fact: "Plešivica, near Zagreb, is Croatia's sparkling-wine centre."}
+central-dalmatia: {soil: "Limestone and terra rossa.", grapes: [Plavac Mali, Pošip, Bogdanuša], fact: "Hvar's Stari Grad plain has been farmed in the same Greek land plots since the 4th century BC."}
+istria: {soil: "Red terra rossa, white marl and grey flysch.", fact: "Istria's Malvazija Istarska is Croatia's second most-planted white grape."}
+peljesac: {soil: "Limestone.", grapes: [Plavac Mali], fact: "Pelješac's Ston has 14th-century walls and oyster beds."}
+ponikve: {soil: "Limestone.", grapes: [Plavac Mali], fact: "Ponikve is a Plavac Mali area in the Pelješac hinterland."}
+dingac: {soil: "Limestone scree.", grapes: [Plavac Mali], fact: "Dingač was Croatia's first protected wine, in 1961; its slopes are so steep donkeys carried the grapes."}
+muskat-momjanski: {soil: "Marl and flysch.", grapes: [Muscat], fact: "Muškat Momjanski is a sweet, pink-tinged Muscat from the hill village of Momjan in Istria."}
+# ---- Cyprus
+nicosia-pitsilia: {soil: "Igneous rock and limestone.", fact: "Pitsilia's mountain villages grow some of Cyprus's highest vines, above 1,000 m."}
+pitsilia: {soil: "Igneous rock.", grapes: [Xynisteri, Mavro], fact: "Pitsilia's terraced vines climb the Troodos mountains."}
+paphos-laona: {soil: "Limestone and chalk.", fact: "Paphos is the mythical birthplace of Aphrodite."}
+limassol-troodos: {soil: "Limestone and igneous soils.", fact: "Cyprus has never had phylloxera, so its vines grow on their own roots."}
+larnaca: {soil: "Limestone and chalk.", fact: "Larnaca has vineyards near the Hala Sultan Tekke, by its salt lake."}
+krasochoria-lemesou: {soil: "Limestone and chalk.", grapes: [Xynisteri, Maratheftiko, Mavro], fact: "Krasochoria means \"wine villages\": about 20 villages north of Limassol."}
+commandaria: {soil: "Limestone and volcanic soils.", grapes: [Xynisteri, Mavro], fact: "Commandaria is said to be the world's oldest named wine, after the Knights Templar commandery."}
+laona-akama: {soil: "Limestone.", grapes: [Xynisteri, Maratheftiko], fact: "Laona Akama lies by the Akamas peninsula, where turtles nest."}
+vouni-panagias-ambelitis: {soil: "Limestone and chalk.", grapes: [Xynisteri, Mavro], fact: "Vouni Panagias has some of Cyprus's highest vines, up to 1,400 m."}
+krasochoria-lemesou-afames: {soil: "Igneous soils.", grapes: [Mavro, Maratheftiko], fact: "Afames is a small Krasochoria area on the Troodos slopes."}
+krasochoria-lemesou-laona: {soil: "Limestone.", grapes: [Xynisteri, Mavro], fact: "Laona, in the Krasochoria, makes mainly whites from Xynisteri."}
+# ---- England & Wales
+south-east-england: {fact: "Southern England sits on the same chalk as Champagne, which runs under the Channel."}
+east-of-england: {soil: "Clay, chalk and sandy loams.", fact: "East Anglia is England's driest region, which helps ripen grapes."}
+south-west-england: {soil: "Slate, sandstone and limestone.", fact: "Camel Valley in Cornwall was the first English wine to win a royal warrant."}
+midlands: {soil: "Sandstone and clay.", fact: "Yorkshire's Ryedale vineyards are among the most northerly in Europe."}
+wales: {soil: "Clay, sandstone and slate.", fact: "Wales had vineyards in Roman times; today about 40 make wine."}
+kent: {soil: "Chalk, clay and greensand.", fact: "Champagne Taittinger planted vines in Kent in 2017 for its Domaine Evremond."}
+sussex: {fact: "Sussex was the first English region to gain protected origin for its sparkling wine."}
+surrey: {soil: "Chalk and greensand.", fact: "Denbies in Surrey is England's largest single vineyard."}
+hampshire: {soil: "Chalk.", fact: "Hambledon in Hampshire has England's oldest commercial vineyard, planted in 1952."}
+thames-valley: {soil: "Chalk and flint.", fact: "Thames Valley vineyards stand on the chalk of the Chiltern Hills."}
+essex: {soil: "Clay and gravel.", fact: "Essex's Crouch valley is one of England's warmest, driest areas, good for still Pinot Noir."}
+norfolk-suffolk: {soil: "Sandy loams and chalk.", fact: "Norfolk and Suffolk have some of England's sunniest skies."}
+cornwall: {soil: "Slate and granite.", fact: "Cornwall's mild sea air lets vines grow almost at the coast."}
+devon-dorset: {soil: "Sandstone, limestone and chalk.", fact: "Dorset's Jurassic Coast vineyards stand on rocks up to 185 million years old."}
+wiltshire-gloucestershire: {soil: "Limestone and clay.", fact: "Gloucestershire had a medieval vineyard at Tewkesbury Abbey."}

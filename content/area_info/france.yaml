@@ -1,0 +1,108 @@
+# Per map area: soil (only where soils.yaml has none), grapes (names, only where the area has none) and one fun fact.
+# Built into library.json `areaInfo` by tools/build_content.py; shown on the map card and the place's guide.
+bordeaux: {soil: "Gravel on the Left Bank, clay and limestone on the Right Bank, with sand and alluvium near the rivers.", fact: "Bordeaux has about 110,000 hectares of vines, more than all of Australia's Barossa, Napa and New Zealand together."}
+haut-medoc: {fact: "Five of the 1855 classified growths sit in the Haut-Médoc appellation itself, outside the famous villages, including Château La Lagune."}
+medoc: {fact: "The Médoc was largely marsh until Dutch engineers drained it in the 17th century."}
+pessac-leognan: {fact: "Château Haut-Brion, in the Bordeaux suburbs, was the only red outside the Médoc ranked a First Growth in 1855."}
+sauternes: {fact: "At Château d'Yquem pickers may pass through the vines up to ten times, picking only berries touched by noble rot."}
+graves: {fact: "Graves is the only Bordeaux region famous for red, dry white and sweet wines alike."}
+saint-emilion: {fact: "The medieval town and its vineyards are a UNESCO World Heritage site, and its classification is revised about every ten years."}
+pomerol: {fact: "Pomerol has never had an official classification, yet Pétrus and Le Pin are among the world's most expensive wines."}
+lalande: {soil: "Gravel and sand in the south, near Pomerol, with clay and gravel further north.", grapes: [Merlot, Cabernet Franc, Cabernet Sauvignon], fact: "Lalande-de-Pomerol lies just across the little Barbanne stream from Pomerol and makes a softer, more affordable version of its Merlot."}
+satellites: {soil: "Clay-limestone hills and slopes like Saint-Émilion's, with sandier ground to the north.", grapes: [Merlot, Cabernet Franc], fact: "Four villages north of the Barbanne (Montagne, Lussac, Puisseguin, Saint-Georges) may add Saint-Émilion to their name."}
+fronsac: {fact: "In the 18th century Fronsac wines sold for more than Pomerol and Saint-Émilion, thanks to the Duke of Richelieu."}
+castillon: {fact: "The Battle of Castillon in 1453 ended the Hundred Years' War and three centuries of English rule over Bordeaux."}
+bourg: {fact: "Côtes de Bourg was planted by the Romans, long before the Médoc, and its hills look out over the Gironde."}
+blaye: {fact: "Vauban's 17th-century citadel at Blaye, guarding the Gironde, is a UNESCO World Heritage site."}
+entre-deux-mers: {fact: "Its name means \"between two seas\": it lies between the tidal Garonne and Dordogne rivers."}
+saint-estephe: {fact: "Château Cos d'Estournel's pagoda towers were built by a merchant who sold wine to India."}
+pauillac: {fact: "Château Mouton Rothschild was promoted to First Growth in 1973, the only change to the 1855 ranking of the top tier."}
+saint-julien: {fact: "Saint-Julien has no First Growth but the highest share of classified growths of any Médoc commune."}
+margaux: {fact: "Margaux has more classified growths than any other commune: 21 of the 61 in 1855."}
+listrac: {soil: "Gravel ridges over limestone and clay, cooler and higher than the riverside villages.", grapes: [Merlot, Cabernet Sauvignon, Cabernet Franc], fact: "Listrac is the highest point of the Médoc at just 43 m, and its wines are firmer and fresher than its neighbours'."}
+moulis: {soil: "Gravel, clay and limestone in a mosaic, with Garonne gravel on the best ridges.", grapes: [Cabernet Sauvignon, Merlot], fact: "Moulis is the smallest of the Médoc's village appellations; Château Chasse-Spleen is its best-known estate."}
+burgundy: {soil: "Jurassic limestone and marl along the Côte d'Or, Kimmeridgian limestone in Chablis, granite in Beaujolais.", fact: "Burgundy's 1,247 climats, its named vineyard plots, became a UNESCO World Heritage site in 2015."}
+chablis: {fact: "Chablis is closer to Champagne than to Beaune, and its Grand Cru slope faces south-west over the town."}
+cote-de-nuits: {fact: "Twenty-four of Burgundy's 25 red Grand Crus are in the Côte de Nuits; Corton is the exception."}
+cote-de-beaune: {fact: "The Côte de Beaune is home to the greatest white Burgundies, from Corton-Charlemagne to Le Montrachet."}
+cote-chalonnaise: {fact: "Bouzeron is the only village appellation in Burgundy for Aligoté."}
+maconnais: {fact: "The Rock of Solutré above Pouilly-Fuissé is a famous prehistoric site where Stone Age hunters killed wild horses."}
+pouilly-fuisse: {grapes: [Chardonnay], fact: "Since 2020 Pouilly-Fuissé has 22 Premiers Crus, the first in the Mâconnais."}
+moulin-a-vent: {grapes: [Gamay], fact: "Named after a 15th-century windmill, Moulin-à-Vent's Gamay ages for decades, like Burgundy."}
+fleurie: {grapes: [Gamay], fact: "Fleurie is called the Queen of Beaujolais for its floral, silky wines."}
+morgon: {grapes: [Gamay], fact: "The Côte du Py hill gives Morgon's most powerful wines; locals say they \"morgonne\" (turn Burgundy-like) with age."}
+brouilly: {grapes: [Gamay], fact: "Brouilly is the largest and most southern of the ten Beaujolais crus."}
+julienas: {grapes: [Gamay], fact: "Juliénas is said to be named after Julius Caesar."}
+saint-amour: {grapes: [Gamay], fact: "Thanks to its name, Saint-Amour sells out every year around Valentine's Day."}
+chiroubles: {grapes: [Gamay], fact: "Chiroubles has the highest vineyards of the crus, up to 450 m."}
+regnie: {grapes: [Gamay], fact: "Régnié became the tenth Beaujolais cru in 1988, the newest of them."}
+marsannay: {soil: "Limestone and marl with gravel fans at the foot of the slope.", fact: "Marsannay is the only village in the Côte d'Or allowed to make red, white and rosé under its own name."}
+fixin: {soil: "Limestone and marl, with steep, stony slopes.", fact: "Fixin's park holds a statue of Napoleon awakening to immortality, put up by one of his officers."}
+gevrey-chambertin: {soil: "Limestone and marl, with gravel washed out of the Combe de Lavaux.", fact: "Chambertin was Napoleon's favourite wine; Gevrey has nine Grand Crus, more than any other village."}
+morey-saint-denis: {soil: "Limestone and marl; Bathonian limestone on the upper slope.", fact: "Morey has five Grand Crus, including Clos de Tart, a single-owner vineyard since 1141."}
+chambolle-musigny: {soil: "Thin, pale limestone with little clay, which gives its famously silky wines.", fact: "Chambolle's wines are called the most feminine of the Côte de Nuits, perfumed and silky."}
+vougeot: {soil: "Limestone above, deeper clay and alluvium near the road.", fact: "Clos de Vougeot was walled by Cistercian monks in 1336 and is now split among about 80 owners."}
+vosne-romanee: {soil: "Limestone and marl with brown clay, perfectly drained mid-slope.", fact: "Vosne holds Romanée-Conti, a 1.8-hectare vineyard that makes the world's most sought-after red."}
+nuits-saint-georges: {soil: "Limestone and marl, with stony alluvium from the Meuzin stream.", fact: "Nuits-Saint-Georges has no Grand Cru, but 41 Premiers Crus, such as Les Saint-Georges."}
+ladoix: {soil: "Marl and limestone, part of the hill of Corton.", fact: "Ladoix includes parts of Corton and Corton-Charlemagne but is one of the Côte's least known villages."}
+aloxe-corton: {soil: "Limestone with red, iron-rich marl below and white marl on top, under the Bois de Corton.", fact: "Corton is Burgundy's only red Grand Cru in the Côte de Beaune, and Charlemagne is said to have owned its white vines."}
+pernand-vergelesses: {soil: "White marl and limestone on the steep western side of Corton.", fact: "Voltaire is said to have made his mistresses drink Pernand while he kept the Corton for himself."}
+savigny: {soil: "Limestone and gravel on both sides of the Rhoin valley.", fact: "A sign at Château de Savigny reads that its wines are \"nourishing, theological and morbifuge\" (they drive away disease)."}
+chorey: {soil: "Alluvial gravel and clay on the flat land below Aloxe.", fact: "Chorey is one of the few Côte de Beaune villages on the plain, east of the main road."}
+beaune: {soil: "Limestone and marl, with gravel on the lower slope.", fact: "Beaune's Hospices hold the world's most famous charity wine auction every November since 1859."}
+pommard: {soil: "Clay-rich limestone with iron, giving firm, sturdy reds.", fact: "Pommard was the first Burgundy village known by its own name in the 18th century, for its powerful reds."}
+volnay: {soil: "White limestone with little clay, giving fine, perfumed reds.", fact: "Volnay's Premier Cru Clos des Ducs once belonged to the Dukes of Burgundy."}
+monthelie: {soil: "Limestone and marl on a south-facing slope above Volnay.", fact: "Monthélie sits between Volnay and Meursault and is one of the Côte's best-value villages."}
+auxey-duresses: {soil: "Marl and limestone in a side valley.", fact: "Auxey-Duresses was long sold as Volnay or Pommard before getting its own name in 1937."}
+saint-romain: {soil: "Limestone cliffs and marl at up to 400 m, among the highest vines of the Côte.", fact: "Saint-Romain's cooperage, François Frères, makes barrels for many of Burgundy's top estates."}
+meursault: {soil: "Limestone and marl; whiter, stony soils on the upper slope.", fact: "Meursault has no Grand Cru, but Les Perrières is often said to deserve one."}
+puligny-montrachet: {soil: "Thin limestone over marl; the water table is so high that cellars are often above ground.", fact: "Puligny's high water table means few deep cellars; wines are often aged at ground level."}
+chassagne-montrachet: {soil: "Limestone and marl, with pink Comblanchien marble quarried above the village.", fact: "Le Montrachet, the most famous white vineyard in the world, is split between Chassagne and Puligny."}
+saint-aubin: {soil: "Limestone and marl in a side valley behind Le Montrachet.", fact: "Saint-Aubin's best Premiers Crus touch the hill of Montrachet and are among Burgundy's best-value whites."}
+santenay: {soil: "Limestone and marl, with varied, faulted ground.", fact: "Santenay has a spa with hot springs and a casino, rare in wine country."}
+maranges: {soil: "Clay-limestone slopes at the southern end of the Côte d'Or.", fact: "Maranges, the last village of the Côte de Beaune, makes mostly sturdy reds sold for good prices."}
+bouzeron: {soil: "Limestone and marl on steep slopes.", fact: "Aubert de Villaine of the Domaine de la Romanée-Conti championed Bouzeron Aligoté."}
+rully: {soil: "Limestone and marl.", fact: "Rully was the cradle of Crémant de Bourgogne in the 19th century."}
+mercurey: {soil: "Limestone and marl, with clay.", fact: "Mercurey is named after a Roman temple to Mercury and is the largest village of the Côte Chalonnaise."}
+givry: {soil: "Limestone and marl.", fact: "Givry red was said to be a favourite of King Henri IV."}
+montagny: {soil: "Limestone and marl.", fact: "Montagny makes only white wine, all of it Chardonnay."}
+rhone: {soil: "Granite and schist in the north; limestone, clay, sand and rounded river stones in the south.", fact: "The Rhône Valley is France's second-largest fine-wine region, and Châteauneuf-du-Pape's rules (1923) inspired the whole AOC system."}
+northern-rhone: {soil: "Granite and schist on steep terraces above the river.", grapes: [Syrah, Viognier, Marsanne, Roussanne], fact: "The Northern Rhône is the only place where Syrah is the one red grape allowed, sometimes co-fermented with a little white."}
+southern-rhone: {soil: "Limestone, clay, sand and the famous round river stones (galets roulés).", fact: "The Southern Rhône makes about 95% of all Rhône wine, mostly Grenache blends."}
+cote-rotie: {fact: "Côte-Rôtie means \"roasted slope\": its terraces face south-east and some reach a 60% gradient."}
+condrieu: {fact: "In the 1960s only about 8 hectares of Viognier were left in Condrieu; now there are about 200."}
+saint-joseph: {fact: "Saint-Joseph stretches about 50 km along the right bank, the longest appellation of the Northern Rhône."}
+hermitage: {fact: "A hermit knight back from the Crusades in 1224 is said to have built the chapel on top of the hill."}
+crozes-hermitage: {fact: "Crozes-Hermitage is the largest Northern Rhône appellation, mostly on flatter ground than the hill of Hermitage."}
+cornas: {fact: "Cornas means \"burnt earth\" in old Celtic, for its hot, sheltered granite slopes."}
+chateauneuf-du-pape: {fact: "Thirteen grape varieties may go into Châteauneuf; the town was the summer home of the Avignon popes."}
+gigondas: {fact: "Gigondas sits under the jagged limestone Dentelles de Montmirail; its name comes from the Latin for \"joyful\"."}
+vacqueyras: {fact: "Vacqueyras is said to be the birthplace of the troubadour Raimbaut de Vaqueiras."}
+tavel: {fact: "Tavel is the only Rhône appellation for rosé alone; it was a favourite of Louis XIV and Hemingway."}
+rasteau: {grapes: [Grenache, Syrah, Mourvèdre], fact: "Rasteau is known for both dry reds and a fortified sweet Grenache (vin doux naturel)."}
+beaumes: {grapes: [Muscat, Grenache, Syrah], fact: "Beaumes-de-Venise makes a golden, fortified Muscat and, since 2005, dry reds."}
+loire: {soil: "Schist and granite near the Atlantic, tuffeau chalk in Anjou-Touraine, flint and limestone in Sancerre.", fact: "The Loire is France's longest river, and its vineyards stretch about 1,000 km from the Atlantic to the Massif Central."}
+muscadet: {fact: "Muscadet is the wine, not the grape: it is made from Melon de Bourgogne, planted after the great frost of 1709."}
+anjou: {fact: "Anjou's houses and cellars are cut from white tuffeau, the same stone as the Loire châteaux."}
+saumur: {fact: "Saumur is France's second sparkling-wine capital after Champagne, aged in kilometres of tuffeau caves."}
+touraine: {fact: "Touraine is called the Garden of France, with Chenonceau, Amboise and Chambord nearby."}
+sancerre: {fact: "Sancerre was mostly a red-wine region until phylloxera; Sauvignon Blanc took over afterwards."}
+pouilly-fume: {fact: "The \"fumé\" refers to the grey, smoky bloom on the Sauvignon grapes, or to the flint (silex) in the soil."}
+savennieres: {fact: "Savennières' Coulée de Serrant is a single-owner appellation of just 7 hectares, farmed biodynamically by Nicolas Joly."}
+chinon: {fact: "Rabelais was born near Chinon and praised its wine; the town's castle is where Joan of Arc met the future Charles VII."}
+bourgueil: {fact: "Benedictine monks of Bourgueil Abbey are said to have brought Cabernet Franc to the Loire around 1100."}
+vouvray: {fact: "Vouvray can be dry, off-dry, sweet or sparkling, depending on each year's weather."}
+montlouis: {fact: "Montlouis faces Vouvray across the Loire and was sold as Vouvray until 1938."}
+champagne: {fact: "Champagne's chalk cellars, the crayères of Reims, hold over a billion bottles at a time."}
+montagne-de-reims: {fact: "Despite its name, the Montagne de Reims is a forested plateau only about 280 m high."}
+vallee-de-la-marne: {fact: "Meunier dominates here because it buds late and avoids the valley's spring frosts."}
+cote-des-blancs: {fact: "Its name comes from its white grapes: almost all of it is Chardonnay."}
+cote-de-sezanne: {fact: "The Côte de Sézanne continues the Côte des Blancs to the south, with riper, rounder Chardonnay."}
+cote-des-bar: {fact: "The Côte des Bar is closer to Chablis than to Reims, and is planted mostly with Pinot Noir."}
+beaujolais: {fact: "Beaujolais Nouveau is released on the third Thursday of November, just weeks after harvest."}
+alsace: {fact: "The Vosges mountains shield Alsace from rain, making Colmar one of France's driest towns."}
+jura: {fact: "Louis Pasteur grew up in Arbois and did his wine research there; vin jaune ages six years under a film of yeast."}
+savoie: {fact: "Savoie's vineyards are among the highest in France, some above 500 m in the Alps."}
+provence: {fact: "Provence makes more rosé than any other wine, about 90% of its production."}
+languedoc: {fact: "Languedoc-Roussillon is the world's largest wine region by area, about a third of France's vines."}
+southwest: {soil: "Clay-limestone in Cahors, clay and gravel in Madiran and Bergerac, sand and clay in Gascony.", fact: "Cahors' inky Malbec was the \"black wine\" bought by the English and the Russian tsars."}

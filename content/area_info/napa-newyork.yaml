@@ -1,0 +1,52 @@
+# Napa & Sonoma, New York & New England. See france.yaml for the format.
+# ---- Napa & Sonoma
+napa-valley: {fact: "Napa grows only about 4% of California's grapes but earns a much larger share of its wine value."}
+sonoma-coast: {fact: "The Sonoma Coast's \"true\" coast vineyards lie above the fog line, a few miles from the Pacific."}
+northern-sonoma: {soil: "Gravelly loams and alluvium.", grapes: [Cabernet Sauvignon, Zinfandel, Chardonnay, Pinot Noir], fact: "Northern Sonoma was created around Gallo's vineyards and holds several famous valleys."}
+sonoma-valley: {soil: "Volcanic and alluvial soils.", fact: "Jack London ranched in Sonoma Valley, the \"Valley of the Moon\"."}
+russian-river: {fact: "Russian River Valley's morning fog can keep it 20 °C cooler than inland valleys."}
+carneros: {fact: "Carneros, Spanish for \"rams\", was sheep pasture before it became sparkling-wine country."}
+alexander-valley: {fact: "Alexander Valley is named after Cyrus Alexander, who settled there in 1840."}
+dry-creek: {fact: "Dry Creek Valley has some of California's oldest Zinfandel vines, planted by Italian families."}
+calistoga: {soil: "Volcanic soils and gravel.", grapes: [Cabernet Sauvignon, Zinfandel, Petite Sirah], fact: "Calistoga, Napa's warmest end, is famous for hot springs and mud baths."}
+howell-mountain: {fact: "Howell Mountain's vineyards sit above the valley fog, so nights are warmer and days cooler."}
+mount-veeder: {fact: "Mount Veeder is Napa's wildest AVA: steep, forested slopes on an old seabed."}
+moon-mountain-district-sonoma-county: {soil: "Volcanic red soils.", grapes: [Cabernet Sauvignon, Zinfandel], fact: "Monte Rosso's old Zinfandel vines on Moon Mountain were planted in the 1880s."}
+sonoma-mountain: {soil: "Volcanic soils.", grapes: [Cabernet Sauvignon, Pinot Noir, Chardonnay], fact: "Sonoma Mountain's slopes sit above the fog and catch the morning sun."}
+rockpile: {soil: "Rocky, thin soils.", grapes: [Zinfandel, Petite Sirah, Cabernet Sauvignon], fact: "Rockpile's vines grow high above Lake Sonoma."}
+los-carneros: {grapes: [Pinot Noir, Chardonnay], fact: "Los Carneros crosses both Napa and Sonoma counties."}
+st.-helena: {soil: "Alluvial gravel and volcanic soils.", grapes: [Cabernet Sauvignon], fact: "Charles Krug started St. Helena's first commercial winery in 1861."}
+chiles-valley: {soil: "Alluvial soils.", grapes: [Cabernet Sauvignon, Zinfandel], fact: "Chiles Valley is a quiet, high valley in Napa's eastern hills."}
+spring-mountain-district: {soil: "Volcanic and sedimentary soils.", grapes: [Cabernet Sauvignon, Riesling], fact: "Spring Mountain's steep slopes were terraced in the 1870s; Stony Hill has made Chardonnay there since 1952."}
+knights-valley: {soil: "Volcanic and gravelly soils.", grapes: [Cabernet Sauvignon, Sauvignon Blanc], fact: "Knights Valley is Sonoma's warmest AVA, close to Calistoga."}
+oakville: {fact: "Oakville holds the To Kalon vineyard and the original Opus One."}
+rutherford: {fact: "Rutherford's \"dust\" was a famous description of its Cabernet by André Tchelistcheff."}
+yountville: {soil: "Alluvial clay and gravel.", grapes: [Cabernet Sauvignon, Merlot], fact: "Yountville is home to The French Laundry and Domaine Chandon."}
+chalk-hill: {soil: "White volcanic ash (not chalk).", grapes: [Chardonnay, Sauvignon Blanc], fact: "Chalk Hill's white soil looks like chalk but is volcanic ash."}
+diamond-mountain-district: {soil: "Volcanic soils with obsidian.", grapes: [Cabernet Sauvignon], fact: "Diamond Mountain is named for the glassy obsidian chips in its soil."}
+atlas-peak: {soil: "Volcanic red soils.", grapes: [Cabernet Sauvignon, Sangiovese], fact: "Atlas Peak's vineyards were burned by the 2017 wildfires and replanted."}
+stags-leap: {fact: "Stag's Leap Wine Cellars' 1973 Cabernet beat Bordeaux at the 1976 Judgment of Paris."}
+green-valley-of-russian-river-valley: {soil: "Goldridge sandy loam.", grapes: [Pinot Noir, Chardonnay], fact: "Green Valley is the foggiest corner of Russian River."}
+oak-knoll-district-of-napa-valley: {soil: "Alluvial gravel and clay.", grapes: [Cabernet Sauvignon, Merlot, Chardonnay], fact: "Oak Knoll is named after its old valley oaks, on Napa's cooler southern end."}
+coombsville: {soil: "Volcanic ash and gravel.", grapes: [Cabernet Sauvignon, Merlot], fact: "Coombsville sits in a bowl formed by an old volcanic caldera."}
+wild-horse-valley: {soil: "Volcanic soils.", grapes: [Pinot Noir, Chardonnay], fact: "Wild Horse Valley is one of the smallest and coolest AVAs on Napa's edge."}
+russian-river-valley: {grapes: [Pinot Noir, Chardonnay], fact: "Russian River's Pinot Noir became famous through Williams Selyem and Rochioli."}
+dry-creek-valley: {grapes: [Zinfandel, Sauvignon Blanc], fact: "Dry Creek's Zinfandel is spicy and ripe, from warm valley floors."}
+pine-mountain-cloverdale-peak: {soil: "Rocky volcanic soils.", grapes: [Cabernet Sauvignon], fact: "Pine Mountain's vines reach about 900 m, above Alexander Valley."}
+bennett-valley: {soil: "Volcanic and clay soils.", grapes: [Merlot, Pinot Noir, Syrah], fact: "Bennett Valley is cooled by marine air through the Crane Canyon gap."}
+# ---- New York & New England
+southeastern-new-england: {soil: "Sandy glacial soils.", fact: "Southeastern New England crosses three states, all near the Atlantic."}
+long-island: {fact: "Long Island's first modern vineyard was planted in 1973, on old potato farms."}
+lake-erie: {soil: "Gravel and glacial soils.", fact: "Lake Erie's Concord grape belt is the world's oldest and largest, mostly for juice."}
+champlain-valley: {soil: "Glacial clay.", grapes: [Marquette, Frontenac, La Crescent], fact: "Champlain Valley's cold-hardy grapes survive winters below -30 °C."}
+finger-lakes: {fact: "Dr Konstantin Frank proved in the 1950s that European vines could survive here."}
+upper-hudson: {soil: "Glacial soils.", fact: "Upper Hudson grows cold-hardy grapes north of Albany."}
+hudson-river: {soil: "Shale and slate.", fact: "Brotherhood in the Hudson Valley is America's oldest working winery, since 1839."}
+eastern-connecticut-highlands: {soil: "Glacial till.", fact: "Eastern Connecticut's hills are rocky glacial country."}
+niagara-escarpment: {soil: "Limestone and glacial soils.", fact: "Niagara Escarpment in New York shares its ridge with the Ontario side."}
+western-connecticut-highlands: {soil: "Glacial till.", fact: "Western Connecticut's hills have some of New England's oldest wineries."}
+the-hamptons: {soil: "Sandy loams.", fact: "The Hamptons are cooler and windier than the North Fork, near the Atlantic."}
+north-fork: {soil: "Sandy loams.", fact: "The North Fork has most of Long Island's wineries, between the Sound and the Bay."}
+marthas-vineyard: {soil: "Sandy glacial soils.", fact: "Martha's Vineyard may have been named for its wild grapes by an explorer in 1602."}
+seneca-lake: {soil: "Shale and glacial till.", fact: "Seneca Lake is about 200 m deep and almost never freezes, keeping the slopes mild."}
+cayuga-lake: {soil: "Shale and glacial till.", fact: "Cayuga Lake was the first Finger Lakes AVA (1988)."}

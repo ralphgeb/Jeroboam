@@ -1,0 +1,100 @@
+# Italy, Piedmont and Tuscany maps. See france.yaml for the format.
+piedmont: {soil: "Calcareous marl and sandstone in the Langhe and Roero, clay and sand in Monferrato, glacial moraine in the north.", fact: "Piedmont has more DOCGs than any other Italian region (19), and no IGT at all."}
+lombardy: {soil: "Glacial moraine around Franciacorta, terraced schist and granite in Valtellina, clay and limestone in Oltrepò Pavese.", fact: "Valtellina's Nebbiolo grows on 2,500 km of dry-stone terrace walls in the Alps."}
+trentino-alto-adige: {soil: "Porphyry, limestone and dolomite rock, with glacial gravel on the valley floor.", fact: "Alto Adige is bilingual, and its wines are labelled in both Italian and German (Südtirol)."}
+veneto: {soil: "Limestone and volcanic basalt in Valpolicella and Soave, morainic hills around Lake Garda, clay plains near Venice.", fact: "Veneto makes more wine than any other Italian region, much of it Prosecco and Pinot Grigio."}
+friuli: {soil: "Ponca, layered marl and sandstone, on the Collio and Colli Orientali hills; gravel on the Grave plain.", fact: "Friuli made Italy's modern white-wine revolution in the 1970s and later its amber (orange) wine one."}
+emilia-romagna: {soil: "Clay and silt on the plain of the Po, clay and limestone on the Apennine foothills.", fact: "This is the land of Parmigiano, Prosciutto di Parma and balsamic vinegar, and of fizzy red Lambrusco to go with them."}
+tuscany: {soil: "Galestro (flaky schist) and alberese (limestone) in Chianti, clay and sand on the coast.", fact: "The Super Tuscans of the 1970s (Sassicaia, Tignanello) broke the rules and were first sold as simple table wine."}
+umbria: {soil: "Clay and limestone, with volcanic tufa around Orvieto.", fact: "Orvieto's town sits on a block of volcanic tufa honeycombed with Etruscan cellars."}
+marche: {soil: "Clay and limestone hills running down to the Adriatic.", fact: "Verdicchio once came in an amphora-shaped bottle that made it famous in the 1950s."}
+abruzzo: {soil: "Clay and limestone, with stony mountain soils inland.", fact: "Abruzzo is one of Europe's greenest regions: a third of it is national park."}
+campania: {soil: "Volcanic soils from Vesuvius and the Campi Flegrei, with clay and limestone in Irpinia.", fact: "Some of Campania's vines escaped phylloxera in volcanic sand and are still grown on their own roots."}
+basilicata: {soil: "Volcanic tuff and ash on the slopes of the extinct Monte Vulture.", fact: "Aglianico del Vulture grows on an extinct volcano at up to 800 m."}
+puglia: {soil: "Red, iron-rich clay (terra rossa) over limestone.", fact: "Puglia, the heel of Italy's boot, is one of Italy's biggest wine producers alongside Veneto and Sicily."}
+sicily: {soil: "Volcanic sand on Etna, limestone and clay inland, sand on the coast.", fact: "Sicily has more vineyards than any other Italian region, from Etna's slopes to islands near Tunisia."}
+sardinia: {soil: "Granite in the north (Gallura), limestone, clay and sand elsewhere.", fact: "Sardinia has some of the world's oldest people and some of the oldest Cannonau vines."}
+barolo: {fact: "Barolo has about 180 named vineyards (MGAs), such as Cannubi and Brunate."}
+barbaresco: {fact: "Barbaresco's cooperative, the Produttori del Barbaresco, is one of the best co-ops in the world."}
+roero: {fact: "Roero's sandy soils, on the left bank of the Tanaro, were once the floor of an ancient sea, full of fossil shells."}
+dogliani: {soil: "Marl and sandstone on high, cool hills south of the Langhe.", fact: "Dogliani was one of the first Dolcetto areas to win DOCG status, in 2005."}
+gavi: {fact: "Gavi sits close to the Ligurian coast, and its Cortese was long the house white of Genoa's fish restaurants."}
+moscato-dasti: {soil: "White, chalky marl on steep hills around Canelli and Santo Stefano Belbo.", fact: "Moscato d'Asti is bottled at just 5–5.5% alcohol, with its fermentation stopped while the wine is still sweet."}
+barbera-dasti: {soil: "Calcareous marl and sand.", fact: "Barbera is Piedmont's most planted red grape; Nizza, its best zone, became a DOCG in 2014."}
+barolo-village: {grapes: [Nebbiolo], fact: "The village of Barolo gave the wine its name; its castle holds the WiMu wine museum."}
+castiglione-falletto: {grapes: [Nebbiolo], fact: "Castiglione Falletto sits at the centre of the Barolo zone, where its two kinds of soil meet."}
+cherasco: {soil: "Sandy marl, on the edge of the Barolo zone.", grapes: [Nebbiolo], fact: "Cherasco is the smallest Barolo commune by vineyard area and is better known for its snails."}
+diano-d-alba: {soil: "Calcareous marl, sand and sandstone.", grapes: [Nebbiolo, Dolcetto], fact: "Diano d'Alba has its own Dolcetto DOCG, with named vineyards called sorì."}
+grinzane-cavour: {soil: "Calcareous marl.", grapes: [Nebbiolo], fact: "Camillo Cavour, a father of Italian unification, was mayor here and helped shape modern Barolo."}
+morra: {grapes: [Nebbiolo], fact: "La Morra has the most Barolo vineyards of any commune, known for its perfumed, gentler wines."}
+monforte-d-alba: {grapes: [Nebbiolo], fact: "Monforte's Ginestra and Bussia vineyards give some of Barolo's most powerful wines."}
+novello: {soil: "Calcareous marl and sand, high on the western edge of the zone.", grapes: [Nebbiolo], fact: "Novello is home to the rare white Nascetta grape as well as Barolo."}
+roddi: {soil: "Calcareous marl.", grapes: [Nebbiolo], fact: "Roddi's castle hosted a famous school for truffle dogs."}
+serralunga-d-alba: {grapes: [Nebbiolo], fact: "Serralunga's long ridge gives Barolo's firmest, longest-lived wines, such as Vigna Rionda and Francia."}
+verduno: {grapes: [Nebbiolo, Pelaverga], fact: "Verduno has its own peppery red, Pelaverga Piccolo, as well as Barolo."}
+barbaresco-village: {soil: "Calcareous marl (Sant'Agata marl).", grapes: [Nebbiolo], fact: "The village's 11th-century tower looks over the Tanaro and the famous Asili and Rabajà vineyards."}
+neive: {soil: "Calcareous marl and sandstone.", grapes: [Nebbiolo, Barbera, Dolcetto], fact: "Neive is one of Italy's most beautiful villages, and Bruno Giacosa's home."}
+treiso: {soil: "Calcareous marl at higher altitude.", grapes: [Nebbiolo], fact: "Treiso is the highest of Barbaresco's communes, giving its freshest, most perfumed wines."}
+chianti-classico: {fact: "The black rooster on Chianti Classico bottles recalls a medieval race between Florence and Siena to fix their border."}
+montalcino: {fact: "Brunello must age at least five years before sale; Biondi-Santi created it in the 19th century."}
+montepulciano: {fact: "Vino Nobile is made in the town of Montepulciano from Sangiovese, not from the Montepulciano grape."}
+bolgheri: {fact: "Sassicaia, first sold in 1968, got its own DOC (Bolgheri Sassicaia) in 1994, the only single estate in Italy to do so."}
+suvereto: {soil: "Clay, limestone and stony soils near the coast.", grapes: [Cabernet Sauvignon, Merlot, Sangiovese], fact: "Suvereto became its own DOCG in 2011 for its rich Cabernet and Merlot reds."}
+val-di-cornia: {soil: "Clay and sand with stony, iron-rich ground.", grapes: [Sangiovese, Cabernet Sauvignon, Merlot, Vermentino], fact: "The Val di Cornia's hills were mined for iron and copper by the Etruscans."}
+montescudaio: {soil: "Clay and sand on coastal hills.", grapes: [Sangiovese, Trebbiano, Vermentino], fact: "Montescudaio sits just north of Bolgheri and makes similar, cheaper coastal reds."}
+bibbona: {soil: "Clay, sand and gravel near the coast.", grapes: [Sangiovese, Cabernet Sauvignon, Merlot, Vermentino], fact: "Terratico di Bibbona is a young DOC (2006) next to Bolgheri."}
+elba: {soil: "Granite, schist and iron-rich soils.", grapes: [Aleatico, Sangiovese, Trebbiano, Vermentino], fact: "Napoleon was exiled to Elba in 1814, and the island's sweet Aleatico Passito is its own DOCG."}
+carmignano: {fact: "Carmignano was protected by a decree of Cosimo III de' Medici in 1716, and it has blended Cabernet with Sangiovese for centuries."}
+san-gimignano: {fact: "Vernaccia di San Gimignano was Italy's very first DOC, in 1966."}
+chianti-rufina: {soil: "Galestro, alberese limestone and clay, at the foot of the Apennines.", grapes: [Sangiovese, Canaiolo, Colorino], fact: "Rufina is the coolest and highest Chianti sub-zone, and was named in the 1716 Medici decree."}
+colli-fiorentini: {soil: "Galestro and clay on the hills around Florence.", grapes: [Sangiovese, Canaiolo], fact: "The Colli Fiorentini are the Chianti hills in sight of Florence's Duomo."}
+montespertoli: {soil: "Clay and sand.", grapes: [Sangiovese, Canaiolo], fact: "Montespertoli became its own Chianti sub-zone in 1997."}
+montalbano: {soil: "Clay, sandstone and galestro.", grapes: [Sangiovese, Canaiolo], fact: "Leonardo da Vinci was born in Vinci, on the slopes of Montalbano."}
+colli-senesi: {soil: "Clay, sand and limestone.", grapes: [Sangiovese, Canaiolo, Colorino], fact: "Colli Senesi is the largest Chianti sub-zone, around Siena, Montalcino and Montepulciano."}
+colli-aretini: {soil: "Clay, sandstone and galestro.", grapes: [Sangiovese, Canaiolo], fact: "The Colli Aretini lie in the hills around Arezzo, birthplace of Petrarch."}
+colline-pisane: {soil: "Clay and sand.", grapes: [Sangiovese, Canaiolo], fact: "Colline Pisane is the most coastal of the Chianti sub-zones, near Pisa."}
+montecarlo: {soil: "Clay, sand and gravel.", grapes: [Trebbiano, Sangiovese, Syrah, Merlot], fact: "Tuscany's Montecarlo, near Lucca, has nothing to do with Monaco; its whites blend Trebbiano with French grapes."}
+colline-lucchesi: {soil: "Clay and sandstone.", grapes: [Sangiovese, Trebbiano, Vermentino], fact: "The hills of Lucca are dotted with grand Renaissance villas surrounded by vines and olives."}
+candia: {soil: "Sandy, stony soils on steep terraces above the sea.", grapes: [Vermentino, Albarola], fact: "Candia's terraces overlook the Carrara marble quarries that supplied Michelangelo."}
+cortona: {soil: "Clay and sand with stony ground.", grapes: [Syrah, Sangiovese, Merlot], fact: "Cortona has built a name for Syrah, unusual for Tuscany."}
+valdichiana: {soil: "Clay and silt on a drained valley floor.", grapes: [Sangiovese, Trebbiano, Grechetto], fact: "The Valdichiana was a marsh until the Medici drained it; it is also home to the white Chianina cattle of bistecca."}
+val-d-orcia: {soil: "Clay and limestone.", grapes: [Sangiovese], fact: "The Val d'Orcia landscape, with its cypress-lined roads, is a UNESCO World Heritage site."}
+montecucco: {soil: "Clay, sand and volcanic stone on the slopes of Monte Amiata.", grapes: [Sangiovese], fact: "Montecucco lies next to Montalcino, on the slopes of the extinct volcano Monte Amiata."}
+maremma: {fact: "Morellino is the local name for Sangiovese; Scansano's wines must be at least 85% of it."}
+maremma-toscana: {soil: "Clay, sand and stony alluvium on the coastal plain and hills.", grapes: [Sangiovese, Vermentino, Cabernet Sauvignon, Merlot], fact: "The Maremma was malarial marshland until the 20th century; its cowboys, the butteri, still herd cattle on horseback."}
+chianti: {fact: "Chianti's straw-wrapped bottle, the fiasco, was made by hand to protect the thin glass."}
+greve-in-chianti: {soil: "Galestro and alberese limestone.", grapes: [Sangiovese], fact: "Greve's triangular piazza hosts Chianti Classico's biggest wine fair every September."}
+san-casciano-in-val-di-pesa: {soil: "Clay, sand and river stones (pebbly marine soils).", grapes: [Sangiovese], fact: "San Casciano makes Chianti Classico's softer, rounder wines on its lower, sandier hills."}
+barberino-tavarnelle: {soil: "Galestro, alberese and clay.", grapes: [Sangiovese], fact: "Barberino Tavarnelle was created in 2019 by merging two towns."}
+castellina-in-chianti: {soil: "Alberese limestone, galestro and sandstone.", grapes: [Sangiovese], fact: "Castellina's Etruscan tomb, Montecalvario, is more than 2,500 years old."}
+castelnuovo-berardenga: {soil: "Galestro, alberese and clay, warmer to the south.", grapes: [Sangiovese], fact: "Castelnuovo Berardenga is the warmest corner of Chianti Classico, home of Fèlsina."}
+gaiole-in-chianti: {soil: "Galestro and alberese at altitude.", grapes: [Sangiovese], fact: "The Ricasoli family's castle of Brolio, where the Chianti recipe was written, is in Gaiole."}
+poggibonsi: {soil: "Clay and sand.", grapes: [Sangiovese], fact: "Poggibonsi is the smallest Chianti Classico commune by vineyard area."}
+radda-in-chianti: {soil: "Galestro and alberese at up to 600 m.", grapes: [Sangiovese], fact: "Radda is the highest and coolest Chianti Classico commune, giving its most elegant wines."}
+rosso-piceno: {soil: "Clay and limestone hills.", grapes: [Montepulciano, Sangiovese], fact: "Rosso Piceno is named after the ancient Piceni people of the Marche."}
+monferrato: {soil: "Clay, sand and white marl.", grapes: [Barbera, Grignolino, Ruchè, Freisa], fact: "Monferrato's cellars, the infernot, are cut into soft sandstone and are part of a UNESCO World Heritage site."}
+friuli-grave: {soil: "Stony gravel washed down by the Tagliamento and other rivers.", grapes: [Merlot, Friulano, Pinot Grigio, Refosco], fact: "Friuli Grave is the region's largest DOC, on a gravel plain named after its stones."}
+vermentino-di-gallura: {soil: "Decomposed granite.", grapes: [Vermentino], fact: "Vermentino di Gallura is Sardinia's only DOCG."}
+irpinia: {soil: "Clay, limestone and volcanic ash in the hills inland from Naples.", grapes: [Aglianico, Fiano, Greco], fact: "Irpinia has three DOCGs: Taurasi, Fiano di Avellino and Greco di Tufo."}
+alta-langa: {soil: "Calcareous marl and sandstone at 250 m or more.", grapes: [Pinot Noir, Chardonnay], fact: "Alta Langa makes only traditional-method sparkling, aged at least 30 months."}
+vittoria: {soil: "Red sand over limestone.", grapes: [Nero d'Avola, Frappato], fact: "Cerasuolo di Vittoria, named for its cherry colour, is Sicily's only DOCG."}
+marsala: {soil: "Red sand and clay near the sea.", grapes: [Grillo, Catarratto, Inzolia], fact: "Englishman John Woodhouse shipped Marsala to Britain in 1773, and Nelson's fleet drank it."}
+falanghina-del-sannio: {soil: "Clay, limestone and volcanic ash.", grapes: [Falanghina, Aglianico], fact: "Sannio grows about half of Campania's vineyards."}
+romagna-albana: {soil: "Clay and limestone.", grapes: [Albana], fact: "Albana di Romagna became Italy's first white DOCG in 1987, a controversial choice at the time."}
+castel-del-monte: {soil: "Limestone and clay on the Murge plateau.", grapes: [Nero di Troia, Aglianico, Montepulciano], fact: "The DOC is named after an octagonal castle built by Emperor Frederick II, now on the euro cent."}
+langhe: {soil: "Calcareous marl and sandstone.", grapes: [Nebbiolo, Dolcetto, Barbera, Chardonnay], fact: "The Langhe vineyards became a UNESCO World Heritage site in 2014; white truffles are found here in autumn."}
+aglianico-del-vulture: {soil: "Volcanic tuff and ash.", grapes: [Aglianico], fact: "Its best wines, Superiore, became a DOCG in 2010."}
+etna: {soil: "Black volcanic sand and lava, on terraces up to 1,000 m.", grapes: [Nerello Mascalese, Nerello Cappuccio, Carricante], fact: "Etna is Europe's most active volcano; old vines grow ungrafted on its lava flows."}
+primitivo-di-manduria: {soil: "Red clay over limestone, close to the sea.", grapes: [Primitivo], fact: "Primitivo is the same grape as California's Zinfandel."}
+barbera-d-alba: {soil: "Calcareous marl and sand.", grapes: [Barbera], fact: "Barbera d'Alba grows on the same hills as Barolo, often on slopes too cool for Nebbiolo."}
+verdicchio-dei-castelli-di-jesi: {soil: "Clay, limestone and sandstone.", grapes: [Verdicchio], fact: "Verdicchio means \"little green\", for the greenish tint of its grapes and wine."}
+lambrusco-di-sorbara: {soil: "Sandy, silty soils between the Secchia and Panaro rivers.", grapes: [Lambrusco], fact: "Lambrusco di Sorbara is the palest and most acidic Lambrusco, almost a rosé."}
+amarone-della-valpolicella: {soil: "Limestone and volcanic basalt in the hills north of Verona.", grapes: [Corvina, Corvinone, Rondinella], fact: "Amarone's grapes dry for about 100 days, losing up to 40% of their weight before pressing."}
+verdicchio-di-matelica: {soil: "Clay and limestone in an inland valley.", grapes: [Verdicchio], fact: "Matelica lies in the only north-south valley of the Marche, so it is cooler and more continental than Jesi."}
+monti-lessini: {soil: "Volcanic basalt and limestone.", grapes: [Durella, Chardonnay, Pinot Noir], fact: "Lessini Durello is a high-acid traditional-method sparkling from the Durella grape."}
+friuli-colli-orientali: {soil: "Ponca (marl and sandstone).", grapes: [Friulano, Refosco, Picolit, Schioppettino], fact: "Picolit, a rare sweet white, was sent to European royal courts in the 18th century."}
+valtellina-superiore: {soil: "Sandy, rocky soils over granite and schist on terraces.", grapes: [Nebbiolo], fact: "Its Sforzato is made from Nebbiolo grapes dried for months, like an Alpine Amarone."}
+colli-di-conegliano: {soil: "Clay, glacial moraine and conglomerate.", grapes: [Glera, Merlot, Cabernet Franc], fact: "Italy's first wine school was founded in Conegliano in 1876."}
+bardolino: {soil: "Glacial moraine around Lake Garda.", grapes: [Corvina, Rondinella], fact: "Bardolino's pale Chiaretto rosé is one of Italy's best known pinks."}
+oltrepo-pavese: {soil: "Clay, limestone and marl.", grapes: [Croatina, Barbera, Pinot Noir], fact: "Oltrepò Pavese grows more Pinot Noir than anywhere else in Italy, much of it for sparkling."}
+conegliano-valdobbiadene-prosecco: {soil: "Marl, sandstone and clay on very steep hills.", grapes: [Glera], fact: "The Prosecco hills became a UNESCO World Heritage site in 2019; Cartizze is the most prized hill."}

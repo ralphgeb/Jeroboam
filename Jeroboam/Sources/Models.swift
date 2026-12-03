@@ -248,6 +248,13 @@ struct Library: Decodable {
     var ladders: [Ladder]? = nil
     /// Grapes an appellation requires by law (content/grape_rules.yaml): stated as fact without any online check.
     var grapeRules: [GrapeRule]? = nil
+    /// One fun fact and the grapes (as text) for map areas, by area or region id (content/area_info/*.yaml).
+    var areaInfo: [String: AreaInfo]? = nil
+}
+
+struct AreaInfo: Decodable, Hashable {
+    var fact: String? = nil
+    var grapes: String? = nil
 }
 
 struct GrapeRule: Decodable, Hashable {

@@ -542,8 +542,35 @@ library = {"great": great, "facts": facts, "wines": wines, "grapes": grapes, "re
 
 _known = set(rids)
 for _m in maps.values(): _known |= _m
+# ---- per-area soil, grapes and a fun fact for every map (content/area_info/<map>.yaml)
+area_info = {}
+_gname_ids = {}
+for g in grapes:
+    for n in [g["name"]] + (g.get("aka") or []): _gname_ids[n.lower()] = g["id"]
+_extra_known = set()
+for _fp in glob.glob(os.path.join(SRC, "extra", "*.yaml")):
+    _sp = yaml.safe_load(open(_fp, encoding="utf-8")); _extra_known.add(_sp["map"])
+    _extra_known |= {r["id"] for r in _sp.get("regions") or []}
+for fp in sorted(glob.glob(os.path.join(SRC, "area_info", "*.yaml"))):
+    for aid, info in (yaml.safe_load(open(fp, encoding="utf-8")) or {}).items():
+        where = f"area_info/{os.path.basename(fp)}: {aid}"
+        if aid not in _known and aid not in _extra_known: warn(f"{where}: not a map area or place"); continue
+        info = info or {}
+        if info.get("soil"):
+            if aid in soils: warn(f"{where}: soils.yaml already has a soil (kept)")
+            else: soils[aid] = info["soil"]
+        e = {}
+        if info.get("fact"): e["fact"] = info["fact"]
+        if info.get("grapes"):
+            unknown = [n for n in info["grapes"] if n.lower() not in _gname_ids]
+            if unknown: warn(f"{where}: grapes without a page {unknown}")
+            e["grapes"] = " · ".join(info["grapes"][:4])
+        if e:
+            if aid in area_info: warn(f"{where}: given twice")
+            area_info[aid] = e
+library["areaInfo"] = area_info
 for k in soils:
-    if k not in _known: warn(f"soil for unknown place {k}")
+    if k not in _known and k not in _extra_known: warn(f"soil for unknown place {k}")
 library["soils"] = soils
 
 # ---- maps beyond the atlas (content/extra/<map>.yaml): their own guide entries, shown from Settings and used by the Journal

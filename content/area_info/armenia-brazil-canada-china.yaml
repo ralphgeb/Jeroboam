@@ -1,0 +1,80 @@
+# Armenia, Brazil, Canada, China. See france.yaml for the format.
+# ---- Armenia
+lori-shirak: {soil: "Volcanic and mountain meadow soils.", grapes: [Voskehat, Kangun], fact: "Lori and Shirak are Armenia's cool northern highlands, with only a few vineyards."}
+kotayk: {soil: "Volcanic tuff and basalt.", grapes: [Voskehat, Areni], fact: "Gegharkunik's vines grow near Lake Sevan, one of the world's highest large lakes, at about 1,900 m."}
+tavush: {soil: "Brown forest soils and clay.", grapes: [Areni, Voskehat, Kakhet], fact: "Tavush, in the green north-east, is Armenia's wettest wine region."}
+aragatsotn: {soil: "Volcanic tuff and basalt.", grapes: [Voskehat, Areni, Kangun], fact: "Aragatsotn lies on the slopes of Mount Aragats, Armenia's highest peak."}
+ararat-valley: {grapes: [Areni, Kangun, Voskehat, Mskhali], fact: "Mount Ararat looks down on the valley from across the Turkish border; Noah is said to have planted the first vineyard there."}
+syunik: {soil: "Rocky mountain soils.", grapes: [Areni, Voskehat], fact: "Syunik, in the far south, has terraced vines along the Iranian border."}
+vayots-dzor: {grapes: [Areni, Voskehat], fact: "The Areni-1 cave held the world's oldest known winery, about 6,100 years old."}
+ijevan: {soil: "Brown forest soils.", grapes: [Areni, Kakhet], fact: "Ijevan's winery is known for fruit wines as well as grape wine."}
+talin: {soil: "Volcanic tuff.", grapes: [Voskehat, Kangun], fact: "Talin's grapes go into much of Armenia's brandy."}
+armavir: {soil: "Alluvial and volcanic soils.", grapes: [Kangun, Mskhali, Areni], fact: "Vagharshapat (Etchmiadzin) has the mother church of Armenia, built about 301–303 AD."}
+artashat: {soil: "Alluvial soils.", grapes: [Areni, Kangun], fact: "Artashat was Armenia's capital in ancient times, near the Khor Virap monastery."}
+areni: {soil: "Rocky limestone and volcanic soils.", grapes: [Areni], fact: "The village of Areni gave its name to Armenia's great red grape, grown on its own roots at about 1,100–1,600 m."}
+vayk: {soil: "Rocky volcanic soils.", grapes: [Areni, Voskehat], fact: "Vayk has some of Armenia's highest vineyards, near 1,700 m."}
+meghri: {soil: "Rocky mountain soils.", grapes: [Areni], fact: "Meghri, on the Araks river, is Armenia's warmest corner, also known for figs and pomegranates."}
+ashtarak: {soil: "Volcanic tuff.", grapes: [Voskehat, Areni], fact: "Ashtarak sits on a gorge of the Kasakh river, with old churches on its edge."}
+# ---- Brazil
+santa-catarina-highlands: {soil: "Basalt-derived clay.", fact: "Santa Catarina's highlands, at 900–1,400 m, are Brazil's coolest, and sometimes see snow."}
+campanha-gaucha: {fact: "Campanha Gaúcha lies on the border with Uruguay, sharing its Tannat."}
+serra-do-sudeste: {soil: "Granite-based soils.", fact: "Serra do Sudeste's granite hills grow grapes for wineries in Serra Gaúcha."}
+campos-de-cima-da-serra: {soil: "Basalt-derived soils at altitude.", fact: "Campos de Cima da Serra are high grasslands, around 1,000 m, also known for cattle."}
+serra-gaucha: {fact: "Italian immigrants from the Veneto arrived from 1875 and made Serra Gaúcha Brazil's wine heart."}
+altos-montes: {soil: "Basalt-derived soils.", fact: "Altos Montes is one of Brazil's highest wine areas, near Flores da Cunha."}
+farroupilha: {soil: "Basalt-derived soils.", fact: "Farroupilha is Brazil's Moscato capital and has its own appellation for it."}
+pinto-bandeira: {soil: "Basalt-derived clay.", fact: "Pinto Bandeira was Brazil's first origin for traditional-method sparkling wine."}
+monte-belo: {soil: "Basalt-derived clay.", fact: "Monte Belo do Sul is known for Merlot from small family vineyards."}
+# ---- Canada east
+eastern-townships: {soil: "Glacial gravel and schist.", grapes: [Vidal, Seyval Blanc, Frontenac], fact: "Quebec's Eastern Townships grow vines under winter blankets of snow."}
+annapolis-valley: {soil: "Sandy loams and glacial gravel.", fact: "Nova Scotia's Tidal Bay is a crisp white named after the Bay of Fundy, which has the world's highest tides."}
+prince-edward-county: {fact: "Prince Edward County growers bury their vines in winter to save them from the cold."}
+niagara-peninsula: {fact: "Canada is the world's biggest maker of icewine, and most of it comes from Niagara."}
+lake-erie-north-shore: {soil: "Sandy loams and clay.", fact: "Lake Erie North Shore is on the same latitude as northern California and Rome."}
+pelee-island: {soil: "Clay and limestone.", grapes: [Chardonnay, Pinot Gris, Cabernet Franc], fact: "Pelee Island is Canada's most southern inhabited land, and had a winery by the 1860s."}
+niagara-escarpment-benches: {soil: "Clay-loam over limestone.", fact: "The Niagara Escarpment is the same ridge that forms Niagara Falls."}
+niagara-on-the-lake: {soil: "Clay and sandy loams.", fact: "Niagara-on-the-Lake was the first capital of Upper Canada, in 1792."}
+# ---- Canada west
+vancouver-island: {soil: "Glacial gravel and clay.", fact: "Vancouver Island's Cowichan Valley means \"warm land\"."}
+gulf-islands: {soil: "Sandstone and glacial till.", fact: "The Gulf Islands are only reachable by boat or plane."}
+okanagan-valley: {fact: "The Okanagan's south end is Canada's only desert, with rattlesnakes and cactus."}
+similkameen-valley: {soil: "Rocky glacial soils.", fact: "Similkameen calls itself Canada's organic farming capital."}
+fraser-valley: {soil: "Alluvial soils.", fact: "Fraser Valley wineries are an hour's drive from Vancouver."}
+osoyoos-oliver: {soil: "Sand and gravel.", fact: "Oliver calls itself Canada's wine capital; Osoyoos Lake is one of Canada's warmest."}
+skaha-okanagan-falls: {soil: "Glacial gravel and clay.", fact: "Skaha Bluffs, above the vines, are a famous rock-climbing spot."}
+naramata-bench: {soil: "Glacial silt and clay.", fact: "Naramata Bench's terraces above Okanagan Lake have over 40 wineries."}
+kelowna-lake-country: {soil: "Glacial gravel and silt.", fact: "Kelowna's Okanagan Lake is said to hold a lake monster, Ogopogo."}
+# ---- China
+ningxia: {fact: "Ningxia's growers bury their vines every winter against temperatures below -20 °C."}
+shandong: {soil: "Sandy loams and granite.", fact: "Changyu, China's oldest modern winery, was founded in Yantai in 1892."}
+hebei: {soil: "Sandy and gravelly soils.", fact: "Great Wall, one of China's biggest wine brands, comes from Hebei."}
+xinjiang: {soil: "Sandy and gravelly desert soils.", fact: "Xinjiang grows about a third of China's wine grapes, in oases along the Silk Road."}
+yunnan: {soil: "Mountain soils at altitude.", fact: "Ao Yun, Moët Hennessy's Yunnan red, grows at 2,200–2,600 m in the Himalayan foothills."}
+shanxi-gansu: {soil: "Loess and desert soils.", fact: "Grace Vineyard in Shanxi was one of the first Chinese wineries to win international praise."}
+northeast-ice-wine: {soil: "Mountain forest soils.", fact: "China's north-east makes icewine from the hardy Vidal and wild Vitis amurensis grapes."}
+helan-mountain-east: {soil: "Gravel and sand from the Helan mountains.", fact: "Helan Mountain East Foothills has a Bordeaux-style classification of its estates (since 2013)."}
+yinchuan-yongning: {soil: "Gravel and sandy loams.", fact: "Yongning hosts the Ningxia wine festival and many chateau-style estates."}
+shizuishan: {soil: "Gravel and sand.", fact: "Shizuishan is Ningxia's most northern vineyard area."}
+qingtongxia: {soil: "Gravel and loess.", fact: "Qingtongxia has a dam and a hillside of 108 Buddhist pagodas."}
+hongsibu: {soil: "Sandy soils.", fact: "Hongsibu was settled in the 1990s by families moved out of poor mountain areas."}
+penglai: {soil: "Sandy loams and granite.", fact: "Penglai is the legendary home of the Eight Immortals, by the sea."}
+yantai: {soil: "Sandy loams.", fact: "Yantai was named an International Wine City by the OIV in 1987."}
+longkou-zhaoyuan: {soil: "Sandy loams.", fact: "Zhaoyuan is China's gold-mining capital."}
+weihai: {soil: "Sandy loams and granite.", fact: "Weihai's vines grow near the sea at the tip of the Shandong peninsula."}
+qingdao-laixi: {soil: "Sandy loams.", fact: "Qingdao is better known for its beer, brewed since 1903."}
+huailai: {soil: "Sandy and gravelly soils.", fact: "Huailai lies near the Great Wall, north-west of Beijing."}
+changli: {soil: "Sandy loams.", fact: "Changli, by the Bohai Sea, is known for Cabernet Gernischt (Carmenère)."}
+yanqing: {soil: "Sandy and gravelly soils.", fact: "Yanqing hosted alpine events of the 2022 Winter Olympics."}
+turpan: {soil: "Sandy desert soils.", fact: "Turpan, one of the hottest places in China, is famous for raisins dried in brick towers."}
+manas: {soil: "Gravelly desert soils.", fact: "Manas, at the foot of the Tian Shan, grows grapes for some of China's big wine brands."}
+yili-valley: {soil: "Loess and gravel.", fact: "The Yili valley is one of Xinjiang's greenest, near Kazakhstan."}
+hami: {soil: "Sandy desert soils.", fact: "Hami is famous for its sweet Hami melons."}
+shangri-la: {soil: "Mountain soils at altitude.", fact: "Catholic missionaries brought Rose Honey grapes to these Himalayan valleys in the 1800s."}
+mile: {soil: "Red mountain soils.", fact: "Mile has grown wine grapes since French missionaries came in the 19th century."}
+binchuan: {soil: "Red mountain soils.", fact: "Binchuan's dry, sunny valley can give two harvests a year."}
+taiyuan: {soil: "Loess.", fact: "The Taiyuan basin lies in Shanxi, on China's loess plateau."}
+wuwei: {soil: "Desert and loess soils.", fact: "Wuwei, on the Hexi Corridor of the Silk Road, is where the Flying Horse of Gansu was found."}
+jiuquan: {soil: "Gravelly desert soils.", fact: "Jiuquan means \"wine spring\": a general is said to have poured the emperor's gift of wine into a spring to share it."}
+tonghua: {soil: "Mountain forest soils.", fact: "Tonghua has made wine from wild mountain grapes since the 1930s."}
+huanren: {soil: "Mountain forest soils.", fact: "Huanren, in Liaoning, makes icewine from Vidal by a large reservoir."}
+jian: {soil: "Mountain forest soils.", fact: "Ji'an has tombs of the ancient Goguryeo kingdom, a UNESCO site."}

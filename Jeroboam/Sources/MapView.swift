@@ -1323,7 +1323,7 @@ struct MapExplorer: View {
             if let c = r.classification, !c.isEmpty {
                 fact("rosette", "Quality system", rich(c))
             }
-            ForEach(Array((r.facts ?? []).prefix(3).enumerated()), id: \.offset) { _, f in
+            ForEach(Array(([ContentStore.shared.areaFact(r.id)].compactMap { $0 } + (r.facts ?? [])).prefix(3).enumerated()), id: \.offset) { _, f in
                 fact("sparkle", "Good to know", rich(f))
             }
             Button { openRegion = r } label: {
@@ -1470,13 +1470,22 @@ struct MapExplorer: View {
                 }
                 .accessibilityLabel("Close")
             }
-            if let gr = a.grapes ?? region?.grapes.compactMap({ ContentStore.shared.grape($0)?.name }).prefix(3).joined(separator: " · ") , !gr.isEmpty {
+            let ownGrapes = own.map { $0.grapes.compactMap { ContentStore.shared.grape($0)?.name }.prefix(3).joined(separator: " · ") }
+            let parentGrapes = region?.grapes.compactMap({ ContentStore.shared.grape($0)?.name }).prefix(3).joined(separator: " · ")
+            if let gr = [a.grapes, ownGrapes, ContentStore.shared.areaGrapes(a.id), parentGrapes].compactMap({ $0 }).first(where: { !$0.isEmpty }) {
                 Text(gr).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Palette.mapColor(a.color).mix(with: .black, 0.15))
             }
             if let s = ContentStore.shared.soil(a.id) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "mountain.2").font(.system(size: 13)).foregroundStyle(Palette.wine)
                     Text(rich("**Soil:** " + s)).font(.system(size: 14)).foregroundStyle(Palette.ink.opacity(0.9))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if let f = ContentStore.shared.areaFact(a.id) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: "sparkle").font(.system(size: 13)).foregroundStyle(Palette.wine)
+                    Text(rich(f)).font(.system(size: 14)).foregroundStyle(Palette.ink.opacity(0.9))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

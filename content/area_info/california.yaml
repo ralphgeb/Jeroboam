@@ -1,0 +1,83 @@
+# California. See france.yaml for the format.
+central-coast: {soil: "Very varied: marine sediments, granite, limestone and sand.", fact: "The Central Coast runs about 400 km from San Francisco to Santa Barbara, cooled by Pacific fog."}
+sierra-foothills: {soil: "Decomposed granite and volcanic soils.", fact: "The Sierra Foothills were planted by gold-rush miners in the 1850s and still have very old Zinfandel."}
+north-coast: {soil: "Volcanic, alluvial and marine soils.", grapes: [Cabernet Sauvignon, Chardonnay, Pinot Noir, Zinfandel], fact: "The North Coast AVA covers Napa, Sonoma, Mendocino and Lake counties."}
+south-coast: {soil: "Decomposed granite and sandy loams.", grapes: [Cabernet Sauvignon, Syrah, Viognier], fact: "California's first vines were planted at Mission San Diego in the 1770s."}
+lodi: {soil: "Deep sandy loams from the Sierra.", fact: "Lodi has some of the world's oldest Zinfandel, on own roots in sandy soil phylloxera dislikes."}
+clarksburg: {soil: "Alluvial clay and loam in the Sacramento Delta.", grapes: [Chenin Blanc, Petite Sirah, Pinot Gris], fact: "Clarksburg's Chenin Blanc grows on islands in the Sacramento River delta."}
+san-francisco-bay: {soil: "Gravelly loams and clay.", grapes: [Cabernet Sauvignon, Chardonnay, Zinfandel], fact: "San Francisco Bay AVA includes Livermore and Santa Clara valleys, close to Silicon Valley."}
+monterey: {soil: "Sandy and gravelly loams.", grapes: [Chardonnay, Pinot Noir, Riesling], fact: "Monterey's Salinas Valley is so windy that vines grow lower and later."}
+ben-lomond-mountain: {soil: "Granite and sandy soils.", grapes: [Pinot Noir, Chardonnay], fact: "Ben Lomond Mountain's vineyards sit in redwood forests above the fog."}
+el-dorado: {soil: "Decomposed granite and volcanic soils.", grapes: [Zinfandel, Syrah, Barbera], fact: "El Dorado has some of California's highest vineyards, up to about 1,000 m."}
+los-olivos-district: {soil: "Sandy loams and clay over gravel.", grapes: [Syrah, Grenache, Sauvignon Blanc], fact: "Los Olivos District is a flat bench between the Santa Ynez and San Rafael mountains."}
+fort-ross-seaview: {soil: "Marine sandstone and shale.", grapes: [Pinot Noir, Chardonnay], fact: "Fort Ross-Seaview's vines grow above the fog line, near a Russian fort built in 1812."}
+edna-valley: {soil: "Volcanic and marine clay.", grapes: [Chardonnay, Pinot Noir], fact: "Edna Valley opens toward the ocean, making it one of the coolest California AVAs."}
+north-yuba: {soil: "Volcanic and granite soils.", grapes: [Cabernet Sauvignon, Zinfandel], fact: "North Yuba has only a handful of wineries, in old gold country."}
+sloughhouse: {soil: "Gravelly loams.", grapes: [Zinfandel, Syrah], fact: "Sloughhouse is named after an old stagecoach inn."}
+san-benito: {soil: "Limestone and granite.", grapes: [Pinot Noir, Chardonnay], fact: "Calera's Pinot Noir in San Benito grows on rare California limestone, near an old lime kiln."}
+santa-ynez-valley: {soil: "Sandy loams and clay.", grapes: [Pinot Noir, Syrah, Sauvignon Blanc], fact: "The film Sideways (2004) was set in Santa Ynez Valley and made Pinot Noir hugely popular."}
+temecula-valley: {soil: "Decomposed granite.", grapes: [Syrah, Viognier, Tempranillo], fact: "Temecula is cooled by sea breezes through the Rainbow Gap."}
+big-valley-district-lake-county: {soil: "Alluvial and volcanic soils.", grapes: [Sauvignon Blanc, Cabernet Sauvignon], fact: "Big Valley lies on the shore of Clear Lake, one of North America's oldest lakes."}
+adelaida-district: {soil: "Calcareous limestone and shale.", grapes: [Cabernet Sauvignon, Syrah, Grenache], fact: "Tablas Creek, partner of Château de Beaucastel, brought Rhône vine cuttings to Adelaida."}
+cienega-valley: {soil: "Limestone and granite.", grapes: [Pinot Noir, Zinfandel], fact: "Cienega Valley sits right on the San Andreas Fault; a winery building splits as it moves."}
+mendocino: {soil: "Alluvial and sandstone soils.", fact: "Mendocino is California's leader in organic grapes."}
+borden-ranch: {soil: "Red gravelly soils.", grapes: [Zinfandel, Cabernet Sauvignon], fact: "Borden Ranch is Lodi's highest, hilliest sub-AVA."}
+mt.-harlan: {soil: "Limestone.", grapes: [Pinot Noir, Chardonnay, Viognier], fact: "Mt. Harlan has only one producer, Calera, which created it in 1990."}
+arroyo-seco: {soil: "Rocky river cobbles.", grapes: [Chardonnay, Riesling, Pinot Noir], fact: "Arroyo Seco's riverbed stones are called \"Greasewood rocks\"; they store the day's heat."}
+livermore-valley: {soil: "Gravel and sandy loams.", grapes: [Chardonnay, Cabernet Sauvignon, Sauvignon Blanc], fact: "Most of California's Chardonnay comes from the Wente clone, from Livermore."}
+creston-district: {soil: "Granite and sandy loams.", grapes: [Cabernet Sauvignon, Zinfandel], fact: "Creston District is a high, rolling part of Paso Robles' east side."}
+santa-lucia-highlands: {soil: "Sandy and gravelly loams.", grapes: [Pinot Noir, Chardonnay, Syrah], fact: "Santa Lucia Highlands' terraces look down on Monterey Bay's windy Salinas Valley."}
+clear-lake: {soil: "Volcanic and alluvial soils.", grapes: [Cabernet Sauvignon, Sauvignon Blanc], fact: "Clear Lake is California's largest natural freshwater lake."}
+fountaingrove-district: {soil: "Volcanic soils.", grapes: [Cabernet Sauvignon, Zinfandel], fact: "Fountaingrove was founded by a 19th-century utopian commune, whose winery led Californian wine."}
+el-pomar-district: {soil: "Calcareous soils.", grapes: [Cabernet Sauvignon, Merlot, Chardonnay], fact: "El Pomar means \"the orchard\" in Spanish."}
+clements-hills: {soil: "Red clay and gravel.", grapes: [Zinfandel, Cabernet Sauvignon], fact: "Clements Hills is a hilly part of Lodi near the Sierra foothills."}
+mokelumne-river: {soil: "Deep sandy loams.", grapes: [Zinfandel, Cinsault], fact: "Bechthold Vineyard's Cinsault in Mokelumne River was planted in 1886."}
+eagle-peak-mendocino-county: {soil: "Rocky mountain soils.", grapes: [Pinot Noir, Syrah], fact: "Eagle Peak is a cool, mountain AVA in Mendocino."}
+paicines: {soil: "Alluvial and limestone soils.", grapes: [Chardonnay, Pinot Noir], fact: "Paicines lies in the San Benito hills, east of Monterey."}
+santa-maria-valley: {soil: "Sandy loams.", grapes: [Pinot Noir, Chardonnay, Syrah], fact: "Santa Maria Valley opens west to the sea, so cool air funnels straight in."}
+alta-mesa: {soil: "Red clay and gravel.", grapes: [Zinfandel, Tempranillo], fact: "Alta Mesa is one of Lodi's warmest areas."}
+merritt-island: {soil: "Alluvial delta soils.", grapes: [Chenin Blanc, Petite Sirah], fact: "Merritt Island is a true island in the Sacramento River delta."}
+jahant: {soil: "Loam and clay.", grapes: [Zinfandel, Cabernet Sauvignon], fact: "Jahant is Lodi's most northern sub-AVA, cooled by Delta breezes."}
+california-shenandoah-valley: {soil: "Decomposed granite.", grapes: [Zinfandel, Barbera], fact: "Amador County's Deaver Vineyard has Zinfandel from the 1860s."}
+solano-county-green-valley: {soil: "Volcanic and alluvial soils.", grapes: [Cabernet Sauvignon, Chardonnay], fact: "Solano County Green Valley is a small AVA next to Napa's southern end."}
+paso-robles: {soil: "Calcareous limestone and clay.", grapes: [Cabernet Sauvignon, Zinfandel, Syrah, Grenache], fact: "Paso Robles has one of California's biggest day-night swings, up to about 25 °C."}
+york-mountain: {soil: "Calcareous soils.", grapes: [Pinot Noir, Zinfandel], fact: "York Mountain's winery was founded in 1882 and once made wine for pianist Paderewski."}
+carmel-valley: {soil: "Gravelly loams.", grapes: [Cabernet Sauvignon, Merlot], fact: "Carmel Valley is sheltered by hills, so it is warmer than nearby Monterey."}
+lamorinda: {soil: "Clay and sandstone.", grapes: [Cabernet Sauvignon, Merlot, Pinot Noir], fact: "Lamorinda takes its name from Lafayette, Moraga and Orinda."}
+ballard-canyon: {soil: "Sandy and calcareous soils.", grapes: [Syrah, Grenache], fact: "Ballard Canyon was the first US AVA to name Syrah as its signature grape."}
+happy-canyon-of-santa-barbara: {soil: "Serpentine and clay.", grapes: [Cabernet Sauvignon, Sauvignon Blanc], fact: "Happy Canyon is said to be named after the moonshine made there during Prohibition."}
+anderson-valley: {soil: "Sandstone and clay.", grapes: [Pinot Noir, Gewürztraminer, Chardonnay], fact: "Anderson Valley's locals spoke their own jargon, Boontling."}
+mcdowell-valley: {soil: "Gravelly loams.", grapes: [Syrah, Grenache], fact: "McDowell Valley has some of California's oldest Syrah, planted in 1919."}
+cosumnes-river: {soil: "Loam and clay.", grapes: [Zinfandel, Syrah], fact: "Cosumnes is one of the last free-flowing rivers from the Sierra Nevada."}
+chalone: {soil: "Limestone and granite.", grapes: [Chardonnay, Pinot Noir, Chenin Blanc], fact: "Chalone's limestone hillside sits next to Pinnacles National Park."}
+fiddletown: {soil: "Decomposed granite.", grapes: [Zinfandel], fact: "Fiddletown got its name, it is said, from miners who fiddled all day."}
+benmore-valley: {soil: "Mountain soils.", grapes: [Chardonnay], fact: "Benmore Valley is a tiny AVA high in the Mayacamas Mountains."}
+san-antonio-valley: {soil: "Gravelly and sandy soils.", grapes: [Cabernet Sauvignon, Syrah], fact: "San Antonio Valley's mission was founded in 1771."}
+guenoc-valley: {soil: "Volcanic and alluvial soils.", grapes: [Cabernet Sauvignon, Petite Sirah], fact: "Guenoc Valley's estate once belonged to the actress Lillie Langtry."}
+hames-valley: {soil: "Sandy and gravelly soils.", grapes: [Cabernet Sauvignon, Merlot], fact: "Hames Valley is Monterey's warmest, most southern AVA."}
+pacheco-pass: {soil: "Alluvial soils.", grapes: [Zinfandel, Merlot], fact: "Pacheco Pass was a route for the Butterfield stagecoach and gold-rush travellers."}
+cole-ranch: {soil: "Mountain loams.", grapes: [Riesling, Cabernet Sauvignon], fact: "Cole Ranch is the smallest AVA in the US, about 60 hectares."}
+suisun-valley: {soil: "Alluvial and volcanic soils.", grapes: [Petite Sirah, Cabernet Sauvignon], fact: "Suisun Valley is cooled by winds from San Pablo and Suisun bays."}
+ramona-valley: {soil: "Decomposed granite.", grapes: [Syrah, Cabernet Sauvignon], fact: "Ramona Valley is San Diego County's high inland wine country."}
+mendocino-ridge: {soil: "Rocky mountain soils.", grapes: [Zinfandel, Pinot Noir], fact: "Mendocino Ridge is the only AVA defined by altitude: only land above 365 m counts, like islands above the fog."}
+santa-clara-valley: {soil: "Gravelly loams.", grapes: [Cabernet Sauvignon, Zinfandel], fact: "Santa Clara Valley was orchards and vineyards before it became Silicon Valley."}
+red-hills-lake-county: {soil: "Red volcanic soils with obsidian.", grapes: [Cabernet Sauvignon], fact: "Red Hills' soils are full of obsidian, a black volcanic glass."}
+san-juan-creek: {soil: "Alluvial soils.", grapes: [Cabernet Sauvignon, Merlot], fact: "San Juan Creek is one of the warmest, driest parts of Paso Robles."}
+kelsey-bench-lake-county: {soil: "Volcanic and alluvial soils.", grapes: [Cabernet Sauvignon, Sauvignon Blanc], fact: "Kelsey Bench sits below Mount Konocti, an inactive volcano."}
+high-valley: {soil: "Volcanic soils.", grapes: [Cabernet Sauvignon, Sauvignon Blanc], fact: "High Valley is an east-west valley that funnels cool air from Clear Lake."}
+paso-robles-willow-creek-district: {soil: "Calcareous limestone.", grapes: [Syrah, Grenache, Zinfandel], fact: "Willow Creek is one of Paso Robles' coolest districts, near the Templeton Gap."}
+templeton-gap-district: {soil: "Calcareous soils.", grapes: [Zinfandel, Cabernet Sauvignon], fact: "The Templeton Gap lets cool ocean air into Paso Robles each afternoon."}
+paso-robles-estrella-district: {soil: "Sandy and gravelly loams.", grapes: [Cabernet Sauvignon, Merlot], fact: "Estrella District is named after the Estrella river on Paso Robles' east side."}
+paso-robles-highlands-district: {soil: "Sandy and gravelly soils.", grapes: [Cabernet Sauvignon, Syrah], fact: "Highlands District sees some of California's biggest day-night temperature swings."}
+san-miguel-district: {soil: "Sandy loams.", grapes: [Cabernet Sauvignon, Petite Sirah], fact: "San Miguel's mission, founded in 1797, has original wall paintings."}
+san-lucas: {soil: "Sandy loams.", grapes: [Cabernet Sauvignon, Merlot], fact: "San Lucas is a warm southern part of the Salinas Valley."}
+fair-play: {soil: "Decomposed granite.", grapes: [Zinfandel, Syrah, Barbera], fact: "Fair Play has some of California's highest vineyards, up to 900 m."}
+santa-margarita-ranch: {soil: "Marine and volcanic soils.", grapes: [Cabernet Sauvignon, Chardonnay], fact: "Santa Margarita Ranch is a single historic ranch with its own AVA."}
+santa-rita-hills: {grapes: [Pinot Noir, Chardonnay], fact: "Sta. Rita Hills shortened its name after a dispute with Chile's Viña Santa Rita."}
+san-bernabe: {soil: "Sandy soils.", grapes: [Chardonnay, Merlot], fact: "San Bernabe was once one of the world's largest single vineyards."}
+paso-robles-geneseo-district: {soil: "Clay and loam.", grapes: [Cabernet Sauvignon, Zinfandel], fact: "Geneseo District lies in Paso Robles' rolling eastern hills."}
+lime-kiln-valley: {soil: "Limestone.", grapes: [Pinot Noir, Zinfandel], fact: "Lime Kiln Valley is named after the old kilns that burned its limestone."}
+redwood-valley: {soil: "Red clay and loam.", grapes: [Zinfandel, Cabernet Sauvignon], fact: "Redwood Valley's Italian families have grown Zinfandel since the early 1900s."}
+potter-valley: {soil: "Alluvial loams.", grapes: [Riesling, Sauvignon Blanc, Pinot Noir], fact: "Potter Valley is cool enough for botrytised sweet Riesling."}
+yorkville-highlands: {soil: "Rocky, gravelly soils.", grapes: [Sauvignon Blanc, Pinot Noir], fact: "Yorkville Highlands' rocky slopes lie between Anderson and Alexander valleys."}
+san-ysidro-district: {soil: "Alluvial soils.", grapes: [Chardonnay, Pinot Noir], fact: "San Ysidro District is cooled by Monterey Bay breezes."}

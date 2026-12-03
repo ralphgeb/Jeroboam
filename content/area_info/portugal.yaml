@@ -1,0 +1,66 @@
+# Portugal map. See france.yaml for the format.
+pt-norte: {soil: "Granite in the Minho, schist in the Douro.", grapes: [Alvarinho, Loureiro, Touriga Nacional, Touriga Franca], fact: "The Douro became the world's first demarcated wine region in 1756, under the Marquis of Pombal."}
+pt-centro: {soil: "Granite in the Dão, clay and limestone in Bairrada, schist and granite inland.", grapes: [Touriga Nacional, Baga, Encruzado, Bical], fact: "Bairrada's roast suckling pig, leitão, is eaten with the region's sparkling wine."}
+pt-lisboa-tejo: {soil: "Clay and limestone, sand near the coast, alluvium along the Tejo.", grapes: [Castelão, Fernão Pires, Arinto, Touriga Nacional], fact: "Lisboa makes more DOC wines than any other Portuguese region, from many small appellations."}
+pt-alentejo: {soil: "Schist, granite, clay and marble on rolling plains.", grapes: [Aragonez, Trincadeira, Alicante Bouschet, Antão Vaz], fact: "Portugal makes about half the world's cork, most of it from the Alentejo's cork-oak forests."}
+pt-algarve: {soil: "Sand, clay and limestone near the coast.", grapes: [Negra Mole, Castelão, Syrah], fact: "Algarve wine is mostly red and rosé; the singer Cliff Richard made wine here from 2001."}
+vinho-verde: {fact: "Vinho Verde means \"green wine\", for young wine, not for its colour; red Vinho Verde exists too."}
+douro: {fact: "Port was once carried down the river to Porto in flat-bottomed rabelo boats."}
+dao: {fact: "The Dão is ringed by granite mountains that keep out both Atlantic rain and continental heat."}
+bairrada: {fact: "Baga is so tannic and acidic that Bairrada's reds were long thought to need decades."}
+lisboa: {fact: "Colares' vines grow ungrafted in sand dunes, which phylloxera could not cross."}
+tejo: {soil: "Alluvial soils by the river (lezíria), sandy charneca south of it, clay-limestone bairro to the north.", fact: "Tejo was called Ribatejo until 2009, \"the banks of the Tagus\"."}
+setubal: {fact: "Moscatel de Setúbal is fortified and aged for years; some old bottles carry 20 or more years."}
+alentejo: {fact: "Alentejo winemakers still use talhas, giant clay jars, a Roman technique kept alive here."}
+lafoes: {soil: "Granite.", grapes: [Arinto, Cerceal, Amaral], fact: "Lafões, between Vinho Verde and Dão, makes light, fresh whites and reds."}
+tras-os-montes: {soil: "Granite and schist on high plateaus.", grapes: [Touriga Nacional, Tinta Roriz, Bastardo], fact: "Trás-os-Montes means \"behind the mountains\", one of Portugal's most remote regions."}
+tavora-varosa: {soil: "Granite and schist at altitude.", grapes: [Malvasia Fina, Pinot Noir, Chardonnay], fact: "Távora-Varosa was Portugal's first region for traditional-method sparkling wine (1989)."}
+beira-interior: {soil: "Granite and schist at up to 750 m.", grapes: [Rufete, Síria, Touriga Nacional], fact: "Beira Interior has Portugal's highest vineyards, near the Serra da Estrela."}
+algarve: {soil: "Sand, clay and limestone.", grapes: [Negra Mole, Castelão, Syrah], fact: "The Algarve's four DOCs are Lagos, Portimão, Lagoa and Tavira."}
+moncao-melgaco: {soil: "Granite and alluvial sand along the Minho river.", grapes: [Alvarinho], fact: "Monção e Melgaço is the warmest, driest corner of Vinho Verde and the home of Alvarinho."}
+baixo-corgo: {soil: "Schist, with more rain than the upper valley.", grapes: [Touriga Franca, Tinta Roriz, Tinta Barroca], fact: "Baixo Corgo is the wettest and most planted part of the Douro, making lighter Ports."}
+cima-corgo: {soil: "Schist on steep terraces.", grapes: [Touriga Nacional, Touriga Franca, Tinta Roriz], fact: "Cima Corgo, around Pinhão, holds most of the famous Port quintas."}
+douro-superior: {soil: "Schist and granite, very hot and dry.", grapes: [Touriga Nacional, Touriga Franca, Tinta Roriz], fact: "The Douro Superior reaches the Spanish border; Barca Velha, Portugal's legendary red, was first made with its grapes."}
+reguengos: {soil: "Schist and granite.", grapes: [Aragonez, Trincadeira, Alicante Bouschet], fact: "Reguengos is one of the Alentejo's hottest sub-regions, with old field-blend vineyards."}
+granja-amareleja: {soil: "Schist and clay, poor and stony.", grapes: [Moreto, Trincadeira, Antão Vaz], fact: "Granja-Amareleja, near Spain, is one of Portugal's hottest wine places."}
+lima: {soil: "Granite.", grapes: [Loureiro], fact: "The Lima valley is a stronghold of the floral Loureiro grape."}
+cavado: {soil: "Granite.", grapes: [Loureiro, Arinto, Trajadura], fact: "Cávado's vines were long trained high up trees and pergolas, so crops could grow below."}
+ave: {soil: "Granite.", grapes: [Loureiro, Arinto, Trajadura], fact: "Ave is one of Vinho Verde's nine sub-regions, near Guimarães, the birthplace of Portugal."}
+basto: {soil: "Granite, inland and higher.", grapes: [Azal, Arinto, Vinhão], fact: "Basto is known for the tart Azal grape and for red Vinho Verde."}
+sousa: {soil: "Granite.", grapes: [Loureiro, Arinto, Vinhão], fact: "Sousa is one of the smaller Vinho Verde sub-regions, east of Porto."}
+amarante: {soil: "Granite, warmer inland.", grapes: [Azal, Arinto, Vinhão], fact: "Amarante is known for fuller whites and red Vinho Verde from Vinhão."}
+baiao: {soil: "Granite, bordering the Douro.", grapes: [Avesso, Arinto, Azal], fact: "Baião is the home of Avesso, a fuller white grape."}
+paiva: {soil: "Granite.", grapes: [Avesso, Arinto, Vinhão], fact: "Paiva lies south of the Douro river but belongs to Vinho Verde."}
+chaves: {soil: "Granite and schist.", grapes: [Bastardo, Tinta Roriz], fact: "Chaves is famous for its Roman bridge and its hot springs as well as its wines."}
+valpacos: {soil: "Schist and granite.", grapes: [Touriga Nacional, Tinta Roriz, Trincadeira], fact: "Valpaços is a highland sub-region of Trás-os-Montes known for full reds."}
+planalto-mirandes: {soil: "Granite and schist on a high plateau.", grapes: [Bastardo, Tinta Roriz, Touriga Nacional], fact: "In the Planalto Mirandês people speak Mirandese, Portugal's second official language."}
+castelo-rodrigo: {soil: "Granite and schist.", grapes: [Rufete, Touriga Nacional, Tinta Roriz], fact: "Castelo Rodrigo is a fortified medieval village above the Douro valley."}
+pinhel: {soil: "Granite.", grapes: [Síria, Fonte Cal, Rufete], fact: "Pinhel is known for base wines for sparkling and for fresh whites."}
+cova-da-beira: {soil: "Granite and schist.", grapes: [Rufete, Touriga Nacional, Fonte Cal], fact: "Cova da Beira lies in a valley between the Serra da Estrela and the Serra da Gardunha."}
+tomar: {soil: "Clay and limestone.", grapes: [Castelão, Fernão Pires], fact: "Tomar is home to the Convent of Christ, seat of the Knights Templar in Portugal."}
+santarem: {soil: "Clay and limestone.", grapes: [Castelão, Fernão Pires, Trincadeira], fact: "Santarém is the capital of Tejo and its old bull-breeding country."}
+chamusca: {soil: "Sandy charneca soils.", grapes: [Castelão, Fernão Pires], fact: "Chamusca's vines grow on the sandy, warm south bank of the Tejo."}
+cartaxo: {soil: "Clay and limestone.", grapes: [Castelão, Fernão Pires, Trincadeira], fact: "Cartaxo calls itself the wine capital of the Ribatejo and has a wine museum."}
+almeirim: {soil: "Sand and alluvium.", grapes: [Castelão, Fernão Pires], fact: "Almeirim is famous for its stone soup, sopa da pedra."}
+coruche: {soil: "Sandy charneca soils among cork oaks.", grapes: [Castelão, Fernão Pires], fact: "Coruche calls itself the world capital of cork."}
+colares: {soil: "Deep sand over clay, by the Atlantic.", grapes: [Ramisco, Malvasia], fact: "Colares' vines are planted in trenches dug through the sand dunes, sheltered by cane fences."}
+carcavelos: {soil: "Clay and limestone near the sea.", grapes: [Galego Dourado, Arinto, Ratinho], fact: "Carcavelos, a fortified wine, was a favourite of the Marquis of Pombal; only a few hectares are left among Lisbon's suburbs."}
+bucelas: {soil: "Clay and limestone.", grapes: [Arinto], fact: "Bucelas' crisp Arinto was a favourite in Georgian England, sometimes called \"Lisbon Hock\"."}
+arruda: {soil: "Clay and limestone.", grapes: [Castelão, Touriga Nacional, Arinto], fact: "Arruda dos Vinhos means \"Arruda of the wines\"."}
+alenquer: {soil: "Clay and limestone, sheltered from sea winds.", grapes: [Touriga Nacional, Castelão, Syrah, Arinto], fact: "Alenquer's hills are protected by the Serra de Montejunto, so it is warmer than the coast."}
+torres-vedras: {soil: "Clay and limestone.", grapes: [Castelão, Arinto, Fernão Pires], fact: "Wellington's Lines of Torres Vedras stopped Napoleon's army in 1810."}
+lourinha: {soil: "Clay and sand near the coast.", grapes: [Arinto, Fernão Pires], fact: "Lourinhã has its own brandy appellation, one of only three in Europe with Cognac and Armagnac."}
+obidos: {soil: "Clay and limestone.", grapes: [Arinto, Fernão Pires, Castelão], fact: "Óbidos' walled medieval town was a wedding gift from kings to their queens."}
+alcobaca: {soil: "Clay and limestone.", grapes: [Arinto, Fernão Pires, Baga], fact: "Alcobaça's Cistercian monastery, founded in 1153, planted the area's first vines."}
+encostas-daire: {soil: "Limestone and clay.", grapes: [Baga, Castelão, Arinto, Fernão Pires], fact: "Encostas d'Aire lie on the slopes of the Serra de Aire, near Fátima."}
+palmela: {soil: "Sandy soils.", grapes: [Castelão, Fernão Pires, Moscatel], fact: "Palmela is the home of Castelão, which loves its warm sandy soils."}
+lagos: {soil: "Clay and limestone.", grapes: [Negra Mole, Castelão], fact: "Lagos was the port of Portugal's 15th-century voyages of discovery."}
+portimao: {soil: "Sand and clay.", grapes: [Negra Mole, Castelão], fact: "Portimão is one of the Algarve's four wine DOCs."}
+lagoa: {soil: "Sand, clay and limestone.", grapes: [Negra Mole, Crato Branco], fact: "Lagoa has the Algarve's largest wine cooperative and most vineyards."}
+tavira: {soil: "Clay and schist.", grapes: [Negra Mole, Castelão], fact: "Tavira is the most eastern Algarve DOC, near Spain."}
+borba: {soil: "Schist and marble-rich limestone.", grapes: [Aragonez, Trincadeira, Alicante Bouschet], fact: "Borba sits in Portugal's marble country; even its pavements are marble."}
+redondo: {soil: "Granite and schist.", grapes: [Aragonez, Trincadeira, Roupeiro], fact: "Redondo is famous for its pottery and its flower-decorated streets."}
+vidigueira: {soil: "Schist and clay.", grapes: [Antão Vaz, Aragonez, Alicante Bouschet], fact: "Vidigueira is the home of the white Antão Vaz and of talha clay-jar wines; Vasco da Gama was its count."}
+evora-sub: {soil: "Granite and clay.", grapes: [Aragonez, Trincadeira, Alicante Bouschet], fact: "Évora's historic centre, with a Roman temple, is a UNESCO World Heritage site."}
+portalegre-sub: {soil: "Granite and schist in the mountains.", grapes: [Grand Noir, Trincadeira, Aragonez], fact: "Portalegre's old field blends grow in the cooler Serra de São Mamede."}
+moura-sub: {soil: "Clay and limestone.", grapes: [Alicante Bouschet, Castelão, Moreto], fact: "Moura is one of the hottest parts of the Alentejo, also known for olive oil."}

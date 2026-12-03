@@ -1,0 +1,104 @@
+# Australia and Austria maps. See france.yaml for the format.
+# ---- Australia
+au-wa: {soil: "Gravelly, ironstone-rich loams over granite; sand in the Swan Valley.", grapes: [Cabernet Sauvignon, Chardonnay, Sauvignon Blanc, Riesling], fact: "Western Australia makes only about 3% of Australia's wine, but much of its finest."}
+au-sa: {soil: "Red-brown earth, terra rossa over limestone, sand and ironstone.", grapes: [Shiraz, Cabernet Sauvignon, Grenache, Riesling, Chardonnay], fact: "South Australia makes about half of Australia's wine and never had phylloxera, so it has some of the world's oldest vines."}
+au-vic: {soil: "Volcanic, granite and red Cambrian soils, very varied.", grapes: [Pinot Noir, Chardonnay, Shiraz, Muscat], fact: "Victoria has more wine regions than any other Australian state, from cool Mornington to hot Rutherglen."}
+au-nsw: {soil: "Red and brown loams, volcanic basalt in Orange, sandy flats in the Hunter.", grapes: [Sémillon, Shiraz, Chardonnay], fact: "Australia's vines started in New South Wales: the First Fleet brought cuttings to Sydney in 1788."}
+au-qld: {soil: "Decomposed granite on the high plateau.", grapes: [Shiraz, Chardonnay, Verdelho], fact: "Queensland's Granite Belt makes wine at about 800 m to escape the tropical heat."}
+au-tas: {soil: "Basalt, dolerite, sandstone and river silt.", grapes: [Pinot Noir, Chardonnay, Riesling, Sauvignon Blanc], fact: "Tasmania is Australia's coolest wine state and makes much of its best sparkling."}
+margaret-river: {fact: "Margaret River was planted in the late 1960s after a scientist's report compared its climate to Bordeaux."}
+great-southern: {soil: "Gravelly loams over granite and gneiss.", fact: "Great Southern is Australia's largest wine region by area, about 150 km by 100 km."}
+swan-valley: {soil: "Deep alluvial sand and loam.", fact: "The Swan Valley was planted in 1829 and is one of the hottest wine regions in Australia."}
+clare: {fact: "Clare's Riesling growers were among the first to bottle all their wine under screw cap, in 2000."}
+barossa: {fact: "Silesian Lutherans settled the Barossa in the 1840s; Langmeil's Freedom Shiraz vines date from 1843."}
+mclaren-vale: {fact: "McLaren Vale has over 40 soil types, the subject of its \"Scarce Earth\" project."}
+coonawarra: {fact: "Coonawarra's terra rossa is a cigar-shaped strip about 15 km long and 2 km wide."}
+riverland: {soil: "Sandy red loams irrigated from the Murray River.", fact: "The Riverland grows about a quarter of Australia's wine grapes, irrigated by the Murray."}
+yarra-valley: {fact: "Victoria's first vineyard was planted in the Yarra Valley in 1838."}
+rutherglen: {fact: "Rutherglen Muscat and Topaque are aged in hot tin sheds for decades, in a solera-like way."}
+riverina: {soil: "Red-brown alluvial loams, irrigated.", fact: "De Bortoli's famous sweet Noble One comes from botrytised Sémillon in the Riverina."}
+hunter-valley: {fact: "Hunter Sémillon is picked early at about 11% alcohol and can age for decades into toasty, honeyed wine."}
+tasmania: {soil: "Basalt, dolerite, sandstone and river silt.", fact: "Tasmania's first vines were planted in 1823, earlier than in Victoria or South Australia."}
+mudgee: {soil: "Red-brown loams and gravel over clay.", grapes: [Shiraz, Cabernet Sauvignon, Chardonnay], fact: "Mudgee means \"nest in the hills\" in the Wiradjuri language, and it has had vines since 1858."}
+orange: {soil: "Volcanic basalt on the slopes of the extinct Mount Canobolas.", grapes: [Chardonnay, Sauvignon Blanc, Shiraz, Pinot Noir], fact: "Orange's vineyards climb to over 1,000 m, the highest in Australia."}
+canberra-district: {soil: "Granite and shale-based loams.", grapes: [Shiraz, Riesling, Viognier], fact: "Clonakilla made Canberra famous for Shiraz co-fermented with Viognier, like Côte-Rôtie."}
+geelong: {soil: "Volcanic basalt and limestone.", grapes: [Pinot Noir, Chardonnay, Shiraz], fact: "Geelong was Victoria's leading wine region until phylloxera arrived in 1875."}
+mornington: {soil: "Red volcanic soils and sandy loams.", grapes: [Pinot Noir, Chardonnay, Pinot Gris], fact: "The Mornington Peninsula is surrounded by sea on three sides, giving cool, maritime Pinot."}
+pemberton: {soil: "Gravelly loams and karri loam.", grapes: [Chardonnay, Pinot Noir, Sauvignon Blanc], fact: "Pemberton's vineyards are surrounded by forests of tall karri trees."}
+granite-belt: {soil: "Decomposed granite.", grapes: [Shiraz, Verdelho, Fiano, Tempranillo], fact: "The Granite Belt calls its alternative grapes \"Strange Birds\"."}
+heathcote: {grapes: [Shiraz], fact: "Heathcote's best Shiraz grows on red Cambrian soil, over 500 million years old."}
+grampians: {soil: "Gravelly and sandy loams.", grapes: [Shiraz, Riesling], fact: "Seppelt's underground \"drives\" at Great Western were dug by gold miners in the 1860s."}
+gippsland: {soil: "Varied, from sandy loam to volcanic.", grapes: [Pinot Noir, Chardonnay], fact: "Gippsland is huge and its wineries are few and scattered, mostly Pinot and Chardonnay."}
+new-england-australia: {soil: "Granite and basalt at altitude.", grapes: [Shiraz, Chardonnay, Riesling], fact: "New England Australia has some of the country's highest vineyards, up to 1,300 m."}
+henty: {soil: "Volcanic and ironstone soils.", grapes: [Riesling, Pinot Noir, Chardonnay], fact: "Henty, near the Southern Ocean, is one of Victoria's coolest regions."}
+gundagai: {soil: "Granite-based loams.", grapes: [Shiraz, Cabernet Sauvignon], fact: "Gundagai is famous for the Dog on the Tuckerbox statue."}
+upper-hunter-valley: {soil: "Black clay and alluvial loams.", grapes: [Chardonnay, Sémillon, Shiraz], fact: "Rosemount made the Upper Hunter's Chardonnay famous in the 1980s."}
+peel: {soil: "Sandy and gravelly loams.", fact: "Peel, south of Perth, has some of Western Australia's oldest Shiraz and Chenin Blanc vines."}
+south-burnett: {soil: "Red basalt soils.", fact: "South Burnett is famous for peanuts as well as its warm-climate wines."}
+bendigo: {soil: "Gravelly loams over quartz and clay.", fact: "Bendigo's vines were planted by gold-rush miners in the 1850s."}
+blackwood-valley: {soil: "Gravelly loams.", grapes: [Cabernet Sauvignon, Shiraz, Chardonnay], fact: "Blackwood Valley is a small inland region between Margaret River and the Great Southern."}
+geographe: {soil: "Sandy and gravelly loams.", grapes: [Chardonnay, Shiraz, Cabernet Sauvignon], fact: "Geographe is named after a French ship of the 1801 Baudin expedition."}
+upper-goulburn: {soil: "Granite and volcanic soils.", fact: "Upper Goulburn is a cool, high region near Victoria's ski fields."}
+southern-flinders-ranges: {soil: "Red loams over limestone.", fact: "Southern Flinders Ranges is South Australia's most northern wine region."}
+kangaroo-island: {soil: "Ironstone gravel and sandy loams.", fact: "Kangaroo Island is free of phylloxera, and its Ligurian bees are a protected pure breed."}
+alpine-valleys: {soil: "Granite-based alluvial loams.", fact: "Alpine Valleys and King Valley were settled by Italian tobacco growers who turned to Italian grapes."}
+swan-district: {soil: "Alluvial sand and loam.", grapes: [Chenin Blanc, Verdelho, Shiraz], fact: "Swan District surrounds the Swan Valley, near Perth."}
+perth-hills: {soil: "Gravelly loams over granite.", grapes: [Shiraz, Cabernet Sauvignon, Chardonnay], fact: "Perth Hills' vineyards lie in the Darling Range, just east of Perth."}
+hilltops: {soil: "Red granite-based soils.", fact: "Hilltops was settled by Croatian migrants who planted vines in the 1860s."}
+tumbarumba: {soil: "Granite and basalt at altitude.", fact: "Tumbarumba grows grapes for many of Australia's best sparkling and Chardonnay, at 500–800 m."}
+macedon-ranges: {soil: "Granite and volcanic soils.", fact: "Macedon Ranges is mainland Australia's coolest wine region; Hanging Rock is here."}
+pyrenees: {soil: "Gravelly and sandy loams over clay.", fact: "Victoria's Pyrenees were named by a homesick explorer, after the mountains between France and Spain."}
+mount-gambier: {soil: "Volcanic and limestone soils.", fact: "Mount Gambier's Blue Lake changes colour from grey to bright blue each summer."}
+southern-highlands: {soil: "Volcanic basalt and sandstone.", grapes: [Pinot Noir, Chardonnay, Sauvignon Blanc], fact: "The Southern Highlands are a cool, rainy region south-west of Sydney."}
+shoalhaven-coast: {soil: "Sandy loams near the coast.", grapes: [Chambourcin, Chardonnay, Verdelho], fact: "Shoalhaven's humid coastal climate suits the disease-resistant Chambourcin hybrid."}
+king-valley: {soil: "Granite and alluvial loams.", fact: "King Valley is Australia's home of Prosecco, brought by Italian families such as the Dal Zottos."}
+strathbogie-ranges: {soil: "Granite-based soils.", fact: "The Strathbogie Ranges are a cool, granite plateau in central Victoria."}
+hastings-river: {soil: "Alluvial and volcanic soils.", grapes: [Chambourcin, Chardonnay], fact: "Hastings River is a warm, humid coastal region near Port Macquarie."}
+adelaide-hills: {soil: "Sandy loams over clay and schist.", fact: "The Adelaide Hills are just 20 minutes from Adelaide but much cooler, at 400–700 m."}
+cowra: {soil: "Red loams and granite.", grapes: [Chardonnay, Shiraz], fact: "Cowra's Chardonnay was one of the first to bring Australian Chardonnay fame in the 1970s."}
+southern-fleurieu: {soil: "Sandy loams over ironstone.", fact: "Southern Fleurieu is cooled by sea breezes from three sides."}
+glenrowan: {soil: "Red granite loams.", fact: "Glenrowan is where bushranger Ned Kelly made his last stand in 1880."}
+sunbury: {soil: "Volcanic basalt.", fact: "Sunbury, near Melbourne's airport, has Victoria's oldest winery building, Craiglee (1860s)."}
+robe: {soil: "Terra rossa over limestone.", fact: "Robe's vines grow near the coast of the Limestone Coast zone."}
+adelaide-plains: {soil: "Red-brown loams.", fact: "Adelaide Plains is a warm, flat region north of the city."}
+wrattonbully: {soil: "Terra rossa over limestone.", fact: "Wrattonbully sits just north of Coonawarra on similar red soil."}
+perricoota: {soil: "Sandy loams along the Murray.", fact: "Perricoota lies on the Murray River near Echuca, an old paddle-steamer port."}
+eden-valley: {fact: "Eden Valley's Henschke Hill of Grace Shiraz grows next to a Lutheran church, from vines planted in the 1860s."}
+currency-creek: {soil: "Sandy loams.", fact: "Currency Creek, near the mouth of the Murray, has a mild maritime climate."}
+beechworth: {soil: "Granite and gravel.", fact: "Beechworth's Giaconda Chardonnay is one of Australia's most sought-after whites."}
+padthaway: {soil: "Terra rossa and sandy loam over limestone.", fact: "Padthaway was planted in the 1960s as a cooler alternative to the Barossa."}
+mount-benson: {soil: "Terra rossa and sandy soils over limestone.", fact: "Mount Benson is only a few kilometres from the Southern Ocean."}
+langhorne-creek: {soil: "Deep alluvial soils from two rivers.", fact: "Langhorne Creek's vineyards were once flood-irrigated by the Bremer and Angas rivers."}
+nagambie-lakes: {soil: "Red sandy loams with ironstone.", fact: "Tahbilk at Nagambie has Shiraz vines planted in 1860, among the oldest in the world."}
+manjimup: {soil: "Gravelly loams.", grapes: [Chardonnay, Pinot Noir], fact: "Manjimup is Western Australia's truffle capital."}
+albany: {soil: "Gravelly loams over granite.", grapes: [Riesling, Pinot Noir, Shiraz], fact: "Albany was Western Australia's first European settlement, in 1826."}
+frankland-river: {soil: "Gravelly loams.", grapes: [Riesling, Shiraz, Cabernet Sauvignon], fact: "Frankland River is the most inland and warmest Great Southern sub-region."}
+mount-barker: {soil: "Gravelly loams over granite.", grapes: [Riesling, Shiraz], fact: "Plantagenet at Mount Barker was Western Australia's first Great Southern winery (1974)."}
+denmark: {soil: "Gravelly loams.", grapes: [Chardonnay, Pinot Noir], fact: "Denmark is the coolest and wettest Great Southern sub-region."}
+great-western: {soil: "Gravelly and sandy loams.", grapes: [Shiraz], fact: "Great Western's Best's winery has a 1860s vineyard with unidentified old varieties."}
+porongurup: {soil: "Granite-based soils.", grapes: [Riesling], fact: "Porongurup's Riesling grows on the slopes of a granite range older than the Himalayas."}
+broke-fordwich: {soil: "Alluvial sandy loams.", grapes: [Sémillon], fact: "Broke Fordwich is a quiet Hunter sub-region known for Sémillon."}
+pokolbin: {soil: "Red volcanic and sandy loams.", grapes: [Sémillon, Shiraz], fact: "Pokolbin is the heart of the Hunter, with Tyrrell's and other wineries dating to the 1850s."}
+high-eden: {soil: "Sandy and gravelly soils over rock.", fact: "High Eden is the highest part of Eden Valley, famous for Riesling."}
+piccadilly-valley: {soil: "Sandy loams over clay.", fact: "Piccadilly is the coolest, wettest part of the Adelaide Hills."}
+lenswood: {soil: "Sandy loams and podzols.", fact: "Lenswood is apple-growing country, and since the 1980s a home for Pinot and Chardonnay."}
+# ---- Austria
+at-niederosterreich: {soil: "Primary rock (gneiss, granite) in the Danube valleys, loess in Wagram and Weinviertel.", grapes: [Grüner Veltliner, Riesling, Zweigelt], fact: "Lower Austria has about 60% of Austria's vineyards."}
+at-wien: {soil: "Limestone, loess and sand.", grapes: [Gemischter Satz, Grüner Veltliner, Riesling], fact: "Vienna is the only world capital with a serious wine region inside it, and its Heurigen taverns serve the new wine."}
+at-burgenland: {soil: "Loess, sand, gravel and limestone around Lake Neusiedl.", grapes: [Blaufränkisch, Zweigelt, Welschriesling], fact: "Lake Neusiedl's mists bring the noble rot for Burgenland's great sweet wines."}
+steiermark: {fact: "Styria's steep hills along the Slovenian border are called the Tuscany of Austria."}
+wachau: {fact: "Wachau wines are ranked Steinfeder, Federspiel and Smaragd, after a grass, a falconry term and an emerald lizard."}
+kremstal: {fact: "Krems is one of Austria's oldest towns, with a wine trade going back over 1,000 years."}
+kamptal: {fact: "Zöbing's Heiligenstein vineyard grows on desert sandstone 270 million years old."}
+traisental: {soil: "Limestone and conglomerate.", grapes: [Grüner Veltliner, Riesling], fact: "Traisental is Austria's smallest DAC, and its Grüner grows on limestone rather than rock."}
+wagram: {fact: "Wagram's thick loess terraces make full, round Grüner Veltliner."}
+weinviertel: {soil: "Loess and clay.", fact: "Weinviertel, \"wine quarter\", is Austria's largest wine region and its first DAC (2003)."}
+carnuntum: {fact: "Carnuntum was a major Roman city on the Danube, and vines have grown here since then."}
+thermenregion: {soil: "Limestone, gravel and clay.", fact: "Thermenregion is named after the spa towns of Baden and Bad Vöslau, and makes rare Zierfandler and Rotgipfler."}
+neusiedlersee: {fact: "Lake Neusiedl is only about 1–2 m deep, so it warms fast and spreads mist and noble rot."}
+leithaberg: {fact: "Rust's Ruster Ausbruch, a famous sweet wine, earned the town its free-city status in 1681."}
+mittelburgenland: {fact: "Mittelburgenland is called Blaufränkischland: the grape covers about half its vineyards."}
+eisenberg: {soil: "Iron-rich slate and clay.", grapes: [Blaufränkisch], fact: "Eisenberg means \"iron mountain\", for the iron in its soils."}
+sudsteiermark: {soil: "Sand, marl, limestone and opok (compacted clay-marl).", grapes: [Sauvignon Blanc, Welschriesling, Chardonnay], fact: "Südsteiermark's Sauvignon Blanc from steep opok slopes is among Europe's best."}
+vulkanland: {soil: "Volcanic basalt and tuff.", grapes: [Traminer, Sauvignon Blanc, Grauburgunder], fact: "Vulkanland grows its vines on the slopes of long-extinct volcanoes, like Riegersburg."}
+weststeiermark: {soil: "Gneiss and schist.", grapes: [Blauer Wildbacher], fact: "Weststeiermark is the home of Schilcher, a sharp, onion-skin pink rosé of Blauer Wildbacher."}

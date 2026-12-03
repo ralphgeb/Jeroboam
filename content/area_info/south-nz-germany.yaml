@@ -1,0 +1,76 @@
+# South Australia zones, Germany, New Zealand, South Africa. See france.yaml for the format.
+# ---- South Australia zones
+sa-barossa-zone: {soil: "Red-brown earth, sand and ironstone in the valley; rocky, sandy soils in the hills.", grapes: [Shiraz, Grenache, Riesling], fact: "The Barossa zone holds two very different places: the warm valley floor and the cool, high Eden Valley."}
+sa-mount-lofty: {soil: "Sandy loams over clay, slate and schist.", grapes: [Riesling, Chardonnay, Sauvignon Blanc, Shiraz], fact: "The Mount Lofty Ranges run from the Fleurieu Peninsula up to Clare, with cool hill vineyards close to Adelaide."}
+sa-fleurieu: {soil: "Sand, ironstone and ancient sediments.", grapes: [Shiraz, Grenache, Cabernet Sauvignon], fact: "The Fleurieu Peninsula is named after a French explorer and is cooled by the sea on three sides."}
+sa-limestone-coast: {soil: "Terra rossa and sandy soils over limestone.", grapes: [Cabernet Sauvignon, Shiraz, Chardonnay], fact: "The Limestone Coast sits on an old seabed; its limestone was raised from the ocean floor."}
+sa-lower-murray: {soil: "Sandy red loams, irrigated.", grapes: [Shiraz, Chardonnay, Cabernet Sauvignon], fact: "The Lower Murray zone is Australia's biggest grape basket, watered by the Murray River."}
+sa-far-north: {soil: "Red loams over limestone.", grapes: [Shiraz, Cabernet Sauvignon], fact: "The Far North zone has only one wine region, Southern Flinders Ranges."}
+sa-peninsulas: {soil: "Calcareous sandy soils.", grapes: [Shiraz, Cabernet Sauvignon], fact: "The Peninsulas zone covers the Eyre and Yorke peninsulas, with only a few small wineries."}
+southern-flinders: {soil: "Red loams over limestone.", grapes: [Shiraz, Cabernet Sauvignon], fact: "Southern Flinders Ranges is South Australia's most northern wine region."}
+# ---- Germany
+ahr: {fact: "The small, northern Ahr valley is mostly red: Spätburgunder on dark slate slopes."}
+mittelrhein: {fact: "The Middle Rhine's castle-lined gorge, with the Loreley rock, is a UNESCO World Heritage Site."}
+mosel: {fact: "Bremmer Calmont on the Mosel is one of the steepest vineyards in Europe, at about 65 degrees."}
+nahe: {fact: "The Nahe has over 180 soil types, from slate to volcanic porphyry, in a small area."}
+rheingau: {fact: "Schloss Johannisberg claims the first late-harvest Riesling, in 1775, when the abbot's permission to pick arrived late."}
+rheinhessen: {fact: "Rheinhessen is Germany's largest wine region and the birthplace of Liebfraumilch."}
+pfalz: {fact: "The Pfalz has the German Wine Route, opened in 1935, and the world's largest wine barrel at Bad Dürkheim."}
+hessische-bergstrasse: {soil: "Loess and weathered granite.", grapes: [Riesling, Pinot Gris, Pinot Noir], fact: "Hessische Bergstraße is Germany's smallest wine region, where spring comes earliest."}
+franken: {fact: "Franken wine comes in the Bocksbeutel, a flat round bottle."}
+wurttemberg: {soil: "Keuper marl, shell limestone and loess.", fact: "Württemberg is mostly red and its people drink more wine per head than anywhere else in Germany."}
+baden: {fact: "Baden is Germany's warmest and southernmost region; the Kaiserstuhl is an extinct volcano."}
+saale-unstrut: {soil: "Shell limestone and sandstone.", fact: "Saale-Unstrut lies at about 51°N, one of the most northerly classic wine regions in the world."}
+sachsen: {soil: "Granite, gneiss and sandstone.", fact: "Saxony's vineyards along the Elbe near Dresden have grown wine for over 850 years."}
+# ---- New Zealand
+northland: {soil: "Clay and volcanic soils.", grapes: [Syrah, Chardonnay, Pinot Gris], fact: "New Zealand's first vines were planted in Northland in 1819 by the missionary Samuel Marsden."}
+auckland: {soil: "Heavy clay and volcanic soils.", fact: "Croatian settlers built Auckland's wine industry in the early 1900s."}
+gisborne: {soil: "Alluvial silt and clay.", fact: "Gisborne is one of the first wine regions in the world to see the sunrise each day."}
+hawkes-bay: {fact: "Hawke's Bay's Gimblett Gravels was an old riverbed until a flood in 1867 changed the Ngaruroro River's course."}
+wairarapa: {soil: "Free-draining river gravels and silt loams.", grapes: [Pinot Noir, Sauvignon Blanc], fact: "The Wairarapa is an hour's drive from Wellington, over the Remutaka hills."}
+nelson: {soil: "Clay-gravel hills (Moutere) and stony river flats (Waimea).", fact: "Nelson is one of New Zealand's sunniest places and has many artists and craft breweries."}
+marlborough: {fact: "Marlborough's first commercial vineyards were planted only in 1973; it now grows about three-quarters of New Zealand's wine."}
+canterbury: {soil: "Alluvial gravels and limestone-rich clay.", grapes: [Pinot Noir, Riesling, Sauvignon Blanc, Chardonnay], fact: "Canterbury's Pinot and Riesling grow in the rain shadow of the Southern Alps."}
+waitaki: {soil: "Limestone and gravel.", grapes: [Pinot Noir, Pinot Gris], fact: "Waitaki is one of the few places in New Zealand with limestone, which drew Pinot Noir makers."}
+central-otago: {fact: "Central Otago is the world's most southerly wine region; its vineyards started in old gold-mining country."}
+matakana: {soil: "Clay soils.", grapes: [Pinot Gris, Syrah, Chardonnay], fact: "Matakana, north of Auckland, is a weekend getaway with farmers' markets and beaches."}
+kumeu: {soil: "Clay loams.", grapes: [Chardonnay, Pinot Noir], fact: "Kumeu River's Chardonnay is one of New Zealand's most famous wines."}
+waiheke: {soil: "Clay over weathered rock.", grapes: [Syrah, Cabernet Sauvignon, Merlot], fact: "Waiheke Island, a 40-minute ferry ride from Auckland, makes Bordeaux blends and Syrah."}
+central-hawkes-bay: {soil: "Limestone and clay.", grapes: [Pinot Noir, Chardonnay], fact: "Central Hawke's Bay is the cooler, southern part of Hawke's Bay."}
+martinborough: {fact: "Martinborough was first planted in 1980 after a soil study found it like Burgundy."}
+gladstone: {soil: "River gravels and silt.", grapes: [Pinot Noir, Sauvignon Blanc], fact: "Gladstone is a small, quiet Wairarapa sub-region north of Martinborough."}
+waipara: {fact: "North Canterbury's Waipara Valley is sheltered from the cold easterly by the Teviotdale hills."}
+waipara-valley: {soil: "Limestone-rich clay and gravels.", grapes: [Pinot Noir, Riesling], fact: "Waipara Valley is one of New Zealand's best places for Riesling."}
+bannockburn: {soil: "Schist and loess.", grapes: [Pinot Noir], fact: "Bannockburn's vines grow among the sluices and tailings left by 1860s gold miners."}
+# ---- South Africa
+za-coastal: {soil: "Granite, sandstone and shale.", grapes: [Chenin Blanc, Cabernet Sauvignon, Pinotage, Syrah], fact: "The Coastal Region holds most of South Africa's famous wine names, cooled by the Atlantic."}
+za-breede: {soil: "Limestone-rich alluvial soils along the river.", grapes: [Chenin Blanc, Chardonnay, Colombard], fact: "The Breede River Valley is a big producer of brandy as well as wine."}
+za-cape-south-coast: {soil: "Shale and sandstone.", grapes: [Pinot Noir, Chardonnay, Sauvignon Blanc], fact: "The Cape South Coast is South Africa's coolest wine area, along the Indian and Atlantic oceans."}
+za-olifants: {soil: "Sandy and granite soils.", grapes: [Chenin Blanc, Colombard, Syrah], fact: "The Olifants River is named after the elephant herds that early explorers saw there."}
+za-klein-karoo: {soil: "Shale and alluvial soils.", grapes: [Muscat, Touriga Nacional, Chenin Blanc], fact: "The Klein Karoo is known for port-style wines, and Oudtshoorn for ostriches."}
+cape-town: {soil: "Decomposed granite and sandstone.", grapes: [Sauvignon Blanc, Cabernet Sauvignon, Chardonnay], fact: "Cape Town's first wine was made by Jan van Riebeeck on 2 February 1659."}
+darling: {soil: "Decomposed granite.", grapes: [Sauvignon Blanc, Chenin Blanc], fact: "Darling's Groenekloof hills are close to the Atlantic and famous for spring wildflowers."}
+swartland: {fact: "Swartland's Revolution: young winemakers in the 2000s made old-vine Chenin and Rhône blends famous."}
+tulbagh: {soil: "Sandstone and clay.", fact: "Tulbagh's Church Street has 32 Cape Dutch houses, rebuilt after an earthquake in 1969."}
+wellington: {soil: "Granite and shale.", grapes: [Chenin Blanc, Cabernet Sauvignon, Pinotage], fact: "Wellington grows most of South Africa's grapevine nursery plants."}
+paarl: {fact: "Paarl means pearl: its granite rocks shine like pearls after rain."}
+franschhoek: {fact: "Franschhoek, \"French corner\", was settled by Huguenot refugees in 1688."}
+stellenbosch: {fact: "Stellenbosch, founded in 1679, is South Africa's second-oldest town; Pinotage was created at its university in 1925."}
+breedekloof: {soil: "Alluvial and sandy soils.", fact: "Breedekloof is one of South Africa's largest Chenin Blanc producers."}
+worcester: {soil: "Alluvial, limestone-rich soils.", grapes: [Chenin Blanc, Colombard], fact: "Worcester makes more wine and brandy than any other South African district."}
+robertson: {fact: "Robertson is the \"valley of wine and roses\", with limestone soils rare in the Cape."}
+elgin: {fact: "Elgin was apple country; it is one of the coolest Cape regions, making fresh Chardonnay and Sauvignon."}
+walker-bay: {fact: "Walker Bay's Hemel-en-Aarde means \"heaven and earth\"; whales are seen off Hermanus nearby."}
+elim: {soil: "Weathered shale and gravel.", fact: "Cape Agulhas is Africa's southernmost tip, where the Atlantic and Indian oceans meet."}
+overberg: {soil: "Shale and sandstone.", grapes: [Pinot Noir, Chardonnay, Sauvignon Blanc], fact: "Overberg means \"over the mountain\", as seen from Cape Town."}
+swellendam: {soil: "Shale and sandstone.", grapes: [Chenin Blanc, Syrah], fact: "Swellendam, founded in 1745, is South Africa's third-oldest town."}
+plettenberg-bay: {soil: "Sandy and clay soils.", grapes: [Sauvignon Blanc, Pinot Noir, Chardonnay], fact: "Plettenberg Bay's vines were planted only around 2000, on the Garden Route."}
+citrusdal-mountain: {soil: "Sandstone and granite.", grapes: [Chenin Blanc, Grenache], fact: "Citrusdal Mountain has some very old bush-vine Chenin and Grenache in the Cederberg foothills."}
+citrusdal-valley: {soil: "Sandy and alluvial soils.", grapes: [Chenin Blanc, Colombard], fact: "Citrusdal is named after its citrus orchards, among the oldest in South Africa."}
+lutzville-valley: {soil: "Sandy and alluvial soils.", grapes: [Chenin Blanc, Colombard, Sauvignon Blanc], fact: "Lutzville is cooled by fog from the cold Atlantic Benguela current."}
+montagu: {soil: "Shale and sandstone.", grapes: [Muscat, Chenin Blanc], fact: "Montagu is famous for its hot springs and fortified Muscadel."}
+calitzdorp: {soil: "Shale and alluvial soils.", grapes: [Touriga Nacional, Tinta Barroca, Muscat], fact: "Calitzdorp is South Africa's port capital, using Portuguese grapes."}
+langeberg-garcia: {soil: "Sandstone and shale.", grapes: [Chenin Blanc, Colombard], fact: "Langeberg-Garcia is named after the Garcia mountain pass."}
+oudtshoorn: {soil: "Shale and alluvial soils.", grapes: [Chenin Blanc, Muscat], fact: "Oudtshoorn was the ostrich-feather capital of the world before 1914."}
+constantia: {fact: "Vin de Constance was a favourite of Napoleon in exile on St Helena."}
+durbanville: {fact: "Durbanville's rolling hills, close to the sea, make crisp Sauvignon Blanc."}

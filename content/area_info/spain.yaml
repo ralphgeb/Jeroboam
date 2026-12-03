@@ -1,0 +1,90 @@
+# Spain map. See france.yaml for the format.
+es-galicia: {soil: "Granite and schist, with slate in the eastern valleys.", grapes: [Albariño, Godello, Mencía, Treixadura], fact: "Green, rainy Galicia is called \"Spain's Ireland\"; its vines are often trained on tall granite pergolas."}
+es-pais-vasco: {soil: "Clay and sandstone on Atlantic hillsides.", grapes: [Hondarrabi Zuri, Hondarrabi Beltza], fact: "Txakoli is poured from a height into a wide glass to wake up its light sparkle."}
+es-la-rioja: {soil: "Clay-limestone in Rioja Alta and Alavesa, alluvial and iron-rich clay in Rioja Oriental.", grapes: [Tempranillo, Garnacha, Graciano, Mazuelo], fact: "Rioja was the first Spanish region to get the top DOCa status, in 1991."}
+es-navarra: {soil: "Limestone, clay and gravel, from cool northern hills to the dry Ribera Baja.", grapes: [Garnacha, Tempranillo, Cabernet Sauvignon, Chardonnay], fact: "Navarra was famous for rosado from Garnacha, bled off red vats (saignée)."}
+es-aragon: {soil: "Stony clay, limestone and slate on high, dry plateaus.", grapes: [Garnacha, Tempranillo, Cariñena], fact: "Aragón is Garnacha's likely birthplace, and has some of the oldest Garnacha vines in the world."}
+es-catalonia: {soil: "Llicorella slate in Priorat, limestone and clay in Penedès, granite in Alella and Empordà.", grapes: [Xarel·lo, Macabeo, Parellada, Garnacha, Cariñena], fact: "Catalonia makes about 95% of all Cava, in the cellars of Sant Sadurní d'Anoia."}
+es-castilla-leon: {soil: "Limestone, clay and sand on the high Meseta, with pebbly sand in Rueda and Toro.", grapes: [Tempranillo, Verdejo, Mencía], fact: "Most of its vineyards lie at 700–900 m, with hot days and very cold nights."}
+es-madrid: {soil: "Granite in the west, clay and limestone in the south-east.", grapes: [Garnacha, Albillo, Tempranillo, Malvar], fact: "Madrid's old Garnacha vines in the Sierra de Gredos have become some of Spain's most fashionable."}
+es-castilla-la-mancha: {soil: "Red clay and limestone on a vast, flat plateau.", grapes: [Airén, Tempranillo, Garnacha], fact: "Castilla-La Mancha has more vineyard than any other region in the world, about half of Spain's vines."}
+es-valencia: {soil: "Limestone and clay on inland plateaus.", grapes: [Bobal, Monastrell, Moscatel], fact: "Valencia's port has shipped wine since the 1800s; Bobal from Utiel-Requena once went to France to deepen weak reds."}
+es-murcia: {soil: "Limestone and sandy, chalky soils, very dry.", grapes: [Monastrell], fact: "Murcia's Monastrell vines are often ungrafted, since phylloxera cannot spread in its sandy soils."}
+es-extremadura: {soil: "Clay and sandy soils on the hot plain of the Guadiana.", grapes: [Tempranillo, Pardina, Cayetana], fact: "Extremadura also makes the famous Pimentón de la Vera paprika and Ibérico ham."}
+es-andalucia: {soil: "White albariza chalk around Jerez, sand and clay near the coast.", grapes: [Palomino, Pedro Ximénez, Moscatel], fact: "Andalucía is the home of Sherry and of Montilla's fortified-strength unfortified wines."}
+es-baleares: {soil: "Red clay and limestone (call vermell) on Mallorca.", grapes: [Manto Negro, Callet, Prensal Blanc], fact: "Mallorca's local Manto Negro and Callet were nearly lost to tourism before a revival in the 1990s."}
+rias-baixas: {fact: "Rías Baixas is named after its fjord-like estuaries (rías), and over 99% of its wine is white."}
+bierzo: {fact: "Bierzo lies on the Camino de Santiago, where pilgrims have long drunk its Mencía."}
+rioja: {fact: "A Gran Reserva red must age at least five years, two of them in oak; López de Heredia's are often sold after more than ten."}
+navarra: {soil: "Limestone and clay in the north, gravel and alluvium along the Ebro in the south.", fact: "Pamplona's running of the bulls is in Navarra, where Hemingway drank its rosado."}
+ribera-del-duero: {fact: "Vega Sicilia's Único, aged around ten years before release, was Spain's most famous wine long before the DO existed (1982)."}
+rueda: {fact: "Rueda used to make oxidative, Sherry-like wines; Marqués de Riscal's move there in 1972 turned it to fresh Verdejo."}
+toro: {fact: "Christopher Columbus is said to have taken Toro wine on his voyage to the Americas."}
+priorat: {fact: "Priorat is one of only two DOCa regions in Spain (with Rioja), and Catalans call it DOQ."}
+penedes: {fact: "Cava's first bottles were made in 1872 by Josep Raventós of Codorníu."}
+la-mancha: {soil: "Red-brown clay over limestone (chalky caliche), flat and very dry.", fact: "Don Quixote's windmills stand among La Mancha's vineyards, the biggest single DO in the world."}
+jumilla: {fact: "Jumilla escaped phylloxera until 1989, so some Monastrell vines are very old and ungrafted."}
+jerez: {fact: "Sherry ages in solera systems, where young wine refreshes older barrels; some soleras were started in the 1800s."}
+valdeorras: {soil: "Slate and granite on steep slopes of the Sil valley.", grapes: [Godello, Mencía], fact: "Valdeorras means \"valley of gold\": the Romans mined gold here."}
+ribeiro: {soil: "Granite sand on river terraces.", fact: "In the Middle Ages Ribeiro was one of Spain's most exported wines, shipped to England."}
+carinena: {soil: "Stony, red-brown limestone and slate.", fact: "Cariñena gave its name to the Cariñena (Carignan) grape, though Garnacha is now its main variety."}
+campo-de-borja: {soil: "Stony limestone and clay, swept by the cold cierzo wind.", fact: "Campo de Borja calls itself the Empire of Garnacha, with vines over 100 years old."}
+calatayud: {soil: "Slate, gypsum and stony clay, some of Spain's highest vineyards.", fact: "Calatayud's old Garnacha grows at up to 1,000 m."}
+somontano: {soil: "Limestone and clay in the Pyrenees foothills.", fact: "Somontano means \"under the mountain\"; it grows Spanish and French grapes side by side."}
+montsant: {soil: "Clay-limestone, granite and some slate around Priorat.", fact: "Montsant wraps around Priorat like a ring and makes similar Garnacha-Cariñena blends at lower prices."}
+terra-alta: {soil: "Limestone and clay on a high plateau.", fact: "Terra Alta grows about a third of the world's white Garnacha (Garnatxa Blanca)."}
+emporda: {soil: "Granite and slate near the Pyrenees and the sea.", fact: "Empordà's vineyards are swept by the fierce tramuntana wind, which keeps them healthy."}
+costers-del-segre: {soil: "Limestone and clay in a dry inland area.", fact: "Raimat estate here pioneered modern irrigation and international grapes in Catalonia."}
+cigales: {soil: "Sand, clay and limestone with stones.", fact: "Cigales is known for its rosados and for the old underground cellars dug into its hills."}
+tierra-de-leon: {soil: "Red clay and stony terraces along the rivers.", grapes: [Prieto Picudo, Mencía, Albarín], fact: "Tierra de León is the home of the local Prieto Picudo grape."}
+arlanza: {soil: "Limestone and clay at high altitude.", fact: "Arlanza's vineyards are among the coldest in Spain, near Burgos."}
+vinos-de-madrid: {soil: "Granite, sand and clay.", fact: "Vinos de Madrid has three sub-zones; San Martín de Valdeiglesias is famous for old Garnacha."}
+valdepenas: {soil: "Red clay over chalky limestone.", fact: "Valdepeñas wine was once stored in huge clay tinajas, and many cellars still have them."}
+manchuela: {soil: "Limestone and clay.", fact: "Manchuela is a stronghold of Bobal, with many old bush vines."}
+utiel-requena: {soil: "Limestone and clay on a high plateau.", grapes: [Bobal, Tempranillo], fact: "Utiel-Requena has more Bobal than anywhere else: about three-quarters of its vines."}
+alicante-do: {soil: "Limestone and clay.", fact: "Fondillón, a rare aged sweet Monastrell, was carried on Magellan's voyage around the world."}
+yecla: {soil: "Limestone and stony soils.", fact: "Yecla is a single-town DO, devoted mostly to Monastrell."}
+bullas: {soil: "Brown limestone at altitude.", fact: "Bullas has a wine museum in a 19th-century winery."}
+ribera-del-guadiana: {soil: "Clay and sandy loam on river terraces.", fact: "Ribera del Guadiana is Extremadura's only DO, with six sub-zones."}
+montilla-moriles: {soil: "White chalky albero soils, like Jerez's albariza.", fact: "Montilla's Pedro Ximénez reaches 15% alcohol naturally, so its wines need no fortifying."}
+malaga-do: {soil: "Slate in the mountains, clay and limestone elsewhere.", fact: "Málaga's sweet wine was famous in the 18th and 19th centuries, sometimes called Mountain wine in England."}
+condado-de-huelva: {soil: "Sandy and clay soils.", fact: "Wine from Huelva was on board Columbus's ships, which sailed from its port of Palos in 1492."}
+binissalem: {soil: "Red clay and limestone.", grapes: [Manto Negro, Callet, Prensal Blanc], fact: "Binissalem, Mallorca's first DO (1991), must use at least 50% Manto Negro in its reds."}
+granada: {soil: "Clay, slate and limestone, some vineyards above 1,000 m.", fact: "Granada has some of Europe's highest vineyards, in the Sierra Nevada foothills."}
+mentrida: {soil: "Granite sand and clay.", fact: "Méntrida's old Garnacha vines near Gredos are now made into fresh, fine wines."}
+ribeira-sacra: {soil: "Slate and granite on vertiginous terraces.", fact: "Ribeira Sacra's terraces are so steep that grapes are carried out in baskets or by boat on the Sil."}
+cangas: {soil: "Slate and clay on steep mountain slopes.", grapes: [Albarín, Carrasquín, Verdejo Negro], fact: "Cangas, in Asturias, is one of Spain's smallest DOs, with rare local grapes."}
+ucles: {soil: "Limestone and clay.", fact: "Uclés' monastery is called the Escorial of La Mancha."}
+bizkaiko-txakolina: {soil: "Clay and sandy loam on green hills.", grapes: [Hondarrabi Zuri, Hondarrabi Beltza], fact: "Txakoli from Bizkaia is grown on hillsides near Bilbao."}
+getariako-txakolina: {soil: "Clay and sandstone above the sea.", grapes: [Hondarrabi Zuri, Hondarrabi Beltza], fact: "Getaria's vineyards run down to the Bay of Biscay; it was the first Txakoli DO (1989)."}
+almansa: {soil: "Limestone and sandy soils.", fact: "Almansa is a stronghold of Garnacha Tintorera, a red-fleshed grape."}
+tarragona: {soil: "Limestone and clay.", fact: "Tarragona's sweet Classic wines were once shipped to churches as communion wine."}
+tierra-del-vino-de-zamora: {soil: "Sandy and clay soils with stones.", fact: "Its name means \"land of wine\" of Zamora; old pre-phylloxera vines grow in its sandy soils."}
+pla-i-llevant: {soil: "Limestone and red clay.", grapes: [Callet, Manto Negro, Prensal Blanc], fact: "Pla i Llevant covers eastern Mallorca and its local Callet grape."}
+arribes: {soil: "Granite and slate along the Duero canyon on the Portuguese border.", grapes: [Juan García, Bruñal, Malvasía], fact: "Arribes' vines grow on terraces in the deep Duero gorge, where it forms the border with Portugal."}
+valles-de-benavente: {soil: "Sandy and clay soils along rivers.", grapes: [Prieto Picudo, Tempranillo, Mencía], fact: "Valles de Benavente lies where five river valleys meet in north-west Zamora."}
+cebreros: {soil: "Granite and slate.", fact: "Cebreros' old Garnacha vines in the Gredos mountains became a DO in 2017."}
+pla-de-bages: {soil: "Limestone and clay.", fact: "Pla de Bages' stone wine huts (tines) were built in the vineyards to ferment wine on the spot."}
+mondejar: {soil: "Clay and limestone.", fact: "Mondéjar, in Guadalajara, is one of Spain's smallest DOs."}
+monterrei: {soil: "Granite and slate.", fact: "Monterrei is Galicia's warmest, most inland DO, by the Portuguese border."}
+vallegarcia: {soil: "Clay and slate in the Montes de Toledo.", grapes: [Syrah, Viognier, Cabernet Sauvignon], fact: "Vallegarcía is a Vino de Pago: a whole appellation for one estate."}
+sierra-de-salamanca: {soil: "Slate and granite on terraces.", fact: "Sierra de Salamanca's main grape is the rare Rufete."}
+conca-de-barbera: {soil: "Limestone and clay.", fact: "The Poblet monastery here once made wine for the Kings of Aragón."}
+valtiendas: {soil: "Limestone and clay at about 900 m.", grapes: [Tempranillo], fact: "Valtiendas is a small, cold area next to Ribera del Duero."}
+lebrija: {soil: "Chalky albariza and sand.", fact: "Lebrija makes Sherry-style wines and sits near the Guadalquivir marshes."}
+alella: {soil: "Decomposed granite (sauló).", fact: "Alella is squeezed between Barcelona's suburbs and the sea, and its vines are protected from building."}
+arabako-txakolina: {soil: "Clay and limestone.", grapes: [Hondarrabi Zuri], fact: "Arabako Txakolina in Álava is the youngest of the three Txakoli DOs (2001)."}
+el-vicario: {soil: "Clay and limestone.", grapes: [Tempranillo, Cabernet Sauvignon, Syrah], fact: "Pago El Vicario is a single-estate appellation near Ciudad Real."}
+campo-de-la-guardia: {soil: "Clay and limestone.", grapes: [Cabernet Sauvignon, Merlot, Syrah, Tempranillo], fact: "Campo de La Guardia is a single-estate Vino de Pago in Toledo."}
+los-balagueses: {soil: "Limestone and clay.", grapes: [Syrah, Tempranillo, Merlot], fact: "Pago de Los Balagueses is a single-estate appellation inside Utiel-Requena."}
+chozas-carrascal: {soil: "Clay and limestone.", grapes: [Bobal, Cabernet Franc, Syrah, Chardonnay], fact: "Chozas Carrascal is a single-estate Vino de Pago making still and sparkling wines."}
+finca-elez: {soil: "Limestone and clay at about 1,000 m.", grapes: [Cabernet Sauvignon, Merlot, Chardonnay], fact: "Finca Élez was one of Spain's first single-estate appellations (2002)."}
+guijoso: {soil: "Limestone, stony soils.", grapes: [Cabernet Sauvignon, Merlot, Chardonnay], fact: "Pago Guijoso is a single-estate appellation in Albacete."}
+casa-del-blanco: {soil: "Clay and limestone.", grapes: [Cabernet Sauvignon, Petit Verdot, Tempranillo], fact: "Casa del Blanco is a single-estate Vino de Pago near Manzanares."}
+ribera-del-jucar: {soil: "Clay and limestone along the Júcar river.", fact: "Ribera del Júcar's reds are mostly Tempranillo and Bobal from Cuenca."}
+los-cerrillos: {soil: "Clay and limestone.", grapes: [Tempranillo, Cabernet Sauvignon], fact: "Los Cerrillos is a single-estate appellation in Castilla-La Mancha."}
+calzadilla: {soil: "Limestone and gypsum on steep slopes.", grapes: [Tempranillo, Cabernet Sauvignon, Syrah, Garnacha], fact: "Pago Calzadilla, near Uclés, grows vines on steep terraces unusual for La Mancha."}
+pago-florentino: {soil: "Clay and limestone.", grapes: [Tempranillo], fact: "Pago Florentino, near Malagón, is a single-estate appellation for Tempranillo."}
+el-terrerazo: {soil: "Limestone and clay at altitude.", grapes: [Bobal], fact: "El Terrerazo, Bodega Mustiguillo's estate, showed the world what Bobal could do."}
+vera-de-estenas: {soil: "Limestone and clay.", grapes: [Bobal, Tempranillo, Cabernet Sauvignon], fact: "Vera de Estenas is a single-estate Vino de Pago in Utiel-Requena."}
+jaraba: {soil: "Limestone and clay at high altitude.", grapes: [Tempranillo, Cabernet Sauvignon, Syrah], fact: "Pago La Jaraba is a single-estate appellation in Albacete."}

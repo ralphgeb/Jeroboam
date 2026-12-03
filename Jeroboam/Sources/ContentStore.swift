@@ -76,6 +76,9 @@ final class ContentStore {
     func grape(_ id: String) -> Grape? { grapesByID[id] }
     func region(_ id: String) -> Region? { regionsByID[id] }
     func soil(_ id: String) -> String? { library.soils?[id] ?? extraSoils[id] }
+    /// A map area's fun fact and grapes (as text), when the content has them.
+    func areaFact(_ id: String) -> String? { library.areaInfo?[id]?.fact }
+    func areaGrapes(_ id: String) -> String? { library.areaInfo?[id]?.grapes }
     func color(_ id: String) -> WineColor? { colorsByID[id] }
     func flow(_ id: String) -> Flow? { flowsByID[id] }
     func label(_ id: String) -> WineLabel? { library.labels?.first { $0.id == id } }

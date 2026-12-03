@@ -1,0 +1,121 @@
+# Oregon & Washington, Switzerland, Texas & Southwest, Turkey, Uruguay. See france.yaml for the format.
+# ---- Oregon & Washington
+willamette: {fact: "David Lett planted the Willamette Valley's first Pinot Noir in 1965, and was laughed at."}
+columbia-valley: {fact: "The Columbia Valley is a desert, watered from the Columbia River; it grows almost all of Washington's grapes."}
+southern-oregon: {soil: "Granite, schist and volcanic soils.", fact: "Southern Oregon is warmer than the Willamette and grows Tempranillo, Syrah and Cabernet."}
+southern-oregon-avas: {soil: "Granite, schist and volcanic soils.", fact: "Southern Oregon is warmer than the Willamette and grows Tempranillo, Syrah and Cabernet."}
+puget-sound: {soil: "Glacial soils.", fact: "Puget Sound is western Washington's only AVA; most of its wineries buy grapes from the east."}
+yakima: {soil: "Silt loams over basalt.", grapes: [Chardonnay, Merlot, Cabernet Sauvignon, Riesling], fact: "Yakima Valley was Washington's first AVA, in 1983."}
+walla-walla: {fact: "Walla Walla means \"many waters\"; the AVA crosses into Oregon."}
+columbia-gorge: {soil: "Volcanic and silt soils.", fact: "The Columbia Gorge changes from rain forest to desert in about 60 km."}
+umpqua-valley: {fact: "Richard Sommer planted Oregon's first modern Pinot Noir in the Umpqua Valley, in 1961."}
+tualatin-hills: {soil: "Laurelwood loess.", fact: "Tualatin Hills is Oregon's coolest Willamette AVA, near Portland."}
+yakima-valley: {soil: "Silt loams over basalt.", fact: "Yakima Valley grows most of America's hops as well as grapes."}
+walla-walla-valley: {soil: "Loess over basalt and gravel.", fact: "Walla Walla is also famous for its sweet onions."}
+horse-heaven-hills: {soil: "Sandy loam over basalt.", fact: "Champoux Vineyard in Horse Heaven Hills has made several 100-point Cabernets."}
+chehalem-mountains: {fact: "Chehalem means \"gentle land\" in the Kalapuya language."}
+yamhill-carlton: {fact: "Yamhill-Carlton's vines grow on ancient marine sediments."}
+elkton-oregon: {soil: "Sedimentary and volcanic soils.", fact: "Elkton is one of Oregon's coolest AVAs, cooled by ocean air up the Umpqua river."}
+rogue-valley: {soil: "Granite and volcanic soils.", fact: "The Rogue Valley is warm enough for Tempranillo and Cabernet."}
+mcminnville: {soil: "Marine sediments and basalt.", fact: "McMinnville hosts the International Pinot Noir Celebration each July."}
+eola-amity-hills: {fact: "The Van Duzer winds cool Eola-Amity Hills every afternoon."}
+rattlesnake-hills: {soil: "Silt loam over basalt.", fact: "Rattlesnake Hills has some of Yakima Valley's highest vineyards."}
+dundee-hills: {fact: "Dundee Hills' red Jory soil is volcanic basalt, named after a pioneer family."}
+applegate-valley: {fact: "Applegate is named after the Applegate Trail of 1846."}
+naches-heights: {soil: "Loess over volcanic basalt.", fact: "Naches Heights is a high plateau where every vineyard is farmed sustainably."}
+ancient-lakes-of-columbia-valley: {soil: "Sand and gravel over basalt.", grapes: [Riesling, Chardonnay], fact: "Ancient Lakes are pools left by the Ice Age Missoula floods."}
+ancient-lakes: {soil: "Sand and gravel over basalt.", fact: "Ancient Lakes are pools left by the Ice Age Missoula floods."}
+red-mountain: {fact: "Red Mountain is named after its red cheatgrass in spring, not its soil."}
+snipes-mountain: {soil: "Rocky soils over basalt.", fact: "Snipes Mountain has vines planted in 1917, among Washington's oldest."}
+the-rocks-district-of-milton-freewater: {soil: "Round basalt cobbles.", grapes: [Syrah], fact: "The Rocks District's cobblestones look like Châteauneuf-du-Pape's galets."}
+rocks-district: {fact: "The Rocks District's cobblestones look like Châteauneuf-du-Pape's galets."}
+candy-mountain: {soil: "Sandy loam over basalt.", fact: "Candy Mountain is one of the smallest Washington AVAs, about 330 hectares."}
+laurelwood-district: {fact: "Laurelwood soil is wind-blown loess on top of basalt."}
+ribbon-ridge: {fact: "Ribbon Ridge is a narrow ridge of marine sediment inside Chehalem Mountains."}
+van-duzer-corridor: {soil: "Marine sediments and volcanic soils.", fact: "The Van Duzer Corridor is a gap in the Coast Range that sends ocean wind into the valley."}
+lower-long-tom: {soil: "Marine sediments and Bellpine soils.", fact: "Lower Long Tom is a small AVA near Eugene in the southern Willamette."}
+mount-pisgah-polk: {soil: "Volcanic and marine soils.", fact: "Mount Pisgah's AVA surrounds a single small hill west of Salem."}
+wahluke-slope: {soil: "Sand.", fact: "Wahluke Slope is one of Washington's warmest, driest places."}
+royal-slope: {soil: "Loess over basalt.", fact: "Royal Slope faces south over the Columbia Basin, catching extra sun."}
+white-bluffs: {soil: "Loess over basalt.", fact: "White Bluffs are named after white cliffs along the Columbia River."}
+goose-gap: {soil: "Loess over basalt.", fact: "Goose Gap is a small ridge between Red Mountain and the Tri-Cities."}
+the-burn: {soil: "Loess over basalt.", fact: "The Burn is named after old wildfires on its slopes along the Columbia."}
+lake-chelan: {soil: "Sandy glacial soils.", fact: "Lake Chelan is one of the deepest lakes in the US, about 450 m."}
+rocky-reach: {soil: "Rocky glacial soils.", fact: "Rocky Reach is a small AVA by a dam on the Columbia River."}
+red-hill-douglas: {soil: "Red volcanic Jory soil.", fact: "Red Hill Douglas County is a single small hill inside the Umpqua Valley."}
+# ---- Switzerland
+german-switzerland: {soil: "Limestone, molasse and moraine.", fact: "German-speaking Switzerland grows mostly Pinot Noir, called Blauburgunder."}
+trois-lacs: {soil: "Limestone.", fact: "The Three Lakes are Neuchâtel, Biel and Murten, at the foot of the Jura."}
+valais: {fact: "Valais has over 50 grape varieties, many found nowhere else, like Petite Arvine and Cornalin."}
+vaud: {fact: "Vaud's Chasselas reflects its soils so well that each village is named on the label."}
+ticino: {soil: "Granite and gneiss in the north, limestone and clay in the south.", fact: "Ticino, Italian-speaking, makes mostly Merlot, planted after phylloxera in 1906."}
+geneve: {soil: "Moraine, clay and gravel.", fact: "Geneva is Switzerland's third wine canton, with vines almost inside the city."}
+schaffhausen: {soil: "Limestone and moraine.", fact: "Schaffhausen's vineyards look over the Rhine Falls, Europe's biggest waterfall by volume."}
+bonvillars-orbe: {soil: "Limestone and moraine.", fact: "Vully's vines face Lake Murten, on the language border between French and German."}
+bellinzona: {soil: "Granite and gneiss.", fact: "Bellinzona's three castles are a UNESCO World Heritage Site."}
+visp: {soil: "Schist and moraine.", grapes: [Heida, Pinot Noir], fact: "Visperterminen has some of Europe's highest vines, up to about 1,150 m."}
+martigny: {soil: "Granite and schist.", fact: "Fully, near Martigny, is famous for Petite Arvine."}
+mendrisio: {soil: "Limestone and clay.", fact: "Mendrisio is Ticino's largest wine district, near Lake Lugano."}
+sierre: {soil: "Limestone and alluvial soils.", fact: "Salgesch is a German-speaking village known for Pinot Noir, on the language border."}
+sion: {soil: "Schist and limestone.", fact: "Sion's vines climb terraces up to 800 m, held up by dry-stone walls."}
+la-cote: {soil: "Moraine and clay.", fact: "La Côte is Vaud's largest area, between Geneva and Lausanne."}
+conthey-vetroz: {soil: "Schist and limestone.", grapes: [Amigne, Chasselas, Pinot Noir], fact: "Vétroz is the home of Amigne; its labels show bees to mark sweetness."}
+chablais: {soil: "Limestone and scree.", grapes: [Chasselas], fact: "Chablais's Yvorne and Aigle are famous Chasselas villages."}
+bundner-herrschaft: {soil: "Slate and alluvial soils.", fact: "The Bündner Herrschaft is warmed by the Föhn wind, called the \"grape cooker\"."}
+lac-de-bienne: {soil: "Limestone.", fact: "Lake Biel's St. Peter's Island was where Rousseau stayed in 1765."}
+lavaux: {soil: "Limestone and moraine.", grapes: [Chasselas], fact: "Lavaux's terraces above Lake Geneva are a UNESCO World Heritage Site, built by monks from the 11th century."}
+neuchatel-vineyards: {soil: "Limestone.", fact: "Neuchâtel's Œil de Perdrix (\"partridge eye\") is a pale Pinot Noir rosé."}
+# ---- Texas & Southwest
+texas-high-plains: {fact: "The Texas High Plains grows about 80% of Texas wine grapes, at about 1,000 m."}
+texas-hill-country: {fact: "Texas Hill Country is one of the largest AVAs in the US, about 37,000 sq km."}
+mesilla-valley: {soil: "Alluvial soils along the Rio Grande.", fact: "Spanish missionaries planted New Mexico's first vines in 1629, before California."}
+texoma: {soil: "Sandy and clay loams.", fact: "T. V. Munson, from Denison in Texoma, helped save France's vines from phylloxera with rootstocks."}
+verde-valley: {soil: "Limestone and volcanic soils.", fact: "Verde Valley wineries cluster around Jerome, an old copper-mining town."}
+middle-rio-grande-valley: {soil: "Sandy alluvial soils.", fact: "Gruet in Albuquerque makes French-style sparkling wine; its family came from Champagne."}
+mimbres-valley: {soil: "Sandy loams.", fact: "Mimbres Valley grows most of New Mexico's wine grapes."}
+texas-davis-mountains: {soil: "Volcanic soils.", fact: "Texas Davis Mountains' vineyards grow at about 1,500 m."}
+willcox: {soil: "Sandy loams.", fact: "Willcox grows about three-quarters of Arizona's wine grapes."}
+escondido-valley: {soil: "Calcareous soils.", fact: "Escondido Valley in West Texas grows grapes in the oil country."}
+sonoita: {soil: "Red clay and limestone.", fact: "Sonoita was Arizona's first AVA, in 1984."}
+fredericksburg: {soil: "Limestone and sandy loams.", fact: "Fredericksburg was founded by German settlers in 1846."}
+bell-mountain: {soil: "Granite-based soils.", fact: "Bell Mountain was Texas's first AVA, in 1986."}
+# ---- Turkey
+aegean: {soil: "Limestone, schist and alluvium.", fact: "The Aegean makes about half of Turkey's wine."}
+mediterranean: {soil: "Limestone and terra rossa.", fact: "Turkey's Mediterranean coast had vines in the ancient Lycian cities."}
+central-anatolia: {soil: "Volcanic tuff and clay.", fact: "Central Anatolia's high plateau has hot days and cold nights."}
+thrace-marmara: {soil: "Clay and sand.", fact: "Thrace, near Istanbul, makes many of Turkey's international-grape wines."}
+eastern-anatolia: {soil: "Volcanic and clay soils.", grapes: [Öküzgözü, Boğazkere], fact: "Eastern Anatolia, near the upper Tigris and Euphrates, was one of the first places where wine was made."}
+ankara: {soil: "Clay and volcanic soils.", grapes: [Kalecik Karası], fact: "Ankara's Kalecik Karası was almost lost before scientists saved it in the 1970s."}
+izmir: {soil: "Limestone and schist.", fact: "Izmir was ancient Smyrna, a Greek wine port."}
+denizli: {soil: "Limestone and clay.", fact: "Denizli is home to Pamukkale's white travertine terraces."}
+canakkale: {soil: "Clay and limestone.", grapes: [Karalahna, Kuntra, Çavuş], fact: "Çanakkale is near ancient Troy."}
+manisa: {soil: "Alluvial soils.", fact: "Manisa grows much of Turkey's sultana raisins."}
+diyarbakir: {soil: "Volcanic basalt.", grapes: [Boğazkere], fact: "Diyarbakır's black basalt city walls are about 6 km long."}
+elazig: {soil: "Clay and limestone.", grapes: [Öküzgözü], fact: "Öküzgözü means \"ox eye\" for its large dark berries."}
+tokat: {soil: "Clay and alluvial soils.", grapes: [Narince], fact: "Narince, \"delicately\", is Tokat's white grape; its leaves are used for stuffed vine leaves."}
+cappadocia: {soil: "Volcanic tuff.", grapes: [Emir, Kalecik Karası], fact: "Cappadocia's wines are aged in caves carved in soft volcanic tuff."}
+keban-agin: {soil: "Clay and limestone.", grapes: [Öküzgözü], fact: "Keban's old vineyards were partly flooded by a big dam in 1974."}
+urgup: {soil: "Volcanic tuff.", grapes: [Emir], fact: "Ürgüp's Emir grows on own roots in sandy volcanic soil."}
+tokat-valley: {soil: "Alluvial soils.", grapes: [Narince], fact: "Erbaa and Niksar lie in the green Kelkit valley."}
+guney-cal: {soil: "Limestone and clay.", grapes: [Çalkarası], fact: "Çal's local red, Çalkarası, often makes rosé."}
+urla: {soil: "Limestone and terra rossa.", grapes: [Bornova Misketi, Urla Karası], fact: "Urla has been revived as a wine route; it had one of the first olive-oil works, 2,600 years ago."}
+kalecik: {soil: "Clay and limestone.", grapes: [Kalecik Karası], fact: "Kalecik, near Ankara, gave its name to the grape Kalecik Karası, \"the black of Kalecik\"."}
+ergani: {soil: "Volcanic and clay soils.", grapes: [Boğazkere], fact: "Boğazkere means \"throat burner\" for its strong tannins."}
+alasehir: {soil: "Alluvial soils.", grapes: [Sultaniye], fact: "Alaşehir was ancient Philadelphia, one of the seven churches of Revelation."}
+sarkoy: {soil: "Clay and sand.", grapes: [Papazkarası, Adakarası], fact: "Mürefte's wine trade goes back to Byzantine times, by the Sea of Marmara."}
+bozcaada: {soil: "Sandy soils.", grapes: [Kuntra, Çavuş, Vasilaki], fact: "Bozcaada, ancient Tenedos, is an island where vines cover about a third of the land."}
+# ---- Uruguay
+north-uruguay: {soil: "Sandy and basalt soils.", fact: "Northern Uruguay is warmer and sunnier, near Brazil."}
+colonia: {soil: "Clay and limestone.", fact: "Colonia del Sacramento, founded by the Portuguese in 1680, is a UNESCO town."}
+maldonado-rocha: {fact: "Maldonado's vineyards are only a few years old and lie near the beaches of Punta del Este."}
+canelones: {fact: "Canelones grows about 60% of Uruguay's grapes."}
+rivera: {soil: "Sandy soils.", fact: "Rivera's main street is the border: one side is Uruguay, the other Brazil."}
+pan-de-azucar: {soil: "Granite and loam.", fact: "Pan de Azúcar, \"sugar loaf\", is named after a hill with a giant cross."}
+bella-union: {soil: "Basalt-derived soils.", fact: "Bella Unión, on the Uruguay river, is the country's warmest wine area."}
+garzon: {soil: "Weathered granite.", fact: "Bodega Garzón was built with Uruguay's first LEED-certified winery building."}
+canelones-heart: {soil: "Clay and loam.", fact: "Canelones' family wineries were founded by Basque and Italian settlers."}
+carmelo: {soil: "Clay and loam.", fact: "Carmelo lies on the Río de la Plata delta."}
+nueva-helvecia: {soil: "Clay and loam.", fact: "Nueva Helvecia was founded by Swiss settlers in 1862."}
+melilla: {soil: "Clay and loam.", fact: "Melilla is the old vineyard belt on Montevideo's edge."}
+tekirdag: {soil: "Clay and sand.", fact: "Tekirdağ is famous for rakı and meatballs as well as wine."}
+kirklareli: {soil: "Clay and limestone.", fact: "Kırklareli's vineyards lie near the Black Sea and the Bulgarian border, in the Strandja hills."}

@@ -1,0 +1,78 @@
+# Greece and Hungary. See france.yaml for the format.
+# (Greek "candia" shares its id with Italy's Candia dei Colli Apuani, so it is left out here.)
+# ---- Greece
+gr-macedonia: {soil: "Clay, sand and limestone; schist on the Chalkidiki slopes.", grapes: [Xinomavro, Assyrtiko, Malagousia], fact: "Northern Greece's Xinomavro is often compared to Nebbiolo: pale, tannic and long-lived."}
+gr-epirus: {soil: "Limestone and clay in the mountains.", grapes: [Debina], fact: "Epirus is Greece's most mountainous region, and has some of Europe's highest vineyards near Metsovo."}
+gr-thessaly: {soil: "Schist and clay on Mount Olympus' slopes; alluvial plains.", grapes: [Xinomavro, Roditis], fact: "Thessaly's Rapsani vines grow on the slopes of Mount Olympus, home of the gods."}
+gr-central: {soil: "Limestone and clay; alluvial plains.", grapes: [Savatiano, Roditis, Agiorgitiko], fact: "Central Greece is the home of retsina, white wine flavoured with pine resin, an ancient habit."}
+gr-peloponnese: {soil: "Clay, limestone and sandy soils.", grapes: [Agiorgitiko, Moschofilero, Roditis, Mavrodaphne], fact: "The Peloponnese makes about a quarter of Greece's wine."}
+gr-ionian: {soil: "Limestone and clay.", grapes: [Robola, Mavrodaphne, Muscat], fact: "The Venetians ruled the Ionian Islands for centuries and shipped their wines across Europe."}
+gr-aegean: {soil: "Volcanic ash and pumice, schist and granite.", grapes: [Assyrtiko, Monemvasia, Muscat], fact: "The Aegean islands' vines are often trained low against the strong meltemi wind."}
+gr-crete: {soil: "Limestone, clay and marl.", grapes: [Vidiano, Vilana, Kotsifali, Liatiko], fact: "Crete has the oldest known wine press in Europe, at Vathypetro, about 3,500 years old."}
+naoussa: {fact: "Naoussa was Greece's first appellation for red wine, in 1971."}
+amyndeo: {soil: "Sandy soils, free of phylloxera.", fact: "Amyndeo, at about 650 m, is one of Greece's coolest regions and makes sparkling Xinomavro rosé."}
+patras: {soil: "Clay and limestone.", fact: "Patras is Greece's third-largest city and its wine trade port to Italy."}
+nemea: {fact: "Nemea was where Heracles killed the lion; the wine was once called \"blood of Heracles\"."}
+mantinia: {fact: "Mantinia's Moschofilero grows on a high plateau at about 650 m, with pink-skinned grapes and floral wines."}
+santorini: {fact: "Santorini's vines are woven into round baskets (kouloura) to shield the grapes from wind and sand."}
+crete: {soil: "Limestone, clay and marl.", fact: "Vidiano, almost lost by the 1990s, is now Crete's leading white grape."}
+rapsani: {soil: "Schist on the slopes of Mount Olympus.", grapes: [Xinomavro, Krassato, Stavroto], fact: "Rapsani blends three grapes, Xinomavro, Krassato and Stavroto, on Olympus' slopes."}
+goumenissa: {soil: "Sandy clay and limestone.", grapes: [Xinomavro, Negoska], fact: "Goumenissa softens Xinomavro with at least 20% of the fruity Negoska grape."}
+paros: {soil: "Sandy, granite-based soils.", grapes: [Monemvasia, Mandilaria], fact: "Paros' appellation red is unusual: it blends a red grape (Mandilaria) with a white one (Monemvasia)."}
+samos: {soil: "Schist and limestone terraces.", grapes: [Muscat], fact: "Samos Muscat was sent to the Vatican for Mass and is known around the world."}
+limnos: {soil: "Volcanic soils.", grapes: [Muscat of Alexandria, Limnio], fact: "Limnio, from Limnos, may be the grape Aristotle wrote about."}
+robola: {soil: "Limestone scree on Mount Ainos.", grapes: [Robola], fact: "Robola grows on Cephalonia's limestone slopes, often on ungrafted vines."}
+robola-of-cephalonia: {soil: "Limestone scree on Mount Ainos.", grapes: [Robola], fact: "Cephalonia's Robola grows high on Mount Ainos and gives a lemony, mineral white."}
+attica: {soil: "Limestone and clay.", grapes: [Savatiano, Assyrtiko, Malagousia], fact: "Attica, around Athens, grows mostly Savatiano and was the heart of retsina."}
+zitsa: {soil: "Clay and limestone.", grapes: [Debina], fact: "Zitsa makes light, often sparkling Debina at about 600 m; Lord Byron praised its monastery."}
+monemvasia-malvasia: {soil: "Limestone and clay.", grapes: [Monemvasia, Kydonitsa, Asproudes], fact: "The name Malvasia comes from the port of Monemvasia, which shipped sweet wine across medieval Europe."}
+mavrodaphne-of-patras: {soil: "Clay and limestone.", grapes: [Mavrodaphne, Korinthiaki], fact: "Mavrodaphne of Patras is a sweet fortified red, made famous by the Achaia Clauss winery from 1861."}
+rhodes: {soil: "Limestone and clay.", grapes: [Athiri, Mandilaria], fact: "Rhodes' vines grow on Mount Attavyros, and the island makes sparkling wine from Athiri."}
+muscat-of-rhodes: {soil: "Limestone and clay.", grapes: [Muscat], fact: "Muscat of Rhodes is made from two Muscat grapes, sweet and floral."}
+malvasia-of-sitia: {soil: "Limestone and marl.", grapes: [Liatiko, Thrapsathiri], fact: "Malvasia of Sitia revives the famous medieval sweet wine of Crete."}
+mavrodaphne-of-cephalonia: {soil: "Limestone and clay.", grapes: [Mavrodaphne], fact: "Mavrodaphne means \"black laurel\"."}
+muscat-of-cephalonia: {soil: "Limestone and clay.", grapes: [Muscat], fact: "Muscat of Cephalonia is a small, rare sweet wine from the island's coast."}
+slopes-of-meliton: {soil: "Schist and granite.", grapes: [Limnio, Cabernet Sauvignon, Assyrtiko], fact: "Slopes of Meliton was created around one estate, Domaine Porto Carras in Chalkidiki."}
+anchialos: {soil: "Alluvial and clay soils.", grapes: [Roditis, Savatiano], fact: "Anchialos is a small white-wine appellation near the port of Volos."}
+messenikola: {soil: "Clay and schist.", grapes: [Messenikola, Carignan, Syrah], fact: "Messenikola is named after a local red grape grown near Lake Plastira."}
+malvasia-candia: {soil: "Limestone and marl.", grapes: [Malvasia, Assyrtiko], fact: "Candia was the Venetian name for Crete; its Malvasia was one of the most traded wines of the Middle Ages."}
+muscat-of-patras: {soil: "Clay and limestone.", grapes: [Muscat], fact: "Muscat of Patras is made sweet from white Muscat around the port."}
+dafnes: {soil: "Clay and limestone.", grapes: [Liatiko], fact: "Dafnes makes red Liatiko, dry or naturally sweet from sun-dried grapes."}
+muscat-of-rio-patras: {soil: "Clay and limestone.", grapes: [Muscat], fact: "Muscat of Rio Patras grows near the Rio-Antirrio bridge, one of the world's longest cable-stayed bridges."}
+peza: {soil: "Clay and limestone.", grapes: [Kotsifali, Mandilaria, Vilana], fact: "Peza is Crete's largest appellation, just south of Heraklion."}
+# ---- Hungary
+hu-tokaj: {soil: "Volcanic tuff, rhyolite and loess.", grapes: [Furmint, Hárslevelű], fact: "Tokaj was classified in 1730, over a century before Bordeaux's 1855 ranking."}
+hu-upper-hungary: {soil: "Volcanic rhyolite and tuff, limestone in Eger.", grapes: [Kékfrankos, Olaszrizling, Pinot Noir], fact: "Upper Hungary's Eger, Mátra and Bükk lie on the southern slopes of the country's highest hills."}
+hu-upper-pannon: {soil: "Loess, limestone and clay.", grapes: [Kékfrankos, Olaszrizling, Ezerjó], fact: "Upper Pannon borders Austria; Sopron's Kékfrankos is the same grape as Blaufränkisch."}
+balaton: {fact: "Lake Balaton is Central Europe's largest lake, and the light it reflects helps ripen the grapes."}
+hu-duna: {soil: "Sandy soils of the Great Plain.", grapes: [Kadarka, Kékfrankos, Olaszrizling], fact: "Duna's sandy soils were planted with vines in the 1880s because phylloxera can't live in sand."}
+hu-pannon: {soil: "Loess, limestone and clay.", grapes: [Cabernet Franc, Kékfrankos, Kadarka], fact: "Pannon is Hungary's warmest wine area, in the south, and makes rich reds."}
+eger: {fact: "Egri Bikavér, \"Bull's Blood\", is named after a legend of the 1552 siege, when defenders were said to drink red wine."}
+matra: {soil: "Volcanic andesite and tuff.", grapes: [Olaszrizling, Chardonnay, Kékfrankos], fact: "Mátra, on the slopes of Hungary's highest mountain, is one of the country's largest regions."}
+bukk: {soil: "Volcanic tuff and clay.", fact: "Bükk is a small, cool region near the industrial city of Miskolc."}
+sopron: {soil: "Schist, gneiss and limestone.", grapes: [Kékfrankos], fact: "Sopron chose in 1921 to stay in Hungary in a vote, and calls itself the Most Loyal Town."}
+mor: {soil: "Loess and limestone.", grapes: [Ezerjó], fact: "Mór is the home of Ezerjó, \"a thousand blessings\", a sharp white grape."}
+neszmely: {soil: "Loess and clay.", fact: "Neszmély lies along the Danube, just across from Slovakia."}
+pannonhalma: {soil: "Loess and clay.", fact: "Pannonhalma's Benedictine abbey, founded in 996, has made wine for over 1,000 years."}
+etyek-buda: {soil: "Limestone and loess.", fact: "Etyek, just outside Budapest, grows grapes for much of Hungary's sparkling wine."}
+badacsony: {soil: "Volcanic basalt.", fact: "Badacsony is a basalt hill shaped like a coffin; its Kéknyelű grape is rare."}
+balaton-felvidek: {soil: "Volcanic basalt and tuff, limestone.", fact: "The Balaton Uplands are dotted with old volcanic hills along the lake's north shore."}
+balatonfured-csopak: {soil: "Red Permian sandstone and limestone.", fact: "Balatonfüred is a 19th-century spa town on the north shore of the lake."}
+balatonboglar: {soil: "Loess and sand.", fact: "Balatonboglár on the south shore is known for sparkling wine and lake-view vineyards."}
+nagy-somlo: {soil: "Volcanic basalt and tuff.", grapes: [Juhfark, Furmint, Olaszrizling], fact: "Somló is Hungary's smallest region, a single extinct volcano rising from the plain."}
+zala: {soil: "Loess, clay and sand.", fact: "Zala lies near the Slovenian border, among forests and the spa of Hévíz."}
+kunsag: {soil: "Sand and loess.", fact: "Kunság is Hungary's largest wine region, on the Great Plain."}
+hajos-baja: {soil: "Loess and sand.", grapes: [Kékfrankos, Cabernet Sauvignon, Olaszrizling], fact: "Hajós has a village of about 1,200 wine cellars dug into the loess."}
+csongrad: {soil: "Sand and loess.", grapes: [Kadarka, Kékfrankos, Olaszrizling], fact: "Csongrád lies on the Tisza river, on the Great Plain."}
+pecs: {soil: "Loess and limestone.", fact: "Pécs was a Roman town and was European Capital of Culture in 2010."}
+szekszard: {fact: "Szekszárd's thick loess lets growers dig cellars straight into the hillside."}
+tolna: {soil: "Loess and clay.", grapes: [Kékfrankos, Chardonnay, Olaszrizling], fact: "Tolna lies on the Danube, just north of Szekszárd."}
+villany: {fact: "Villány is Hungary's most southern region, the first with a protected-origin wine (Villányi Franc)."}
+somlo: {fact: "Somló's Juhfark, \"sheep's tail\", was once drunk by Habsburg nobles hoping for a male heir."}
+tihany: {soil: "Volcanic basalt and geyser cones.", grapes: [Olaszrizling, Pinot Noir], fact: "Tihany's 1055 abbey charter is the oldest surviving text with Hungarian words."}
+csopak: {soil: "Red Permian sandstone and limestone.", grapes: [Olaszrizling], fact: "Csopak was Hungary's first village to set its own strict origin rules, for Olaszrizling."}
+kali: {soil: "Volcanic basalt and sandstone.", grapes: [Olaszrizling, Kéknyelű], fact: "The Káli basin is a quiet valley of stone villages ringed by old volcanoes."}
+izsaki-arany-sarfeher: {soil: "Sand.", grapes: [Sárfehér], fact: "Izsáki Arany Sárfehér is a single-grape origin for a pale, crisp white on the sandy plain."}
+soltvadkert: {soil: "Sand.", grapes: [Ezerjó, Olaszrizling], fact: "Soltvadkert is a small town of family wineries in the Kunság sands."}
+monor: {soil: "Sand and loess.", grapes: [Olaszrizling, Kadarka], fact: "Monor's wine-cellar village has about 900 cellars."}
+debroi-harslevelu: {soil: "Volcanic tuff and clay.", grapes: [Hárslevelű], fact: "Debrő's Hárslevelű, \"linden leaf\", was famous in Hungary long before the communist era."}

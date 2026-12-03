@@ -1,0 +1,94 @@
+# Argentina and Chile maps. See france.yaml for the format.
+# ---- Argentina
+ar-jujuy: {soil: "Stony, sandy mountain soils.", grapes: [Malbec, Cabernet Sauvignon, Syrah], fact: "Jujuy has some of the world's highest vineyards, above 3,000 m in the Quebrada de Humahuaca."}
+salta: {fact: "Salta's vines grow at 1,700–3,000 m, where strong sun gives thick-skinned, deeply coloured grapes."}
+ar-tucuman: {soil: "Sandy and stony alluvial soils.", grapes: [Malbec, Torrontés, Cabernet Sauvignon], fact: "Tucumán's few vineyards lie high in the Calchaquí valleys around Amaicha and Colalao del Valle."}
+ar-catamarca: {soil: "Sandy, stony desert soils.", grapes: [Torrontés, Malbec, Syrah], fact: "Catamarca also makes much of Argentina's table grapes and raisins."}
+ar-la-rioja: {soil: "Sandy and stony alluvial soils.", grapes: [Torrontés Riojano, Malbec, Bonarda], fact: "Argentina's La Rioja is the home of Torrontés Riojano, the best of the Torrontés family."}
+san-juan: {soil: "Sandy and stony alluvial soils.", fact: "San Juan is Argentina's second-largest wine province and sunniest, with only about 100 mm of rain a year."}
+mendoza: {fact: "Mendoza makes about 70% of Argentina's wine, irrigated by snowmelt through canals first dug by the Huarpe people."}
+patagonia: {soil: "Stony and sandy alluvial soils, very windy.", fact: "Patagonia's Río Negro has ungrafted Malbec vines planted in the early 1900s."}
+quebrada-humahuaca: {soil: "Stony, sandy soils on terraces.", grapes: [Malbec, Cabernet Sauvignon, Syrah], fact: "The Quebrada de Humahuaca is a UNESCO World Heritage valley; some vines grow above 3,300 m."}
+cafayate: {soil: "Sandy, stony alluvial soils.", grapes: [Torrontés, Malbec, Cabernet Sauvignon, Tannat], fact: "Cafayate gets about 350 days of sun a year, and its Torrontés is Argentina's most famous white."}
+calchaqui-salta: {soil: "Sand, gravel and stony slopes.", grapes: [Malbec, Torrontés, Cabernet Sauvignon], fact: "Colomé, in the Calchaquí valley, has vineyards at 3,100 m, among the highest in the world."}
+tafi: {soil: "Sandy and stony.", grapes: [Malbec, Torrontés], fact: "Amaicha del Valle's community winery is run by the local indigenous people."}
+calchaqui-catamarca: {soil: "Sandy and stony.", grapes: [Torrontés, Malbec], fact: "Santa María makes wines in the high, dry northern end of the Calchaquí valleys."}
+belen: {soil: "Sandy alluvial soils.", grapes: [Malbec, Torrontés], fact: "Belén is known for its woven ponchos as well as its high-altitude wines."}
+tinogasta: {soil: "Sandy and stony.", grapes: [Torrontés, Malbec, Syrah], fact: "Fiambalá's vines grow in a desert of huge sand dunes near the Andes."}
+famatina: {soil: "Sandy, stony alluvial soils.", grapes: [Torrontés Riojano, Malbec, Bonarda], fact: "The Famatina valley's cooperative, La Riojana, is one of the world's largest Fairtrade wineries."}
+felipe-varela: {soil: "Sandy and stony.", grapes: [Torrontés Riojano, Malbec], fact: "Felipe Varela is one of La Rioja province's high, dry mountain valleys."}
+castro-barros: {soil: "Sandy and stony.", grapes: [Torrontés Riojano, Malbec], fact: "Arauco is said to have had vines since Spanish missionaries arrived in the 16th century."}
+jachal: {soil: "Sandy and stony.", grapes: [Syrah, Malbec], fact: "Jáchal is a small, hot northern valley of San Juan."}
+iglesia: {soil: "Stony and sandy at high altitude.", grapes: [Malbec, Syrah, Chardonnay], fact: "Iglesia, near the Andes, has San Juan's highest vineyards."}
+calingasta: {soil: "Stony, sandy soils at 1,300–1,500 m.", grapes: [Malbec, Syrah, Chardonnay], fact: "Pedernal and Calingasta are San Juan's cool, high-altitude answer to the Uco Valley."}
+ullum-zonda: {soil: "Stony alluvial soils.", grapes: [Syrah, Malbec, Bonarda], fact: "Ullum and Zonda lie just west of the city of San Juan."}
+tulum: {soil: "Sandy and clay alluvial soils.", grapes: [Syrah, Bonarda, Malbec, Torrontés], fact: "The Tulum valley holds most of San Juan's vines, much of it Syrah."}
+mendoza-north: {soil: "Sandy and silty alluvial soils, warm and flat.", grapes: [Bonarda, Malbec, Criolla], fact: "Northern Mendoza is warm and fertile, making easy-drinking Bonarda and Malbec."}
+lujan-de-cuyo: {soil: "Alluvial gravel, sand and clay.", grapes: [Malbec, Cabernet Sauvignon], fact: "Luján de Cuyo was Argentina's first DOC, for Malbec."}
+maipu: {soil: "Alluvial gravel and clay.", grapes: [Malbec, Cabernet Sauvignon, Syrah], fact: "Maipú has some of Mendoza's oldest wineries, many reachable by bicycle from the city."}
+mendoza-east: {soil: "Deep sandy and silty soils.", grapes: [Bonarda, Malbec, Criolla Grande, Cereza], fact: "Eastern Mendoza grows the most grapes in the province, mainly for everyday wine."}
+uco-valley: {fact: "The Uco Valley's vineyards climb to about 1,700 m at the foot of the Andes, where Tupungato peak rises to 6,570 m."}
+san-rafael: {soil: "Alluvial gravel, sand and clay.", grapes: [Malbec, Cabernet Sauvignon, Bonarda, Chenin Blanc], fact: "San Rafael is one of only two DOCs in Argentina, in southern Mendoza."}
+general-alvear: {soil: "Sandy alluvial soils.", grapes: [Malbec, Bonarda, Cabernet Sauvignon], fact: "General Alvear is Mendoza's most southern and eastern wine area."}
+neuquen: {soil: "Stony, sandy desert soils.", grapes: [Malbec, Pinot Noir, Merlot], fact: "Neuquén's vineyards were planted in empty desert in the 2000s, with irrigation from Andean rivers."}
+alto-valle: {soil: "Alluvial sand and gravel along the Río Negro.", grapes: [Malbec, Pinot Noir, Merlot, Sémillon], fact: "Noemía's Malbec comes from ungrafted vines planted in 1932 in the Río Negro valley."}
+valle-medio: {soil: "Alluvial soils along the Río Negro.", grapes: [Malbec, Merlot, Pinot Noir], fact: "Valle Medio is a quiet part of Patagonia known for apples and pears as well as wine."}
+# ---- Chile
+cl-atacama: {soil: "Sandy and stony desert soils.", grapes: [Moscatel, País], fact: "Atacama, the world's driest desert, grows grapes mostly for pisco and table grapes."}
+cl-coquimbo: {soil: "Sandy, stony and some limestone soils.", grapes: [Syrah, Chardonnay, Pinot Noir, Moscatel], fact: "Coquimbo grows most of Chile's pisco grapes, and new coastal vineyards make cool-climate wines."}
+cl-aconcagua: {soil: "Alluvial and granite soils inland, granite and clay near the coast.", grapes: [Cabernet Sauvignon, Syrah, Sauvignon Blanc, Chardonnay], fact: "The region is named after Aconcagua, the highest mountain outside Asia (6,961 m)."}
+cl-central-valley: {soil: "Alluvial gravel, sand and clay between the Andes and the Coastal Range.", grapes: [Cabernet Sauvignon, Carmenère, Merlot, Sauvignon Blanc], fact: "The Central Valley holds most of Chile's vineyards, from Maipo to Maule."}
+cl-south: {soil: "Granite and volcanic soils, with more rain.", grapes: [País, Moscatel, Pinot Noir, Chardonnay], fact: "The South is Chile's oldest wine country, where Spanish missionaries planted País in the 1500s."}
+cl-austral: {soil: "Volcanic and glacial soils, cool and wet.", grapes: [Pinot Noir, Chardonnay, Sauvignon Blanc], fact: "Chile's Austral region is its newest and coolest frontier, near the lakes and volcanoes."}
+copiapo: {soil: "Sandy desert soils.", grapes: [Moscatel], fact: "Copiapó is Chile's most northern wine valley, mostly table grapes."}
+huasco: {soil: "Sandy and stony soils.", grapes: [Moscatel, Syrah], fact: "Huasco is known for pisco and for olives as well as wine."}
+elqui: {soil: "Sandy and stony soils on steep slopes.", fact: "Elqui's clear skies have made it home to some of the world's great observatories."}
+limari: {soil: "Limestone-rich soils, rare in Chile.", fact: "Limarí's chalky soils make it one of Chile's best places for Chardonnay."}
+choapa: {soil: "Stony mountain soils.", grapes: [Syrah, Cabernet Sauvignon], fact: "Choapa is Chile's narrowest point, where the Andes and Coastal Range nearly meet."}
+aconcagua: {soil: "Alluvial gravel and colluvial slopes.", fact: "Errázuriz planted its first vines in the Aconcagua valley in 1870."}
+casablanca: {fact: "Casablanca was first planted in 1982 and opened Chile to cool-climate whites."}
+marga-marga: {soil: "Granite and clay.", grapes: [Chardonnay, Pinot Noir], fact: "Marga-Marga is one of Chile's smallest valleys, near the coast of Valparaíso."}
+san-antonio: {soil: "Granite and clay on coastal hills.", grapes: [Sauvignon Blanc, Pinot Noir, Chardonnay, Syrah], fact: "San Antonio's vineyards lie just 4 km from the cold Pacific."}
+maipo: {fact: "Maipo's Puente Alto gives some of Chile's most famous Cabernets, like Almaviva and Don Melchor."}
+rapel: {soil: "Alluvial and granite soils.", grapes: [Cabernet Sauvignon, Carmenère, Merlot, Syrah], fact: "Rapel is split into Cachapoal and Colchagua, and is one of Chile's largest regions."}
+curico: {soil: "Alluvial and volcanic soils.", grapes: [Cabernet Sauvignon, Sauvignon Blanc, Merlot, Carmenère], fact: "Miguel Torres arrived in Curicó in 1979 and started Chile's modern wine era."}
+maule: {soil: "Granite and volcanic soils, with clay.", fact: "Maule is Chile's largest wine region and has many old, dry-farmed Carignan and País vines."}
+itata: {soil: "Granite and sandy soils on rolling hills.", fact: "Itata is one of the oldest vineyards in the Americas, planted by the Spanish in the 1550s."}
+bio-bio: {soil: "Granite and volcanic soils.", fact: "Bío-Bío is cooler and wetter than the Central Valley, good for Pinot Noir and aromatic whites."}
+malleco: {soil: "Volcanic soils.", grapes: [Chardonnay, Pinot Noir], fact: "Malleco's Sol de Sol Chardonnay showed that Chile's far south could make fine wine."}
+cautin: {soil: "Volcanic soils.", grapes: [Pinot Noir, Chardonnay], fact: "Cautín, near the town of Temuco, is one of Chile's coolest wine valleys."}
+osorno: {soil: "Volcanic soils.", grapes: [Pinot Noir, Chardonnay, Sauvignon Blanc], fact: "Osorno's vineyards lie near the snow-capped Osorno volcano and Lake Llanquihue."}
+chiloe: {soil: "Volcanic and glacial soils.", grapes: [Pinot Noir, Chardonnay, Sauvignon Blanc], fact: "Chiloé, a rainy island famous for its wooden churches, has Chile's most southerly vineyards."}
+leyda: {soil: "Granite and clay on coastal hills.", grapes: [Sauvignon Blanc, Pinot Noir, Chardonnay], fact: "Leyda needed a pipeline from the Maipo river before it could be planted, in 1998."}
+cachapoal: {soil: "Alluvial and colluvial soils.", grapes: [Cabernet Sauvignon, Carmenère, Merlot], fact: "Cachapoal's Peumo is famous for Chile's best Carmenère."}
+colchagua: {fact: "Colchagua has a wine train and Chile's largest private museum, in Santa Cruz."}
+teno: {soil: "Alluvial soils.", grapes: [Cabernet Sauvignon, Sauvignon Blanc], fact: "Teno is the northern half of the Curicó valley."}
+lontue: {soil: "Alluvial and volcanic soils.", grapes: [Cabernet Sauvignon, Merlot, Carmenère, Sauvignon Blanc], fact: "Lontué, around Molina, is one of Chile's most heavily planted wine zones."}
+claro: {soil: "Alluvial and granite soils.", grapes: [Cabernet Sauvignon, Carmenère, Carignan], fact: "The Claro valley around Talca is part of the large Maule region."}
+loncomilla: {soil: "Granite and clay.", grapes: [Cabernet Sauvignon, Carignan, País], fact: "Loncomilla, near San Javier, has many old dry-farmed vines."}
+tutuven: {soil: "Granite on coastal hills.", grapes: [Carignan, País, Cabernet Sauvignon], fact: "Tutuvén, around Cauquenes, is the heart of VIGNO, the old-vine Carignan group."}
+cl-vicuna: {soil: "Stony slopes.", grapes: [Syrah, Moscatel], fact: "Vicuña is the birthplace of Nobel Prize-winning poet Gabriela Mistral."}
+cl-paihuano: {soil: "Stony mountain soils.", grapes: [Moscatel, Syrah, Pedro Ximénez], fact: "Pisco Elqui, in Paiguano, renamed itself after the spirit in 1936."}
+cl-ovalle: {soil: "Limestone and stony soils.", grapes: [Chardonnay, Syrah, Pinot Noir], fact: "Ovalle is the centre of the Limarí valley, close to the Fray Jorge cloud forest."}
+cl-monte-patria: {soil: "Stony alluvial soils.", grapes: [Syrah, Moscatel], fact: "Monte Patria grows grapes for both pisco and wine."}
+cl-punitaqui: {soil: "Stony, mineral soils.", grapes: [Syrah, Cabernet Sauvignon], fact: "Punitaqui is an old gold- and copper-mining town."}
+cl-rio-hurtado: {soil: "Stony mountain soils.", grapes: [Moscatel, Syrah], fact: "Río Hurtado is a remote valley, known for its clear skies and stargazing."}
+cl-salamanca: {soil: "Stony mountain soils.", grapes: [Syrah, Cabernet Sauvignon], fact: "Chile's Salamanca shares its name with the Spanish city."}
+cl-illapel: {soil: "Stony soils.", grapes: [Syrah, Cabernet Sauvignon], fact: "Illapel is the main town of the narrow Choapa valley."}
+cl-panquehue: {soil: "Alluvial and colluvial soils.", grapes: [Cabernet Sauvignon, Syrah, Carmenère], fact: "Panquehue is where Errázuriz has made wine since 1870."}
+cl-santiago: {soil: "Alluvial gravel.", grapes: [Cabernet Sauvignon], fact: "Some of Chile's oldest wineries, like Cousiño-Macul, are inside the city of Santiago."}
+cl-pirque: {soil: "Alluvial gravel at the foot of the Andes.", grapes: [Cabernet Sauvignon, Carmenère], fact: "Pirque is home to Concha y Toro's famous Casillero del Diablo cellar."}
+cl-puente-alto: {soil: "Stony alluvial gravel of the Maipo river.", grapes: [Cabernet Sauvignon], fact: "Puente Alto's gravel terraces give Don Melchor, Almaviva and Viñedo Chadwick."}
+cl-buin: {soil: "Alluvial gravel and clay.", grapes: [Cabernet Sauvignon, Carmenère, Merlot], fact: "Buin is a warm, central part of the Maipo valley with many large wineries."}
+cl-isla-de-maipo: {soil: "Alluvial soils near the river.", grapes: [Cabernet Sauvignon, Carmenère], fact: "Isla de Maipo sits on an old river island, between arms of the Maipo."}
+cl-talagante: {soil: "Alluvial soils.", grapes: [Cabernet Sauvignon, Carmenère], fact: "Talagante is famous for its tiny painted clay figurines as well as its wine."}
+cl-melipilla: {soil: "Granite and clay, towards the coast.", grapes: [Cabernet Sauvignon, Syrah], fact: "Melipilla is the coastal end of the Maipo valley."}
+cl-alhue: {soil: "Granite and alluvial soils.", grapes: [Cabernet Sauvignon, Syrah], fact: "Alhué is a quiet, old gold-mining valley in the Coastal Range."}
+cl-maria-pinto: {soil: "Granite and clay.", grapes: [Cabernet Sauvignon, Syrah, Carmenère], fact: "María Pinto lies in the Coastal Range west of Santiago."}
+cl-chillan: {soil: "Volcanic and granite soils.", grapes: [País, Moscatel, Cinsault], fact: "Chillán was the birthplace of Bernardo O'Higgins, Chile's founding father."}
+cl-quillon: {soil: "Granite and sandy soils.", grapes: [País, Moscatel, Cinsault], fact: "Quillón lies on the shores of Lake Avendaño in the Itata valley."}
+cl-portezuelo: {soil: "Granite.", grapes: [Cinsault, País, Moscatel], fact: "Portezuelo's old bush-vine Cinsault has become a cult wine in Chile."}
+cl-coelemu: {soil: "Granite near the coast.", grapes: [Cinsault, Moscatel, País], fact: "Coelemu, near the mouth of the Itata river, has vines over 100 years old."}
+cl-yumbel: {soil: "Sandy and volcanic soils.", grapes: [País, Moscatel], fact: "Yumbel draws thousands of pilgrims each January for the feast of Saint Sebastian."}
+cl-mulchen: {soil: "Volcanic soils.", grapes: [Pinot Noir, Sauvignon Blanc, Chardonnay], fact: "Mulchén is in the Bío-Bío valley, one of Chile's coolest southern areas."}
+cl-traiguen: {soil: "Volcanic red clay (trumao).", grapes: [Chardonnay, Pinot Noir], fact: "Traiguén is home to Sol de Sol, the Chardonnay that put Malleco on the map."}

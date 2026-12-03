@@ -160,6 +160,7 @@ struct RegionDetailView: View {
                     }
                 }
 
+                if grapes.isEmpty, let g = ContentStore.shared.areaGrapes(r.id) { infoRow(icon: "leaf", title: "Main grapes", text: g) }
                 if let l = r.local, !l.isEmpty { infoRow(icon: "leaf", title: "Local grapes", text: l.joined(separator: ", ")) }
                 if let h = r.history { textBlock("History", h) }
                 if let s = r.styles { textBlock("Styles", s) }
@@ -171,7 +172,8 @@ struct RegionDetailView: View {
                     }
                 }
 
-                if let facts = r.facts, !facts.isEmpty {
+                let facts = [ContentStore.shared.areaFact(r.id)].compactMap { $0 } + (r.facts ?? [])
+                if !facts.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
                         SectionTitle(text: "Worth knowing")
                         ForEach(facts, id: \.self) { f in

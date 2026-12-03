@@ -1,0 +1,120 @@
+# Georgia, Great Lakes, Japan, Lebanon, Mexico, Mid-Atlantic, Moldova, Mountain West. See france.yaml for the format.
+# ---- Georgia
+kartli: {grapes: [Chinuri, Goruli Mtsvane, Tavkveri], fact: "Kartli, around Tbilisi and Gori, is Georgia's centre of sparkling wine."}
+kakheti: {grapes: [Saperavi, Rkatsiteli, Kisi, Mtsvane], fact: "Kakheti grows about 70% of Georgia's grapes; qvevri winemaking here is on UNESCO's list."}
+samegrelo: {soil: "Clay and red soils.", grapes: [Ojaleshi], fact: "Samegrelo's Ojaleshi means \"grown on trees\", once trained up tall trees."}
+imereti: {grapes: [Tsolikouri, Tsitska, Krakhuna, Otskhanuri Sapere], fact: "Imereti ferments in qvevri with fewer skins than Kakheti, giving lighter amber wines."}
+racha-lechkhumi: {soil: "Limestone and clay.", grapes: [Aleksandrouli, Mujuretuli, Tsolikouri], fact: "Racha's Khvanchkara, a semi-sweet red, was said to be Stalin's favourite."}
+meskheti: {soil: "Volcanic and mountain soils.", grapes: [Meskhuri Mtsvane], fact: "Meskheti's terraces around the Vardzia cave monastery are being replanted after centuries."}
+guria-adjara: {soil: "Red and yellow subtropical soils.", grapes: [Chkhaveri, Tsolikouri], fact: "Guria and Adjara are humid and subtropical, near the Black Sea and tea plantations."}
+lagodekhi: {soil: "Alluvial soils.", grapes: [Saperavi, Rkatsiteli], fact: "Lagodekhi has Georgia's oldest nature reserve, founded in 1912."}
+gori: {soil: "Alluvial and limestone soils.", grapes: [Chinuri, Tavkveri], fact: "Gori, Stalin's birthplace, has the cave town of Uplistsikhe nearby."}
+sighnaghi: {soil: "Clay and alluvial soils.", grapes: [Saperavi, Rkatsiteli], fact: "Sighnaghi, \"the city of love\", looks over the Alazani valley to the Caucasus."}
+martvili: {soil: "Clay and limestone.", grapes: [Ojaleshi], fact: "Martvili has canyons and a hilltop monastery founded in the 7th century."}
+baghdati-vani: {soil: "Clay and limestone.", grapes: [Tsolikouri, Tsitska, Krakhuna], fact: "Vani has an ancient Colchis city where the golden fleece legend is set."}
+sagarejo: {soil: "Clay and limestone.", grapes: [Rkatsiteli, Saperavi], fact: "Sagarejo is home to the David Gareja cave monasteries."}
+telavi: {soil: "Alluvial and limestone soils.", grapes: [Saperavi, Rkatsiteli, Kisi, Mtsvane], fact: "Telavi has a 900-year-old plane tree and the Tsinandali estate of the poet Chavchavadze."}
+kvareli: {soil: "Alluvial and clay soils.", grapes: [Saperavi], fact: "Kindzmarauli, a semi-sweet Saperavi, comes from Kvareli; a winery keeps wine in a tunnel in the mountain."}
+tsageri: {soil: "Limestone and clay.", grapes: [Usakhelouri, Ojaleshi], fact: "Usakhelouri, \"nameless\", is one of Georgia's rarest and priciest grapes."}
+ambrolauri: {soil: "Limestone and clay.", grapes: [Aleksandrouli, Mujuretuli], fact: "Ambrolauri is the centre of Khvanchkara wine."}
+bolnisi: {soil: "Volcanic and clay soils.", grapes: [Goruli Mtsvane, Tavkveri], fact: "Bolnisi has one of Georgia's oldest churches (5th century) and early grape seeds."}
+gurjaani: {soil: "Clay and alluvial soils.", grapes: [Saperavi, Rkatsiteli], fact: "Gurjaani has a rare two-domed church, the Kvelatsminda of the 8th century."}
+zestaponi: {soil: "Clay and limestone.", grapes: [Tsitska, Tsolikouri], fact: "Zestaponi is known for crisp whites and Georgian sparkling wine bases."}
+# ---- Great Lakes & Midwest
+indiana-uplands: {soil: "Limestone and sandstone.", fact: "Indiana Uplands is a hilly, wooded AVA in southern Indiana."}
+lake-erie-shore: {soil: "Gravel and glacial soils.", fact: "Lake Erie AVA crosses three states and is the largest grape-growing area east of the Rockies, mostly Concord for juice."}
+ozark-highlands: {soil: "Rocky, limestone-based soils.", grapes: [Norton, Chambourcin, Vignoles], fact: "The Ozark Highlands is one of the largest AVAs, in Missouri."}
+wisconsin-ledge: {soil: "Limestone and clay.", fact: "Wisconsin Ledge follows the Niagara Escarpment along Lake Michigan."}
+upper-mississippi-river-valley: {soil: "Loess and limestone bluffs.", fact: "The Upper Mississippi River Valley is the largest AVA in the US, about 30,000 sq miles."}
+shawnee-hills: {soil: "Loess over sandstone.", fact: "Shawnee Hills is in southern Illinois, among forests and sandstone bluffs."}
+tip-of-the-mitt: {soil: "Sandy glacial soils.", fact: "Tip of the Mitt is the northern tip of Michigan's lower peninsula, which is shaped like a mitten."}
+ohio-river-valley: {soil: "Loess and limestone.", fact: "Nicholas Longworth's Catawba sparkling from Cincinnati was America's most famous wine in the 1850s."}
+lake-michigan-shore: {soil: "Sandy glacial soils.", fact: "Lake Michigan's \"lake effect\" keeps the shore warmer in autumn and protects the vines."}
+leelanau-peninsula: {fact: "Leelanau is about at the 45th parallel, halfway between the Equator and the North Pole, like Bordeaux."}
+hermann: {soil: "Loess and limestone.", grapes: [Norton, Vignoles, Chardonel], fact: "Hermann's German settlers made Missouri the second-largest US wine state before Prohibition."}
+old-mission-peninsula: {soil: "Sandy glacial soils.", fact: "Old Mission Peninsula is a thin finger of land in Grand Traverse Bay, surrounded by water."}
+loramie-creek: {soil: "Glacial till.", grapes: [Vidal, Chambourcin], fact: "Loramie Creek in Ohio is one of the smallest AVAs."}
+augusta: {soil: "Loess.", grapes: [Norton, Chardonel, Vignoles], fact: "Augusta, Missouri, was the first AVA in the US, in 1980, before Napa."}
+grand-river-valley: {soil: "Glacial silt and gravel.", fact: "Ohio's Grand River Valley grows vinifera grapes close to Lake Erie."}
+lake-wisconsin: {soil: "Loess and glacial gravel.", fact: "Wollersheim at Lake Wisconsin was founded by Hungarian Agoston Haraszthy before he left for California."}
+fennville: {soil: "Sandy glacial soils.", fact: "Fennville was Michigan's first AVA, in 1981."}
+isle-st.-george: {soil: "Limestone.", grapes: [Catawba, Concord], fact: "Isle St. George is a tiny island in Lake Erie, about 2 km long, covered with vines."}
+# ---- Japan
+kansai-chugoku: {soil: "Granite and clay.", fact: "Osaka was one of Japan's main grape areas before the war."}
+kanto-chubu: {soil: "Volcanic ash soils.", fact: "Central Honshu's valleys, ringed by the Japan Alps, make most of Japan's wine."}
+yamagata-tohoku: {soil: "Volcanic and alluvial soils.", fact: "Northern Japan's snowy winters and cool summers suit Delaware and Riesling-like wines."}
+hokkaido: {soil: "Volcanic ash and clay.", fact: "Hokkaido is Japan's coolest region; Pinot Noir there has drawn Burgundy's Domaine de Montille."}
+nagano: {soil: "Volcanic, gravel and clay soils.", fact: "Nagano is Japan's best Merlot and Chardonnay country, at 600–800 m."}
+yamanashi: {fact: "Koshu, Yamanashi's pink-skinned grape, came along the Silk Road over 1,000 years ago."}
+yamagata: {soil: "Volcanic and alluvial soils.", fact: "Yamagata grows most of Japan's cherries, and Delaware grapes for wine."}
+osaka: {soil: "Granite and clay.", grapes: [Delaware], fact: "Osaka's Kashiwara slopes are among Japan's oldest wine areas."}
+kikyogahara: {soil: "Gravel and volcanic soils.", fact: "Kikyogahara's Merlot made Japan's red wine famous in the 1980s."}
+sorachi: {soil: "Clay and volcanic soils.", fact: "Sorachi's coal towns turned to vines when the mines closed."}
+furano: {soil: "Volcanic and alluvial soils.", grapes: [Kerner, Zweigelt], fact: "Furano is famous for its summer lavender fields."}
+chikuma-river: {soil: "Volcanic and gravel soils.", fact: "Chikumagawa Wine Valley has many small new wineries along the Chikuma river."}
+kofu-west: {soil: "Gravel and volcanic soils.", fact: "Hokuto, at the foot of the Southern Alps, is Japan's sunniest area."}
+yamanashi-city: {soil: "Alluvial fans of gravel and sand.", grapes: [Koshu, Muscat Bailey A], fact: "Katsunuma in Fuefuki has over 30 wineries in one small town."}
+yoichi: {soil: "Volcanic ash and clay.", grapes: [Pinot Noir, Kerner], fact: "Yoichi is also home to Nikka's first whisky distillery (1934)."}
+kaminoyama: {soil: "Volcanic and alluvial soils.", grapes: [Delaware, Merlot], fact: "Kaminoyama is an old onsen and castle town in Yamagata."}
+kashiwara: {soil: "Granite and clay.", grapes: [Delaware], fact: "Kashiwara's Katashimo winery has made wine since 1914, among Japan's oldest."}
+# ---- Lebanon
+lb-north: {soil: "Limestone and clay.", grapes: [Cabernet Sauvignon, Syrah, Merwah], fact: "North Lebanon's vines climb from the coast at Batroun into the mountains."}
+lb-mount: {soil: "Limestone.", grapes: [Merwah, Obeideh, Cinsault], fact: "Mount Lebanon's cedars, once used for Phoenician ships, appear on the national flag."}
+lb-bekaa: {soil: "Clay, limestone and gravel.", grapes: [Cinsault, Cabernet Sauvignon, Syrah], fact: "The Bekaa makes about 90% of Lebanon's wine, at about 1,000 m."}
+lb-south: {soil: "Limestone and terra rossa.", grapes: [Cabernet Sauvignon, Syrah], fact: "The Phoenicians, from Lebanon's coast, spread wine across the Mediterranean."}
+bekaa-valley: {fact: "Château Musar kept making wine through Lebanon's civil war, crossing front lines to the vineyards."}
+baalbek: {soil: "Clay and limestone.", fact: "Baalbek's Roman Temple of Bacchus, god of wine, is one of the best preserved in the world."}
+mount-lebanon: {fact: "Mount Lebanon's high vineyards are cooled by altitude, up to about 1,400 m."}
+batroun: {fact: "Batroun is an old Phoenician port, with a sea wall from that time."}
+# ---- Mexico
+baja-california: {soil: "Decomposed granite and sand.", grapes: [Nebbiolo, Tempranillo, Cabernet Sauvignon], fact: "Baja California makes about three-quarters of Mexico's wine, cooled by the Pacific."}
+northern-highlands: {soil: "Desert and rocky soils.", fact: "Chihuahua's vines grow in high desert, where cold nights keep freshness."}
+zacatecas-aguascalientes: {soil: "Volcanic and sandy soils.", fact: "Aguascalientes holds a grape harvest fair every August since 1954."}
+coahuila-parras: {soil: "Alluvial and limestone soils.", fact: "Casa Madero in Parras, founded in 1597, is the oldest winery in the Americas."}
+guanajuato: {soil: "Volcanic and clay soils.", fact: "Guanajuato's wine country is around San Miguel de Allende, a UNESCO town."}
+queretaro: {soil: "Clay and volcanic soils.", fact: "Querétaro is Mexico's sparkling-wine centre, at about 1,900 m."}
+aguascalientes-valley: {soil: "Sandy and volcanic soils.", fact: "Pabellón de Arteaga's vines grow on the high plateau at about 1,900 m."}
+arteaga: {soil: "Limestone and clay.", fact: "Arteaga's mountain vineyards, near Saltillo, reach over 2,000 m."}
+ezequiel-montes: {soil: "Clay and volcanic soils.", fact: "Tequisquiapan holds a national wine and cheese fair each spring."}
+san-miguel: {soil: "Volcanic and clay soils.", fact: "Dolores Hidalgo is where Mexico's independence was called in 1810; Spain had banned new vines there."}
+parras: {soil: "Alluvial and limestone soils.", fact: "Parras means \"grapevines\": early settlers found wild vines growing here."}
+delicias: {soil: "Desert and alluvial soils.", fact: "Delicias is an irrigated oasis in the Chihuahua desert."}
+ojocaliente: {soil: "Volcanic and sandy soils.", fact: "Ojocaliente means \"hot spring\"."}
+san-juan-del-rio: {soil: "Clay and volcanic soils.", fact: "San Juan del Río was a stop on the Camino Real silver road."}
+# ---- Mid-Atlantic
+shenandoah-valley: {soil: "Limestone and shale.", fact: "Shenandoah Valley lies between the Blue Ridge and the Alleghenies."}
+eastern-shore: {soil: "Sandy loams.", fact: "Virginia's Eastern Shore is a narrow peninsula between the Chesapeake Bay and the Atlantic."}
+northern-neck: {soil: "Sandy loams.", fact: "George Washington was born on the Northern Neck, near the Potomac."}
+cumberland-valley: {soil: "Limestone.", fact: "Cumberland Valley crosses from Maryland into Pennsylvania."}
+appalachian-high-country: {soil: "Rocky mountain soils.", fact: "Appalachian High Country has some of the highest vineyards in the eastern US, over 1,000 m."}
+monticello: {fact: "Thomas Jefferson tried for decades to grow European vines at Monticello; phylloxera won."}
+virginia-peninsula: {soil: "Sandy loams.", fact: "The Virginia Peninsula holds Jamestown, where the 1619 law told settlers to plant vines."}
+outer-coastal-plain: {soil: "Sandy loams.", fact: "New Jersey's Outer Coastal Plain is the state's largest AVA, near the Atlantic."}
+catoctin: {soil: "Granite and greenstone.", fact: "Catoctin's mountains hold Camp David, the president's retreat."}
+yadkin-valley: {soil: "Clay and sandy loams.", fact: "Yadkin Valley was North Carolina's first AVA, in a former tobacco area."}
+middleburg: {soil: "Granite and clay.", fact: "Middleburg is horse country, with fox hunts near Washington DC."}
+lancaster-valley: {soil: "Limestone.", fact: "Lancaster Valley is Amish country in Pennsylvania."}
+warren-hills: {soil: "Glacial soils and limestone.", fact: "Warren Hills is a small AVA in north-west New Jersey."}
+lehigh-valley: {soil: "Slate and limestone.", fact: "Lehigh Valley has some of Pennsylvania's best Chardonnay and Cabernet Franc."}
+central-delaware-valley: {soil: "Shale and sandstone.", fact: "Central Delaware Valley crosses the river where Washington crossed in 1776."}
+north-fork-roanoke: {soil: "Limestone and shale.", fact: "North Fork of Roanoke is a small valley AVA in Virginia's mountains."}
+kanawha-river-valley: {soil: "Sandstone and shale.", fact: "Kanawha River Valley in West Virginia had a flourishing wine trade in the 1800s."}
+rocky-knob: {soil: "Granite and gneiss.", fact: "Rocky Knob is on the Blue Ridge Parkway, among the smallest AVAs in Virginia."}
+linganore: {soil: "Schist and slate.", fact: "Linganore was Maryland's first AVA, in 1983."}
+cape-may-peninsula: {soil: "Sandy loams.", grapes: [Albariño, Chardonnay, Cabernet Franc], fact: "Cape May is New Jersey's southern tip, almost surrounded by water."}
+# ---- Moldova
+codru: {soil: "Grey forest soils and chernozem.", fact: "Codru, the central forest region, grows most of Moldova's white wine."}
+northern-moldova: {soil: "Chernozem.", fact: "Northern Moldova grows grapes mostly for brandy."}
+stefan-voda: {soil: "Chernozem.", fact: "Ștefan Vodă, in the south-east, makes Moldova's most famous reds."}
+valul-lui-traian: {soil: "Chernozem.", fact: "Valul lui Traian is named after Roman earthworks, \"Trajan's Wall\"."}
+purcari: {soil: "Chernozem.", fact: "Purcari's Negru de Purcari won gold in Paris in 1878 and was drunk by Queen Victoria."}
+cricova: {soil: "Chernozem over limestone.", fact: "Cricova's cellars are about 120 km of limestone tunnels, wide enough to drive through."}
+milestii-mici: {soil: "Chernozem over limestone.", fact: "Mileștii Mici holds the world's largest wine collection, about 1.5–2 million bottles (Guinness record)."}
+romanesti: {soil: "Chernozem.", fact: "Romănești was a Russian imperial estate known for Bordeaux-style reds."}
+ceadir-lunga: {soil: "Chernozem.", fact: "Gagauzia's Ceadîr-Lunga is home to a Turkic-speaking Christian people."}
+# ---- Mountain West
+snake-river-valley: {fact: "Idaho's Snake River Valley grows vines at about 700–900 m, over the old lakebed of Lake Idaho."}
+lewis-clark-valley: {soil: "Loess and basalt.", fact: "Lewis-Clark Valley is named after the 1805 explorers, on the Idaho–Washington border."}
+grand-valley: {soil: "Alluvial clay and sandstone.", fact: "Colorado's Grand Valley is one of the highest wine regions in North America, at about 1,400 m."}
+west-elks: {soil: "Alluvial and volcanic soils.", fact: "West Elks, at about 1,800 m, is one of the highest AVAs in the world."}
+eagle-foothills: {soil: "Granite and sandy soils.", fact: "Eagle Foothills was Idaho's first AVA entirely inside the state."}
