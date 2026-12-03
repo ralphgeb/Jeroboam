@@ -41,6 +41,7 @@ targets:
       path: Sources/Info.plist
       properties:
         CFBundleDisplayName: Jero
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations:
@@ -94,6 +95,7 @@ targets:
       path: JeroWidget/Info.plist
       properties:
         CFBundleDisplayName: Jero
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
