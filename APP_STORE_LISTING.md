@@ -138,7 +138,7 @@ HOW TO TEST
 4. Journal tab: tap "Scan a wine" and point the camera at any wine bottle label (a photo from the library works too).
 
 AI AND PRIVACY
-Before the first scan the app asks permission to send the label to AI services; it can be switched off any time in Profile > Settings > Privacy. The label text is read on the device. The wine is then looked up in our own wine list first; if it is new, the label photo and text go through our server to Google Gemini (Google Lens via SerpApi only when nothing else can name it, Anthropic Claude as a fallback). A small copy of the label photo is kept to improve the shared wine list only if Settings > Privacy > Share label photos is on. No personal data is collected and nothing is linked to the user.
+Before the first scan the app asks permission to send the label to AI services (Google and Anthropic) to identify the wine. It can be switched off any time in Profile > Settings > Privacy. No personal data is collected.
 
 JERO PLUS
 Auto-renewing monthly subscription (com.ralphgeb.jero.plus.monthly). Free: the starting level, practice and mock exams, France in the atlas, the user's own cellar, 2 scans and a few atlas cards a month. Plus: every level, every country, the whole atlas, unlimited scans and blind tasting. Please test with the sandbox account; Restore Purchases is on the subscription screen and in Settings.
