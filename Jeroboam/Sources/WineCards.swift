@@ -138,6 +138,7 @@ struct GrapeBadge: View {
 struct WineCardsScreen: View {
     @State private var filter = 0
     @State private var page = 0
+    @State private var allowed = 0
 
     var body: some View {
         let all = ContentStore.shared.library.grapes.sorted { ($0.level, $0.name) < ($1.level, $1.name) }
@@ -153,7 +154,7 @@ struct WineCardsScreen: View {
             }
             .pickerStyle(.segmented)
             .padding(.horizontal, Metrics.margin)
-            .onChange(of: filter) { _, _ in page = 0 }
+            .onChange(of: filter) { _, _ in allowed = 0; page = 0 }
 
             TabView(selection: $page) {
                 ForEach(Array(grapes.enumerated()), id: \.element.id) { i, g in
@@ -169,6 +170,13 @@ struct WineCardsScreen: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .id(filter)
+            // free users swipe through five cards a month (owner, 3 Dec); the next one slides back and opens Jero Plus
+            .onAppear { if let g = grapes.first { AtlasQuota.use("cards", g.id) } }
+            .onChange(of: page) { old, new in
+                guard new != allowed, grapes.indices.contains(new) else { return }
+                if freeUse("cards", grapes[new].id, reason: "Swipe every wine card with Jero Plus.") { allowed = new }
+                else { withAnimation { page = allowed } }
+            }
 
             Text("\(min(page + 1, grapes.count)) / \(grapes.count)  ·  swipe for more")
                 .font(.numeric(12, .semibold)).foregroundStyle(Palette.inkSoft)
@@ -179,6 +187,7 @@ struct WineCardsScreen: View {
         .background(Palette.paper.ignoresSafeArea())
         .halfPage()
         .pageChrome()
+        .toolbar { QuotaToolbar(section: "cards") }
     }
 }
 

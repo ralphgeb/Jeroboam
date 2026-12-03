@@ -115,7 +115,7 @@ struct ColorChartScreen: View {
                         .onChange(of: family) { _, _ in picked = nil }
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 4), alignment: .leading, spacing: 14) {
                             ForEach(Array(colors.enumerated()), id: \.element.id) { i, c in
-                                Button { picked = c } label: {
+                                Button { if freeUse("colors", c.id) { picked = c } } label: {
                                     VStack(alignment: .leading, spacing: 5) {
                                         LiquidSwatch(core: Color(hex: c.hex), rim: Color(hex: c.rim), level: 1.2, live: false)
                                             .aspectRatio(1, contentMode: .fit)
@@ -142,6 +142,7 @@ struct ColorChartScreen: View {
             }
             .background(Palette.paper.ignoresSafeArea())
             .pageChrome()
+            .toolbar { QuotaToolbar(section: "colors") }
         } else {
             narrowBody(colors)
         }
@@ -161,7 +162,7 @@ struct ColorChartScreen: View {
 
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 4), alignment: .leading, spacing: 18) {
                     ForEach(Array(colors.enumerated()), id: \.element.id) { i, c in
-                        Button { picked = c } label: {
+                        Button { if freeUse("colors", c.id) { picked = c } } label: {
                             VStack(alignment: .leading, spacing: 6) {
                                 LiquidSwatch(core: Color(hex: c.hex), rim: Color(hex: c.rim), level: 1.2, live: false)
                                     .aspectRatio(1, contentMode: .fit)
@@ -184,6 +185,7 @@ struct ColorChartScreen: View {
         }
         .background(Palette.paper.ignoresSafeArea())
         .pageChrome()
+        .toolbar { QuotaToolbar(section: "colors") }
         .sheet(item: sheetBinding) { c in ColorDetailSheet(color: c) }
     }
 }

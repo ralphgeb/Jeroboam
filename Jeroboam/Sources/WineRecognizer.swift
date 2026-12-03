@@ -352,8 +352,18 @@ enum WineRecognizer {
                 return cloudResult(w, sig: sig)
             case .claude(let r):
                 clock.add("Gemini", since: t)
+                // a guess the label does not back (no text, or none of its producer/name words printed: Matalaz read as Tentenublo):
+                // Google's picture search finds the pages that show this bottle, and Gemini reads them (owner, 3 Dec)
+                if geminiDoubtful(r.identity, lines: lines), let better = await webMatch(image: image, lines: lines) {
+                    return await settled(better, lines: lines, sig: sig)
+                }
                 return await settled(r, lines: lines, sig: sig)
             default:
+                // no answer from the label (a drawing and no words, like Aufricht): Google's picture search, then Gemini again
+                if let better = await webMatch(image: image, lines: lines) {
+                    clock.add("Gemini + Google picture search", since: t)
+                    return await settled(better, lines: lines, sig: sig)
+                }
                 clock.add("Gemini: no answer, Claude reads it", since: t)
             }
         }
@@ -776,7 +786,7 @@ enum WineRecognizer {
     /// already checked during this scan (choosing the other answer, changing the vintage) is reused instead of checked again.
     private static var paidThisScan = 0
     private static var checkedThisScan: [String: WineIdentity] = [:]
-    static func startScan() { paidThisScan = 0; checkedThisScan = [:] }
+    static func startScan() { paidThisScan = 0; checkedThisScan = [:]; webMatchedThisScan = false }
     /// A wine's name with only letters and digits ("Tr-edi-ci" and "Tredici" are the same wine).
     static func compact(_ s: String) -> String {
         s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased().filter { $0.isLetter || $0.isNumber }
@@ -1564,7 +1574,7 @@ extension WineRecognizer {
     static let geminiInUSD = 0.30, geminiOutUSD = 2.50, groundingUSD = 0.014
 
     /// Gemini's reading of this label, or nil (not set up, limit, no answer). Costs are added to the day's allowance.
-    static func geminiRead(image: UIImage, lines: [String]) async -> RecognitionResult? {
+    static func geminiRead(image: UIImage, lines: [String], web: String? = nil) async -> RecognitionResult? {
         guard AIConsent.granted, !DailyBudget.hardStop, let jpeg = small(image) else { return nil }
         let (short, slips) = await Task.detached(priority: .userInitiated) {
             (PriceBook.shared.shortlist(lines: lines), PriceBook.shared.misreads(lines: lines))
@@ -1573,12 +1583,13 @@ extension WineRecognizer {
             + "the vintage, its grapes or its price. Reply with only one JSON object with these keys: found (true or false), producer, "
             + "name, vintage, region, country, style, grapes, grape_percent, tasting_notes, palate, food, price_low, price_high, currency, "
             + "drink_window, fun_fact, confidence, list_pick. grapes, grape_percent, tasting_notes and food are lists; price_low and "
-            + "price_high are numbers in US dollars for one 750 ml bottle; vintage is the harvest year printed on the label (\"\" if none)."
+            + "price_high are numbers in US dollars for one 750 ml bottle; vintage is the harvest year printed on the label (\"\" if none). "
+            + "Pick a wine from our list only when its producer or its own name is printed on the label; a shared region (Rioja) is not enough."
         let label = usefulText(lines).map { "Text read from the label by the phone's camera (may contain errors):\n" + $0 } ?? ""
         let slipText = slips.isEmpty ? "" : "Probable camera misreads: "
             + slips.map { "\($0.key.uppercased()) = \($0.value.uppercased())" }.sorted().joined(separator: ", ")
         // the format first: an older worker cuts the prompt at 6,000 characters, and the shortlist is the part that can go
-        let prompt = [format, system, label, slipText, shortlistText(short).trimmingCharacters(in: .whitespacesAndNewlines)]
+        let prompt = [format, web ?? "", system, label, slipText, shortlistText(short).trimmingCharacters(in: .whitespacesAndNewlines)]
             .filter { !$0.isEmpty }.joined(separator: "\n\n")
         let before = DailyBudget.spent
         guard let o = await geminiJSON(prompt: prompt, jpeg: jpeg, search: true, what: "reading the label"),
@@ -1624,6 +1635,42 @@ extension WineRecognizer {
         guard let a = text.firstIndex(of: "{"), let b = text.lastIndex(of: "}"), a < b else { return nil }
         return try? JSONSerialization.jsonObject(with: Data(text[a...b].utf8)) as? [String: Any]
     }
+
+    /// Gemini's answer is not backed by the label: low confidence, or none of the words of its producer and own name (place words
+    /// left out) are printed on the label (a label with no readable words backs nothing).
+    static func geminiDoubtful(_ w: WineIdentity, lines: [String]) -> Bool {
+        if !w.found || w.name.isEmpty && w.producer.isEmpty || w.confidence == "low" { return true }
+        let label = PriceBook.tokens(lines.joined(separator: " "))
+        let place = PriceBook.tokens(w.region + " " + w.country)
+        let core = PriceBook.tokens(w.producer + " " + w.name)
+            .subtracting(place).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
+            .subtracting(LabelMatcher.colourWords).filter { $0.count >= 3 && !$0.allSatisfy(\.isNumber) }
+        return core.isEmpty ? false : core.isDisjoint(with: label)
+    }
+
+    /// Google Vision's web detection (the pages that show this very photo, like Google Lens; 0.35 c) read by Gemini with the photo.
+    /// Nil when Vision finds nothing or Gemini still has no answer. Once per scan.
+    static func webMatch(image: UIImage, lines: [String]) async -> RecognitionResult? {
+        guard !DailyBudget.reached, !webMatchedThisScan, let jpeg = lastPhoto else { return nil }
+        webMatchedThisScan = true
+        let t = Date()
+        let task = Task { await gatherVision(jpeg) }
+        guard let vd = await firstOfVision(task, within: 8) else {
+            Task { if await task.value != nil { DailyBudget.add(visionUSD) } }
+            return nil
+        }
+        DailyBudget.add(visionUSD); ScanClock.shared.addCost("Google Vision (picture search)", visionUSD)
+        lastVision = vd; evidenceText = vd.evidence
+        guard let r = await geminiRead(image: image, lines: lines, web: vd.evidence),
+              r.identity.found, !(r.identity.name.isEmpty && r.identity.producer.isEmpty) else {
+            ScanClock.shared.add("Picture search: Gemini still has no answer", since: t); return nil
+        }
+        ScanClock.shared.add("Picture search + Gemini", since: t)
+        var out = r
+        out.extraUSD += visionUSD
+        return out
+    }
+    static var webMatchedThisScan = false
 
     /// The fun fact, food, palate, drinking window and place of a wine already named, from Gemini without a search.
     static func geminiFacts(_ about: String) async -> WineIdentity? {

@@ -397,6 +397,13 @@ struct LabelMatcher {
     }
 
     /// Words that only say the colour: "Hermitage Rouge" and "Hermitage Blanc" are one name apart by colour alone.
+    /// Burgundy's grand cru appellations: a wine named only by one is "<name> Grand Cru".
+    static let burgundyGrandCrus: Set<String> = ["echezeaux", "grands echezeaux", "richebourg", "romanee conti", "romanee saint vivant",
+        "la tache", "la romanee", "la grande rue", "chambertin", "chambertin clos de beze", "clos de vougeot", "clos vougeot", "musigny",
+        "bonnes mares", "clos de la roche", "clos saint denis", "clos de tart", "clos des lambrays", "corton", "corton charlemagne",
+        "charlemagne", "montrachet", "le montrachet", "batard montrachet", "chevalier montrachet", "bienvenues batard montrachet",
+        "criots batard montrachet", "latricieres chambertin", "mazis chambertin", "mazoyeres chambertin", "charmes chambertin",
+        "griotte chambertin", "chapelle chambertin", "ruchottes chambertin"]
     static let colourWords: Set<String> = ["red", "white", "rose", "rouge", "blanc", "blancs", "rosso", "bianco", "tinto", "blanco", "rosado", "rosato", "noir"]
 
     /// The name's words without colour words, packaging and noise: equal for the red and the white of the same wine.
@@ -461,9 +468,14 @@ struct LabelMatcher {
         for p in parts {
             let alt = p.split(separator: " ").filter { word in
                 let t = word.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased().filter { $0.isLetter || $0.isNumber }
-                return !t.isEmpty && !noise.contains(t) && t != "ch" && !colourWords.contains(t)
+                return !t.isEmpty && !noise.contains(t) && t != "ch" && !colourWords.contains(t) && !w.producer.contains(t)
             }.joined(separator: " ").trimmingCharacters(in: CharacterSet(charactersIn: " -'\u{2019}"))
-            if !alt.isEmpty { return alt }
+            if !alt.isEmpty {
+                // "Echezeaux Bizot" is Domaine Bizot's Echézeaux Grand Cru (owner, 3 Dec: it showed as "Domaine Bizot")
+                let f = alt.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+                if burgundyGrandCrus.contains(f) { return alt + " Grand Cru" }
+                return alt
+            }
         }
         return w.name
     }

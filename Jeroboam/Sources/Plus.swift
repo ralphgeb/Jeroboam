@@ -17,7 +17,7 @@ enum Distribution {
 }
 
 /// Jero Plus: every level but your starting one (and their guidebooks), every country in the atlas, unlimited atlas cards
-/// and the Journal. Level 1, Practice and France stay free.
+/// unlimited scans and blind tastings. Level 1, Practice, France and a few free cards/scans a month stay free.
 ///
 /// Buying goes through the App Store (StoreKit 2, `com.ralphgeb.jero.plus.monthly`) once the subscription
 /// exists in App Store Connect; until then a test checkout that follows Apple's sheet (Face ID, nothing charged).
@@ -171,28 +171,51 @@ enum Distribution {
     }
 }
 
-/// Free atlas cards: five per section (grapes, wines, styles…), counted once per card.
+/// Free uses, counted per calendar month (owner, 3 Dec): five cards per atlas section (grapes, wines, styles, great wines, aroma
+/// wheel slices, wine colors, wine cards), two label decoder regions and two wine scans. A card counts once a month however often it
+/// is opened. Everything resets on the 1st. `QuotaTick` makes every pill and lock redraw the moment a free use is spent.
+@Observable final class QuotaTick { static let shared = QuotaTick(); var n = 0 }
+
 enum AtlasQuota {
+    static func limit(_ section: String) -> Int { ["labels": 2, "scans": 2][section] ?? Plus.freeOpens }
     private static func key(_ section: String) -> String { "jero.quota." + section }
-    static func opened(_ section: String) -> [String] { UserDefaults.standard.stringArray(forKey: key(section)) ?? [] }
-    static func left(_ section: String) -> Int { max(0, Plus.freeOpens - opened(section).count) }
-    /// True when the card may open (Plus, already opened, or a free open left, which it then uses).
-    static func use(_ section: String, _ id: String) -> Bool {
+    private static let monthKey = "jero.quotaMonth"
+    private static var thisMonth: String {
+        let c = Calendar.current.dateComponents([.year, .month], from: Date())
+        return "\(c.year ?? 0)-\(c.month ?? 0)"
+    }
+    /// A new month starts every section afresh.
+    private static func rollMonth() {
+        let d = UserDefaults.standard
+        guard d.string(forKey: monthKey) != thisMonth else { return }
+        for (k, _) in d.dictionaryRepresentation() where k.hasPrefix("jero.quota.") { d.removeObject(forKey: k) }
+        d.set(thisMonth, forKey: monthKey)
+    }
+    static func opened(_ section: String) -> [String] {
+        _ = QuotaTick.shared.n   // observed: pills and locks follow every change
+        rollMonth()
+        return UserDefaults.standard.stringArray(forKey: key(section)) ?? []
+    }
+    static func left(_ section: String) -> Int { max(0, limit(section) - opened(section).count) }
+    /// True when the card may open (Plus, already opened this month, or a free open left, which it then uses).
+    @discardableResult static func use(_ section: String, _ id: String) -> Bool {
         if Plus.shared.active { return true }
         var o = opened(section)
         if o.contains(id) { return true }
-        guard o.count < Plus.freeOpens else { return false }
+        guard o.count < limit(section) else { return false }
         o.append(id)
         UserDefaults.standard.set(o, forKey: key(section))
+        QuotaTick.shared.n += 1
         return true
     }
     static func canOpen(_ section: String, _ id: String) -> Bool {
-        Plus.shared.active || opened(section).contains(id) || opened(section).count < Plus.freeOpens
+        Plus.shared.active || opened(section).contains(id) || opened(section).count < limit(section)
     }
     static func reset() {
         for (k, _) in UserDefaults.standard.dictionaryRepresentation() where k.hasPrefix("jero.quota.") {
             UserDefaults.standard.removeObject(forKey: k)
         }
+        QuotaTick.shared.n += 1
     }
 }
 
@@ -270,7 +293,7 @@ struct LockDot: View {
     }
 }
 
-/// "3 of 5 free" in the top-right of an atlas section.
+/// "3 of 5 free" in the top-right of an atlas section (this month's free cards).
 struct QuotaPill: View {
     let section: String
     var body: some View {
@@ -279,8 +302,12 @@ struct QuotaPill: View {
             Button { PaywallPresenter.shared.show("Open every card in the atlas with Jero Plus.") } label: {
                 HStack(spacing: 5) {
                     Image(systemName: left > 0 ? "sparkles" : "lock.fill").font(.system(size: 10, weight: .bold))
-                    Text(left > 0 ? "\(left) of \(Plus.freeOpens) free" : "Jero Plus").font(.jero(size: 12, weight: .semibold).monospacedDigit())
+                    Text(left > 0 ? "\(left) of \(AtlasQuota.limit(section)) free" : "Jero Plus")
+                        .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                        .lineLimit(1)
+                        .fixedSize()   // the bar squeezed it to "5 of…" (owner, 3 Dec)
                 }
+                .fixedSize()
                 .foregroundStyle(left > 0 ? Palette.wine : .white)
                 .padding(.horizontal, 10).frame(height: 28)
                 .background(Capsule().fill(left > 0 ? Palette.wineSoft : Palette.bordeaux))
@@ -403,7 +430,9 @@ struct PlusSheet: View {
             row("Practice quizzes", free: true, plus: true)
             row("Atlas: France", free: true, plus: true)
             row("Atlas: every other country", free: false, plus: true)
-            row("Journal, cellar and blind tastings", free: false, plus: true)
+            row("Wine scans: 2 a month", free: true, plus: true)
+            row("Unlimited scans and blind tastings", free: false, plus: true)
+            row("Every atlas card, aroma, color and label", free: false, plus: true)
             row("Great wines to try", free: false, plus: true)
         }
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.card))
@@ -563,7 +592,7 @@ struct PlusSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 welcomePoint("Levels 1 to 3 and every guidebook")
                 welcomePoint("All 15 countries in the atlas")
-                welcomePoint("Journal, cellar and blind tastings")
+                welcomePoint("Unlimited scans and blind tastings")
                 welcomePoint("Great wines to try, with prices")
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading)

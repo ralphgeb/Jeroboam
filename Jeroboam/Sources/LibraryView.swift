@@ -604,12 +604,19 @@ struct PairingScreen: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 14) {
                         ForEach(dishes, id: \.0) { d in
                             let on = dish == d.0
-                            Button { withAnimation(.snappy) { dish = d.0 } } label: {
+                            // free: red meat only (owner, 3 Dec)
+                            let locked = !Plus.shared.active && d.0 != "Red meat"
+                            Button {
+                                if locked { PaywallPresenter.shared.show("Every food pairing comes with Jero Plus.") }
+                                else { withAnimation(.snappy) { dish = d.0 } }
+                            } label: {
                                 VStack(spacing: 6) {
                                     Image(systemName: d.1).font(.system(size: 19))
                                         .foregroundStyle(on ? Palette.onWine : Palette.wine)
                                         .frame(width: 54, height: 54)
                                         .background(Circle().fill(on ? Palette.wine : Palette.wineSoft.opacity(0.7)))
+                                        .opacity(locked ? 0.45 : 1)
+                                        .overlay(alignment: .topTrailing) { if locked { LockDot(size: 18).offset(x: 3, y: -3) } }
                                     Text(d.0).font(.jero(size: 12, weight: on ? .semibold : .regular))
                                         .foregroundStyle(on ? Palette.ink : Palette.inkSoft)
                                         .lineLimit(1).minimumScaleFactor(0.8)

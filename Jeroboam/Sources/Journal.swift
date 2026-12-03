@@ -356,28 +356,25 @@ func styleColor(_ s: String) -> Color {
 
 // MARK: - Journal tab
 
-/// The Journal is part of Jero Plus: free users see a made-up cellar, greyed out, under the Bordeaux lock.
+/// The Journal: free users scan two wines a month into their cellar (owner, 3 Dec); more scans and blind tastings come with Jero Plus.
 struct JournalView: View {
     @AppStorage("jero.freshJournal") private var fresh = false
     var body: some View {
-        if Plus.shared.active && fresh && Distribution.isTestFlight {
+        if fresh && Distribution.isTestFlight {
             // TestFlight: a brand-new journal; the real one is untouched and comes back when the switch is off
             JournalHome().environment(JournalPreview.blank)
-        } else if Plus.shared.active {
-            JournalHome()
         } else {
             JournalHome()
-                .environment(JournalStore.sample)
-                .allowsHitTesting(false)
-                .saturation(0.25)
-                .opacity(0.5)
-                .overlay {
-                    PlusCallout(title: "Your wine journal",
-                                message: "Scan bottles into your cellar with their price, and taste blind, scored out of 100.")
-                        .onTapGesture { PaywallPresenter.shared.show("Scan, keep a cellar and taste blind with Jero Plus.") }
-                }
         }
     }
+}
+
+/// Free wine scans: two a month, counted when a photo is sent to be identified.
+enum ScanQuota {
+    static var left: Int { AtlasQuota.left("scans") }
+    static var canScan: Bool { Plus.shared.active || left > 0 }
+    static func spend() { AtlasQuota.use("scans", UUID().uuidString) }
+    static let reason = "Scan as many wines as you like with Jero Plus."
 }
 
 struct JournalHome: View {
@@ -394,8 +391,10 @@ struct JournalHome: View {
                            subtitle: "Scan bottles into your cellar, or taste blind and see how close you get.") {
 
                     HStack(spacing: 12) {
-                        actionTile(icon: "camera.viewfinder", title: "Scan a wine", detail: "Details and price", primary: true) { scan = true }
-                        actionTile(icon: "eye.slash", title: "Blind tasting", detail: "Scored out of 100", primary: false) { blind = true }
+                        actionTile(icon: ScanQuota.canScan ? "camera.viewfinder" : "lock.fill", title: "Scan a wine",
+                                   detail: Plus.shared.active ? "Details and price" : "\(ScanQuota.left) of 2 free this month", primary: true) { scan = true }
+                        actionTile(icon: Plus.shared.active ? "eye.slash" : "lock.fill", title: "Blind tasting",
+                                   detail: Plus.shared.active ? "Scored out of 100" : "With Jero Plus", primary: false) { blind = true }
                     }
 
                     if journal.cellar.isEmpty && journal.entries.isEmpty {
@@ -451,6 +450,13 @@ struct JournalHome: View {
         }
         .fullScreenCover(isPresented: $scan) { ScanFlow() }
         .fullScreenCover(isPresented: $blind) { TastingFlow(blind: true) }
+        // free: two scans a month, blind tastings with Jero Plus (owner, 3 Dec)
+        .onChange(of: scan) { _, on in
+            if on && !ScanQuota.canScan { scan = false; PaywallPresenter.shared.show(ScanQuota.reason) }
+        }
+        .onChange(of: blind) { _, on in
+            if on && !Plus.shared.active { blind = false; PaywallPresenter.shared.show("Taste blind and get scored with Jero Plus.") }
+        }
         // a new tasting can stamp a grape, a country or a classic: milestones are checked (and celebrated) straight away
         .onChange(of: journal.entries.count) { _, _ in if journal.persist { progress.checkAchievements() } }
         .onAppear {
@@ -1380,6 +1386,8 @@ struct ScanFlow: View {
     /// The bottle appears as soon as it is known; its price is looked up and its grapes and notes checked side by side after that.
     private func identify() async {
         guard WineRecognizer.isAvailable else { return }
+        if !ScanQuota.canScan { PaywallPresenter.shared.show(ScanQuota.reason); return }
+        if !Plus.shared.active { ScanQuota.spend() }
         ScanClock.shared.start()
         working = true; error = nil
         var first: RecognitionResult? = nil

@@ -130,6 +130,13 @@ struct AromaWheelMini: View {
 struct AromaWheelScreen: View {
     @State private var selected: String? = nil
     @Environment(\.windowWidth) private var width
+    /// Free users open five slices a month (owner, 3 Dec).
+    private var gated: Binding<String?> {
+        Binding(get: { selected }, set: { id in
+            guard let id else { selected = nil; return }
+            if freeUse("aromas", id) { selected = id }
+        })
+    }
 
     var body: some View {
         let lib = ContentStore.shared.library
@@ -140,7 +147,7 @@ struct AromaWheelScreen: View {
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 14) {
                     ScreenHeader(eyebrow: "The nose", title: "Aroma wheel", subtitle: "Tap a slice to see its descriptors.")
-                    AromaWheel(selected: $selected)
+                    AromaWheel(selected: gated)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .padding(.horizontal, Metrics.margin).padding(.vertical, 12)
@@ -155,7 +162,7 @@ struct AromaWheelScreen: View {
                                 Text(rich(g.summary)).font(.jero(size: 14.5)).foregroundStyle(Palette.inkSoft).lineSpacing(3)
                                     .fixedSize(horizontal: false, vertical: true)
                                 ForEach(g.categories) { cat in
-                                    Button { selected = cat.id } label: {
+                                    Button { if freeUse("aromas", cat.id) { selected = cat.id } } label: {
                                         HStack(spacing: 8) {
                                             Circle().fill(Color(hex: cat.color)).frame(width: 9, height: 9)
                                             Text(cat.name).font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
@@ -178,6 +185,7 @@ struct AromaWheelScreen: View {
             }
             .background(Palette.paper.ignoresSafeArea())
             .pageChrome()
+            .toolbar { QuotaToolbar(section: "aromas") }
         } else {
             narrowBody(lib)
         }
@@ -188,7 +196,7 @@ struct AromaWheelScreen: View {
             VStack(alignment: .leading, spacing: 26) {
                 ScreenHeader(eyebrow: "The nose", title: "Aroma wheel",
                              subtitle: "Aromas come from three sources: the **grape** (primary), **winemaking** (secondary) and **ageing** (tertiary). Tap a slice to see its descriptors.")
-                AromaWheel(selected: $selected)
+                AromaWheel(selected: gated)
                     .padding(.horizontal, -8)
                     .frame(maxWidth: 560)
                     .frame(maxWidth: .infinity)
@@ -211,7 +219,19 @@ struct AromaWheelScreen: View {
                                     Circle().fill(Color(hex: cat.color)).frame(width: 9, height: 9)
                                     Text(cat.name).font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
                                 }
-                                iconGrid(cat.items)
+                                if AtlasQuota.canOpen("aromas", cat.id) && (Plus.shared.active || AtlasQuota.opened("aromas").contains(cat.id)) {
+                                    iconGrid(cat.items)
+                                } else {
+                                    // free: five families a month (owner, 3 Dec); tap to open one
+                                    Button { if freeUse("aromas", cat.id) { selected = cat.id } } label: {
+                                        HStack(spacing: 8) {
+                                            if AtlasQuota.left("aromas") == 0 { LockDot(size: 18) }
+                                            Text(AtlasQuota.left("aromas") > 0 ? "Tap to see its \(cat.items.count) aromas" : "\(cat.items.count) aromas with Jero Plus")
+                                                .font(.jero(size: 13.5, weight: .medium)).foregroundStyle(Palette.wine)
+                                        }
+                                    }
+                                    .buttonStyle(.plain)
+                                }
                             }
                             .padding(.vertical, 6)
                         }
@@ -224,6 +244,7 @@ struct AromaWheelScreen: View {
         }
         .background(Palette.paper.ignoresSafeArea())
         .pageChrome()
+        .toolbar { QuotaToolbar(section: "aromas") }
     }
 
     private func categoryCard(_ cat: AromaCategory) -> some View {

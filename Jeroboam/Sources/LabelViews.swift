@@ -170,9 +170,17 @@ struct LabelDecoderCard: View {
 
 struct LabelsScreen: View {
     @State private var selected: String? = "bordeaux"
+    @State private var shown: String? = "bordeaux"
     @Environment(\.windowWidth) private var width
     var body: some View {
-        if width >= AdaptiveLayout.twoPaneThreshold { wideBody } else { narrowBody }
+        Group { if width >= AdaptiveLayout.twoPaneThreshold { wideBody } else { narrowBody } }
+            .onAppear { AtlasQuota.use("labels", selected ?? "bordeaux") }
+            // free users read two regions a month (owner, 3 Dec): a swipe or tap to a third goes back and opens Jero Plus
+            .onChange(of: selected) { _, id in
+                guard let id, id != shown else { return }
+                if freeUse("labels", id, reason: "Decode every label with Jero Plus.") { shown = id }
+                else { withAnimation(.smooth(duration: 0.3)) { selected = shown } }
+            }
     }
 
     /// Duo: the regions listed on the left, the chosen label (with its numbered parts) on the right.
@@ -222,6 +230,7 @@ struct LabelsScreen: View {
         }
         .background(Palette.paper.ignoresSafeArea())
         .pageChrome()
+        .toolbar { QuotaToolbar(section: "labels") }
     }
 
     private var narrowBody: some View {
@@ -274,5 +283,6 @@ struct LabelsScreen: View {
         }
         .background(Palette.paper.ignoresSafeArea())
         .pageChrome()
+        .toolbar { QuotaToolbar(section: "labels") }
     }
 }

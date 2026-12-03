@@ -1378,5 +1378,75 @@
   },
   "to": "pinotchevauchet|blanc de noirs extra brut vieilles vignes|",
   "applied": true
+ },
+ {
+  "from": "tentenublo|tentenublo rioja tinto|",
+  "wine": {
+   "producer": "Oxer Wines",
+   "name": "Matalaz",
+   "vintage": "",
+   "region": "Rioja",
+   "country": "Spain",
+   "style": "red",
+   "grapes": [
+    "Tempranillo",
+    "Mazuelo",
+    "Viura",
+    "Graciano"
+   ],
+   "grape_percent": [
+    70,
+    10,
+    10,
+    10
+   ],
+   "tasting_notes": [
+    "Red cherry",
+    "Blackberry",
+    "Violet",
+    "Sweet spice"
+   ],
+   "palate": "Juicy and fresh, a young Rioja Alavesa red made partly by carbonic maceration, with bright red fruit and soft tannins.",
+   "food": [
+    "Lamb chops",
+    "Chorizo",
+    "Grilled vegetables"
+   ],
+   "drink_window": "Now–2029",
+   "fun_fact": "Basque winemaker Oxer Bastegieta named it after Matalaz, a village priest who led a failed peasants' revolt in Rioja Alavesa; only about 3,500 bottles are made from old vines in Laguardia."
+  },
+  "to": "oxer wines|matalaz|"
+ },
+ {
+  "from": "domaine bizot|domaine bizot|2025",
+  "wine": {
+   "producer": "Domaine Bizot",
+   "name": "Echezeaux Grand Cru",
+   "vintage": "2023",
+   "region": "Echezeaux, Burgundy",
+   "country": "France",
+   "style": "red",
+   "grapes": [
+    "Pinot Noir"
+   ],
+   "grape_percent": [
+    100
+   ],
+   "tasting_notes": [
+    "Red cherry",
+    "Raspberry",
+    "Violet",
+    "Sweet spice"
+   ],
+   "palate": "Silky and fine-boned, whole-bunch Pinot Noir with bright red fruit, flowers and a long, mineral finish.",
+   "food": [
+    "Roast duck",
+    "Mushroom dishes",
+    "Roast game birds"
+   ],
+   "drink_window": "2030–2050",
+   "fun_fact": "Jean-Yves Bizot farms tiny plots in Vosne-Romanée and makes only a few hundred bottles of Echézeaux, with whole bunches and no new-oak make-up; it is one of Burgundy's most sought-after small domaines."
+  },
+  "to": "domaine bizot|echezeaux grand cru|2023"
  }
 ]
