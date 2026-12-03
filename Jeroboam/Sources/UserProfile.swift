@@ -239,6 +239,9 @@ struct CollapsingPage<Content: View>: View {
             guard (n.object as? String) == title else { return }
             withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo("pageTop", anchor: .top) }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .debugScrollTo)) { n in
+            if let id = n.object as? String { proxy.scrollTo(id, anchor: .top) }
+        }
         }
     }
 

@@ -487,6 +487,8 @@ extension Notification.Name {
     static let learnTabReselected = Notification.Name("jero.learnTabReselected")
     /// Pressing the tab you are on, on its first page: back to the top (object = the page title).
     static let tabScrollTop = Notification.Name("jero.tabScrollTop")
+    /// DEBUG screenshots: scroll a CollapsingPage to the view with this id.
+    static let debugScrollTo = Notification.Name("jero.debugScrollTo")
 }
 
 /// At the top of the locked levels for free users.

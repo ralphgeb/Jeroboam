@@ -10,7 +10,7 @@ enum DebugScreens {
     }()
 
     /// Screens that show the free version (no Jero Plus).
-    static var showsFree: Bool { ["freelearn", "journallocked", "freeregions", "paywall"].contains(screen ?? "") }
+    static var showsFree: Bool { ["freelearn", "journallocked", "journallockedcharts", "freeregions", "paywall"].contains(screen ?? "") }
 
     static var autoAnswerWrong = false
     static var autoFinish = false
@@ -20,7 +20,7 @@ enum DebugScreens {
         case "learn", "lesson", "photo", "belt", "glasses", "refmap", "grapemap", "feedback", "blank", "match", "complete", "freelearn", "paywall", "history": return 0
         case "practice": return 1
         case "library", "grapes", "grape", "regions", "region", "map", "aromas", "colors", "styles", "tasting", "cards", "boldness", "labels", "explorer", "guide", "tuscany", "icons", "lebanon", "portugal", "wines", "wine", "style", "tastestep", "lbexplorer", "ptexplorer", "great", "greatwine", "freeregions", "francemap", "piedmont": return 2
-        case "journal", "journalempty", "profile", "tastings", "scan", "blind", "journallocked", "ratingguide": return 3
+        case "journal", "journalempty", "profile", "tastings", "scan", "blind", "journallocked", "journallockedcharts", "ratingguide": return 3
         default: return nil
         }
     }
@@ -89,7 +89,7 @@ enum DebugScreens {
     /// Seeds a few sample bottles and tastings, and opens a flow, for journal screenshots.
     static func journalHook(_ journal: JournalStore, open: @escaping (String) -> Void) {
         if screen == "journalempty" { journal.cellar = []; journal.entries = []; return }
-        guard let screen, ["journal", "tastings", "scan", "blind"].contains(screen) else { return }
+        guard let screen, ["journal", "tastings", "scan", "blind", "journallocked", "journallockedcharts"].contains(screen) else { return }
         func wine(_ name: String, _ producer: String, _ region: String, _ country: String, _ grapes: [String], _ vintage: String, _ style: String,
                   _ notes: [String]) -> WineIdentity {
             var w = WineIdentity.empty
@@ -130,6 +130,8 @@ enum DebugScreens {
             case "tastings": open("tastings")
             case "scan": open("scan")
             case "blind": open("blind")
+            case "journallockedcharts":
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { NotificationCenter.default.post(name: .debugScrollTo, object: "journalCharts") }
             default: break
             }
         }

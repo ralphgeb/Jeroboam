@@ -422,6 +422,7 @@ struct JournalHome: View {
                         // the charts follow the tab: your cellar's bottles, or the wines you have tasted
                         // free users (and lapsed subscribers) see the charts blurred under a lock (owner, 3 Dec, like Halo)
                         JournalInsights(tasted: section == 1)
+                            .id("journalCharts")
                             .plusLocked(message: section == 0 ? "See what your cellar holds: styles, grapes, prices and when each bottle is ready."
                                                               : "See your tastings in charts: styles, grapes, your palate and your blind scores.")
                         CollectionCard().plusLocked()

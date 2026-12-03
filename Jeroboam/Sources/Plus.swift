@@ -37,7 +37,7 @@ enum Distribution {
         #if targetEnvironment(simulator)
         // the simulator screenshot run shows everything, unless a screen asks to see the free version
         let args = ProcessInfo.processInfo.arguments
-        let free = args.contains("-free") || ["freelearn", "journallocked", "freeregions", "paywall"].contains(args.firstIndex(of: "-screen").map { args[min($0 + 1, args.count - 1)] } ?? "")
+        let free = args.contains("-free") || ["freelearn", "journallocked", "journallockedcharts", "freeregions", "paywall"].contains(args.firstIndex(of: "-screen").map { args[min($0 + 1, args.count - 1)] } ?? "")
         active = !free || UserDefaults.standard.bool(forKey: Self.key)
         #else
         active = UserDefaults.standard.bool(forKey: Self.key)
