@@ -472,7 +472,18 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   after adding) and on every page of Everything you've scanned (`HistoryDetail.correct`); all use `WineRelook.lookUp` (typed names
   win, list first, else Claude + online check), `WineDB.correct` (online list + feed for other phones) and re-price.
 
-## WHERE THINGS STAND (28 Nov, read this first if you are a new session)
+## RELEASE STATUS (4 Dec 2026, read this first)
+- **Jero 1.0 is approved by App Review**: build 110 = build-ios.yml run 135 (commit 5dc5c7c, "For App Store review" ticked).
+- **v1.0.1 in progress on `main`** (MARKETING_VERSION 1.0.1): every map has two levels (`MapPlan.threeLevels = false`, the TestFlight
+  switch is gone: regions, then sub-regions + appellations as one level, bigger drawn under smaller); paywall subscribe button
+  is the main one, Restore purchases a small link under it (`safeAreaInset` on `SubscriptionStoreView`).
+- Free-tier counters, the free level (`Plus.freeLevel`) and the install number live in the Keychain (`SecureStore.swift`).
+- One-off scan tests and their workflows (label-match, shortlist-test, lens-test, compare-check, label-compare, paid-scans,
+  recent-scans, free-steps, duo, print_check) moved to `archive/tests-2026-12/` (README there). print-check.yml was deleted.
+- Appetize builds can carry a demo cellar (appetize.yml input demo_cellar, `tools/seed_cellar.py`, `DemoCellar.swift`; needs the
+  GitHub secret ADMIN_KEY for label photos).
+
+## WHERE THINGS STAND (28 Nov)
 - SHIPPED 28 Nov 23:02: run 95 UPLOAD SUCCEEDED (TestFlight) from `main` with EVERYTHING below (Ste Michelle/saints/placeNamed, founding years, price
   makerFits/noRealProducer, stale shop prices replaced, fix_wines applied flag). A new session: confirm "Upload succeeded" in the
   latest build-ios.yml job log before telling the owner it is on TestFlight.

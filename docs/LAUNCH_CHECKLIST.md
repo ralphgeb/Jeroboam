@@ -1,24 +1,24 @@
-# Jero — launch checklist (27 Nov 2026)
+# Jero — launch checklist (27 Nov 2026; 1.0 approved 4 Dec, build 110)
 
 What is left before Jero goes to the App Store, and what to change before it has many paying customers.
 To be discussed with Ralph; nothing here is done unless it is ticked.
 
 ## A. Before submitting to App Review
 
-- [ ] **Build for review with the switch on.** GitHub > Actions > "build-ios" > Run workflow > tick **"For App Store review"**.
+- [x] **Build for review with the switch on.** GitHub > Actions > "build-ios" > Run workflow > tick **"For App Store review"**.
       That build never shows the TestFlight section or the test checkout (reviewers get a sandbox receipt, like TestFlight,
       so a normal build would show them the free test checkout: likely rejection). TestFlight builds: leave it unticked.
-- [ ] **Jero Plus subscription metadata.** App Store Connect > Subscriptions > Jero Plus: add the review screenshot (state is
+- [x] **Jero Plus subscription metadata.** App Store Connect > Subscriptions > Jero Plus: add the review screenshot (state is
       "Missing metadata" until then). A first review fails without it.
-- [ ] **Attach Jero Plus to the version** (version page > In-App Purchases and Subscriptions).
+- [x] **Attach Jero Plus to the version** (version page > In-App Purchases and Subscriptions).
 - [ ] **Age rating questionnaire:** answer the alcohol questions truthfully (expect 17+ / 18+).
 - [ ] **App Privacy answers** must match APP_STORE_LISTING.md §5: Photos (label photo when the text is unclear, and a numeric
       fingerprint of the label), Other User Content (label text), Product Interaction (anonymous wine count), Device ID (random
       install number). All "not linked to you", "not used for tracking", purpose App Functionality.
 - [ ] **Privacy policy page loads** (GitHub Pages on for /docs) and its link is in App Store Connect.
-- [ ] **One-time notice before the first scan** (suggested, not built): "Label photos are sent to Anthropic's Claude to identify
+- [x] **One-time notice before the first scan** (built: AIConsent) (suggested, not built): "Label photos are sent to Anthropic's Claude to identify
       the wine" + OK. Apple asks for clear disclosure before personal data goes to a third-party AI; a photo can catch faces or rooms.
-- [ ] **Turn off the fingerprint test:** delete `.github/workflows/print-check.yml`, remove the worker secret `GITHUB_TOKEN`,
+- [x] **Turn off the fingerprint test** (workflow deleted 3 Dec; owner removes the worker's GITHUB_TOKEN): delete `.github/workflows/print-check.yml`, remove the worker secret `GITHUB_TOKEN`,
       hide Settings > TestFlight > Fingerprint check (TestFlight-only anyway).
 - [ ] **Delete the old Anthropic API key** in the Anthropic console (the app uses the Cloudflare worker's key since build 67).
 - [x] In-app privacy text updated (it said "Jero keeps no servers of its own").
