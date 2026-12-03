@@ -47,7 +47,7 @@ LEARN
 • Four mock exams for every level and a placement quiz that starts you at the right level
 
 EXPLORE THE ATLAS
-• 85 grapes with flavors, taste profiles and food, plus 140 more to look up
+• 225 grapes, from the great classics to local rarities, with flavors, taste profiles and food
 • Zoomable maps of wine countries, from big regions down to villages, with soil, grapes and a fun fact for every area
 • Aroma wheel, color chart, tasting guide, label decoder, glossary and food pairings
 • Wines of the world and hundreds of great wines to try
@@ -89,7 +89,7 @@ Wine lookups are estimates. Please drink responsibly. Jero is for adults of lega
   1. Learn: "Learn wine in minutes a day"
   2. A lesson card: "Short lessons, quick questions"
   3. Atlas map: "Explore regions on real maps"
-  4. A grape page: "85 grapes, flavors and food"
+  4. A grape page: "225 grapes, flavors and food"
   5. Journal scan result: "Scan a label, know the wine"
   6. Cellar with a graph open: "See what your cellar is worth"
   7. Blind tasting score: "Taste blind, score out of 100"
