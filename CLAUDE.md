@@ -572,3 +572,15 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   LENS_DEVICE_DAILY 5): `webMatch` tries Lens first (~1.5 c, free plan 250/month), Vision only if Lens gives nothing. Test:
   tools/lens_test.py + lens-test.yml (`only` input); Lens named the drawn Aufricht label at once. Paywall: product loaded at launch,
   one detent (0.9) from the start. Crop: picture in an overlay so the frame stays put. Not on TestFlight yet (owner: hold).
+
+## Labels, grapes, map texts (3 Dec 2026, not on TestFlight)
+- **Non-Latin labels** (Greek, Cyrillic, Georgian, Armenian, CJK…): Vision reads them with an extra `otherScripts` pass; `foreign`
+  scans skip CloudWines/the list and go to Gemini. `WineIdentity.labelName` (as printed) + `labelEnglish`; cards show the printed
+  name with an italic English line (`printedTitle` / `englishTitle`). `Script.real` drops Latin text misread as look-alike letters.
+- **Grapes**: `content/grapes_more.yaml` = 140 reference grapes (`extra: true`: no study/quiz use, level 5, `picture` = look-alike
+  image). `GrapeIndex` matches names/aka (+ mojibake repair); 99.4% of list grape names now find a page.
+- **Profiles**: `WineProfile.byStyle` estimates from colour/style when no grape is known (`fromStyleOnly` caption).
+- **Map texts**: `content/area_info/*.yaml` (`id: {soil?, grapes?, fact}`), 1,266 areas = every map area. Area ids are global
+  (Greek `candia` clashes with Italy's Candia dei Colli Apuani, so it has none). library.json +200 KB.
+- Widget bottles: `build_widget_data.py bottle_shape` fills the silhouette between full-width rows.
+- Appetize: run appetize.yml (Release simulator .app, no secrets) -> artifact Jero-simulator.zip.

@@ -94,3 +94,7 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
   grand cru names. Online rows fixed (wine_fixes.json, applied): Matalaz -> Oxer Wines, Bizot -> Echezeaux Grand Cru 2023
   (phone's OCR read 2025; label looks like 2023).
 - Free tier monthly quotas (see CLAUDE.md).
+
+## 3 Dec 2026
+- Non-Latin labels -> Gemini with native name + English subtitle; 140 reference grapes; style-based profiles; widget bottle mask fix;
+  map texts for all 1,266 map areas (content/area_info). Commits 4c777a6, 54e097f, 0f1f166 on main. Not on TestFlight (owner hold).
