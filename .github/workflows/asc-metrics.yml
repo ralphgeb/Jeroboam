@@ -12,7 +12,7 @@ jobs:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
-      ASC_VENDOR_NUMBER: ${{ vars.ASC_VENDOR_NUMBER }}
+      ASC_VENDOR_NUMBER: ${{ vars.ASC_VENDOR_NUMBER || '95005755' }}
       PRICE_DB_URL: ${{ secrets.PRICE_DB_URL }}
       ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
     steps:
