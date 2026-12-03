@@ -28,7 +28,7 @@ Do not put WSET or any wine school's name in the name, subtitle or keywords (tra
 
 **Promotional text (max 170, can change any time):**
 ```
-Short daily wine lessons, an atlas of grapes and regions on real maps, and a journal that identifies the bottle in your hand. Start free.
+Short daily wine lessons, real maps of every wine region, and a journal that knows the bottle in your hand. Start free.
 ```
 
 **Keywords (max 100, no spaces after commas):**
@@ -41,31 +41,33 @@ sommelier,grape,vineyard,tasting,cellar,quiz,study,label,scanner,atlas,viticultu
 Learn wine in minutes a day. Jero is a short-lesson wine course, an atlas of the wine world and a journal for the bottles you drink, all in one app.
 
 LEARN
-• Five levels, from Foundations to Expert, with 250 short lessons
-• Quick questions after every card, daily streaks and practice mixes
-• Mock exams for every level, always a fresh mix of 30 questions
-• A placement quiz that starts you at the right level
+• Five levels, from Foundations to Expert, with over 250 short lessons
+• Quick questions after every card, daily streaks, streak freezes and practice mixes
+• Mistakes come back for review a few days later, so they stick
+• Four mock exams for every level and a placement quiz that starts you at the right level
 
 EXPLORE THE ATLAS
-• 66 grapes with flavors, taste profiles and what to serve
-• Detailed zoomable maps of wine countries, regions and appellations
-• Aroma wheel, color chart, tasting guide, glossary and food pairings
-• 76 wines of the world and 25 great wines to try
+• 85 grapes with flavors, taste profiles and food, plus 140 more to look up
+• Zoomable maps of wine countries, from big regions down to villages, with soil, grapes and a fun fact for every area
+• Aroma wheel, color chart, tasting guide, label decoder, glossary and food pairings
+• Wines of the world and hundreds of great wines to try
 
 KEEP A WINE JOURNAL
-• Scan a label to see the wine, its grapes, region, aromas and an average price
-• Build a cellar: see what it is worth, what you paid, and graphs of colors, countries and prices
-• Blind tasting mode: look, smell and taste, guess the grape and country, and get a score out of 100
-• Save your tasting notes and see your palate grow
+• Scan a label to see the wine, its grapes, region, aromas, drinking window and an average price
+• Reads labels in many alphabets: Greek, Cyrillic, Georgian, Japanese and more
+• Build a cellar: see what it is worth, what you paid, and when each bottle is ready to drink
+• Blind tasting: look, smell and taste, guess the grape and country, and get a score out of 100
+• A stamp album of the grapes, countries and classics you have tasted
 
 WIDGETS
 • A wine fun fact and a wine to try on your home screen, in light, dark or automatic
 
 MADE FOR YOUR PHONE
-• Works on iPhone and is laid out for foldable iPhones too
+• Syncs through your own iCloud, no account needed
+• Laid out for foldable iPhones too
 
 JERO PLUS (OPTIONAL)
-Jero is free to start. Jero Plus unlocks every level, every country and the journal for $0.99 a month. Payment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically unless it is canceled at least 24 hours before the end of the current period. Manage or cancel it any time in your Apple ID account settings.
+Jero is free to start: Level 1, practice, France in the atlas, your own cellar and a few free cards and scans every month. Jero Plus unlocks every level, every country, unlimited scans and blind tastings for $0.99 a month. Payment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically unless it is canceled at least 24 hours before the end of the current period. Manage or cancel it any time in your Apple ID account settings.
 
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://ralphgeb.github.io/Jeroboam/privacy.html
@@ -87,7 +89,7 @@ Wine lookups are estimates. Please drink responsibly. Jero is for adults of lega
   1. Learn: "Learn wine in minutes a day"
   2. A lesson card: "Short lessons, quick questions"
   3. Atlas map: "Explore regions on real maps"
-  4. A grape page: "66 grapes, flavors and food"
+  4. A grape page: "85 grapes, flavors and food"
   5. Journal scan result: "Scan a label, know the wine"
   6. Cellar with a graph open: "See what your cellar is worth"
   7. Blind tasting score: "Taste blind, score out of 100"
@@ -112,10 +114,10 @@ Wine lookups are estimates. Please drink responsibly. Jero is for adults of lega
 ## 6. Subscription (left menu: Monetization > Subscriptions)
 The build workflow already made the group, the product `com.ralphgeb.jero.plus.monthly` and its text. Open it and fill the rest:
 1. Subscription group display name: `Jero Plus`
-2. Product reference name: `Jero Plus monthly`. Display name: `Jero Plus`. Description (max 45): `Every level, every country, your journal`
+2. Product reference name: `Jero Plus monthly`. Display name: `Jero Plus`. Description (max 45): `Every level, country, scan and blind tasting`
 3. Price: $0.99 per month (check the other countries' prices it fills in)
 4. Review screenshot: a picture of the Jero Plus offer screen (open it from Settings > Get Jero Plus)
-5. Review notes (optional): `Subscription unlocks levels 2-5, all countries and the Journal.`
+5. Review notes (optional): `Unlocks levels 2-5, every country, unlimited scans and blind tasting.`
 6. Status must change from "Missing Metadata" to "Ready to Submit".
 7. On the version page, scroll to **In-App Purchases and Subscriptions** and add `Jero Plus`. Without this the first review fails.
 
@@ -126,8 +128,9 @@ The build workflow already made the group, the product `com.ralphgeb.jero.plus.m
 ```
 Jero is a wine-learning app: short lessons, an atlas of grapes and regions, and a journal.
 No account is needed and there is no sign-in. Progress, tastings and cellar sync through the user's own iCloud (Settings > Sync with iCloud), and Settings > Erase all my data deletes everything from the phone and iCloud.
-To try it: finish onboarding, open the Journal tab and tap "Scan a wine" (camera) or type a wine. The label text is read on the device, and the wine details come from Google Gemini (Claude as a fallback) and our wine database. Photos are not kept.
-Jero Plus is an auto-renewing monthly subscription (com.ralphgeb.jero.plus.monthly). Levels 2-5, all countries and the Journal are in Plus; France and Level 1 are free. Please test it with the sandbox account.
+To try it: finish onboarding, open the Journal tab and tap "Scan a wine" (camera) or type a wine. The label text is read on the device, and the wine details come from our wine database, then Google Gemini (Google Lens via SerpApi for labels nothing else can name, Claude as a fallback). A small label copy is kept only if Settings > Privacy > Share label photos is on.
+Before the first scan the app asks the user to allow sending the label to AI services (Settings > Privacy can switch it off).
+Jero Plus is an auto-renewing monthly subscription (com.ralphgeb.jero.plus.monthly). Levels 2-5, all countries, unlimited scans and blind tasting are in Plus; Level 1, France, the user's own cellar and 2 scans a month are free. Please test it with the sandbox account.
 All photos, map data and wine facts are original, public domain or Creative Commons and credited in the app (Settings > Regions & maps). The app is not affiliated with any wine school or brand.
 ```
 
