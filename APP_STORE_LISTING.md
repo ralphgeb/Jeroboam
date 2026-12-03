@@ -67,7 +67,7 @@ MADE FOR YOUR PHONE
 • Laid out for foldable iPhones too
 
 JERO PLUS (OPTIONAL)
-Jero is free to start: Level 1, practice, France in the atlas, your own cellar and a few free cards and scans every month. Jero Plus unlocks every level, every country, unlimited scans and blind tastings for $0.99 a month. Payment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically unless it is canceled at least 24 hours before the end of the current period. Manage or cancel it any time in your Apple ID account settings.
+Jero is free to start: your starting level, practice and mock exams, France in the atlas, your own cellar, 2 wine scans and a few atlas cards every month. Jero Plus unlocks every level, every country, the whole atlas, unlimited scans and blind tasting for $0.99 a month. Payment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically unless it is canceled at least 24 hours before the end of the current period. Manage or cancel it any time in your Apple ID account settings.
 
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://ralphgeb.github.io/Jeroboam/privacy.html
