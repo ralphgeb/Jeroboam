@@ -87,3 +87,10 @@ Vogue, Latour Bourgogne, Roumier Bonnes-Mares, Rebourseau, Sancerre x2, Louis La
 See CLAUDE.md "Gemini scans + owner round". Label test (10 photos): today's way 10/10 5.1 s 0.63 c; Gemini 4 Hydrogen 10/10 7.5 s
 0.90 c; Gemini 3.5 Flash-Lite 10/10 2.5 s 0.14 c -> owner chose Flash-Lite. Old path archived in archive/label-scan-2026-12/.
 Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps, search:false).
+
+## 3 Dec 2026 (run 132)
+- Owner's scans: Aufricht (drawing only, no text) -> Gemini nothing; Matalaz (Oxer Wines) read as Tentenublo from the shortlist;
+  Bizot named "Domaine Bizot". Fixes: Vision web detection + second Gemini call when unsure; list-pick rule in the prompt;
+  grand cru names. Online rows fixed (wine_fixes.json, applied): Matalaz -> Oxer Wines, Bizot -> Echezeaux Grand Cru 2023
+  (phone's OCR read 2025; label looks like 2023).
+- Free tier monthly quotas (see CLAUDE.md).

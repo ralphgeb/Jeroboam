@@ -557,3 +557,14 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
 - Atlas grapes: 19 added from scanned wines (Graciano, Grenache Blanc, Bourboulenc, Counoise, Falanghina, Biancolella, Carricante,
   Sagrantino, Rondinella, Hondarrabi Zuri, Bobal, Sumoll, Arinto, Loureiro, Trincadeira, Castelão, Alicante Bouschet, Petite Sirah,
   País), pictures reused from look-alike grapes; aka Garnatxa, Carinyena, Ruländer.
+
+## Free tier + picture search (3 Dec 2026, run 132)
+- **Free tier, counted per calendar month** (`AtlasQuota`, Plus.swift; `limit(section)`, month roll in `jero.quotaMonth`,
+  `QuotaTick` observable so pills/locks update live; `freeUse(section,id,reason:)` in Gates.swift): 5 cards per atlas section,
+  aroma wheel families (`aromas`; the list below shows a family's aromas only once opened), wine colors (`colors`), wine cards
+  (`cards`, 5 swipes), label decoder 2 (`labels`), **wine scans 2** (`ScanQuota` in Journal.swift, spent when identify starts).
+  Journal is open for free (own cellar); blind tasting is Plus. Food & wine: only Red meat free. QuotaPill uses `.fixedSize()`.
+- **Picture search when Gemini is unsure** (`WineRecognizer.geminiDoubtful` / `webMatch`): Gemini no answer, low confidence, or
+  none of its producer/name words printed on the label -> Google Vision web detection (worker /vision, 0.35 c, once per scan)
+  -> Gemini again with the page titles. Gemini prompt: list picks only when the producer or own name is printed.
+- `LabelMatcher.displayName`: a list wine named only by a Burgundy grand cru gets "<name> Grand Cru" (Echezeaux Bizot).
