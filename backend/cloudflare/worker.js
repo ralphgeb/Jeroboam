@@ -495,8 +495,13 @@ async function adminScans(req, env) {
   const phones = await all("SELECT COUNT(DISTINCT device) AS n FROM scan_days");
   const ai = await all("SELECT day, COUNT(*) AS phones, SUM(calls) AS calls, ROUND(SUM(usd), 4) AS usd FROM claude_usage WHERE device != 'gemini' GROUP BY day ORDER BY day DESC LIMIT 90");
   const aiPhones = await all("SELECT COUNT(DISTINCT device) AS n FROM claude_usage WHERE device != 'gemini'");
-  const services = await all("SELECT day, service, calls, cached, ROUND(usd, 4) AS usd FROM service_use ORDER BY day DESC, service LIMIT 400");
-  return reply({ wines, days, services, phones: (phones[0] || {}).n || 0, ai, aiPhones: (aiPhones[0] || {}).n || 0, at: Math.floor(Date.now() / 1000) });
+  const services = await all("SELECT day, service, calls, cached, ROUND(usd, 4) AS usd FROM service_use ORDER BY day DESC, service LIMIT 3000");
+  // for the dashboard: all-time totals per service, and phones per month (a phone scanning on many days counts once a month)
+  const serviceTotals = await all("SELECT service, SUM(calls) AS calls, SUM(cached) AS cached, ROUND(SUM(usd), 4) AS usd FROM service_use GROUP BY service");
+  const months = await all("SELECT substr(day, 1, 7) AS month, COUNT(DISTINCT device) AS phones, SUM(scans) AS scans FROM scan_days GROUP BY month ORDER BY month DESC LIMIT 24");
+  const allDays = await all("SELECT day, COUNT(*) AS phones, SUM(scans) AS scans FROM scan_days GROUP BY day ORDER BY day DESC LIMIT 400");
+  return reply({ wines, days: allDays.length ? allDays : days, services, serviceTotals, months, phones: (phones[0] || {}).n || 0, ai,
+                 aiPhones: (aiPhones[0] || {}).n || 0, at: Math.floor(Date.now() / 1000) });
 }
 
 // ---- Label photos (opt-in in the app: Settings > "Share label photos"). Needs an R2 bucket bound as PHOTOS; without it the route says so.
