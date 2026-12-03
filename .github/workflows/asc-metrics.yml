@@ -1,0 +1,21 @@
+name: App Store numbers
+# Apple's daily sales and subscription reports -> one summary on the worker, shown on halopro.xyz/jero (App Store tab).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 13 * * *"   # once a day, after Apple's reports are ready
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+      ASC_VENDOR_NUMBER: ${{ vars.ASC_VENDOR_NUMBER }}
+      PRICE_DB_URL: ${{ secrets.PRICE_DB_URL }}
+      ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography
+      - run: python3 tools/asc_metrics.py
