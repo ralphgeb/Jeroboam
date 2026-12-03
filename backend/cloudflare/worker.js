@@ -548,8 +548,29 @@ async function adminPhotos(req, env, path) {
   return new Response(JSON.stringify({ photos: results || [], count: tot.n, bytes: tot.s }), { headers: { "content-type": "application/json", ...ADMIN } });
 }
 
+// ---- App Store numbers for the owner's page (App Store tab). asc-metrics.yml (GitHub, daily) reads Apple's sales and
+// subscription reports and POSTs one summary here; the page GETs it. Both need the ADMIN_KEY password.
+//   POST /admin/metrics {updated, app, days: [...]}     GET /admin/metrics -> the same
+async function adminMetrics(req, env) {
+  const reply = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", ...ADMIN_CORS } });
+  if (req.method === "OPTIONS") return new Response(null, { headers: ADMIN_CORS });
+  if (!env.ADMIN_KEY) return reply({ error: "Add a secret called ADMIN_KEY to the worker (Settings > Variables), then reload." }, 503);
+  if (req.headers.get("x-jero-admin") !== env.ADMIN_KEY) return reply({ error: "Wrong password." }, 401);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS jero_meta (k TEXT PRIMARY KEY, v TEXT)").run();
+  if (req.method === "POST") {
+    const body = await req.text();
+    if (body.length > 900000) return reply({ error: "too big" }, 413);
+    try { JSON.parse(body); } catch (e) { return reply({ error: "json" }, 400); }
+    await env.DB.prepare("INSERT INTO jero_meta (k, v) VALUES ('asc_metrics', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(body).run();
+    return reply({ ok: true });
+  }
+  const row = await env.DB.prepare("SELECT v FROM jero_meta WHERE k = 'asc_metrics'").first();
+  return new Response(row ? row.v : JSON.stringify({ days: [], none: true }), { headers: { "content-type": "application/json", ...ADMIN_CORS } });
+}
+
 export default {
   async fetch(req, env, ctx) {
+    if (new URL(req.url).pathname === "/admin/metrics") return adminMetrics(req, env);
     if (new URL(req.url).pathname === "/admin/photos" || new URL(req.url).pathname === "/admin/photo") return adminPhotos(req, env, new URL(req.url).pathname);
     if (new URL(req.url).pathname === "/admin/scans") return adminScans(req, env);
     if (new URL(req.url).pathname === "/admin/fix") return adminFix(req, env, ctx);
