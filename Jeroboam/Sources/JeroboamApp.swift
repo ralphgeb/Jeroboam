@@ -95,7 +95,7 @@ struct RootView: View {
                 }
                 // already on the tab's first page: back to the top
                 if new == 0 { NotificationCenter.default.post(name: .learnTabReselected, object: nil) }
-                else { NotificationCenter.default.post(name: .tabScrollTop, object: ["Practice", "Atlas", "Journal"][new - 1]) }
+                else { NotificationCenter.default.post(name: .tabScrollTop, object: ["Practice", "Atlas", "Cellar"][new - 1]) }
                 return
             }
             // a full-screen map or the offer is closed by pressing a tab

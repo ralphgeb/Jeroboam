@@ -397,7 +397,7 @@ struct JournalHome: View {
 
     var body: some View {
         NavigationStack {
-            CollapsingPage(eyebrow: "Your wines", title: "Journal",
+            CollapsingPage(eyebrow: "Your wines", title: "Cellar",
                            subtitle: "Scan bottles into your cellar, or taste blind and see how close you get.") {
 
                     HStack(spacing: 12) {
