@@ -131,7 +131,9 @@ enum DebugScreens {
             case "scan": open("scan")
             case "blind": open("blind")
             case "journallockedcharts":
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { NotificationCenter.default.post(name: .debugScrollTo, object: "journalCharts") }
+                for t in [1.5, 3.0, 5.0] {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + t) { NotificationCenter.default.post(name: .debugScrollTo, object: "journalCharts") }
+                }
             default: break
             }
         }

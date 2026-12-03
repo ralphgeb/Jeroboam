@@ -383,8 +383,8 @@ enum ScanQuota {
     static var canScan: Bool { Plus.shared.active || left > 0 }
     static func spend() { AtlasQuota.use("scans", UUID().uuidString) }
     static var reason: String { "You\u{2019}ve used your \(limit) free scans this month. Jero Plus gives you unlimited scans and unlocks your cellar." }
-    /// Inside the scan button: "7 of 10 free scans left this month".
-    static var detail: String { left > 0 ? "\(left) of \(limit) free left this month" : "Free scans used this month" }
+    /// Inside the scan button: "7/10 left this month".
+    static var detail: String { left > 0 ? "\(left)/\(limit) left this month" : "None left this month" }
 }
 
 struct JournalHome: View {
