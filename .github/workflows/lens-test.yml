@@ -1,0 +1,18 @@
+name: Google Lens test (SerpApi)
+# tools/lens_test.py: does Google Lens (through SerpApi) name the wine in our test label photos? Needs the secret SERPAPI_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      only: { description: "Only photos whose name contains (comma separated), e.g. aufricht,matalaz", default: "" }
+jobs:
+  lens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      ONLY: ${{ github.event.inputs.only }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow -q && python3 tools/lens_test.py | tee lens.txt
+      - if: always()
+        run: '[ -f lens.txt ] && { echo "\`\`\`"; cat lens.txt; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY" || true'

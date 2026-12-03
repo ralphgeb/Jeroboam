@@ -1,0 +1,22 @@
+{
+ "11-aufricht": {
+  "wine": "Johannes Aufricht Blanc de Blancs Brut Nature (Baden)",
+  "producer": [
+   "aufricht"
+  ],
+  "name": [
+   "blanc"
+  ],
+  "vintage": ""
+ },
+ "12-matalaz": {
+  "wine": "Oxer Wines Matalaz (Rioja)",
+  "producer": [
+   "oxer"
+  ],
+  "name": [
+   "matalaz"
+  ],
+  "vintage": ""
+ }
+}
