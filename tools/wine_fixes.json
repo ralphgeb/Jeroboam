@@ -1415,7 +1415,8 @@
    "drink_window": "Now–2029",
    "fun_fact": "Basque winemaker Oxer Bastegieta named it after Matalaz, a village priest who led a failed peasants' revolt in Rioja Alavesa; only about 3,500 bottles are made from old vines in Laguardia."
   },
-  "to": "oxer wines|matalaz|"
+  "to": "oxer wines|matalaz|",
+  "applied": true
  },
  {
   "from": "domaine bizot|domaine bizot|2025",
@@ -1447,6 +1448,7 @@
    "drink_window": "2030–2050",
    "fun_fact": "Jean-Yves Bizot farms tiny plots in Vosne-Romanée and makes only a few hundred bottles of Echézeaux, with whole bunches and no new-oak make-up; it is one of Burgundy's most sought-after small domaines."
   },
-  "to": "domaine bizot|echezeaux grand cru|2023"
+  "to": "domaine bizot|echezeaux grand cru|2023",
+  "applied": true
  }
 ]
