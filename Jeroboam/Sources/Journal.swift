@@ -383,8 +383,8 @@ enum ScanQuota {
     static var canScan: Bool { Plus.shared.active || left > 0 }
     static func spend() { AtlasQuota.use("scans", UUID().uuidString) }
     static var reason: String { "You\u{2019}ve used your \(limit) free scans this month. Jero Plus gives you unlimited scans and unlocks your cellar." }
-    /// Inside the scan button: "7/10 left this month".
-    static var detail: String { left > 0 ? "\(left)/\(limit) left this month" : "None left this month" }
+    /// Inside the scan button: "7/10 scans left" (this month).
+    static var detail: String { left > 0 ? "\(left)/\(limit) scans left" : "None left this month" }
 }
 
 struct JournalHome: View {
@@ -418,7 +418,7 @@ struct JournalHome: View {
                         }
                         .pickerStyle(.segmented)
 
-                        if section == 0 { cellarSection } else { tastingsSection }
+                        if section == 0 { if !debugChartsOnly { cellarSection } } else { tastingsSection }
                         // the charts follow the tab: your cellar's bottles, or the wines you have tasted
                         // free users (and lapsed subscribers) see the charts blurred under a lock (owner, 3 Dec, like Halo)
                         JournalInsights(tasted: section == 1)
@@ -503,6 +503,15 @@ struct JournalHome: View {
             .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(primary ? .clear : Palette.line.opacity(0.7), lineWidth: 0.5))
         }
         .buttonStyle(PressableStyle())
+    }
+
+    /// DEBUG screenshot `journallockedcharts`: the locked charts straight under the switch.
+    private var debugChartsOnly: Bool {
+        #if DEBUG
+        return DebugScreens.screen == "journallockedcharts"
+        #else
+        return false
+        #endif
     }
 
     // ---- cellar
