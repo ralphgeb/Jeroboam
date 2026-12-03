@@ -149,6 +149,12 @@ final class JournalStore {
     init() {
         if let data = try? Data(contentsOf: url), let e = try? JSONDecoder().decode([JournalEntry].self, from: data) { entries = e }
         if let data = try? Data(contentsOf: cellarURL), let c = try? JSONDecoder().decode([CellarBottle].self, from: data) { cellar = c }
+        // Appetize demo builds: a full cellar for screenshots, once (DemoCellar.swift)
+        if cellar.isEmpty, DemoCellar.enabled, !UserDefaults.standard.bool(forKey: "jero.demoCellarLoaded") {
+            cellar = DemoCellar.bottles()
+            UserDefaults.standard.set(true, forKey: "jero.demoCellarLoaded")
+            if let d = try? JSONEncoder().encode(cellar) { try? d.write(to: cellarURL, options: .atomic) }
+        }
         lookups = UserDefaults.standard.integer(forKey: "jero.lookups")
         spentUSD = UserDefaults.standard.double(forKey: "jero.spent")
     }

@@ -5,6 +5,11 @@ name: Appetize build (simulator .app in a zip)
 # Download it from the run page, unzip once, and upload the inner Jero-simulator.zip to Appetize.
 on:
   workflow_dispatch:
+    inputs:
+      demo_cellar:
+        description: "Fill the cellar with 36 real scanned wines + their shared label photos (for screenshots)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,10 +30,27 @@ jobs:
           if [ -n "$best" ]; then sudo xcode-select -s "$best/Contents/Developer"; fi
           xcodebuild -version
 
+      - name: Demo cellar (scanned wines, shop prices, shared label photos)
+        if: ${{ inputs.demo_cellar }}
+        env:
+          PRICE_DB_URL: ${{ secrets.PRICE_DB_URL }}
+          PRICE_DB_KEY: ${{ secrets.PRICE_DB_KEY }}
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+        run: |
+          python3 ../tools/seed_cellar.py Resources/DemoCellar
+          python3 - <<'PY'
+          p = "project.yml"; s = open(p).read()
+          a = "      - path: Resources/Photos\n"
+          assert s.count(a) == 1
+          s = s.replace(a, "      - path: Resources/DemoCellar\n        type: folder\n        buildPhase: resources\n" + a)
+          open(p, "w").write(s)
+          PY
+
       - name: Generate Xcode project (XcodeGen)
         run: |
           brew install xcodegen
           xcodegen generate
+          if [ -d Resources/DemoCellar ]; then /usr/libexec/PlistBuddy -c "Add :JeroDemoCellar string 1" Sources/Info.plist; fi
 
       - name: Build a Release simulator app (both Mac chip types, so Appetize can run it)
         run: |
