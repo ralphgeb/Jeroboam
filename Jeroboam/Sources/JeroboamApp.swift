@@ -117,7 +117,7 @@ struct RootView: View {
                 .tabItem { Label("Atlas", systemImage: "globe.europe.africa") }
                 .tag(2)
             JournalView()
-                .tabItem { Label("Journal", systemImage: "camera.aperture") }
+                .tabItem { Label("Cellar", systemImage: "camera.aperture") }
                 .tag(3)
         }
     }
@@ -291,7 +291,7 @@ struct DuoRail: View {
     private var w: CGFloat { min(62, max(48, column - 14)) }
     private let items: [(String, String, String)] = [
         ("Learn", "book", "book.fill"), ("Practice", "target", "target"),
-        ("Atlas", "globe.europe.africa", "globe.europe.africa.fill"), ("Journal", "camera.aperture", "camera.aperture"),
+        ("Atlas", "globe.europe.africa", "globe.europe.africa.fill"), ("Cellar", "camera.aperture", "camera.aperture"),
     ]
     var body: some View {
         VStack(spacing: 2) {
