@@ -11,6 +11,10 @@
 //   GET  /gemini/ping        -> {"ok": true, "key": true|false}
 //   POST /vision {"image": base64 jpeg} -> Google Cloud Vision web detection (secret GOOGLE_VISION_KEY): page titles, urls, entities
 //   GET  /vision/ping        -> {"ok": true, "key": true|false}
+//   POST /lens {"image": base64 jpeg, at most ~480 KB} -> Google Lens through SerpApi (secret SERPAPI_KEY): the pages that show
+//                            this bottle (title, source, link). Only for labels nothing else could name. Caps: LENS_DAILY_CALLS
+//                            (all phones, default 150) and LENS_DEVICE_DAILY (per phone, default 5).
+//   GET  /lens/ping          -> {"ok": true, "key": true|false}
 //   POST /search {"q"}       -> Brave web search (secret BRAVE_API_KEY): top results (title, url, description); answers are kept 30 days per query and shared
 //   GET  /search/ping        -> {"ok": true, "key": true|false}
 //
@@ -283,6 +287,45 @@ async function vision(req, env) {
   });
 }
 
+// ---- Google Lens through SerpApi: upload the photo (free), then one google_lens search (one SerpApi search, ~1.5 c after the
+// free plan's 250 a month). Google Cloud Vision found no pages for drawn labels that Lens names at once (Aufricht, 3 Dec).
+async function lens(req, env) {
+  if (!env.SERPAPI_KEY) return claudeError("The Lens key is not set up yet.", 503);
+  const device = String(req.headers.get("x-jero-device") || "").slice(0, 64);
+  if (!/^[0-9A-Fa-f-]{20,64}$/.test(device)) return claudeError("Missing device.", 400);
+  let b;
+  try { b = await req.json(); } catch { return claudeError("json", 400); }
+  const image = String(b && b.image || "");
+  if (image.length < 100 || image.length > 700000) return claudeError("Not a Jero request.", 400);
+  await usage(env);
+  const d = day();
+  const all = await env.DB.prepare("SELECT calls FROM claude_usage WHERE day = ? AND device = 'lens'").bind(d).first();
+  if (all && all.calls >= Number(env.LENS_DAILY_CALLS || 150)) return claudeError("The daily picture search limit is reached.", 429, "limit");
+  const mine = await env.DB.prepare("SELECT calls FROM claude_usage WHERE day = ? AND device = ?").bind(d, "lens:" + device).first();
+  if (mine && mine.calls >= Number(env.LENS_DEVICE_DAILY || 5)) return claudeError("Your daily picture search limit is reached.", 429, "limit");
+  const bytes = Uint8Array.from(atob(image), (c) => c.charCodeAt(0));
+  const form = new FormData();
+  form.append("api_key", env.SERPAPI_KEY);
+  form.append("image", new Blob([bytes], { type: "image/jpeg" }), "label.jpg");
+  const up = await fetch("https://serpapi.com/image", { method: "POST", body: form });
+  if (!up.ok) return claudeError("Lens upload answered " + up.status, 502);
+  const u = await up.json();
+  const q = new URLSearchParams({ engine: "google_lens", api_key: env.SERPAPI_KEY, hl: "en" });
+  if (u.image_id || u.id) q.set("image_id", u.image_id || u.id); else if (u.url || u.image_url) q.set("url", u.url || u.image_url);
+  else return claudeError("Lens upload gave no image.", 502);
+  const res = await fetch("https://serpapi.com/search.json?" + q.toString());
+  const bump = `INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, ?, 0, 1)
+                ON CONFLICT(day, device) DO UPDATE SET calls = calls + 1`;
+  await env.DB.batch([env.DB.prepare(bump).bind(d, "lens"), env.DB.prepare(bump).bind(d, "lens:" + device)]);
+  await countUse(env, "lens", { usd: 0.015 });
+  if (!res.ok) return claudeError("Lens answered " + res.status, 502);
+  const j = await res.json();
+  const kg = Array.isArray(j.knowledge_graph) ? j.knowledge_graph : (j.knowledge_graph ? [j.knowledge_graph] : []);
+  const pages = [...(j.exact_matches || []), ...(j.visual_matches || [])].slice(0, 15)
+    .map((m) => ({ title: clean(m.title, 160), source: clean(m.source, 60), url: clean(m.link, 300) })).filter((m) => m.title);
+  return json({ kg: kg.map((k) => clean(k.title, 120)).filter(Boolean).slice(0, 3), pages });
+}
+
 // ---- Brave web search (text). Secret BRAVE_API_KEY. Each query's answer is kept 30 days in D1 (web_cache) and shared: the next phone that asks
 // the same thing gets it free (`cached: true`). At most BRAVE_DAILY_CALLS real Brave calls a day (default 400), counted in claude_usage (device 'brave').
 async function braveSearch(req, env) {
@@ -524,6 +567,11 @@ export default {
     if (url.pathname === "/search") {
       if (req.method !== "POST") return json({ error: "method" }, 405);
       return braveSearch(req, env);
+    }
+    if (url.pathname === "/lens/ping") return json({ ok: true, key: !!env.SERPAPI_KEY });
+    if (url.pathname === "/lens") {
+      if (req.method !== "POST") return json({ error: "method" }, 405);
+      return lens(req, env);
     }
     if (url.pathname === "/vision") {
       if (req.method !== "POST") return json({ error: "method" }, 405);

@@ -1648,12 +1648,33 @@ extension WineRecognizer {
         return core.isEmpty ? false : core.isDisjoint(with: label)
     }
 
-    /// Google Vision's web detection (the pages that show this very photo, like Google Lens; 0.35 c) read by Gemini with the photo.
-    /// Nil when Vision finds nothing or Gemini still has no answer. Once per scan.
+    /// Google Lens (through SerpApi, ~1.5 c; owner, 3 Dec: Lens named the drawn Aufricht label at once where Google Vision found
+    /// no pages), else Google Vision's web detection (0.35 c), read by Gemini with the photo. Nil when neither finds anything or
+    /// Gemini still has no answer. Once per scan.
+    static let lensUSD = 0.015
     static func webMatch(image: UIImage, lines: [String]) async -> RecognitionResult? {
         guard !DailyBudget.reached, !webMatchedThisScan, let jpeg = lastPhoto else { return nil }
         webMatchedThisScan = true
         let t = Date()
+        // Lens takes at most ~500 KB: a smaller copy when the photo is bigger
+        let lensJPEG = jpeg.count < 450_000 ? jpeg : (small(image, maxSide: 800) ?? jpeg)
+        if let found = await PriceCloud.lens(jpeg: lensJPEG) {
+            DailyBudget.add(lensUSD); ScanClock.shared.addCost("Google Lens (picture search)", lensUSD)
+            ScanClock.shared.add("Google Lens: \(found.count) pages", since: t)
+            let evidence = "A Google Lens search for this exact photo found these pages. Use them to find who made the wine and what it is, "
+                + "but the label's own words win if they disagree:\n" + found.prefix(15).joined(separator: "\n")
+            evidenceText = evidence
+            if let r = await geminiRead(image: image, lines: lines, web: evidence),
+               r.identity.found, !(r.identity.name.isEmpty && r.identity.producer.isEmpty) {
+                ScanClock.shared.add("Google Lens + Gemini", since: t)
+                var out = r
+                out.extraUSD += lensUSD
+                return out
+            }
+            ScanClock.shared.add("Google Lens: Gemini still has no answer", since: t)
+            return nil
+        }
+        ScanClock.shared.add("Google Lens: no answer (not set up, limit or nothing found)", since: t)
         let task = Task { await gatherVision(jpeg) }
         guard let vd = await firstOfVision(task, within: 8) else {
             Task { if await task.value != nil { DailyBudget.add(visionUSD) } }

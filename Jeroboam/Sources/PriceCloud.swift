@@ -62,6 +62,24 @@ enum PriceCloud {
         return pages.isEmpty && ents.isEmpty ? nil : (pages, ents, urls, imgs)
     }
 
+    /// Google Lens through Jero's server (route /lens, SerpApi): the titles of the pages that show this bottle, with their site
+    /// ("2019 Aufricht Blanc de Blancs Brut Nature - CellarTracker (CellarTracker)"). Nil when not set up, over the limit or empty.
+    static func lens(jpeg: Data) async -> [String]? {
+        guard var r = request("lens", method: "POST", body: try? JSONSerialization.data(withJSONObject: ["image": jpeg.base64EncodedString()])) else { return nil }
+        r.timeoutInterval = 15
+        r.setValue(installID, forHTTPHeaderField: "x-jero-device")
+        guard let (data, resp) = try? await URLSession.shared.data(for: r), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        let kg = (o["kg"] as? [String] ?? []).map { "Google's answer: " + $0 }
+        let pages = (o["pages"] as? [[String: Any]] ?? []).compactMap { p -> String? in
+            guard let t = p["title"] as? String, !t.isEmpty else { return nil }
+            let src = (p["source"] as? String) ?? ""
+            return src.isEmpty ? t : t + " (" + src + ")"
+        }
+        let all = kg + pages
+        return all.isEmpty ? nil : all
+    }
+
     /// A web search through Jero's server (route /search, Brave): the top results' titles, addresses and descriptions as plain text.
     /// `billed` is true when Brave was really asked; a shared answer from an earlier search of the same wine is free. Nil when the
     /// server has no search key yet, the daily limit is reached or nothing was found.

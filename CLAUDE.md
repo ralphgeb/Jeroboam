@@ -568,3 +568,7 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   none of its producer/name words printed on the label -> Google Vision web detection (worker /vision, 0.35 c, once per scan)
   -> Gemini again with the page titles. Gemini prompt: list picks only when the producer or own name is printed.
 - `LabelMatcher.displayName`: a list wine named only by a Burgundy grand cru gets "<name> Grand Cru" (Echezeaux Bizot).
+- (3 Dec, later) **Google Lens via SerpApi** (worker `POST /lens`, secret SERPAPI_KEY in Cloudflare + GitHub; caps LENS_DAILY_CALLS 150,
+  LENS_DEVICE_DAILY 5): `webMatch` tries Lens first (~1.5 c, free plan 250/month), Vision only if Lens gives nothing. Test:
+  tools/lens_test.py + lens-test.yml (`only` input); Lens named the drawn Aufricht label at once. Paywall: product loaded at launch,
+  one detent (0.9) from the start. Crop: picture in an overlay so the frame stays put. Not on TestFlight yet (owner: hold).
