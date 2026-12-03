@@ -181,12 +181,12 @@ enum Distribution {
 }
 
 /// Free uses, counted per calendar month (owner, 3 Dec): five cards per atlas section (grapes, wines, styles, great wines, aroma
-/// wheel slices, wine colors, wine cards), two label decoder regions and two wine scans. A card counts once a month however often it
+/// wheel slices, wine colors, wine cards), two label decoder regions and ten wine scans. A card counts once a month however often it
 /// is opened. Everything resets on the 1st. `QuotaTick` makes every pill and lock redraw the moment a free use is spent.
 @Observable final class QuotaTick { static let shared = QuotaTick(); var n = 0 }
 
 enum AtlasQuota {
-    static func limit(_ section: String) -> Int { ["labels": 2, "scans": 2, "fixes": 2][section] ?? Plus.freeOpens }
+    static func limit(_ section: String) -> Int { ["labels": 2, "scans": 10, "fixes": 2][section] ?? Plus.freeOpens }
     private static let monthKey = "jero.quotaMonth"
     private static let secureKey = "quota"
     /// "2026-12": zero-padded, so later months sort later.
@@ -475,8 +475,9 @@ struct PlusSheet: View {
             row("Practice quizzes", free: true, plus: true)
             row("Atlas: France", free: true, plus: true)
             row("Atlas: every other country", free: false, plus: true)
-            row("Wine scans: 2 a month", free: true, plus: true)
+            row("Wine scans: 10 a month", free: true, plus: true)
             row("Unlimited scans and blind tastings", free: false, plus: true)
+            row("Your cellar: bottles, value and charts", free: false, plus: true)
             row("Every atlas card, aroma, color and label", free: false, plus: true)
             row("Great wines to try", free: false, plus: true)
         }

@@ -81,7 +81,7 @@ struct DetailDestination: View {
             } else if let s = value.base as? WineStyle {
                 PlusGate(quota: "styles", id: s.id) { StyleDetailView(style: s) }
             } else if let b = value.base as? CellarBottle {
-                CellarDetailView(bottleID: b.id)
+                PlusGate(reason: "Subscribe to Jero Plus to unlock your cellar.", plusOnly: true) { CellarDetailView(bottleID: b.id) }
             } else if let e = value.base as? JournalEntry {
                 EntryDetailView(entryID: e.id)
             } else {

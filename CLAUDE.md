@@ -478,6 +478,10 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   switch is gone: regions, then sub-regions + appellations as one level, bigger drawn under smaller); paywall subscribe button
   is the main one, Restore purchases a small link under it (`safeAreaInset` on `SubscriptionStoreView`).
 - Free-tier counters, the free level (`Plus.freeLevel`) and the install number live in the Keychain (`SecureStore.swift`).
+- v1.0.1 free tier (owner, 3 Dec): **10 scans a month** (`AtlasQuota` scans 10; count shown in the Scan button, `ScanQuota.detail`);
+  free users can still add bottles to the cellar and see the first rows (prices blurred), but bottle pages, "Open your cellar"
+  (CellarView) and the charts below are Jero Plus, also for lapsed subscribers (`PlusGate(plusOnly:)`, `.plusLocked()` in
+  Gates.swift = Halo-style blur + lock, tap opens the paywall). Blind tasting stays Plus. Scan history stays free.
 - One-off scan tests and their workflows (label-match, shortlist-test, lens-test, compare-check, label-compare, paid-scans,
   recent-scans, free-steps, duo, print_check) moved to `archive/tests-2026-12/` (README there). print-check.yml was deleted.
 - v1.0.1 also: Practice has no "Regions & countries" topic (it crashed; regions questions are out of the daily mix and exams too);

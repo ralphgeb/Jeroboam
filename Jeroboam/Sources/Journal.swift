@@ -362,7 +362,8 @@ func styleColor(_ s: String) -> Color {
 
 // MARK: - Journal tab
 
-/// The Journal: free users scan two wines a month into their cellar (owner, 3 Dec); more scans and blind tastings come with Jero Plus.
+/// The Journal: free users scan ten wines a month and can add them to the cellar, but the cellar itself (bottle pages, value,
+/// charts) and blind tastings come with Jero Plus, also for lapsed subscribers (owner, 3 Dec).
 struct JournalView: View {
     @AppStorage("jero.freshJournal") private var fresh = false
     var body: some View {
@@ -375,12 +376,15 @@ struct JournalView: View {
     }
 }
 
-/// Free wine scans: two a month, counted when a photo is sent to be identified.
+/// Free wine scans: ten a month, counted when a photo is sent to be identified.
 enum ScanQuota {
+    static var limit: Int { AtlasQuota.limit("scans") }
     static var left: Int { AtlasQuota.left("scans") }
     static var canScan: Bool { Plus.shared.active || left > 0 }
     static func spend() { AtlasQuota.use("scans", UUID().uuidString) }
-    static let reason = "Scan as many wines as you like with Jero Plus."
+    static var reason: String { "You\u{2019}ve used your \(limit) free scans this month. Jero Plus gives you unlimited scans and unlocks your cellar." }
+    /// Inside the scan button: "7 of 10 free scans left this month".
+    static var detail: String { left > 0 ? "\(left) of \(limit) free left this month" : "Free scans used this month" }
 }
 
 struct JournalHome: View {
@@ -398,7 +402,7 @@ struct JournalHome: View {
 
                     HStack(spacing: 12) {
                         actionTile(icon: ScanQuota.canScan ? "camera.viewfinder" : "lock.fill", title: "Scan a wine",
-                                   detail: Plus.shared.active ? "Details and price" : "\(ScanQuota.left) of 2 free this month", primary: true) { scan = true }
+                                   detail: Plus.shared.active ? "Details and price" : ScanQuota.detail, primary: true) { scan = true }
                         actionTile(icon: Plus.shared.active ? "eye.slash" : "lock.fill", title: "Blind tasting",
                                    detail: Plus.shared.active ? "Scored out of 100" : "With Jero Plus", primary: false) { blind = true }
                     }
@@ -416,9 +420,12 @@ struct JournalHome: View {
 
                         if section == 0 { cellarSection } else { tastingsSection }
                         // the charts follow the tab: your cellar's bottles, or the wines you have tasted
+                        // free users (and lapsed subscribers) see the charts blurred under a lock (owner, 3 Dec, like Halo)
                         JournalInsights(tasted: section == 1)
-                        CollectionCard()
-                        JournalExtras(onBlind: { blind = true })
+                            .plusLocked(message: section == 0 ? "See what your cellar holds: styles, grapes, prices and when each bottle is ready."
+                                                              : "See your tastings in charts: styles, grapes, your palate and your blind scores.")
+                        CollectionCard().plusLocked()
+                        JournalExtras(onBlind: { blind = true }).plusLocked()
                         TasteQuizCard()   // kept at the bottom once the journal has wines
                     }
                     if journal.persist { NavigationLink(value: HistoryRoute()) {
@@ -443,10 +450,10 @@ struct JournalHome: View {
             .background(Palette.paper.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .background(NavCapture(tab: 3))
-            .detailPane(first: section == 0 ? journal.cellar.first.map { AnyHashable($0) } : journal.entries.first.map { AnyHashable($0) })
+            .detailPane(first: section == 0 ? (Plus.shared.active ? journal.cellar.first : nil).map { AnyHashable($0) } : journal.entries.first.map { AnyHashable($0) })
             .navigationDestination(for: JournalEntry.self) { e in EntryDetailView(entryID: e.id) }
-            .navigationDestination(for: CellarBottle.self) { b in CellarDetailView(bottleID: b.id) }
-            .navigationDestination(for: CellarRoute.self) { _ in CellarView() }
+            .navigationDestination(for: CellarBottle.self) { b in PlusGate(reason: cellarReason, plusOnly: true) { CellarDetailView(bottleID: b.id) } }
+            .navigationDestination(for: CellarRoute.self) { _ in PlusGate(reason: cellarReason, plusOnly: true) { CellarView() } }
             .navigationDestination(for: HistoryRoute.self) { _ in ScanHistoryView() }
             .navigationDestination(for: CollectionRoute.self) { _ in CollectionView() }
             .navigationDestination(for: Wine.self) { w in PlusGate(quota: "wines", id: w.id) { WineDetailView(wine: w) } }
@@ -456,7 +463,7 @@ struct JournalHome: View {
         }
         .fullScreenCover(isPresented: $scan) { ScanFlow() }
         .fullScreenCover(isPresented: $blind) { TastingFlow(blind: true) }
-        // free: two scans a month, blind tastings with Jero Plus (owner, 3 Dec)
+        // free: ten scans a month, blind tastings with Jero Plus (owner, 3 Dec)
         .onChange(of: scan) { _, on in
             if on && !ScanQuota.canScan { scan = false; PaywallPresenter.shared.show(ScanQuota.reason) }
         }
@@ -498,6 +505,8 @@ struct JournalHome: View {
     }
 
     // ---- cellar
+    private var cellarReason: String { "Subscribe to Jero Plus to unlock your cellar." }
+
     @ViewBuilder private var cellarSection: some View {
         if journal.cellar.isEmpty {
             CellarWelcome(onScan: { scan = true })
@@ -512,27 +521,47 @@ struct JournalHome: View {
             let first = Array(journal.cellar.prefix(6))
             GroupCard {
                 ForEach(Array(first.enumerated()), id: \.element.id) { i, b in
-                    DetailLink(value: b) { cellarRow(b, last: i == first.count - 1) }
-                        .buttonStyle(RowPressStyle())
-                }
-            }
-            NavigationLink(value: CellarRoute()) {
-                HStack(spacing: 12) {
-                    Image(systemName: "square.stack.3d.up.fill").font(.system(size: 17)).foregroundStyle(Palette.onWine)
-                        .frame(width: 38, height: 38).background(Circle().fill(Palette.onWine.opacity(0.16)))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Open your cellar").font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.onWine)
-                        Text("\(journal.bottleCount) \(journal.bottleCount == 1 ? "bottle" : "bottles") · worth \(money(journal.cellarValue, journal.cellarCurrency)) · filter and sort")
-                            .font(.system(size: 12.5)).foregroundStyle(Palette.onWine.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.8)
+                    if Plus.shared.active {
+                        DetailLink(value: b) { cellarRow(b, last: i == first.count - 1) }
+                            .buttonStyle(RowPressStyle())
+                    } else {
+                        // free: the bottles are listed, but they open with Jero Plus
+                        Button { PaywallPresenter.shared.show(cellarReason) } label: { cellarRow(b, last: i == first.count - 1) }
+                            .buttonStyle(RowPressStyle())
                     }
-                    Spacer(minLength: 4)
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.onWine.opacity(0.8))
                 }
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).fill(Palette.wine))
             }
-            .buttonStyle(PressableStyle())
+            if Plus.shared.active {
+                NavigationLink(value: CellarRoute()) {
+                    openCellarLabel(icon: "square.stack.3d.up.fill", title: "Open your cellar",
+                                    detail: "\(journal.bottleCount) \(journal.bottleCount == 1 ? "bottle" : "bottles") · worth \(money(journal.cellarValue, journal.cellarCurrency)) · filter and sort")
+                }
+                .buttonStyle(PressableStyle())
+            } else {
+                Button { PaywallPresenter.shared.show(cellarReason) } label: {
+                    openCellarLabel(icon: "lock.fill", title: "Subscribe to Jero Plus to unlock your cellar",
+                                    detail: "Open your bottles, their value and when each is ready")
+                }
+                .buttonStyle(PressableStyle())
+            }
         }
+    }
+
+    private func openCellarLabel(icon: String, title: String, detail: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).font(.system(size: 17)).foregroundStyle(Palette.onWine)
+                .frame(width: 38, height: 38).background(Circle().fill(Palette.onWine.opacity(0.16)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.onWine)
+                    .lineLimit(2).minimumScaleFactor(0.85)
+                Text(detail)
+                    .font(.system(size: 12.5)).foregroundStyle(Palette.onWine.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.onWine.opacity(0.8))
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).fill(Palette.wine))
     }
 
     private func cellarRow(_ b: CellarBottle, last: Bool) -> some View {
@@ -548,6 +577,7 @@ struct JournalHome: View {
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 2) {
                 Text(b.price.map { $0.averageText } ?? "–").font(.system(size: 14, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
+                    .blur(radius: Plus.shared.active ? 0 : 4)
                 Text("× \(b.quantity)").font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.inkSoft)
             }
         }

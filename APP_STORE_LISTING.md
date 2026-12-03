@@ -67,7 +67,7 @@ MADE FOR YOUR PHONE
 • Laid out for foldable iPhones too
 
 JERO PLUS (OPTIONAL)
-Jero is free to start: your starting level and its mock exam, practice quizzes, France in the atlas, your own cellar, 2 wine scans and a few atlas cards every month. Jero Plus unlocks every level, every country, the whole atlas, unlimited scans and blind tasting for $0.99 a month. Payment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically unless it is canceled at least 24 hours before the end of the current period. Manage or cancel it any time in your Apple ID account settings.
+Jero is free to start: your starting level and its mock exam, practice quizzes, France in the atlas, 10 wine scans and a few atlas cards every month. Jero Plus unlocks every level, every country, the whole atlas, unlimited scans, your cellar with its value and charts, and blind tasting for $0.99 a month. Payment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically unless it is canceled at least 24 hours before the end of the current period. Manage or cancel it any time in your Apple ID account settings.
 
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://ralphgeb.github.io/Jeroboam/privacy.html
@@ -141,7 +141,7 @@ AI AND PRIVACY
 Before the first scan the app asks permission to send the label to AI services (Google and Anthropic) to identify the wine. It can be switched off any time in Profile > Settings > Privacy. No personal data is collected.
 
 JERO PLUS
-Auto-renewing monthly subscription (com.ralphgeb.jero.plus.monthly). Free: the starting level and its mock exam, practice quizzes, France in the atlas, the user's own cellar, 2 scans and a few atlas cards a month. Plus: every level, every country, the whole atlas, unlimited scans and blind tasting. Please test with the sandbox account; Restore Purchases is on the subscription screen and in Settings.
+Auto-renewing monthly subscription (com.ralphgeb.jero.plus.monthly). Free: the starting level and its mock exam, practice quizzes, France in the atlas, 10 scans and a few atlas cards a month. Plus: every level, every country, the whole atlas, unlimited scans, the cellar (bottle pages, value, charts) and blind tasting. Please test with the sandbox account; Restore Purchases is on the subscription screen and in Settings.
 
 CONTENT
 Photos, map data and wine facts are original, public domain or Creative Commons and credited in the app (Settings > Regions & maps). The app is not affiliated with any wine school, producer or brand. Wine details and prices are estimates.
