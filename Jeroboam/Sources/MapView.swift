@@ -1249,7 +1249,7 @@ struct MapExplorer: View {
 
     private func regionGuide(_ r: Region) -> some View {
         NavigationStack {
-            RegionDetailView(region: r)
+            PlusGate(country: r.gateCountry, reason: "Every country and appellation comes with Jero Plus.") { RegionDetailView(region: r) }
                 .navigationDestination(for: Grape.self) { g in PlusGate(quota: "grapes", id: g.id) { GrapeDetailView(grape: g) } }
                 .navigationDestination(for: Region.self) { r in PlusGate(country: r.gateCountry, reason: "Every country and appellation comes with Jero Plus.") { RegionDetailView(region: r) } }
         }

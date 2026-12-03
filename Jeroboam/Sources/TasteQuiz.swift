@@ -180,8 +180,8 @@ struct TasteQuizView: View {
             }
             .background(Palette.paper.ignoresSafeArea())
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Close") { dismiss() } } }
-            .navigationDestination(item: $grapePage) { g in GrapeDetailView(grape: g) }
-            .navigationDestination(item: $winePage) { w in WineDetailView(wine: w) }
+            .navigationDestination(item: $grapePage) { g in PlusGate(quota: "grapes", id: g.id) { GrapeDetailView(grape: g) } }
+            .navigationDestination(item: $winePage) { w in PlusGate(quota: "wines", id: w.id) { WineDetailView(wine: w) } }
         }
     }
 

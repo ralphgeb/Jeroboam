@@ -430,6 +430,7 @@ struct OnboardingView: View {
     private func finish(reminders: Bool) {
         var d = progress.data
         d.startLevel = level
+        _ = Plus.freeLevel(startLevel: level)   // the free level is fixed here, once
         d.dailyGoal = goal
         for n in 1...level where !d.unlockedLevels.contains(n) { d.unlockedLevels.append(n) }
         d.onboarded = true

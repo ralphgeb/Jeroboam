@@ -112,7 +112,7 @@ struct LearnView: View {
     private var currentLevel: Level? { content.course.levels.first { $0.number == levelNumber } }
 
     /// Every level except your starting one (lessons and guidebooks) is part of Jero Plus.
-    private func plusLocked(_ n: Int) -> Bool { n != progress.data.startLevel && Plus.shared.locked }
+    private func plusLocked(_ n: Int) -> Bool { Plus.shared.locked && n != Plus.freeLevel(startLevel: progress.data.startLevel) }
 
     private func openGuide(_ unit: Unit, _ level: Level) {
         if plusLocked(level.number) { PaywallPresenter.shared.show("Level \(level.number) guidebooks come with Jero Plus.") }

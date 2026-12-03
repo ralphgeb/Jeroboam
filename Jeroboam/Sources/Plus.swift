@@ -52,6 +52,14 @@ enum Distribution {
 
     var locked: Bool { !active }
 
+    /// The one level a free user gets (the level they started on), fixed the first time it is known and kept in the Keychain:
+    /// retaking the placement quiz, the welcome-back quiz, reinstalling or erasing never moves it to another level (owner, 3 Dec).
+    static func freeLevel(startLevel: Int) -> Int {
+        if let s = SecureStore.string("freeLevel"), let n = Int(s) { return n }
+        SecureStore.setString(String(startLevel), "freeLevel")
+        return startLevel
+    }
+
     /// TestFlight "Start as a new customer": the App Store's subscription on this Apple Account is ignored until you buy or
     /// restore again, so the free version and the paywall can be tested. (A sandbox subscription can't be deleted from the app;
     /// cancel it under Manage subscription so it ends.)
@@ -59,6 +67,7 @@ enum Distribution {
     static var asNew: Bool { Distribution.isTestFlight && UserDefaults.standard.bool(forKey: asNewKey) }
 
     func startAsNewCustomer() {
+        SecureStore.setString(nil, "freeLevel")   // TestFlight: a new customer picks their level again
         UserDefaults.standard.set(true, forKey: Self.asNewKey)
         reset()
     }
@@ -177,41 +186,71 @@ enum Distribution {
 @Observable final class QuotaTick { static let shared = QuotaTick(); var n = 0 }
 
 enum AtlasQuota {
-    static func limit(_ section: String) -> Int { ["labels": 2, "scans": 2][section] ?? Plus.freeOpens }
-    private static func key(_ section: String) -> String { "jero.quota." + section }
+    static func limit(_ section: String) -> Int { ["labels": 2, "scans": 2, "fixes": 2][section] ?? Plus.freeOpens }
     private static let monthKey = "jero.quotaMonth"
+    private static let secureKey = "quota"
+    /// "2026-12": zero-padded, so later months sort later.
     private static var thisMonth: String {
         let c = Calendar.current.dateComponents([.year, .month], from: Date())
-        return "\(c.year ?? 0)-\(c.month ?? 0)"
+        return String(format: "%04d-%02d", c.year ?? 0, c.month ?? 0)
     }
-    /// A new month starts every section afresh.
-    private static func rollMonth() {
-        let d = UserDefaults.standard
-        guard d.string(forKey: monthKey) != thisMonth else { return }
-        for (k, _) in d.dictionaryRepresentation() where k.hasPrefix("jero.quota.") { d.removeObject(forKey: k) }
-        d.set(thisMonth, forKey: monthKey)
+
+    /// What was opened this month, kept in the Keychain (survives reinstalling and Erase all my data; owner, 3 Dec: both gave
+    /// a fresh set of free scans). A month starts afresh only when it is LATER than the stored one, so turning the clock back
+    /// gives nothing.
+    private struct State: Codable { var month: String; var sections: [String: [String]] }
+    private static let lock = NSLock()
+    private static var cache: State?
+
+    private static func state() -> State {
+        lock.lock(); defer { lock.unlock() }
+        var s: State
+        if let c = cache { s = c }
+        else if let d = SecureStore.data(secureKey), let saved = try? JSONDecoder().decode(State.self, from: d) { s = saved }
+        else {
+            // first run of this build: what older builds counted in UserDefaults carries over
+            let ud = UserDefaults.standard
+            var sections: [String: [String]] = [:]
+            for (k, v) in ud.dictionaryRepresentation() where k.hasPrefix("jero.quota.") {
+                if let a = v as? [String] { sections[String(k.dropFirst("jero.quota.".count))] = a }
+            }
+            s = State(month: thisMonth, sections: sections)
+            store(s)
+        }
+        if thisMonth > s.month { s = State(month: thisMonth, sections: [:]); store(s) }
+        cache = s
+        return s
     }
+
+    private static func store(_ s: State) {
+        cache = s
+        if let d = try? JSONEncoder().encode(s) { SecureStore.set(d, secureKey) }
+    }
+
     static func opened(_ section: String) -> [String] {
         _ = QuotaTick.shared.n   // observed: pills and locks follow every change
-        rollMonth()
-        return UserDefaults.standard.stringArray(forKey: key(section)) ?? []
+        return state().sections[section] ?? []
     }
     static func left(_ section: String) -> Int { max(0, limit(section) - opened(section).count) }
     /// True when the card may open (Plus, already opened this month, or a free open left, which it then uses).
     @discardableResult static func use(_ section: String, _ id: String) -> Bool {
         if Plus.shared.active { return true }
-        var o = opened(section)
+        var s = state()
+        var o = s.sections[section] ?? []
         if o.contains(id) { return true }
         guard o.count < limit(section) else { return false }
         o.append(id)
-        UserDefaults.standard.set(o, forKey: key(section))
-        QuotaTick.shared.n += 1
+        s.sections[section] = o
+        lock.lock(); store(s); lock.unlock()
+        if Thread.isMainThread { QuotaTick.shared.n += 1 } else { DispatchQueue.main.async { QuotaTick.shared.n += 1 } }
         return true
     }
     static func canOpen(_ section: String, _ id: String) -> Bool {
         Plus.shared.active || opened(section).contains(id) || opened(section).count < limit(section)
     }
+    /// TestFlight only (Settings > TestFlight).
     static func reset() {
+        lock.lock(); store(State(month: thisMonth, sections: [:])); lock.unlock()
         for (k, _) in UserDefaults.standard.dictionaryRepresentation() where k.hasPrefix("jero.quota.") {
             UserDefaults.standard.removeObject(forKey: k)
         }

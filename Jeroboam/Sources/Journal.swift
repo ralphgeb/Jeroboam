@@ -913,7 +913,7 @@ struct WineInfoCard: View {
         .scrollIndicators(.hidden)
         .sheet(item: $openGrape) { g in
             NavigationStack {
-                GrapeDetailView(grape: g)
+                PlusGate(quota: "grapes", id: g.id) { GrapeDetailView(grape: g) }
                     .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { openGrape = nil } } }
                     .environment(\.hasRail, false)
             }

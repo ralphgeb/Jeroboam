@@ -105,10 +105,12 @@ enum PriceCloud {
     /// A random number made on this phone the first time it is needed: it only lets the server count each phone's daily
     /// allowance. It says nothing about the person and is not linked to anything else.
     static var installID: String {
+        // kept in the Keychain too, so reinstalling or erasing doesn't give the phone a fresh daily allowance on the server
         let d = UserDefaults.standard
-        if let id = d.string(forKey: "jero.installID") { return id }
-        let id = UUID().uuidString
+        if let id = SecureStore.string("installID") { if d.string(forKey: "jero.installID") != id { d.set(id, forKey: "jero.installID") }; return id }
+        let id = d.string(forKey: "jero.installID") ?? UUID().uuidString
         d.set(id, forKey: "jero.installID")
+        SecureStore.setString(id, "installID")
         return id
     }
 

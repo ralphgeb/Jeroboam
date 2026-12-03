@@ -68,6 +68,15 @@ import Foundation
 enum WineRelook {
     static func lookUp(_ typed: WineIdentity, was old: WineIdentity) async -> (wine: WineIdentity, cost: Double) {
         let text = [typed.producer, typed.name, typed.vintage, typed.region, typed.country].filter { !$0.isEmpty }.joined(separator: " ")
+        // free users: our wine list is free; a lookup by AI is one of the month's free corrections (it was a way round the scan limit)
+        if !Plus.shared.active {
+            if var w = PriceBook.shared.wine(fromLabel: [typed.producer, typed.name, typed.vintage].filter { !$0.isEmpty }) {
+                w.found = true
+                if !typed.vintage.isEmpty { w.vintage = typed.vintage }
+                return (w, 0)
+            }
+            if !AtlasQuota.use("fixes", UUID().uuidString) { var w = typed; w.found = true; return (w, 0) }
+        }
         guard let r = try? await WineRecognizer.identify(text: text) else {
             var w = typed; w.found = true
             return (w, 0)
