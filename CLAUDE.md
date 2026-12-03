@@ -584,3 +584,7 @@ number: Xcode's upload renumbers to the next free number (run 80 = build 65). `a
   (Greek `candia` clashes with Italy's Candia dei Colli Apuani, so it has none). library.json +200 KB.
 - Widget bottles: `build_widget_data.py bottle_shape` fills the silhouette between full-width rows.
 - Appetize: run appetize.yml (Release simulator .app, no secrets) -> artifact Jero-simulator.zip.
+- (3 Dec, run 133) Duo fixes: `sessionPane` gives the left half windowWidth/2 (Learn/Practice fill their half, streak pill sits by
+  the avatar); `halfPage(right:)` can show a page on the right (How to taste steps, Pairing wines for the chosen dish); panes paint
+  porcelain behind the safe areas (no white bars); CollectionView is one column with stamp sheets; full map cards keep clear of the
+  closed Duo's rail column (`railColumn` env).
