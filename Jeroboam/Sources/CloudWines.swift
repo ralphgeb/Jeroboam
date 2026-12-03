@@ -53,6 +53,15 @@ enum CloudWines {
         lock.lock(); items = out; loaded = true; lock.unlock()
     }
 
+    /// How many scanned wines share this producer's words (with PriceBook.producerRange: is it a big house?).
+    static func rangeSize(_ producer: String) -> Int {
+        loadCache()
+        let p = PriceBook.tokens(producer).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
+        guard !p.isEmpty else { return 0 }
+        lock.lock(); let list = items; lock.unlock()
+        return Set(list.filter { $0.maker.intersection(p).count * 2 > p.count }.map { WineDB.keyBase($0.wine) }).count
+    }
+
     /// The scanned wine this label shows: its producer's words (more than half, all if few) and its whole own name printed;
     /// the best fit wins, and a tie between two different wines gives nothing.
     static func match(lines: [String]) -> WineIdentity? {
@@ -60,6 +69,8 @@ enum CloudWines {
         lock.lock(); let list = items; lock.unlock()
         guard !list.isEmpty else { return nil }
         let label = PriceBook.tokens(lines.joined(separator: " "))
+        // the wine's own name must be printed as a name, not only in a back-label story ("married Angélica Zapata in 1934")
+        let front = PriceBook.tokens(LabelMatcher.frontLines(lines).joined(separator: " "))
         let compactLabel = WineRecognizer.compact(lines.joined(separator: " "))
         var best: (score: Int, item: Item)? = nil
         var tie = false
@@ -68,7 +79,7 @@ enum CloudWines {
             if !it.maker.isEmpty && makerHit * 2 <= it.maker.count { continue }
             // the wine's own name: all its words printed, or (short names like "EL") written out on the label
             if !it.name.isEmpty {
-                guard it.name.isSubset(of: label) else { continue }
+                guard it.name.isSubset(of: front) else { continue }
             } else if it.compact.count < 2 || !compactLabel.contains(it.compact) || it.maker.isEmpty {
                 continue
             }

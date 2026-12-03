@@ -245,3 +245,7 @@ private struct PageChrome: ViewModifier {
 extension View {
     func pageChrome() -> some View { modifier(PageChrome()) }
 }
+
+/// True inside a guide opened from the full map (MapExplorer): the guide shows no "Full map" button of its own.
+private struct InMapExplorerKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues { var inMapExplorer: Bool { get { self[InMapExplorerKey.self] } set { self[InMapExplorerKey.self] = newValue } } }

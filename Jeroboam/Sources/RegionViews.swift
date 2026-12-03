@@ -94,6 +94,10 @@ struct RegionDetailView: View {
     @Environment(GameProgress.self) private var progress
     @State private var explore: MapRef? = nil
     @State private var openSub: Region? = nil
+    /// Opened from a full map's "Open guide": no second full map on top of it (owner, 3 Dec: "Full map" there crashed the app).
+    @Environment(\.inMapExplorer) private var inMapExplorer
+
+    private func openFull(_ ref: MapRef) { if !inMapExplorer { explore = ref } }
 
     var body: some View {
         let r = region
@@ -107,23 +111,26 @@ struct RegionDetailView: View {
                         .filter { id in MapGeometry.get(m)?.areas.contains { $0.id == id } ?? false }
                     VStack(alignment: .leading, spacing: 8) {
                         WineMapView(mapID: m, highlight: hl, pins: pinIDs, fill: true) { id in
-                            if let sub = ContentStore.shared.region(id), sub.id != r.id { openSub = sub } else { explore = MapRef(id: m, hl: [id]) }
+                            if let sub = ContentStore.shared.region(id), sub.id != r.id { openSub = sub } else { openFull(MapRef(id: m, hl: [id])) }
                         }
                         .frame(height: 360)
                         .clipShape(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
                         .overlay(alignment: .topTrailing) {
-                            Button { explore = MapRef(id: m, hl: hl) } label: {
+                            if !inMapExplorer { Button { explore = MapRef(id: m, hl: hl) } label: {
                                 Label("Full map", systemImage: "arrow.up.left.and.arrow.down.right")
                                     .font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.onWine)
                                     .padding(.horizontal, 14).padding(.vertical, 10)
                                     .background(Capsule().fill(Palette.wine))
                                     .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
                             }
-                            .padding(12)
+                            .padding(12) }
                         }
                         // a village or cru on a big nested map has too many neighbours for a numbered list: the full map has it
                         let deep = (MapGeometry.get(m)?.areas.filter { hl.contains($0.id) }.map(\.level).max() ?? 0) >= 1 && !(MapGeometry.get(m)?.insets.isEmpty ?? true)
-                        if pinIDs.isEmpty && !deep { MapLegend(mapID: m) { id in explore = MapRef(id: m, hl: [id]) } }
+                        if pinIDs.isEmpty && !deep { MapLegend(mapID: m) { id in
+                            if !inMapExplorer { explore = MapRef(id: m, hl: [id]) }
+                            else if let sub = ContentStore.shared.region(id), sub.id != r.id { openSub = sub }
+                        } }
                         if !deep { Text("Tap a number for its name, again to open").font(.jero(size: 12)).foregroundStyle(Palette.inkFaint) }
                     }
                 }

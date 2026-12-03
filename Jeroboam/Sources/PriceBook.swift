@@ -329,6 +329,9 @@ final class PriceBook {
         return !words.isEmpty && labels.knowsMaker(words)
     }
 
+    /// How many wines of this producer our list has (see LabelMatcher.rangeSize).
+    func producerRange(_ producer: String) -> Int { loadIfNeeded(); return labels.rangeSize(producer) }
+
     /// The wine a label names, found in the list from the label's text alone (no Claude call), with what the list knows about it.
     /// nil when the list does not have it or the label could be two of its wines.
     func wine(fromLabel lines: [String]) -> WineIdentity? {

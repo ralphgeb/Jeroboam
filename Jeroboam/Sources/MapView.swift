@@ -1253,6 +1253,7 @@ struct MapExplorer: View {
                 .navigationDestination(for: Grape.self) { g in PlusGate(quota: "grapes", id: g.id) { GrapeDetailView(grape: g) } }
                 .navigationDestination(for: Region.self) { r in PlusGate(country: r.gateCountry, reason: "Every country and appellation comes with Jero Plus.") { RegionDetailView(region: r) } }
         }
+        .environment(\.inMapExplorer, true)
     }
 
     /// Wide windows: a column on the right with what the place is, the selected area, and the list.

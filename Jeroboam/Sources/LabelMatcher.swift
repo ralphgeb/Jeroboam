@@ -251,6 +251,24 @@ struct LabelMatcher {
     }
 
     /// True when every word is one the list's wines use (producers and names).
+    /// How many wines of this producer the list has (its least common name word): a big house (Catena, Antinori, Torres) has many
+    /// look-alike wines, so a name found only in passing is not enough to pick one (owner, 3 Dec: D.V. Catena read as Angélica Zapata).
+    func rangeSize(_ producer: String) -> Int {
+        let p = PriceBook.tokens(producer).subtracting(Self.generic).subtracting(Self.noise).subtracting(Self.saints)
+        return p.map { byMaker[$0]?.count ?? 0 }.min() ?? 0
+    }
+
+    /// A line of running text (a back-label story: "married Angélica Zapata in 1934, thereby"), not a name printed on the front.
+    /// Five or more words, at least three of them starting lower case.
+    static func isProse(_ line: String) -> Bool {
+        let ws = line.split { !$0.isLetter && !$0.isNumber && $0 != "'" && $0 != "’" }.filter { $0.first?.isLetter == true }
+        guard ws.count >= 5 else { return false }
+        return ws.filter { $0.first?.isLowercase == true }.count >= 3
+    }
+
+    /// The label lines that can carry a wine's name (running text left out).
+    static func frontLines(_ lines: [String]) -> [String] { lines.filter { !isProse($0) } }
+
     func knows(_ ws: Set<String>) -> Bool { ws.isSubset(of: words) }
     /// True when every word is a word of a producer's name in the list ("El Cuyo": "cuyo" is a place, not a producer).
     func knowsMaker(_ ws: Set<String>) -> Bool { ws.isSubset(of: makerWords) }

@@ -342,6 +342,17 @@ enum WineRecognizer {
         if foreign { clock.add("Label in another alphabet: Gemini reads it", since: t) }
         if !foreign, let w = await Task.detached(priority: .userInitiated, operation: { CloudWines.match(lines: lines) }).value {
             clock.add("Scanned before (online list)", since: t)
+            // not sure it is this wine and not another of the house's range: Gemini reads the label (0.1 c); its answer wins if it
+            // names another wine
+            if useGemini, !sureOfName(w, lines: lines), isAvailable, !DailyBudget.reached {
+                let tg = Date()
+                let g = await geminiRead(image: image, lines: lines)
+                if let g, g.identity.found, !g.identity.name.isEmpty, !sameWine(g.identity, w) {
+                    clock.add("Gemini names another wine than the online list: Gemini's answer", since: tg)
+                    return await settled(g, lines: lines, sig: sig)
+                }
+                clock.add(g == nil ? "Gemini: no answer" : "Gemini agrees with the online list", since: tg)
+            }
             WineDB.shared.save(w, signature: sig)
             var r = RecognitionResult(identity: w, usedImage: false, inputTokens: 0, outputTokens: 0)
             if needsRefill(w) { r.pending = .refill(sig: sig) }
@@ -917,7 +928,32 @@ enum WineRecognizer {
         let label = PriceBook.tokens(lines.joined(separator: " "))
         let maker = PriceBook.tokens(w.producer).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
         let name = PriceBook.tokens(w.name).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
-        return !maker.isEmpty && maker.isSubset(of: label) && name.isSubset(of: label)
+        return !maker.isEmpty && maker.isSubset(of: label) && name.isSubset(of: label) && sureOfName(w, lines: lines)
+    }
+
+    /// A producer with this many wines (our list or the scanned ones) is a big house whose wines look alike.
+    static let bigRange = 5
+
+    /// The label really names this one wine, not just its producer: its own name words are printed outside running text (a back-label
+    /// story "married Angélica Zapata in 1934" is not a name), and for a big house (Catena, Torres, Antinori: many look-alike wines)
+    /// all of them on one line or two lines in a row. Otherwise the pick is only a guess, so Gemini checks it (owner, 3 Dec: a
+    /// £12 D.V. Catena Tinto Histórico was filed as Angélica Zapata Malbec from "Scanned before").
+    static func sureOfName(_ w: WineIdentity, lines: [String]) -> Bool {
+        let maker = PriceBook.tokens(w.producer).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
+        let grapes = Set(ContentStore.shared.library.grapes.flatMap { PriceBook.tokens($0.name) })
+        let own = PriceBook.tokens(w.name).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise).subtracting(maker)
+        let front = LabelMatcher.frontLines(lines)
+        guard own.isSubset(of: PriceBook.tokens(front.joined(separator: " "))) else { return false }
+        let big = max(PriceBook.shared.producerRange(w.producer), CloudWines.rangeSize(w.producer)) >= bigRange
+        guard big else { return true }
+        // a big house's wine named only by its grape or colour ("Catena Malbec") could be any of its range
+        let distinctive = own.subtracting(grapes).subtracting(LabelMatcher.generic)
+        guard !distinctive.isEmpty else { return false }
+        for i in front.indices {
+            let two = front[i] + " " + (i + 1 < front.count ? front[i + 1] : "")
+            if distinctive.isSubset(of: PriceBook.tokens(two)) { return true }
+        }
+        return false
     }
 
     /// Google's pages for this photo never mention the wine our list picked (by its producer's or its own words): the list is
