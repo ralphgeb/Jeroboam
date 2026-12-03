@@ -191,8 +191,6 @@ struct ProfileView: View {
                     VStack(spacing: 6) {
                         Wordmark(size: 18)
                         Text("Jero™").font(.jero(size: 12, weight: .semibold)).foregroundStyle(Palette.inkSoft)
-                        Text("Course structure inspired by the WSET levels. Not affiliated with or endorsed by WSET.")
-                            .font(.system(size: 11)).foregroundStyle(Palette.inkFaint).multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.top, 10).padding(.bottom, 30)
