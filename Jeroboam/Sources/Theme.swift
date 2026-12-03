@@ -293,6 +293,7 @@ struct CardBackground: ViewModifier {
                 RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous)
                     .strokeBorder(Palette.line.opacity(0.7), lineWidth: 0.5)
             )
+            .lockSpot()
     }
 }
 
@@ -406,6 +407,7 @@ struct GroupCard<Content: View>: View {
         VStack(spacing: 0) { content }
             .background(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).fill(Palette.card))
             .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(Palette.line.opacity(0.7), lineWidth: 0.5))
+            .lockSpot()
     }
 }
 

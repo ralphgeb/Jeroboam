@@ -470,16 +470,16 @@ struct PlusSheet: View {
             }
             .font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.inkSoft)
             .padding(.horizontal, 14).frame(height: 34)
+            // one short line each, so Apple's subscribe button always shows under the table (owner, 3 Dec)
             row("Your starting level", free: true, plus: true)
-            row("Other levels and guidebooks", free: false, plus: true)
+            row("All levels and guides", free: false, plus: true)
             row("Practice quizzes", free: true, plus: true)
             row("Atlas: France", free: true, plus: true)
-            row("Atlas: every other country", free: false, plus: true)
-            row("Wine scans: 10 a month", free: true, plus: true)
-            row("Unlimited scans and blind tastings", free: false, plus: true)
-            row("Your cellar: bottles, value and charts", free: false, plus: true)
-            row("Every atlas card, aroma, color and label", free: false, plus: true)
-            row("Great wines to try", free: false, plus: true)
+            row("The whole atlas", free: false, plus: true)
+            row("10 scans a month", free: true, plus: true)
+            row("Unlimited scans", free: false, plus: true)
+            row("Your cellar and charts", free: false, plus: true)
+            row("Blind tasting", free: false, plus: true)
         }
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.card))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.line.opacity(0.6), lineWidth: 0.5))
@@ -579,11 +579,12 @@ struct PlusSheet: View {
         VStack(spacing: 0) {
             Hairline()
             HStack(spacing: 0) {
-                Text(title).font(.jero(size: 14.5)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, alignment: .leading)
+                Text(title).font(.jero(size: 14.5)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 mark(free).frame(width: 62)
                 mark(plus).frame(width: 62)
             }
-            .padding(.horizontal, 14).frame(height: 38)
+            .padding(.horizontal, 14).frame(height: 36)
         }
     }
 

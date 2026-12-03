@@ -65,6 +65,11 @@ struct LearnView: View {
                 .toolbar(.hidden, for: .navigationBar)
                 .background(NavCapture(tab: 0))
                 .onChange(of: levelNumber) { _, _ in proxy.scrollTo("top", anchor: .top) }
+                .onReceive(NotificationCenter.default.publisher(for: .learnScrollToCurrent)) { _ in
+                    guard let level = currentLevel, let next = progress.currentLesson(in: level) else { return }
+                    Haptics.tap()
+                    withAnimation(.easeInOut(duration: 0.45)) { proxy.scrollTo("lesson-" + next.id, anchor: .center) }
+                }
                 // Tapping Learn again: back to the top of the level you are working on.
                 .onReceive(NotificationCenter.default.publisher(for: .learnTabReselected)) { _ in
                     let unlocked = content.course.levels.filter { progress.isLevelUnlocked($0.number) }
@@ -360,7 +365,10 @@ struct LessonRow: View {
         let tint = Palette.level(level.number)
         let record = progress.data.lessons[lesson.id]
         Button {
-            if unlocked { onStart(lesson) } else if !progress.isLevelUnlocked(level.number) { onLocked() }
+            if unlocked { onStart(lesson) }
+            else if !progress.isLevelUnlocked(level.number) { onLocked() }
+            // a lesson further down the line: back to where you are (owner, 3 Dec)
+            else { NotificationCenter.default.post(name: .learnScrollToCurrent, object: nil) }
         } label: {
             HStack(alignment: .center, spacing: 16) {
                 ZStack {
@@ -397,6 +405,7 @@ struct LessonRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .id("lesson-" + lesson.id)
     }
 
     @ViewBuilder private func node(done: Bool, current: Bool, unlocked: Bool, tint: Color, perfect: Bool) -> some View {
@@ -494,6 +503,8 @@ struct StudyGuideHeader: View {
 
 extension Notification.Name {
     static let learnTabReselected = Notification.Name("jero.learnTabReselected")
+    /// A lesson ahead of you was tapped: scroll to the lesson you are on.
+    static let learnScrollToCurrent = Notification.Name("jero.learnScrollToCurrent")
     /// Pressing the tab you are on, on its first page: back to the top (object = the page title).
     static let tabScrollTop = Notification.Name("jero.tabScrollTop")
     /// DEBUG screenshots: scroll a CollapsingPage to the view with this id.

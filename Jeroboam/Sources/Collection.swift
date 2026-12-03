@@ -385,6 +385,7 @@ struct CollectionCard: View {
             .padding(14)
             .background(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).fill(Palette.card))
             .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(Palette.line.opacity(0.7), lineWidth: 0.5))
+            .lockSpot()
         }
         .buttonStyle(PressableStyle())
     }

@@ -60,29 +60,39 @@ extension Region {
     return false
 }
 
-/// Plus-only data (owner, 3 Dec, like Halo): the cards still show under a soft, light blur with a Bordeaux lock; tapping
-/// anywhere opens Jero Plus. `message` adds one quiet line under the lock (long sections, where the lock sits near the top).
+/// Plus-only data (owner, 3 Dec, like Halo): the cards still show under a soft, light blur, each with a Bordeaux lock in its
+/// centre (just the glyph, no disc, no text); tapping anywhere opens Jero Plus. Every card (`cardStyle`, `GroupCard`, or
+/// `.lockSpot()` on a hand-made card) inside a locked section reports its frame, and the lock is drawn over it unblurred.
 struct PlusLocked: ViewModifier {
     var message: String? = nil
     var reason = "Unlock your cellar, its value and your charts with Jero Plus."
     func body(content: Content) -> some View {
         let locked = !Plus.shared.active
         content
+            .environment(\.lockedSection, locked)
             .blur(radius: locked ? 3.2 : 0, opaque: false)
             .saturation(locked ? 0.85 : 1)
             .allowsHitTesting(!locked)
             .accessibilityHidden(locked)
             .overlay {
                 if locked {
-                    // a faint porcelain veil keeps the blurred cards calm instead of smudged
                     LinearGradient(colors: [Palette.paper.opacity(0.10), Palette.paper.opacity(0.35)], startPoint: .top, endPoint: .bottom)
                         .allowsHitTesting(false)
                 }
             }
-            .overlay(alignment: message == nil ? .center : .top) {
+            .overlayPreferenceValue(LockSpotKey.self) { spots in
                 if locked {
-                    // just the Bordeaux lock, no text (owner, 3 Dec); long sections keep it near their top
-                    PlusLockMark().padding(.top, message == nil ? 0 : 36)
+                    GeometryReader { g in
+                        if spots.isEmpty {
+                            PlusLockMark().position(x: g.size.width / 2, y: g.size.height / 2)
+                        } else {
+                            ForEach(spots.indices, id: \.self) { i in
+                                let r = g[spots[i]]
+                                PlusLockMark().position(x: r.midX, y: r.midY)
+                            }
+                        }
+                    }
+                    .allowsHitTesting(false)
                 }
             }
             .overlay {
@@ -97,31 +107,41 @@ struct PlusLocked: ViewModifier {
     }
 }
 
-/// The lock on a locked card: a Bordeaux disc with a white lock, and an optional short line on a frosted pill.
+/// The lock on a locked card: the Bordeaux lock glyph alone, centred on the card.
 struct PlusLockMark: View {
-    var caption: String? = nil
     var body: some View {
-        VStack(spacing: 10) {
-            ZStack {
-                Circle().fill(Palette.bordeaux)
-                Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1)
-                Image(systemName: "lock.fill").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
-            }
-            .frame(width: 42, height: 42)
-            .shadow(color: Palette.bordeaux.opacity(0.28), radius: 10, y: 4)
-            if let caption {
-                Text(caption)
-                    .font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .frame(maxWidth: 280)
-            }
-        }
+        Image(systemName: "lock.fill")
+            .font(.system(size: 24, weight: .semibold))
+            .foregroundStyle(Palette.bordeaux)
+            .shadow(color: Palette.paper.opacity(0.9), radius: 6)
+    }
+}
+
+struct LockSpotKey: PreferenceKey {
+    static var defaultValue: [Anchor<CGRect>] = []
+    static func reduce(value: inout [Anchor<CGRect>], nextValue: () -> [Anchor<CGRect>]) { value += nextValue() }
+}
+
+private struct LockedSectionKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// True inside a `.plusLocked()` section for a free user: cards report their frames so each gets a centred lock.
+    var lockedSection: Bool {
+        get { self[LockedSectionKey.self] }
+        set { self[LockedSectionKey.self] = newValue }
+    }
+}
+
+private struct LockSpot: ViewModifier {
+    @Environment(\.lockedSection) private var locked
+    func body(content: Content) -> some View {
+        content.anchorPreference(key: LockSpotKey.self, value: .bounds) { locked ? [$0] : [] }
     }
 }
 
 extension View {
+    /// A card that gets its own centred lock inside a locked section.
+    func lockSpot() -> some View { modifier(LockSpot()) }
+
     /// Blurred under a lock for free users (and lapsed subscribers); tapping opens Jero Plus.
     func plusLocked(message: String? = nil, reason: String = "Unlock your cellar, its value and your charts with Jero Plus.") -> some View {
         modifier(PlusLocked(message: message, reason: reason))
