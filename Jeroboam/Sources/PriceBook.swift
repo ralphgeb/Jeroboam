@@ -343,6 +343,7 @@ final class PriceBook {
         if !core.isEmpty, core.isSubset(of: Self.landscapeWords) { return nil }
         if Self.otherEstate(id, lines: lines) || Self.otherAppellation(id, lines: lines) || Self.bottlerOnly(id, lines: lines) { return nil }
         if Self.initialsMissing(id.name, label: lines.joined(separator: " ")) { return nil }   // "V.V." not on this label
+        if Self.disputedPlace(id, lines: lines) { return nil }                                // Palestine / Israel: Gemini decides
         var out = id
         out.name = WineRecognizer.chateauName(id)   // "2e Grand Cru classé Saint-Estèphe AC" is Cos d'Estournel's own wine
         return out
@@ -489,6 +490,30 @@ final class PriceBook {
         return false
     }
 
+    /// Words that mark a Palestinian wine on its label or in its producer's name (owner, 4 Dec: never file them under Israel).
+    static let palestineWords: Set<String> = ["palestine", "palestinian", "palestina", "taybeh", "cremisan", "philokalia",
+        "bethlehem", "ramallah", "hebron", "jericho", "jenin", "nablus", "beit", "jala"]
+
+    /// The label (or the wine's producer) is Palestinian.
+    static func palestinian(lines: [String], producer: String = "") -> Bool {
+        let t = tokens(lines.joined(separator: " ") + " " + producer)
+        let f = lines.joined(separator: " ").folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+        return !t.isDisjoint(with: palestineWords.subtracting(["beit", "jala"])) || f.contains("west bank") || f.contains("beit jala")
+    }
+
+    /// A list or remembered wine from Israel or Palestine that this label doesn't clearly name is not trusted: a Palestinian label
+    /// is never an Israeli wine (Taybeh's Nadim became 1848 Winery, Galilee), and a wine of either needs its whole producer printed.
+    /// The scan then goes to Gemini (with Google Search), which names the right winery.
+    static func disputedPlace(_ w: WineIdentity, lines: [String]) -> Bool {
+        let country = w.country.lowercased()
+        let label = tokens(lines.joined(separator: " "))
+        if palestinian(lines: lines), !country.contains("palestin") { return true }
+        guard country.contains("israel") || country.contains("palestin") || w.region.lowercased().contains("galilee")
+                || w.region.lowercased().contains("golan") || w.region.lowercased().contains("judea") else { return false }
+        let own = tokens(w.producer).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
+        return own.isEmpty || !own.isSubset(of: label)
+    }
+
     static func nameClashes(_ name: String, label: String) -> Bool {
         func fold(_ s: String) -> String { s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
         // Burgundy villages joined to their famous vineyard: the camera often drops the hyphen ("Chambolle Musigny")
@@ -555,6 +580,7 @@ final class PriceBook {
         }
         if Self.nameClashes(w.name, label: lines.joined(separator: " ")) { return true }
         if Self.initialsMissing(w.name, label: lines.joined(separator: " ")) { return true }
+        if Self.disputedPlace(w, lines: lines) { return true }
         // a remembered wine of another colour than the label states (a Bourgogne Blanc remembered as a red) is not used
         let lc = Self.labelColor(lines.joined(separator: " ")), wc = Self.color(of: w)
         return lc != 0 && wc != 0 && lc != wc

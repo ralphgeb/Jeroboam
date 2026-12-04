@@ -82,6 +82,9 @@ struct LabelMatcher {
         // "Guigal Côtes du Rhône": a wine named only by its producer and appellation — the appellation is its name
         if own.isEmpty { own = appWords }
         guard !p.isEmpty, !own.isEmpty else { return }
+        // a producer of only common words once its number is gone ("1848 Winery" -> "winery") would be found on every label
+        // that says Winery (a Taybeh Winery Cabernet Sauvignon became 1848 Reserve Cabernet Sauvignon)
+        if p.isSubset(of: Self.generic.union(Self.noise)) { return }
         let key = p.sorted().joined(separator: " ") + "|" + own.sorted().joined(separator: " ") + "|" + appWords.sorted().joined(separator: " ")
         guard seen.insert(key).inserted else { return }
         let i = Int32(wines.count)

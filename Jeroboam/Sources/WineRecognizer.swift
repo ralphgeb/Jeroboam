@@ -509,7 +509,7 @@ enum WineRecognizer {
             ScanClock.shared.addCost("Claude (reading the label)", r.costUSD)
             if visionBilled { r.extraUSD += visionUSD; ScanClock.shared.addCost("Google Vision", visionUSD) }
             DailyBudget.add(r.costUSD)
-            r.identity = tidy(r.identity)
+            r.identity = palestine(tidy(r.identity), lines: lines)
             // "1928" from "since 1928" (Stellenrust): a year before 1950 or after next year is not trusted; the label's latest year is
             let next = Calendar.current.component(.year, from: Date()) + 1
             if let y = Int(r.identity.vintage), y < 1950 || y > next || LabelMatcher.isFoundingYear(r.identity.vintage, lines: lines) {
@@ -695,6 +695,7 @@ enum WineRecognizer {
             }
             var w = r0.identity
             w.checked = true
+            if w.funFact.isEmpty, !DailyBudget.hardStop { let e = await enrich(w); w = e.0; r.extraUSD += e.1 }   // a Palestinian wine's new fact
             r.identity = w
             checkedThisScan[compact(w.name)] = w
             WineDB.shared.save(w, signature: sig)
@@ -1167,6 +1168,21 @@ enum WineRecognizer {
         return (o, spent)
     }
 
+    /// A Palestinian label or winery is filed under Palestine (owner, 4 Dec), with no fun fact about Israel (a new one is written).
+    static func palestine(_ w: WineIdentity, lines: [String]) -> WineIdentity {
+        guard PriceBook.palestinian(lines: lines, producer: w.producer) else { return w }
+        var w = w
+        if !w.country.lowercased().contains("palestin") { w.country = "Palestine" }
+        let r = w.region.lowercased()
+        if r.contains("israel") || r.contains("galilee") || r.contains("golan") || r.contains("judea") || r.contains("samson")
+            || r.contains("shomron") || r.isEmpty {
+            let f = lines.joined(separator: " ").lowercased()
+            w.region = f.contains("bethlehem") ? "Bethlehem" : f.contains("west bank") ? "West Bank" : "Palestine"
+        }
+        if w.funFact.lowercased().contains("israel") { w.funFact = "" }
+        return w
+    }
+
     /// "Château Batailley 2021" with vintage 2021 would show the year twice: keep it out of the name.
     static func tidy(_ w: WineIdentity) -> WineIdentity {
         var w = w
@@ -1436,6 +1452,9 @@ enum WineRecognizer {
     name is the wine's own name exactly as the label prints it (the cuvée, vineyard or appellation, for example "Delicado" or "Tondonia Reserva"), \
     never a grape or style you invented. On Burgundy-style labels the name is the vineyard or village plus its rank as printed (\"Bâtard-Montrachet Grand Cru\", \"Chassagne-Montrachet Premier Cru Les Vergers\"), never the rank alone (\"Grand Cru\"); region is that same place (Bâtard-Montrachet is in Puligny-Montrachet), not a neighbouring one. When a Burgundy label prints only the producer and a village (\"Domaine Dureuil-Janthial\" + \"Rully\", \"Arnaud Baillot\" + \"Vosne-Romanée\"), the name is that village as printed (\"Rully\", \"Vosne-Romanée\"), never the producer again, and region is that village. producer is the winery on the label (for example "Ximénez-Spínola"). On a Bordeaux label the château is the producer and the wine (\"Château Montrose\", \"Château d'Angludet\"), even when its name is in script or only in the small print (\"Société Civile du Château d'Angludet\"); a négociant, distributor or importer (\"distribué par Peter A. Sichel négociant\", \"imported by\") is never the producer, and the appellation alone (\"Saint-Estèphe\", \"Margaux\") is never the name. \
     Read the largest words on the label first and do not replace them with a better-known wine. \
+    Palestinian wines (Taybeh, Cremisan, Philokalia, Bethlehem, Beit Jala, the West Bank or any label saying Palestine) are from \
+    Palestine: country "Palestine", region in Palestine, and their fun fact is about Palestine or the winery, never about Israel. \
+    Never file a Palestinian wine under Israel or an Israeli winery. \
     Some labels do not print the producer in large type (Château Rayas's "La Pialade" shows only La Pialade and Côtes du Rhône): \
     if you know which estate makes the named wine, give that estate as producer; if you do not, leave producer empty and set \
     confidence low. Never put a producer you are guessing from the region alone. Only if you cannot name it at all, set found=false and fill what you can (for example the region or grape). \
@@ -1875,7 +1894,7 @@ extension WineRecognizer {
     /// Gemini's answer tidied like Claude's (founding years, standalone year, our list's facts on top) and handed on to `finish`.
     fileprivate static func settled(_ r0: RecognitionResult, lines: [String], sig: String?) async -> RecognitionResult {
         var r = r0
-        r.identity = tidy(r.identity)
+        r.identity = palestine(tidy(r.identity), lines: lines)
         let next = Calendar.current.component(.year, from: Date()) + 1
         if let y = Int(r.identity.vintage), y < 1920 || y > next || LabelMatcher.isFoundingYear(r.identity.vintage, lines: lines) {
             r.identity.vintage = LabelMatcher.vintage(lines)
