@@ -342,6 +342,7 @@ final class PriceBook {
         let core = Self.tokens(id.producer).subtracting(LabelMatcher.generic).subtracting(LabelMatcher.noise)
         if !core.isEmpty, core.isSubset(of: Self.landscapeWords) { return nil }
         if Self.otherEstate(id, lines: lines) || Self.otherAppellation(id, lines: lines) || Self.bottlerOnly(id, lines: lines) { return nil }
+        if Self.initialsMissing(id.name, label: lines.joined(separator: " ")) { return nil }   // "V.V." not on this label
         var out = id
         out.name = WineRecognizer.chateauName(id)   // "2e Grand Cru classé Saint-Estèphe AC" is Cos d'Estournel's own wine
         return out
@@ -462,6 +463,32 @@ final class PriceBook {
     /// The wine's name is ruled out by the label: (1) a word of its name is printed only inside a longer hyphenated place
     /// ("Chambertin" only in GEVREY-Chambertin, "Musigny" only in CHAMBOLLE-Musigny): Chambertin Grand Cru is not a Gevrey-Chambertin,
     /// Musigny is not a Bonnes-Mares; (2) the label says Premier Cru and the name Grand Cru, or the other way round.
+    /// Initials in the wine's name ("V.V.", "S.S.") that the label does not print, neither as initials nor spelled out
+    /// ("Vecchie Vigne", "Vieilles Vignes"): another cuvée of the producer. Le Ragnaie V.V. is not the plain Le Ragnaie Brunello.
+    static func initialsMissing(_ name: String, label: String) -> Bool {
+        func groups(_ t: String) -> Set<String> {
+            guard let re = try? NSRegularExpression(pattern: "(?<![A-Za-z])(?:[A-Za-z]\\.\\s?){2,4}") else { return [] }
+            let ns = t as NSString
+            return Set(re.matches(in: t, range: NSRange(location: 0, length: ns.length)).map {
+                ns.substring(with: $0.range).lowercased().filter(\.isLetter)
+            })
+        }
+        let need = groups(name).filter { $0.count >= 2 }
+        guard !need.isEmpty else { return false }
+        let fold = label.folding(options: [.diacriticInsensitive], locale: nil)
+        let all = fold.lowercased().split { !$0.isLetter }.map(String.init)
+        let have = groups(fold).union(all)            // "V.V." or "VV" printed
+        let words = all.filter { $0.count >= 3 }
+        for g in need where !have.contains(g) {
+            let n = g.count
+            let spelled = words.count >= n && (0...(words.count - n)).contains { i in
+                String(words[i..<(i + n)].compactMap(\.first)) == g
+            }
+            if !spelled { return true }
+        }
+        return false
+    }
+
     static func nameClashes(_ name: String, label: String) -> Bool {
         func fold(_ s: String) -> String { s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
         // Burgundy villages joined to their famous vineyard: the camera often drops the hyphen ("Chambolle Musigny")
@@ -527,6 +554,7 @@ final class PriceBook {
             if !place.isEmpty, place.isDisjoint(with: label) { return true }
         }
         if Self.nameClashes(w.name, label: lines.joined(separator: " ")) { return true }
+        if Self.initialsMissing(w.name, label: lines.joined(separator: " ")) { return true }
         // a remembered wine of another colour than the label states (a Bourgogne Blanc remembered as a red) is not used
         let lc = Self.labelColor(lines.joined(separator: " ")), wc = Self.color(of: w)
         return lc != 0 && wc != 0 && lc != wc
