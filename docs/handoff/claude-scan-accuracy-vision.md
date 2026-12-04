@@ -108,3 +108,10 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
   `strongListMatch` requires it; an online-list hit that is not sure is read by Gemini (its answer wins if it names another wine).
 - Maps: a guide opened from the full map (`MapExplorer.regionGuide`, env `inMapExplorer`) has no Full map button and its map
   taps never open a second full map (it crashed).
+
+## 4 Dec (after run 140)
+- `PriceBook.initialsMissing`: a wine named with initials (V.V.) needs them (or "Vecchie Vigne") on the label (Le Ragnaie).
+- `LabelMatcher.add` skips producers with no own word ("1848 Winery" -> winery matched Taybeh Winery).
+- Palestine (owner): `PriceBook.disputedPlace` (Palestinian label never takes an Israeli wine; Israeli/Palestinian list
+  wines need their producer printed) -> Gemini; prompt rule; `WineRecognizer.palestine` sets country/region, drops an Israel fact.
+- `CameraAccess.swift`: camera permission checked first; refused -> alert with Open Settings (no black screen).
