@@ -1,0 +1,7 @@
+# Next update (owner's list; build only when Ralph says)
+
+## Wine card: map or place card
+- Scanned wine from a country with NO map: instead of the map tile on the wine card (WineGlance region map), show a card with
+  the country (flag) and the place (region / appellation as scanned).
+- Scanned wine from an area that only has one of the hidden maps (Resources/Maps extras from content/extra/*.yaml, the
+  TestFlight-only "More maps"): show that map, framed on the area (`ContentStore.regionMatching` already finds extras).
