@@ -115,3 +115,6 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
 - Palestine (owner): `PriceBook.disputedPlace` (Palestinian label never takes an Israeli wine; Israeli/Palestinian list
   wines need their producer printed) -> Gemini; prompt rule; `WineRecognizer.palestine` sets country/region, drops an Israel fact.
 - `CameraAccess.swift`: camera permission checked first; refused -> alert with Open Settings (no black screen).
+
+## Mascot (benched, 4 Dec)
+- Owner liked round 2 as a start but benched it: claude.ai/artifact/PftR3W7bb4ct7Brp8wCZUu ("Jero, the wine whale": glossy Bordeaux whale, 5 moods, 4 roles). Nothing in the app.
