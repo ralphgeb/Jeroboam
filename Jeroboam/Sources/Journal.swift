@@ -1605,7 +1605,7 @@ struct TastingFlow: View {
                 HStack(spacing: 0) {
                     VStack(spacing: 0) {
                         FlowHeader(progress: Double(steps.firstIndex(of: step) ?? 0) / Double(max(1, steps.count - 1))) { dismiss() }
-                        FlowPhotoPane(image: photo, blur: blind && step != .done)
+                        FlowPhotoPane(image: photo, blur: false)
                     }
                     .frame(width: g.size.width / 2)
                     Rectangle().fill(Palette.line.opacity(0.6)).frame(width: 0.5)
@@ -1708,19 +1708,8 @@ struct TastingFlow: View {
     // ---- identify (blind: only the price is shown)
     private var identifyStep: some View {
         VStack(alignment: .leading, spacing: 18) {
-            if let img = photo, !blind {
-                TappablePhoto(image: img, height: 220)   // a tap shows the whole label, also while the wine is being looked up
-            } else if let img = photo {
-                Color.clear.frame(height: 220).frame(maxWidth: .infinity).overlay { Image(uiImage: img).resizable().scaledToFill() }.clipped()
-                    .blur(radius: blind ? 14 : 0)
-                    .clipShape(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
-                    .overlay {
-                        if blind {
-                            Label("Hidden until the end", systemImage: "eye.slash").font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(.white).padding(.horizontal, 12).padding(.vertical, 7)
-                                .background(Capsule().fill(.black.opacity(0.45)))
-                        }
-                    }
+            if let img = photo {
+                TappablePhoto(image: img, height: 220)   // a tap shows the whole label; never blurred, the bottle is in your hand
             }
             if working {
                 HStack(spacing: 12) {
