@@ -344,7 +344,7 @@ enum WineRecognizer {
             clock.add("Scanned before (online list)", since: t)
             // not sure it is this wine and not another of the house's range: Gemini reads the label (0.1 c); its answer wins if it
             // names another wine
-            if useGemini, !sureOfName(w, lines: lines), isAvailable, !DailyBudget.reached {
+            if useGemini, !sureOfName(w, lines: lines) || !plainOldWorld(w), isAvailable, !DailyBudget.reached {
                 let tg = Date()
                 let g = await geminiRead(image: image, lines: lines)
                 if let g, g.identity.found, !g.identity.name.isEmpty, !sameWine(g.identity, w) {
@@ -385,7 +385,7 @@ enum WineRecognizer {
             }
             // a weak list match is read again by Gemini (0.1 c): if Gemini names another wine, Gemini's answer is used
             var geminiAgreed: WineIdentity? = nil
-            if useGemini, !strongListMatch(w, lines: lines), isAvailable, !DailyBudget.reached {
+            if useGemini, !strongListMatch(w, lines: lines) || !plainOldWorld(w), isAvailable, !DailyBudget.reached {
                 let tg = Date()
                 let g = await geminiRead(image: image, lines: lines)
                 if let g, g.identity.found, !g.identity.name.isEmpty, !sameWine(g.identity, w) {
@@ -402,6 +402,7 @@ enum WineRecognizer {
                     if w.country.isEmpty { w.country = g.country }
                 }
             }
+            w = fixCountry(w, lines: lines)
             if !disagree {
                 var r = RecognitionResult(identity: w, usedImage: false, inputTokens: 0, outputTokens: 0)
                 if visionBilled { DailyBudget.add(visionUSD); r.extraUSD += visionUSD; clock.addCost("Google Vision", visionUSD) }
@@ -509,7 +510,7 @@ enum WineRecognizer {
             ScanClock.shared.addCost("Claude (reading the label)", r.costUSD)
             if visionBilled { r.extraUSD += visionUSD; ScanClock.shared.addCost("Google Vision", visionUSD) }
             DailyBudget.add(r.costUSD)
-            r.identity = palestine(tidy(r.identity), lines: lines)
+            r.identity = fixCountry(tidy(r.identity), lines: lines)
             // "1928" from "since 1928" (Stellenrust): a year before 1950 or after next year is not trusted; the label's latest year is
             let next = Calendar.current.component(.year, from: Date()) + 1
             if let y = Int(r.identity.vintage), y < 1950 || y > next || LabelMatcher.isFoundingYear(r.identity.vintage, lines: lines) {
@@ -1169,9 +1170,9 @@ enum WineRecognizer {
     }
 
     /// A Palestinian label or winery is filed under Palestine (owner, 4 Dec), with no fun fact about Israel (a new one is written).
-    static func palestine(_ w: WineIdentity, lines: [String]) -> WineIdentity {
+    static func fixCountry(_ w: WineIdentity, lines: [String]) -> WineIdentity {
+        var w = specialPlaces(w, lines: lines)
         guard PriceBook.palestinian(lines: lines, producer: w.producer) else { return w }
-        var w = w
         if !w.country.lowercased().contains("palestin") { w.country = "Palestine" }
         let r = w.region.lowercased()
         if r.contains("israel") || r.contains("galilee") || r.contains("golan") || r.contains("judea") || r.contains("samson")
@@ -1181,6 +1182,25 @@ enum WineRecognizer {
         }
         if w.funFact.lowercased().contains("israel") { w.funFact = "" }
         return w
+    }
+
+    /// Hong Kong, Macau and Taiwan are named as themselves, never China (owner, 4 Dec).
+    static func specialPlaces(_ w: WineIdentity, lines: [String]) -> WineIdentity {
+        var w = w
+        let text = (lines.joined(separator: " ") + " " + w.region + " " + w.producer).lowercased()
+        for (needle, place) in [("hong kong", "Hong Kong"), ("hongkong", "Hong Kong"), ("macau", "Macau"), ("macao", "Macau"),
+                                ("taiwan", "Taiwan")] where text.contains(needle) {
+            if w.country.lowercased().contains("china") || w.country.isEmpty { w.country = place }
+            break
+        }
+        return w
+    }
+
+    /// A list or online-list match is taken without asking Gemini only for a plain Old World label (France, Italy, Spain,
+    /// Portugal, Germany, Austria) whose producer and name are printed; anything else is read by Gemini too (owner, 4 Dec).
+    static func plainOldWorld(_ w: WineIdentity) -> Bool {
+        let c = w.country.lowercased()
+        return ["france", "italy", "spain", "portugal", "germany", "austria"].contains { c.contains($0) }
     }
 
     /// "Château Batailley 2021" with vintage 2021 would show the year twice: keep it out of the name.
@@ -1455,6 +1475,7 @@ enum WineRecognizer {
     Palestinian wines (Taybeh, Cremisan, Philokalia, Bethlehem, Beit Jala, the West Bank or any label saying Palestine) are from \
     Palestine: country "Palestine", region in Palestine, and their fun fact is about Palestine or the winery, never about Israel. \
     Never file a Palestinian wine under Israel or an Israeli winery. \
+    Hong Kong, Macau and Taiwan are named as such in country, never China. \
     Some labels do not print the producer in large type (Château Rayas's "La Pialade" shows only La Pialade and Côtes du Rhône): \
     if you know which estate makes the named wine, give that estate as producer; if you do not, leave producer empty and set \
     confidence low. Never put a producer you are guessing from the region alone. Only if you cannot name it at all, set found=false and fill what you can (for example the region or grape). \
@@ -1894,7 +1915,7 @@ extension WineRecognizer {
     /// Gemini's answer tidied like Claude's (founding years, standalone year, our list's facts on top) and handed on to `finish`.
     fileprivate static func settled(_ r0: RecognitionResult, lines: [String], sig: String?) async -> RecognitionResult {
         var r = r0
-        r.identity = palestine(tidy(r.identity), lines: lines)
+        r.identity = fixCountry(tidy(r.identity), lines: lines)
         let next = Calendar.current.component(.year, from: Date()) + 1
         if let y = Int(r.identity.vintage), y < 1920 || y > next || LabelMatcher.isFoundingYear(r.identity.vintage, lines: lines) {
             r.identity.vintage = LabelMatcher.vintage(lines)
