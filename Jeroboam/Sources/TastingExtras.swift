@@ -57,7 +57,7 @@ struct NotePhotosRow: View {
             if let img, photos.count < Self.limit, let small = Self.shrink(img) { photos.append(small) }
             shot = nil
         }
-        .fullScreenCover(isPresented: $camera) { CameraPicker(image: $shot).ignoresSafeArea() }
+        .cameraPicker(request: $camera, image: $shot, fullScreen: true)
     }
 
     /// 900 px on the long side, JPEG 0.6 (about 80–150 KB): small enough to travel inside the tasting.

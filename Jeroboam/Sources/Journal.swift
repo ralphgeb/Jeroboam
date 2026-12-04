@@ -754,7 +754,7 @@ struct CaptureStep: View {
                     .font(.system(size: 12.5)).foregroundStyle(Palette.inkSoft)
             }
         }
-        .sheet(isPresented: $showCamera) { CameraPicker(image: $image).ignoresSafeArea() }
+        .cameraPicker(request: $showCamera, image: $image)
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
             onPicking?()
