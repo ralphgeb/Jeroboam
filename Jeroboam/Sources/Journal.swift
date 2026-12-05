@@ -32,6 +32,8 @@ struct JournalEntry: Codable, Identifiable, Hashable {
     var price: PriceInfo? = nil
     /// Up to 3 photos added to the notes (JPEG, 900 px, kept inside the tasting so they go to iCloud with it).
     var notePhotos: [Data]? = nil
+    /// The cellar bottle this tasting was moved from ("Move to tastings"): kept so it can be put back in the cellar.
+    var cellarCopy: CellarBottle? = nil
 
     var title: String { wine.labelName ?? (wine.name.isEmpty ? "Untitled wine" : wine.name) }
     /// The rating on the 100-point scale (older 1–10 ratings are converted).
@@ -314,6 +316,23 @@ final class JournalStore {
         }
     }
 
+    /// End of a tasting of a cellar bottle: one bottle leaves the cellar and the tasting keeps a copy of it, so it can go back.
+    func moveToTastings(_ b: CellarBottle, entryID: UUID) {
+        if let i = entries.firstIndex(where: { $0.id == entryID }) {
+            var copy = b; copy.quantity = 1
+            entries[i].cellarCopy = copy
+        }
+        takeOne(b)
+    }
+
+    /// The bottle a tasting was moved from goes back to the cellar (counted with the same wine if it is still there).
+    func moveBackToCellar(_ e: JournalEntry) {
+        guard var c = e.cellarCopy, let i = entries.firstIndex(where: { $0.id == e.id }) else { return }
+        c.id = UUID(); c.quantity = 1
+        addOrMerge(c)
+        entries[i].cellarCopy = nil
+    }
+
     /// One bottle drunk: the count goes down, and the card leaves the cellar with its last bottle.
     func takeOne(_ b: CellarBottle) {
         if b.quantity > 1 { var c = b; c.quantity -= 1; upsert(c) } else { delete(b) }
@@ -328,7 +347,7 @@ final class JournalStore {
     func delete(_ b: CellarBottle) {
         CloudSync.shared.noteDeleted(b.id)
         cellar.removeAll { $0.id == b.id }
-        if let p = b.photo, !entries.contains(where: { $0.photo == p }) { try? FileManager.default.removeItem(at: Self.photoDir.appendingPathComponent(p)) }
+        if let p = b.photo, !entries.contains(where: { $0.photo == p || $0.cellarCopy?.photo == p }) { try? FileManager.default.removeItem(at: Self.photoDir.appendingPathComponent(p)) }
     }
 
     func noteCost(_ usd: Double) {
@@ -429,23 +448,8 @@ struct JournalHome: View {
                         JournalExtras(onBlind: { blind = true }).plusLocked()
                         TasteQuizCard()   // kept at the bottom once the journal has wines
                     }
-                    if journal.persist { NavigationLink(value: HistoryRoute()) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "clock.arrow.circlepath").font(.system(size: 16)).foregroundStyle(Palette.wine)
-                                .frame(width: 38, height: 38).background(Circle().fill(Palette.wineSoft))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("See all previously scanned wines").font(.system(size: 15.5, weight: .semibold)).foregroundStyle(Palette.ink)
-                                Text("Everything you have scanned, even if it left your cellar").font(.system(size: 12.5)).foregroundStyle(Palette.inkSoft).lineLimit(1).minimumScaleFactor(0.8)
-                            }
-                            Spacer(minLength: 4)
-                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.inkFaint)
-                        }
-                        .padding(14)
-                        .background(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).fill(Palette.card))
-                        .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(Palette.line.opacity(0.7), lineWidth: 0.5))
-                    }
-                    .buttonStyle(PressableStyle())
-                    }
+                    // the scan history sits under "Open your cellar" (owner, 5 Dec); here only when the cellar list isn't shown
+                    if section != 0 || journal.cellar.isEmpty { historyLink }
                     Color.clear.frame(height: 20)
             }
             .background(Palette.paper.ignoresSafeArea())
@@ -554,6 +558,28 @@ struct JournalHome: View {
                 }
                 .buttonStyle(PressableStyle())
             }
+            historyLink
+        }
+    }
+
+    /// "See all previously scanned wines" (ScanHistoryView).
+    @ViewBuilder private var historyLink: some View {
+        if journal.persist { NavigationLink(value: HistoryRoute()) {
+            HStack(spacing: 12) {
+                Image(systemName: "clock.arrow.circlepath").font(.system(size: 16)).foregroundStyle(Palette.wine)
+                    .frame(width: 38, height: 38).background(Circle().fill(Palette.wineSoft))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("See all previously scanned wines").font(.system(size: 15.5, weight: .semibold)).foregroundStyle(Palette.ink)
+                    Text("Everything you have scanned, even if it left your cellar").font(.system(size: 12.5)).foregroundStyle(Palette.inkSoft).lineLimit(1).minimumScaleFactor(0.8)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.inkFaint)
+            }
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).fill(Palette.card))
+            .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(Palette.line.opacity(0.7), lineWidth: 0.5))
+        }
+        .buttonStyle(PressableStyle())
         }
     }
 
@@ -2114,10 +2140,11 @@ struct TastingFlow: View {
     @ViewBuilder private var doneActions: some View {
         VStack(spacing: 10) {
             if let b = journal.cellarBottle(for: entry.wine) {
-                Text(b.quantity > 1 ? "You have \(b.quantity) of these in your cellar" : "This bottle is in your cellar")
-                    .font(.jero(size: 13.5, weight: .medium)).foregroundStyle(Palette.inkSoft)
+                Text(b.quantity > 1 ? "You have \(b.quantity) of these in your cellar. You can move it back from the tasting later."
+                                    : "This bottle is in your cellar. You can move it back from the tasting later.")
+                    .font(.jero(size: 13.5, weight: .medium)).foregroundStyle(Palette.inkSoft).multilineTextAlignment(.center)
                 HStack(spacing: 10) {
-                    Button { Haptics.success(); journal.takeOne(b); dismiss() } label: { Text("Remove 1 bottle") }
+                    Button { Haptics.success(); journal.moveToTastings(b, entryID: entry.id); dismiss() } label: { Text("Move to tastings") }
                         .buttonStyle(PrimaryButtonStyle())
                     Button { Haptics.tap(); dismiss() } label: { Text("Keep in cellar") }
                         .buttonStyle(SecondaryButtonStyle())
@@ -2281,6 +2308,12 @@ struct EntryDetailView: View {
                             Text(e.score != nil ? "/100" : "/10").font(.system(size: 12)).foregroundStyle(Palette.inkFaint)
                         }
                         .padding(.top, 20)
+                    }
+                    if e.cellarCopy != nil {
+                        Button { Haptics.success(); withAnimation { journal.moveBackToCellar(e) } } label: {
+                            Label("Move back to cellar", systemImage: "arrow.uturn.backward")
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
                     }
                     if e.isBlind {
                         GroupCard {

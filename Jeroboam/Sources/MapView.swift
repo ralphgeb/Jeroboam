@@ -1212,6 +1212,7 @@ struct MapExplorer: View {
     @State private var selected: String? = nil
     @State private var zoom: CGFloat = 1
     @State private var openRegion: Region? = nil
+    @State private var openGrape: Grape? = nil
     @State private var resetToken = 0
     @State private var layer: Int? = nil
     @State private var zoomCommand = 0
@@ -1238,6 +1239,9 @@ struct MapExplorer: View {
         // a phone shows the guide as a sheet; the Duo shows it in the right-hand column (see sidebar)
         .sheet(item: Binding(get: { isWide ? nil : openRegion }, set: { openRegion = $0 })) { r in
             regionGuide(r).plusSheetHost()
+        }
+        .sheet(item: $openGrape) { g in
+            NavigationStack { PlusGate(quota: "grapes", id: g.id) { GrapeDetailView(grape: g) } }.plusSheetHost()
         }
         .plusSheetHost()
         .onAppear {
@@ -1305,14 +1309,7 @@ struct MapExplorer: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Eyebrow("Main grapes")
                     FlowLayout(spacing: 8, lineSpacing: 8) {
-                        ForEach(grapes.prefix(8)) { g in
-                            HStack(spacing: 6) {
-                                GrapeBadge(grape: g, size: 22)
-                                Text(g.name).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Palette.ink)
-                            }
-                            .padding(.leading, 5).padding(.trailing, 11).padding(.vertical, 5)
-                            .background(Capsule().fill(Palette.wineSoft))
-                        }
+                        ForEach(grapes.prefix(8)) { g in grapeChip(g) }
                     }
                 }
             }
@@ -1456,6 +1453,24 @@ struct MapExplorer: View {
         .accessibilityLabel(["xmark": "Close map", "plus": "Zoom in", "minus": "Zoom out"][icon] ?? "Show the whole map")
     }
 
+    /// A grape as a button: picture, name and a chevron on a raised capsule; opens the grape's page.
+    private func grapeChip(_ g: Grape) -> some View {
+        Button { Haptics.tap(); openGrape = g } label: {
+            HStack(spacing: 6) {
+                GrapeBadge(grape: g, size: 22)
+                Text(g.name).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Palette.wine)
+                Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.wine.opacity(0.7))
+            }
+            .padding(.leading, 5).padding(.trailing, 10).padding(.vertical, 5)
+            .background(Capsule().fill(Palette.card))
+            .overlay(Capsule().strokeBorder(Palette.wine.opacity(0.35), lineWidth: 1))
+            .shadow(color: Palette.wine.opacity(0.12), radius: 3, y: 1.5)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel("Open \(g.name)")
+    }
+
     private func selectedCard(_ a: MapGeometry.Area, g: MapGeometry) -> some View {
         let parent = a.parent.flatMap { p in g.areas.first { $0.id == p } }
         // its own guide, else the guide of the place it belongs to (a zone or ward opens its valley or district)
@@ -1477,7 +1492,19 @@ struct MapExplorer: View {
             let ownGrapes = own.map { $0.grapes.compactMap { ContentStore.shared.grape($0)?.name }.prefix(3).joined(separator: " · ") }
             let parentGrapes = region?.grapes.compactMap({ ContentStore.shared.grape($0)?.name }).prefix(3).joined(separator: " · ")
             if let gr = [a.grapes, ownGrapes, ContentStore.shared.areaGrapes(a.id), parentGrapes].compactMap({ $0 }).first(where: { !$0.isEmpty }) {
-                Text(gr).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Palette.mapColor(a.color).mix(with: .black, 0.15))
+                // each grape is a button to its page (owner, 5 Dec: they must look pressable)
+                let names = gr.split(whereSeparator: { $0 == "·" || $0 == "," || $0 == ";" })
+                    .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+                FlowLayout(spacing: 8, lineSpacing: 8) {
+                    ForEach(Array(names.prefix(6).enumerated()), id: \.offset) { _, n in
+                        if let g = GrapeIndex.shared.match(n) { grapeChip(g) }
+                        else {
+                            Text(n).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Palette.inkSoft)
+                                .padding(.horizontal, 11).padding(.vertical, 7)
+                                .background(Capsule().fill(Palette.line.opacity(0.35)))
+                        }
+                    }
+                }
             }
             if let s = ContentStore.shared.soil(a.id) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
