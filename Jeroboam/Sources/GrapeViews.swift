@@ -4,6 +4,8 @@ struct GrapeListView: View {
     @Environment(JournalStore.self) private var journal
     @State private var filter = 0      // 0 all, 1 black, 2 white
     @State private var query = ""
+    @State private var open: String? = nil
+    @State private var opened = 0
 
     var body: some View {
         let all = ContentStore.shared.library.grapes.sorted { $0.name < $1.name }
@@ -11,6 +13,7 @@ struct GrapeListView: View {
             (filter == 0 || (filter == 1 && g.berry == .black) || (filter == 2 && g.berry != .black))
             && Search.matches(query, g.name, (g.aka ?? []).joined(separator: " "))
         }
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 ScreenHeader(eyebrow: "Ampelography", title: "Grapes",
@@ -23,43 +26,103 @@ struct GrapeListView: View {
                 }
                 .pickerStyle(.segmented)
 
+                // grapes and wine cards are one list (owner, 7 Dec): a slim card per grape, name left and bunch right;
+                // tapping it opens the whole wine card in place
                 let tried = Tried.of(journal.persist ? journal.entries : [])
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 12)], spacing: 12) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 12, alignment: .top)], spacing: 12) {
                     ForEach(grapes) { g in
-                        DetailLink(value: g) {
-                            card(g).overlay(alignment: .bottomTrailing) { if tried.grapes[g.id] != nil { TriedTick().padding(10) } }
+                        GrapeRowCard(grape: g, open: open == g.id, tried: tried.grapes[g.id] != nil) {
+                            if open == g.id { withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { open = nil }; return }
+                            guard freeUse("grapes", g.id, reason: "Every grape and wine card comes with Jero Plus.") else { return }
+                            Haptics.tap()
+                            opened += 1
+                            if opened == 3 { PlusOffer.once(after: 1.2) }   // a few cards in: the Plus offer, once
+                            withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { open = g.id }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(g.id, anchor: .top) }
+                            }
                         }
-                        .buttonStyle(PressableStyle())
+                        .id(g.id)
                     }
                 }
             }
             .padding(.horizontal, Metrics.margin).padding(.vertical, 16)
+        }
         }
         .background(Palette.paper.ignoresSafeArea())
         .pageChrome()
         .toolbar { QuotaToolbar(section: "grapes") }
         .detailPane(first: grapes.first.map { AnyHashable($0) })
     }
+}
 
-    private func card(_ g: Grape) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top) {
-                GrapeBadge(grape: g, size: 74, disc: false)
-                Spacer()
-                if g.level == 1 {
-                    Text("Classic").font(.system(size: 10, weight: .semibold)).kerning(0.5).textCase(.uppercase)
-                        .foregroundStyle(Palette.wine).padding(.horizontal, 7).padding(.vertical, 3)
-                        .background(Capsule().fill(Palette.wineSoft))
+/// One grape in the Grapes list: name and style on the left, the bunch on the right; open, it is the whole wine card.
+struct GrapeRowCard: View {
+    let grape: Grape
+    let open: Bool
+    var tried = false
+    let toggle: () -> Void
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Button(action: toggle) {
+                Group {
+                    if open {
+                        WineCardView(grape: grape)
+                            .overlay(alignment: .topTrailing) {
+                                Image(systemName: "chevron.up").font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(Palette.inkFaint).padding(12)
+                            }
+                    } else {
+                        row
+                    }
                 }
+                .contentShape(Rectangle())
             }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(g.name).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-                Text(g.aromas.prefix(2).joined(separator: " · ")).font(.system(size: 12)).foregroundStyle(Palette.inkSoft).lineLimit(1)
+            .buttonStyle(PressableStyle())
+            .accessibilityHint(open ? "Closes the card" : "Opens the wine card")
+            if open {
+                DetailLink(value: grape) {
+                    HStack(spacing: 6) {
+                        Text("Everything about \(grape.name)").font(.jero(size: 14.5, weight: .semibold))
+                        Image(systemName: "arrow.right").font(.system(size: 12, weight: .bold))
+                    }
+                    .foregroundStyle(Palette.wine)
+                    .frame(maxWidth: .infinity).frame(height: 44)
+                    .background(Capsule().fill(Palette.wineSoft))
+                }
+                .buttonStyle(PressableStyle())
+                .transition(.opacity)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle(padding: 14)
-        .zoomSource(ZoomID.grape(g.id))
+    }
+
+    private var row: some View {
+        let tint = WineCardView.tint(for: grape)
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(WineCardView.styleLine(for: grape).uppercased()).font(.jero(size: 10.5, weight: .semibold)).kerning(1)
+                        .foregroundStyle(tint)
+                    if grape.level == 1 {
+                        Text("Classic").font(.system(size: 9.5, weight: .semibold)).kerning(0.5).textCase(.uppercase)
+                            .foregroundStyle(Palette.wine).padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(Capsule().fill(Palette.wineSoft))
+                    }
+                }
+                Text(grape.name).font(.jero(size: 20, weight: .bold)).foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Text(grape.aromas.prefix(3).joined(separator: " · ")).font(.jero(size: 13)).foregroundStyle(Palette.inkSoft)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            GrapeBadge(grape: grape, size: 64)
+                .overlay(alignment: .bottomTrailing) { if tried { TriedTick() } }
+        }
+        .padding(.leading, 18).padding(.trailing, 12).padding(.vertical, 12)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.line.opacity(0.8), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.04), radius: 10, y: 4)
     }
 }
 

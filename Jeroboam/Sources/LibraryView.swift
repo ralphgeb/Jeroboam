@@ -25,7 +25,7 @@ enum LibrarySection: String, CaseIterable, Identifiable, Hashable {
     var subtitle: String {
         let lib = ContentStore.shared.library
         switch self {
-        case .grapes: return "\(lib.grapes.count) varieties"
+        case .grapes: return "\(lib.grapes.count) wine cards"
         case .regions: return "\(lib.regions.count) places"
         case .wines: return "\(lib.wines?.count ?? 0) classics"
         case .great: return "\((lib.great?.count ?? 0).formatted()) wines, region by region"
@@ -55,20 +55,18 @@ struct LibraryView: View {
                 if isWide {
                     // wide: the groups sit side by side, each one a tidy block of two-up tiles
                     HStack(alignment: .top, spacing: 28) {
-                        tileSection("Explore", [.regions, .great, .wines, .grapes, .labels, .cards], columns: 2)
+                        tileSection("Explore", [.regions, .great, .wines, .grapes, .labels, .styles], columns: 2)
                         VStack(alignment: .leading, spacing: 22) {
                             tileSection("Taste", [.aromas, .colors, .tasting, .boldness], columns: 2)
-                            tileSection("Serve", [.guide, .styles, .pairing, .bottles], columns: 2)
-                            glossaryLink
+                            tileSection("Serve", [.guide, .pairing, .bottles, .glossary], columns: 2)
                         }
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                     }
                     .padding(.bottom, 12)
                 } else {
-                    tileSection("Explore", [.regions, .great, .wines, .grapes, .labels, .cards])
+                    tileSection("Explore", [.regions, .great, .wines, .grapes, .labels, .styles])
                     tileSection("Taste", [.aromas, .colors, .tasting, .boldness])
-                    tileSection("Serve", [.guide, .styles, .pairing, .bottles])
-                    glossaryLink
+                    tileSection("Serve", [.guide, .pairing, .bottles, .glossary])
                     Color.clear.frame(height: 12)
                 }
             }
