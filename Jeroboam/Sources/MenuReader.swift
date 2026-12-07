@@ -803,13 +803,13 @@ struct MenuPicks {
     init(_ scan: MenuScan, taste: MenuTaste, budget: MenuBudget = MenuBudget()) {
         // value against the rest of the list: lowest markup first
         let byValue = scan.wines.filter { $0.markup != nil }.sorted { ($0.markup ?? 9) < ($1.markup ?? 9) }
-        var rank: [UUID: (tag: ValueTag, n: Int, of: Int)] = [:]
+        var valueRank: [UUID: (tag: ValueTag, n: Int, of: Int)] = [:]
         for (i, w) in byValue.enumerated() {
             let place = byValue.count > 1 ? Double(i) / Double(byValue.count - 1) : 0
-            rank[w.id] = (ValueTag(markup: w.markup ?? 3, place: place), i + 1, byValue.count)
+            valueRank[w.id] = (ValueTag(markup: w.markup ?? 3, place: place), i + 1, byValue.count)
         }
         var sc: [UUID: MenuScore] = [:]
-        for w in scan.wines { sc[w.id] = MenuScore.of(w, taste: taste, currency: scan.currency, rank: rank[w.id]) }
+        for w in scan.wines { sc[w.id] = MenuScore.of(w, taste: taste, currency: scan.currency, rank: valueRank[w.id]) }
         let fit: (MenuWine) -> Int = { sc[$0.id]?.fit ?? 0 }
         let isNew: (MenuWine) -> Bool = { w in (sc[w.id]?.reasons ?? []).contains { $0.kind == .new } }
         var used = Set<UUID>()
