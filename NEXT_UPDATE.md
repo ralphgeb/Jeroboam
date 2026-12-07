@@ -53,3 +53,7 @@
 - (7 Dec) Owner: usage can't be switched off (no setting), and no country/location is kept (worker stores ''; no Coarse Location;
   App Privacy answers unchanged). Wine list page asks "Where do you live?" (`HomeCountrySheet`) before the first scan when About you has no
   country and Scanning in is Automatic.
+- (7 Dec, after run 144) Wine list: currency = Scanning in country's, else home's (About you); price chips only on the result page
+  under "Choose your price"; quiz card (`MenuQuizCard`) on the start page for people with no quiz, cellar or tastings; stats = wines
+  (2/3) + avg markup; list shows 10, then "See the other N wines"; chart legend in a grid; photo marks are icon badges on the box's
+  left edge; a wine's second line (name over producer) joins its box; no TestFlight cost line on the result.

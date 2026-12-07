@@ -296,8 +296,8 @@ enum MenuReader {
 
         t = Date()
         scan.restaurant = answers.compactMap { ($0["r"] as? String)?.trimmingCharacters(in: .whitespaces) }.first { !$0.isEmpty } ?? ""
-        let cur = answers.compactMap { ($0["c"] as? String)?.uppercased() }.first { $0.count == 3 } ?? local
-        scan.currency = chosen ?? (Currency.rate(cur) != nil ? cur : local)
+        // the currency is the country you're in (owner, 7 Dec): the one chosen under Scanning in, else home's (About you)
+        scan.currency = local
         scan.country = country.isEmpty ? nil : country
         var seen = Set<String>()
         for a in answers {
@@ -410,6 +410,20 @@ enum MenuReader {
             usedWine.insert(c.wine); usedPiece.insert(c.piece)
             var r = pieces[c.piece].rect
             for j in c.extra { r = r.union(pieces[j].rect) }
+            // a wine often takes two lines ("Pinot Noir  $60" over "Scar of the Sea, Santa Maria Valley, CA 2020"): the line just above
+            // or below that starts in the same column and shares its words or its price joins the box
+            let m = scan.wines[c.wine]
+            let mine = Set(fold((m.printed ?? "") + " " + m.wine.producer + " " + m.wine.name).filter { $0.count >= 2 && Int($0) == nil && !stop.contains($0) })
+            let price = [m.bottle, m.glass].filter { $0 > 0 }.map { String(Int($0.rounded())) }
+            let base = pieces[c.piece]
+            for (j, q) in pieces.enumerated() where j != c.piece && q.page == base.page && !usedPiece.contains(j) {
+                let gap = q.rect.minY >= base.rect.maxY ? q.rect.minY - base.rect.maxY : base.rect.minY - q.rect.maxY
+                guard gap >= -0.002, gap < base.rect.height * 0.9, abs(q.rect.minX - base.rect.minX) < 0.06 else { continue }
+                if !mine.intersection(q.words).isEmpty || price.contains(where: { q.numbers.contains($0) }) {
+                    r = r.union(q.rect); usedPiece.insert(j)
+                    for k in rowRight(j) where pieces[k].words.count <= 1 && !pieces[k].numbers.isEmpty { r = r.union(pieces[k].rect) }
+                }
+            }
             scan.wines[c.wine].spot = MenuSpot(page: pieces[c.piece].page, x: r.minX, y: r.minY, w: r.width, h: r.height)
         }
         return scan
@@ -899,7 +913,7 @@ struct WineListFlow: View {
     @State private var store = MenuStore.shared
     @State private var width: CGFloat = 0
     @AppStorage(AIConsent.key) private var aiAllowed = true
-    @AppStorage("jero.menuBudget") private var budgetStored = ""
+    @Environment(JournalStore.self) private var journal
     @AppStorage("jero.menuCountry") private var country = ""        // "" = worked out from the list
     @AppStorage("jero.country") private var homeCountry = ""
     @State private var askHome: (() -> Void)? = nil
@@ -972,13 +986,10 @@ struct WineListFlow: View {
                 ScreenHeader(eyebrow: "At the restaurant", title: "Scan a wine list",
                              subtitle: "Photograph the list and Jero picks the wines you'll like and the ones that are good value.")
                 MenuHowItWorks()
+                if TasteQuiz.saved == nil && journal.cellar.isEmpty && journal.entries.isEmpty {
+                    MenuQuizCard()
+                }
                 VStack(alignment: .leading, spacing: 10) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("Your price range").font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
-                        Spacer()
-                        Text("A bottle on the list").font(.jero(size: 12)).foregroundStyle(Palette.inkSoft)
-                    }
-                    MenuBudgetChips(stored: $budgetStored)
                     HStack {
                         Text("Scanning in").font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
                         Spacer()
@@ -995,9 +1006,8 @@ struct WineListFlow: View {
                             .font(.jero(size: 14.5, weight: .semibold)).foregroundStyle(Palette.wine)
                         }
                     }
-                    .padding(.top, 4)
-                    Text(country.isEmpty ? "Jero works out the country from the list's prices and compares them with shops there. Choose one when you're away and the list isn't clear."
-                                         : "Prices are compared with shops in \(country).")
+                    Text(country.isEmpty ? (homeCountry.isEmpty ? "Prices are compared with shops where you live." : "Prices in \(Currency.code), compared with shops in \(homeCountry). Choose another country when you're away.")
+                                         : "Prices in \(MenuCountry.currency(country) ?? Currency.code), compared with shops in \(country).")
                         .font(.jero(size: 12)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
                 }
                 .cardStyle(padding: 16)
@@ -1322,17 +1332,18 @@ struct MenuResultView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Shop prices are from shops in the same part of the world as the list when our wine list has them, else estimates for a shop there. A guide, not a quote.")
                 .font(.jero(size: 12)).foregroundStyle(Palette.inkFaint).fixedSize(horizontal: false, vertical: true)
-            if Distribution.isTestFlight {
-                Text(String(format: "TestFlight: reading this list cost %.2f¢", scan.costUSD * 100))
-                    .font(.jero(size: 12, weight: .semibold)).foregroundStyle(Palette.wine)
-            }
             Color.clear.frame(height: 20)
         }
     }
 
     private func picksColumn(_ picks: MenuPicks) -> some View {
         VStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Choose your price").font(.sectionTitle).foregroundStyle(Palette.ink)
+                    Spacer()
+                    Text("A bottle, in \(scan.currency)").font(.jero(size: 12)).foregroundStyle(Palette.inkSoft)
+                }
                 MenuBudgetChips(stored: $budgetStored)
                 if picks.outsideBudget {
                     Text("Nothing on this list is in your price range, so these are from the whole list.")
@@ -1355,7 +1366,6 @@ struct MenuResultView: View {
     private func header(taste: MenuTaste) -> some View {
         let marks = scan.wines.compactMap(\.markup)
         let avg = marks.isEmpty ? nil : marks.reduce(0, +) / Double(marks.count)
-        let glasses = scan.wines.filter { $0.glass > 0 }.count
         return VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
                 Eyebrow("Wine list · " + scan.date.formatted(date: .abbreviated, time: .omitted), color: Palette.wine)
@@ -1364,11 +1374,14 @@ struct MenuResultView: View {
                                    : "Picked from your tastings, cellar and taste.")
                     .font(.jero(size: 13.5)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: 10) {
-                stat("\(scan.wines.count)", "wines")
-                stat("\(glasses)", "by the glass")
-                stat(avg.map { String(format: "%.1f×", $0) } ?? "–", "avg markup")
+            // the wine count takes two thirds, the average markup one third
+            GeometryReader { g in
+                HStack(spacing: 10) {
+                    stat("\(scan.wines.count)", "wines on the list").frame(width: (g.size.width - 10) * 2 / 3)
+                    stat(avg.map { String(format: "%.1f×", $0) } ?? "–", "avg markup")
+                }
             }
+            .frame(height: 64)
         }
     }
 
@@ -1449,7 +1462,7 @@ struct MenuResultView: View {
                 }
                 .scrollIndicators(.hidden)
             }
-            let shown = showAll ? list : Array(list.prefix(20))
+            let shown = showAll ? list : Array(list.prefix(10))
             GroupCard {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, w in
                     Button { show(w) } label: {
@@ -1461,11 +1474,11 @@ struct MenuResultView: View {
             }
             if list.count > shown.count {
                 Button { withAnimation(.easeInOut(duration: 0.25)) { showAll = true } } label: {
-                    Text("Show all \(list.count) wines")
+                    Text("See the other \(list.count - shown.count) wines")
                 }
                 .buttonStyle(SecondaryButtonStyle(color: Palette.wine))
-            } else if showAll && list.count > 20 {
-                Button { withAnimation(.easeInOut(duration: 0.25)) { showAll = false } } label: { Text("Show the top 20") }
+            } else if showAll && list.count > 10 {
+                Button { withAnimation(.easeInOut(duration: 0.25)) { showAll = false } } label: { Text("Show the top 10") }
                     .buttonStyle(SecondaryButtonStyle(color: Palette.wine))
             }
         }
@@ -1721,14 +1734,16 @@ private struct MenuValueChart: View {
                     Text("Lower is better value").font(.jero(size: 11, weight: .semibold)).foregroundStyle(ValueTag.great.color)
                 }
                 // the picks, in their colours
-                FlowRow(spacing: 8) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8, alignment: .leading)], alignment: .leading, spacing: 8) {
                     ForEach(picks.picks.filter { $0.wine.markup != nil }) { p in
                         HStack(spacing: 5) {
                             Circle().fill(p.color).frame(width: 8, height: 8)
-                            Text(p.label).font(.jero(size: 11.5, weight: .semibold)).foregroundStyle(Palette.ink)
+                            Text(p.label).font(.jero(size: 11.5, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                            Spacer(minLength: 2)
                             Text(String(format: "%.1f×", p.wine.markup ?? 0)).font(.numeric(11.5, .medium)).foregroundStyle(Palette.inkSoft)
                         }
                         .padding(.horizontal, 9).padding(.vertical, 5)
+                        .frame(maxWidth: .infinity)
                         .background(Capsule().fill(p.color.opacity(0.1)))
                     }
                 }
@@ -1999,21 +2014,19 @@ private struct ZoomablePage: View {
                     let r = CGRect(x: m.0.minX * fit.width - 6, y: m.0.minY * fit.height - 5,
                                    width: m.0.width * fit.width + 12, height: m.0.height * fit.height + 10)
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(m.3.opacity(0.16))
+                        .fill(m.3.opacity(0.08))
                         .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(m.3, lineWidth: 2.5 / scale))
                         .shadow(color: m.3.opacity(pulse ? 0.7 : 0.2), radius: pulse ? 8 : 2)
                         .frame(width: r.width, height: r.height)
                         .offset(x: r.minX, y: r.minY)
-                    HStack(spacing: 4) {
-                        Image(systemName: m.2).font(.system(size: 9, weight: .bold))
-                        Text(m.1).font(.system(size: 11, weight: .semibold))
-                    }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 7).padding(.vertical, 3)
-                    .background(Capsule().fill(m.3))
-                    .scaleEffect(1 / scale, anchor: .bottomLeading)
-                    .fixedSize()
-                    .offset(x: r.minX, y: max(0, r.minY - 22 / scale))
+                    // the pick's icon on the box's left edge (the chips at the bottom name them): nothing covers the next line
+                    Image(systemName: m.2).font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
+                        .frame(width: 20, height: 20)
+                        .background(Circle().fill(m.3))
+                        .overlay(Circle().strokeBorder(.white, lineWidth: 1.5))
+                        .scaleEffect(1 / scale)
+                        .offset(x: r.minX - 10, y: r.midY - 10)
+                        .accessibilityLabel(m.1)
                 }
             }
             .frame(width: fit.width, height: fit.height)
@@ -2113,5 +2126,30 @@ struct HomeCountrySheet: View {
                 ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
             }
         }
+    }
+}
+
+/// Above the wine list scan for someone Jero knows nothing about yet: the one-minute taste quiz, for picks made for them.
+private struct MenuQuizCard: View {
+    @State private var open = false
+    var body: some View {
+        Button { open = true } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "heart.text.square").font(.system(size: 24, weight: .light)).foregroundStyle(Palette.wine)
+                    .frame(width: 52, height: 52).background(Circle().fill(Palette.card))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Get picks made for you").font(.jero(size: 16, weight: .semibold)).foregroundStyle(Palette.ink)
+                    Text("Take the 1-minute taste quiz first, and Jero picks from the list what you'll enjoy.")
+                        .font(.jero(size: 13)).foregroundStyle(Palette.inkSoft).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.wine)
+            }
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).fill(Palette.wineSoft.opacity(0.7)))
+        }
+        .buttonStyle(PressableStyle())
+        .sheet(isPresented: $open) { TasteQuizView() }
     }
 }
