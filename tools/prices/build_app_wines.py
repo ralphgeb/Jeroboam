@@ -5,7 +5,10 @@
  colour (r/w/p/s/o or empty), country, region, appellation, grapes (; separated), aromas (; separated), score (0-100 or empty), score_link,
  grape percents (; separated, same order as the grapes, empty when unknown),
  critics (; separated 'Wine Advocate 96', 'Jancis Robinson 17/20'), critic links (; separated, same order: the shop page quoting each score),
- food pairings (; separated, up to 4), fun fact id ('f12', or empty)
+ food pairings (; separated, up to 4), fun fact id ('f12', or empty),
+ prices by region ('|' separated 'UK:18.50:GBP:link'; regions US, UK, EU, CH, CA, AU, NZ; the region's average shop price in its own
+ currency, and its cheapest shop's link without https:// — empty when it is the cheapest_link column's). The app compares menus and
+ scans with shops of the same region (a European wine list is not compared with American shop prices).
 The fun facts are stored once each at the end of the file, one per line: '#fact<TAB>f12<TAB>text' (a line with fewer than 8 columns, so
 older apps skip it). A wine takes its own fact, else its winery's, else its place's, else its main grape's
 (content/prices/facts/{labels,producers,places}.tsv from wine_facts.py, content/grapes.yaml).
@@ -78,6 +81,34 @@ dets = {}
 with open(DETAILS, newline="", encoding="utf-8") as f:
     for r in csv.DictReader(f):
         dets[(r["wine"], r["producer"], r["vintage"], r["size_ml"])] = r
+REGION = {"US": "US", "UK": "UK", "Zealand": "NZ", "Canada": "CA", "Australia": "AU", "Switzerland": "CH",
+          "IT": "EU", "FR": "EU", "Netherlands": "EU", "Ireland": "EU", "Germany": "EU", "EU": "EU"}
+SHOP = re.compile(r"([^;()]+?)\s*\(([^()]*)\):\s*([\d.]+)\s*([A-Z]{3})")
+
+def regional(r):
+    """'UK:18.50:GBP:|EU:22.00:EUR:shop.eu/x': each region's average price in its own currency and its cheapest shop's link."""
+    links = {}
+    for part in (r.get("links") or "").split(" ; "):
+        if ": " in part:
+            name, url = part.split(": ", 1); links.setdefault(name.strip(), url.strip())
+    regs = {}
+    for m in SHOP.finditer(r.get("prices") or ""):
+        reg = REGION.get(m.group(2).split()[-1])
+        if not reg: continue
+        try: v = float(m.group(3))
+        except ValueError: continue
+        if v <= 0: continue
+        regs.setdefault(reg, []).append((v, m.group(4), links.get(m.group(1).strip(), "")))
+    main = clean(r.get("cheapest_link")).replace("https://", "", 1)
+    out = []
+    for reg, xs in sorted(regs.items()):
+        cur = max(set(c for _, c, _ in xs), key=[c for _, c, _ in xs].count)
+        vs = [(v, l) for v, c, l in xs if c == cur]
+        avg = sum(v for v, _ in vs) / len(vs)
+        link = clean(min(vs)[1]).replace("https://", "", 1)
+        out.append(f"{reg}:{avg:.2f}:{cur}:{'' if link == main else link}")
+    return "|".join(out)
+
 out, n, withd = [], 0, 0
 with open(PRICES, newline="", encoding="utf-8") as f:
     for r in csv.DictReader(f):
@@ -118,7 +149,7 @@ with open(PRICES, newline="", encoding="utf-8") as f:
                COL.get((d.get("color") or "").strip().lower(), ""), clean(d.get("country")), clean(d.get("region")), clean(d.get("appellation")),
                gr, semi(clean(d.get("aromas"))), sc, slink, pct, crits, clinks,
                ";".join(x.strip() for x in clean(d.get("food")).split(";") if x.strip()),
-               fact_for(r, d, [g for g in gr.split(";") if g])]
+               fact_for(r, d, [g for g in gr.split(";") if g]), regional(r)]
         if any(row[9:20]): withd += 1
         out.append("\t".join(row))
         n += 1

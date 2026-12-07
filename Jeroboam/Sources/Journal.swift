@@ -56,7 +56,7 @@ struct CellarBottle: Codable, Identifiable, Hashable {
     var thumb: Data? = nil
 
     var title: String { wine.labelName ?? (wine.name.isEmpty ? "Untitled wine" : wine.name) }
-    var value: Double { (price?.average ?? 0) * Double(quantity) }
+    var value: Double { (price?.usd ?? 0) * Double(quantity) }   // in US dollars, whatever currency the price was found in
     var paidTotal: Double? { paidUSD.map { $0 * Double(quantity) } }
     /// Sets what you paid; when no market price is known, it also stands in as the bottle's value.
     mutating func setPaid(_ v: Double?) {
@@ -358,7 +358,8 @@ final class JournalStore {
 
     var bottleCount: Int { cellar.reduce(0) { $0 + $1.quantity } }
     var cellarValue: Double { cellar.reduce(0) { $0 + $1.value } }
-    var cellarCurrency: String { cellar.compactMap { $0.price?.currency }.first ?? "USD" }
+    /// Cellar totals are added up in US dollars (prices are kept in the currency they were found in) and shown in yours.
+    var cellarCurrency: String { "USD" }
     var averageRating: Double { entries.isEmpty ? 0 : Double(entries.map(\.points).reduce(0, +)) / Double(entries.count) }
     var blindAverage: Int? {
         let s = entries.compactMap(\.score)
@@ -424,11 +425,12 @@ struct JournalHome: View {
                         actionTile(icon: ScanQuota.canScan ? "camera.viewfinder" : "lock.fill", title: "Scan a wine",
                                    detail: Plus.shared.active ? "Details and price" : ScanQuota.detail, primary: true) { scan = true }
                         // the wine list reader replaces blind tasting here (owner, 7 Dec); Jero Plus only
-                        actionTile(icon: Plus.shared.active ? "list.bullet.rectangle" : "lock.fill", title: "Scan a wine list",
-                                   detail: Plus.shared.active ? "Picks and value" : "With Jero Plus", primary: false) {
+                        actionTile(icon: Plus.shared.active ? "list.bullet.rectangle" : "lock.fill", title: "Scan a List",
+                                   detail: Plus.shared.active ? "Sorts and picks" : "With Jero Plus", primary: false) {
                             if Plus.shared.active { menu = true } else { PaywallPresenter.shared.show("Scan restaurant wine lists with Jero Plus: the wines you\u{2019}ll like, and the ones that are good value.") }
                         }
                     }
+                    .fixedSize(horizontal: false, vertical: true)   // both tiles as tall as the taller one
 
                     if journal.cellar.isEmpty && journal.entries.isEmpty {
                         // a new journal: a welcome, the taste quiz and what the journal will show (no made-up wines)
@@ -499,14 +501,15 @@ struct JournalHome: View {
                     .frame(width: 36, height: 36)
                     .background(Circle().fill(primary ? Palette.onWine.opacity(0.15) : Palette.wineSoft))
                 VStack(alignment: .leading, spacing: 1) {
+                    // never cut off: a narrow tile wraps onto a second line instead of ending in "…"
                     Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(primary ? Palette.onWine : Palette.ink)
-                        .lineLimit(1).minimumScaleFactor(0.85)
+                        .lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
                     Text(detail).font(.system(size: 11.5)).foregroundStyle(primary ? Palette.onWine.opacity(0.75) : Palette.inkSoft)
-                        .lineLimit(1).minimumScaleFactor(0.85)
+                        .lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .padding(.horizontal, 12).padding(.vertical, 12)
             .background(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).fill(primary ? Palette.wine : Palette.card))
             .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(primary ? .clear : Palette.line.opacity(0.7), lineWidth: 0.5))

@@ -1,6 +1,7 @@
 import SwiftUI
 import Vision
 import PhotosUI
+import Charts
 
 // MARK: - Model
 
@@ -14,10 +15,14 @@ struct MenuWine: Codable, Identifiable, Hashable {
     /// What the bottle costs in a shop, in the list's currency: from our wine list when we know it, else an estimate.
     var shop: Double = 0
     var shopFromList = false
+    /// Where the shop price is from ("Europe", "the UK"); empty for an estimate.
+    var shopWhere: String = ""
     /// The wine was found in our own wine list (grapes, region and price are the list's).
     var known = false
     /// The heading it was listed under ("Burgundy", "By the glass"…), when there was one.
     var section: String = ""
+    /// The words as the list printed them (producer and name), used to find the wine on the photo.
+    var printed: String? = nil
 
     static func == (a: MenuWine, b: MenuWine) -> Bool { a.id == b.id }
     func hash(into h: inout Hasher) { h.combine(id) }
@@ -40,6 +45,13 @@ struct MenuWine: Codable, Identifiable, Hashable {
     }
 }
 
+/// A piece of text on a page photo and where it is (0–1, from the top left).
+struct MenuLine: Codable, Hashable {
+    var text: String
+    var x: Double, y: Double, w: Double, h: Double
+    var rect: CGRect { CGRect(x: x, y: y, width: w, height: h) }
+}
+
 /// A photographed wine list.
 struct MenuScan: Codable, Identifiable, Hashable {
     var id = UUID()
@@ -50,23 +62,86 @@ struct MenuScan: Codable, Identifiable, Hashable {
     var wines: [MenuWine] = []
     /// What reading it cost (Gemini), in dollars.
     var costUSD: Double = 0
+    /// How many page photos are kept (MenuStore.page(_:_:)), and the text found on each, with its place.
+    var pages: Int? = nil
+    var lines: [[MenuLine]]? = nil
 
     static func == (a: MenuScan, b: MenuScan) -> Bool { a.id == b.id }
     func hash(into h: inout Hasher) { h.combine(id) }
     var title: String { restaurant.isEmpty ? "Wine list" : restaurant }
 }
 
-/// The last 20 wine lists, kept on the phone.
+/// The last 30 wine lists with their page photos, kept on the phone and in iCloud (JournalCloud, one record per list).
 @Observable final class MenuStore {
     static let shared = MenuStore()
     private(set) var scans: [MenuScan] = []
+    private static var dir: URL {
+        let d = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("winelists", isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d
+    }
     private var url: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("winelists.json") }
     init() {
         if let d = try? Data(contentsOf: url), let s = try? JSONDecoder().decode([MenuScan].self, from: d) { scans = s }
     }
-    func add(_ s: MenuScan) { scans.insert(s, at: 0); scans = Array(scans.prefix(20)); save() }
-    func remove(_ s: MenuScan) { scans.removeAll { $0.id == s.id }; save() }
+    static func pageURL(_ id: UUID, _ n: Int) -> URL { dir.appendingPathComponent("\(id.uuidString)-\(n).jpg") }
+    static func page(_ id: UUID, _ n: Int) -> UIImage? { UIImage(contentsOfFile: pageURL(id, n).path) }
+    static func pageImages(_ s: MenuScan) -> [UIImage] { (0..<(s.pages ?? 0)).compactMap { page(s.id, $0) } }
+
+    func add(_ s: MenuScan) {
+        scans.removeAll { $0.id == s.id }
+        scans.insert(s, at: 0)
+        scans.sort { $0.date > $1.date }
+        while scans.count > 30, let old = scans.popLast() { forget(old) }
+        save()
+        CloudSync.shared.journalChanged()
+    }
+    func remove(_ s: MenuScan) {
+        scans.removeAll { $0.id == s.id }
+        forget(s)
+        save()
+        CloudSync.shared.noteDeletedRecord(Self.recordName(s.id))
+    }
+    private func forget(_ s: MenuScan) {
+        for n in 0..<(s.pages ?? 0) { try? FileManager.default.removeItem(at: Self.pageURL(s.id, n)) }
+    }
     private func save() { if let d = try? JSONEncoder().encode(scans) { try? d.write(to: url, options: .atomic) } }
+
+    // MARK: iCloud: one record per list (the Bottle type, like the scan list), the list and its pages in one file
+
+    static let recordPrefix = "winelist-"
+    static func recordName(_ id: UUID) -> String { recordPrefix + id.uuidString }
+    private struct Backup: Codable { var scan: MenuScan; var pages: [Data] }
+
+    /// The file sent to iCloud for one list, and the list itself (what decides whether it changed). Nil when it can't be made.
+    static func backupFile(_ s: MenuScan) -> (url: URL, meta: Data)? {
+        let pages = (0..<(s.pages ?? 0)).compactMap { try? Data(contentsOf: pageURL(s.id, $0)) }
+        guard let data = try? JSONEncoder().encode(Backup(scan: s, pages: pages)), let meta = try? JSONEncoder().encode(s) else { return nil }
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(recordName(s.id) + ".json")
+        guard (try? data.write(to: file, options: .atomic)) != nil else { return nil }
+        return (file, meta)
+    }
+
+    /// A list that came down from iCloud.
+    @discardableResult func restore(file: Data) -> MenuScan? {
+        guard let b = try? JSONDecoder().decode(Backup.self, from: file) else { return nil }
+        for (n, d) in b.pages.enumerated() where !FileManager.default.fileExists(atPath: Self.pageURL(b.scan.id, n).path) {
+            try? d.write(to: Self.pageURL(b.scan.id, n), options: .atomic)
+        }
+        if !scans.contains(where: { $0.id == b.scan.id }) {
+            scans.append(b.scan)
+            scans.sort { $0.date > $1.date }
+            save()
+        }
+        return b.scan
+    }
+    func removeFromCloud(_ recordName: String) {
+        guard recordName.hasPrefix(Self.recordPrefix), let id = UUID(uuidString: String(recordName.dropFirst(Self.recordPrefix.count))),
+              let s = scans.first(where: { $0.id == id }) else { return }
+        scans.removeAll { $0.id == id }
+        forget(s)
+        save()
+    }
 }
 
 // MARK: - Reading
@@ -74,26 +149,35 @@ struct MenuScan: Codable, Identifiable, Hashable {
 enum MenuReader {
     enum Stage: Int { case reading, sorting, matching, choosing }
 
-    /// The list's text, row by row in reading order. Words side by side on one line stay together; a wide gap (a second column)
-    /// is marked with " || " so the two columns can be told apart.
-    static func lines(_ image: UIImage) async -> [String] {
-        guard let cg = image.cgImage else { return [] }
-        let orientation = CGImagePropertyOrientation(image.imageOrientation)
-        return await Task.detached(priority: .userInitiated) { () -> [String] in
+    /// The photo turned upright and kept big enough to read the small print (at most 2,200 px).
+    static func upright(_ image: UIImage, maxSide: CGFloat = 2200) -> UIImage {
+        let s = min(1, maxSide / max(image.size.width, image.size.height))
+        let size = CGSize(width: (image.size.width * s).rounded(), height: (image.size.height * s).rounded())
+        let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: fmt).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+    }
+
+    /// The text of an upright page: pieces of text with their place (a second column is its own piece), and the rows in reading
+    /// order for Gemini, where " || " separates two columns side by side.
+    static func read(page image: UIImage) async -> (rows: [String], pieces: [MenuLine]) {
+        guard let cg = image.cgImage else { return ([], []) }
+        return await Task.detached(priority: .userInitiated) { () -> ([String], [MenuLine]) in
             let req = VNRecognizeTextRequest()
             req.recognitionLevel = .accurate
             req.usesLanguageCorrection = true
             req.recognitionLanguages = ["en-US", "fr-FR", "it-IT", "es-ES", "de-DE", "pt-BR"]
             req.minimumTextHeight = 0.008
-            let handler = VNImageRequestHandler(cgImage: cg, orientation: orientation, options: [:])
-            do { try handler.perform([req]) } catch { return [] }
+            let handler = VNImageRequestHandler(cgImage: cg, orientation: .up, options: [:])
+            do { try handler.perform([req]) } catch { return ([], []) }
             let obs = (req.results ?? []).compactMap { o -> (CGRect, String)? in
                 guard let s = o.topCandidates(1).first?.string, !s.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
-                return (o.boundingBox, s)
+                // Vision's boxes start at the bottom left: turned to start at the top left
+                let b = o.boundingBox
+                return (CGRect(x: b.minX, y: 1 - b.maxY, width: b.width, height: b.height), s)
             }
-            // rows: boxes whose vertical middles are close (Vision's y runs bottom to top)
+            // rows: boxes whose vertical middles are close
             var rows: [[(CGRect, String)]] = []
-            for o in obs.sorted(by: { $0.0.midY > $1.0.midY }) {
+            for o in obs.sorted(by: { $0.0.midY < $1.0.midY }) {
                 if let last = rows.last, let ref = last.first,
                    abs(ref.0.midY - o.0.midY) < min(ref.0.height, o.0.height) * 0.6 {
                     rows[rows.count - 1].append(o)
@@ -101,17 +185,29 @@ enum MenuReader {
                     rows.append([o])
                 }
             }
-            return rows.map { row in
+            var texts: [String] = []
+            var pieces: [MenuLine] = []
+            for row in rows {
                 let sorted = row.sorted { $0.0.minX < $1.0.minX }
                 var out = ""
-                var lastX: CGFloat? = nil
+                var piece: (CGRect, String)? = nil
                 for (box, s) in sorted {
-                    if let x = lastX { out += (box.minX - x > 0.22) ? " || " : "  " }
-                    out += s
-                    lastX = box.maxX
+                    if let p = piece {
+                        if box.minX - p.0.maxX > 0.22 {
+                            // a second column: the row text marks it, and the first column's piece is closed
+                            pieces.append(MenuLine(text: p.1, x: p.0.minX, y: p.0.minY, w: p.0.width, h: p.0.height))
+                            piece = (box, s); out += " || " + s
+                        } else {
+                            piece = (p.0.union(box), p.1 + "  " + s); out += "  " + s
+                        }
+                    } else {
+                        piece = (box, s); out = s
+                    }
                 }
-                return out
+                if let p = piece { pieces.append(MenuLine(text: p.1, x: p.0.minX, y: p.0.minY, w: p.0.width, h: p.0.height)) }
+                texts.append(out)
             }
+            return (texts, pieces)
         }.value
     }
 
@@ -132,26 +228,34 @@ enum MenuReader {
         two columns side by side). Turn it into a list of the wines on it. Ignore food, cocktails, beer, spirits and soft drinks.
         Answer with ONE JSON object, no other text:
         {"r":"restaurant name if printed, else empty","c":"ISO currency of the prices (guess from symbols, else \(currency))",
-         "w":[[name, producer, vintage, colour, glass_price, bottle_price, grapes, region, country, shop_price, section], ...]}
+         "w":[[name, producer, vintage, colour, glass_price, bottle_price, grapes, region, country, shop_price, section, printed], ...]}
         For each wine: name = the wine's own name or appellation (fix obvious OCR slips, e.g. "Chab1is" -> "Chablis"); producer = the \
         winery or empty; vintage = year or ""; colour = one of red, white, rose, sparkling, sweet, fortified, orange; glass_price and \
         bottle_price = numbers printed on the list (0 when not given; a carafe or half bottle is not a bottle); grapes = main grapes \
         joined with "/" (what the wine is usually made from when not printed); region and country; shop_price = what a 750 ml bottle \
-        of this wine (this vintage) usually costs in a wine shop, in the list's currency, your best estimate; section = the heading \
-        it was listed under, or "".
+        of this wine (this vintage) usually costs in a wine shop or supermarket in the country where this restaurant is (not abroad), \
+        in the list's currency, your best estimate; section = the heading it was listed under, or ""; printed = the wine's words \
+        exactly as they appear in the lines above (OCR slips included).
         Keep the order of the list. Never invent wines that are not on it.
 
         \(lines.joined(separator: "\n"))
         """
     }
 
-    /// Reads the photos into a wine list, telling `stage` how far it got.
+    /// Reads the photos into a wine list, telling `stage` how far it got. The pages are kept with it.
     static func read(_ images: [UIImage], stage: @escaping @MainActor (Stage) -> Void) async -> MenuScan? {
         ScanClock.shared.start()
         let spentBefore = DailyBudget.spent
         var t = Date()
+        var scan = MenuScan()
+        let pages = await Task.detached(priority: .userInitiated) { images.map { upright($0) } }.value
         var all: [String] = []
-        for img in images { all += await lines(img) }
+        var pieces: [[MenuLine]] = []
+        for p in pages {
+            let r = await read(page: p)
+            all += r.rows
+            pieces.append(r.pieces)
+        }
         ScanClock.shared.add("Read the list on the phone (\(all.count) lines)", since: t)
         guard all.count >= 2 else { return nil }
         await stage(.sorting)
@@ -174,7 +278,6 @@ enum MenuReader {
         await stage(.matching)
 
         t = Date()
-        var scan = MenuScan()
         scan.restaurant = answers.compactMap { ($0["r"] as? String)?.trimmingCharacters(in: .whitespaces) }.first { !$0.isEmpty } ?? ""
         let cur = answers.compactMap { ($0["c"] as? String)?.uppercased() }.first { $0.count == 3 } ?? local
         scan.currency = Currency.rate(cur) != nil ? cur : local
@@ -189,13 +292,47 @@ enum MenuReader {
             }
         }
         let known = scan.wines.filter(\.known).count
-        ScanClock.shared.add("Our wine list knew \(known) of \(scan.wines.count)", since: t)
+        let regional = scan.wines.filter(\.shopFromList).count
+        ScanClock.shared.add("Our wine list knew \(known) of \(scan.wines.count), \(regional) with local shop prices", since: t)
         guard !scan.wines.isEmpty else { return nil }
         await stage(.choosing)
+        // the pages are kept, big enough to read, for "See on the list" and for later
+        let id = scan.id
+        let saved = await Task.detached(priority: .utility) { () -> Int in
+            var n = 0
+            for (i, p) in pages.enumerated() {
+                if let d = p.jpegData(compressionQuality: 0.62), (try? d.write(to: MenuStore.pageURL(id, i), options: .atomic)) != nil { n += 1 }
+            }
+            return n
+        }.value
+        scan.pages = saved
+        scan.lines = pieces
         scan.costUSD = max(0, DailyBudget.spent - spentBefore)
-        if let first = images.first { scan.thumb = small(first, side: 420) }
+        if let first = pages.first { scan.thumb = small(first, side: 420) }
         ScanClock.shared.finish(wine: "Wine list: " + scan.title + " (\(scan.wines.count) wines)")
         return scan
+    }
+
+    /// Where a wine is on the pages: the piece of text that shares the most of its words (nil when none does well enough).
+    static func locate(_ m: MenuWine, in scan: MenuScan) -> (page: Int, rect: CGRect)? {
+        func words(_ s: String) -> Set<String> {
+            Set(s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+                .split { !$0.isLetter && !$0.isNumber }.map(String.init).filter { $0.count >= 3 && Int($0) == nil })
+        }
+        let want = words(m.printed ?? "").union(words(m.wine.producer + " " + m.wine.name))
+        guard !want.isEmpty, let pages = scan.lines else { return nil }
+        var best: (Int, CGRect, Double)? = nil
+        for (p, lines) in pages.enumerated() {
+            for l in lines {
+                let have = words(l.text)
+                let hit = Double(want.intersection(have).count)
+                guard hit > 0 else { continue }
+                let score = hit / Double(want.count) + hit * 0.05
+                if score > (best?.2 ?? 0) { best = (p, l.rect, score) }
+            }
+        }
+        guard let b = best, b.2 >= 0.45 else { return nil }
+        return (b.0, b.1)
     }
 
     private static func num(_ v: Any?) -> Double {
@@ -232,6 +369,8 @@ enum MenuReader {
         m.bottle = num(at(5))
         m.shop = num(at(9))
         m.section = str(at(10))
+        let printed = str(at(11))
+        m.printed = printed.isEmpty ? nil : printed
         guard m.glass > 0 || m.bottle > 0 || !w.name.isEmpty else { return nil }
         return m
     }
@@ -250,9 +389,19 @@ enum MenuReader {
             m.wine = id
             m.known = true
         }
-        if let p = PriceBook.shared.price(for: m.wine), p.average > 0, !p.isEstimate {
-            m.shop = Currency.convert(p.average, from: p.currency, to: currency)
-            m.shopFromList = true
+        // only shops of the list's own region count (owner, 7 Dec): a wine list in Europe is compared with European shop prices,
+        // never American ones (wine costs much more there); without them, Gemini's estimate for a shop in the list's country stands
+        let region = PriceRegion.of(currency: currency)
+        if let p = PriceBook.shared.price(for: m.wine, region: region), p.average > 0, !p.isEstimate {
+            if region != nil, p.region == region {
+                m.shop = Currency.convert(p.average, from: p.currency, to: currency)
+                m.shopFromList = true
+                m.shopWhere = PriceRegion.name(region!)
+            } else if m.shop <= 0 {
+                // nothing better: the price elsewhere, converted, marked as an estimate
+                m.shop = Currency.convert(p.average, from: p.currency, to: currency)
+                m.shopWhere = p.region.map(PriceRegion.name) ?? ""
+            }
         }
     }
 
@@ -439,9 +588,11 @@ struct MenuScore {
                 why.append(MenuReason(kind: .style, text: "\(body)\(extra), the way you like it"))
             }
         }
-        // something new: a grape you have never tasted
+        // something new: a grape you have never tasted (with no tastings yet: a grape off the beaten track)
         if !names.isEmpty, !t.triedGrapes.isEmpty, grapes.allSatisfy({ !t.triedGrapes.contains($0) && !t.cellarGrapes.contains($0) }) {
             why.append(MenuReason(kind: .new, text: "New to you: you haven't tasted \(names[0]) yet"))
+        } else if t.triedGrapes.isEmpty, let g = m.wine.grapes.compactMap(matchGrape).first, g.level >= 3 {
+            why.append(MenuReason(kind: .new, text: "Worth discovering: \(g.name) is off the beaten track"))
         }
         // critics, when our list knows them
         if let s = m.wine.dbScore, s >= 90 {
@@ -481,7 +632,24 @@ struct MenuScore {
 
 /// The picks shown at the top of a scanned list.
 struct MenuPicks {
-    struct Pick: Identifiable { var id: String { label }; var label: String; var icon: String; var wine: MenuWine; var score: MenuScore }
+    struct Pick: Identifiable {
+        var id: String { label }
+        var label: String
+        var icon: String
+        var wine: MenuWine
+        var score: MenuScore
+        /// Each pick has its own colour, the same on its card, in the chart and on the list photo.
+        var color: Color {
+            switch label {
+            case "Best value": return Palette.correct
+            case "Something new": return Palette.slate
+            case "By the glass": return Palette.brass
+            default: return Palette.wine
+            }
+        }
+        /// The three picks that are marked on the list photo (By the glass is not).
+        var marked: Bool { label != "By the glass" }
+    }
     var picks: [Pick] = []
     var scores: [UUID: MenuScore] = [:]
 
@@ -527,7 +695,6 @@ enum MenuMoney {
 /// Scan a wine list: photos -> reading -> the picks. Jero Plus only.
 struct WineListFlow: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(JournalStore.self) private var journal
     @State private var pages: [UIImage] = []
     @State private var camera = false
     @State private var shot: UIImage? = nil
@@ -536,6 +703,7 @@ struct WineListFlow: View {
     @State private var result: MenuScan? = nil
     @State private var failed = false
     @State private var store = MenuStore.shared
+    @State private var width: CGFloat = 0
     @AppStorage(AIConsent.key) private var aiAllowed = true
 
     var body: some View {
@@ -559,14 +727,19 @@ struct WineListFlow: View {
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: MenuScan.self) { s in MenuResultView(scan: s) }
         }
+        .background(GeometryReader { g in
+            Color.clear.onAppear { width = g.size.width }.onChange(of: g.size.width) { _, w in width = w }
+        })
+        .environment(\.menuWide, width >= AdaptiveLayout.twoPaneThreshold)
         .cameraPicker(request: $camera, image: $shot)
         .onChange(of: shot) { _, img in if let img { pages.append(img); shot = nil } }
         .onChange(of: pickerItems) { _, items in
             guard !items.isEmpty else { return }
             Task {
                 for it in items {
+                    // the library photo is kept big (the small print has to stay readable)
                     if let d = try? await it.loadTransferable(type: Data.self),
-                       let img = await Task.detached(priority: .userInitiated, operation: { UIImage.jeroThumbnail(from: d) }).value {
+                       let img = await Task.detached(priority: .userInitiated, operation: { UIImage.jeroThumbnail(from: d, maxSide: 2400) }).value {
                         if pages.count < 3 { pages.append(img) }
                     }
                 }
@@ -584,7 +757,7 @@ struct WineListFlow: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 ScreenHeader(eyebrow: "At the restaurant", title: "Scan a wine list",
-                             subtitle: "Photograph the list and we'll pick the wines you'll like and the ones that are good value.")
+                             subtitle: "Photograph the list and Jero picks the wines you'll like and the ones that are good value.")
                 MenuHowItWorks()
                 if !pages.isEmpty {
                     ScrollView(.horizontal) {
@@ -630,15 +803,21 @@ struct WineListFlow: View {
                     VStack(alignment: .leading, spacing: 10) {
                         SectionTitle(text: "Your wine lists")
                         GroupCard {
-                            ForEach(Array(store.scans.prefix(8).enumerated()), id: \.element.id) { i, s in
+                            ForEach(Array(store.scans.enumerated()), id: \.element.id) { i, s in
                                 NavigationLink(value: s) { MenuScanRow(scan: s) }.buttonStyle(RowPressStyle())
-                                if i < min(8, store.scans.count) - 1 { Hairline().padding(.leading, 70) }
+                                    .contextMenu {
+                                        Button("Delete this list", systemImage: "trash", role: .destructive) { store.remove(s) }
+                                    }
+                                if i < store.scans.count - 1 { Hairline().padding(.leading, 70) }
                             }
                         }
+                        Text("Kept with their photos on this phone and in iCloud. Touch and hold a list to delete it.")
+                            .font(.jero(size: 12)).foregroundStyle(Palette.inkFaint)
                     }
                 }
             }
             .padding(.horizontal, Metrics.margin).padding(.vertical, 12)
+            .readable(640)
         }
         .scrollIndicators(.hidden)
     }
@@ -658,6 +837,15 @@ struct WineListFlow: View {
                 failed = true
             }
         }
+    }
+}
+
+private struct MenuWideKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// The wine list screens are wide enough for two panes (the open Duo held sideways).
+    var menuWide: Bool {
+        get { self[MenuWideKey.self] }
+        set { self[MenuWideKey.self] = newValue }
     }
 }
 
@@ -689,6 +877,7 @@ private struct MenuHowItWorks: View {
                 .frame(width: 46, height: 46).background(Circle().fill(Palette.card))
             Text(title).font(.jero(size: 13.5, weight: .semibold)).foregroundStyle(Palette.ink)
             Text(detail).font(.jero(size: 11.5)).foregroundStyle(Palette.inkSoft).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
     }
@@ -751,7 +940,7 @@ private struct MenuReadingView: View {
             VStack(alignment: .leading, spacing: 14) {
                 row(.reading, "Reading the list")
                 row(.sorting, "Finding every wine and price")
-                row(.matching, "Checking shop prices")
+                row(.matching, "Checking shop prices near you")
                 row(.choosing, "Choosing for you")
             }
             .padding(20)
@@ -782,43 +971,127 @@ private struct MenuReadingView: View {
     }
 }
 
-/// The scanned list: the picks with their reasons, the value strip, then every wine.
+/// The scanned list. On a phone: the picks, the list photos, the price chart and every wine, one under the other. On the open
+/// Duo held sideways: every wine on the left, and on the right the three picks, or the wine you tapped.
 struct MenuResultView: View {
     let scan: MenuScan
     @Environment(JournalStore.self) private var journal
+    @Environment(\.menuWide) private var wide
     @State private var sort = 0          // 0 for you, 1 value, 2 price
     @State private var colour = "all"
-    @State private var open: MenuWine? = nil
+    @State private var open: MenuWine? = nil          // the sheet (phone)
+    @State private var side: MenuWine? = nil          // the right pane (Duo)
+    @State private var pagesAt: MenuPagesView.Start? = nil
 
     var body: some View {
         let taste = MenuTaste.from(entries: journal.entries, cellar: journal.cellar)
         let picks = MenuPicks(scan, taste: taste)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                header(taste: taste)
-                VStack(spacing: 14) {
-                    ForEach(picks.picks) { p in
-                        Button { open = p.wine } label: { MenuPickCard(pick: p, currency: scan.currency) }
-                            .buttonStyle(PressableStyle())
+        Group {
+            if wide {
+                HStack(spacing: 0) {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 22) {
+                            header(taste: taste)
+                            pagesStrip(picks)
+                            if scan.wines.contains(where: { $0.markup != nil }) { MenuValueChart(scan: scan, picks: picks) }
+                            allWines(picks)
+                            footer
+                        }
+                        .padding(.horizontal, Metrics.margin).padding(.top, 8)
+                    }
+                    .scrollIndicators(.hidden)
+                    .frame(maxWidth: .infinity)
+                    Rectangle().fill(Palette.line).frame(width: 0.5).ignoresSafeArea()
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
+                            if let w = side {
+                                Button { withAnimation(.easeInOut(duration: 0.25)) { side = nil } } label: {
+                                    Label("Our picks", systemImage: "chevron.left").font(.jero(size: 14.5, weight: .semibold))
+                                }
+                                .foregroundStyle(Palette.wine)
+                                MenuWineDetail(item: w, score: picks.scores[w.id], currency: scan.currency,
+                                               onList: MenuReader.locate(w, in: scan) == nil ? nil : { pagesAt = .init(highlight: [w.id]) })
+                                    .id(w.id)
+                                    .transition(.opacity)
+                            } else {
+                                SectionTitle(text: "Our picks")
+                                picksColumn(picks)
+                            }
+                        }
+                        .padding(.horizontal, Metrics.margin).padding(.top, 8).padding(.bottom, 20)
+                    }
+                    .scrollIndicators(.hidden)
+                    .frame(maxWidth: .infinity)
+                }
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 22) {
+                        header(taste: taste)
+                        picksColumn(picks)
+                        pagesStrip(picks)
+                        if scan.wines.contains(where: { $0.markup != nil }) { MenuValueChart(scan: scan, picks: picks) }
+                        allWines(picks)
+                        footer
+                    }
+                    .padding(.horizontal, Metrics.margin).padding(.top, 8)
+                }
+                .scrollIndicators(.hidden)
+            }
+        }
+        .background(Palette.paper.ignoresSafeArea())
+        .sheet(item: $open) { w in
+            NavigationStack {
+                ScrollView {
+                    MenuWineDetail(item: w, score: picks.scores[w.id], currency: scan.currency,
+                                   onList: MenuReader.locate(w, in: scan) == nil ? nil : {
+                                       open = nil
+                                       DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { pagesAt = .init(highlight: [w.id]) }
+                                   })
+                        .padding(.horizontal, Metrics.margin).padding(.vertical, 12)
+                }
+                .background(Palette.paper.ignoresSafeArea())
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { open = nil } label: { Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)) }
+                            .foregroundStyle(Palette.ink).accessibilityLabel("Close")
                     }
                 }
-                if scan.wines.contains(where: { $0.markup != nil }) {
-                    MenuValueStrip(scan: scan, picks: picks)
-                }
-                allWines(picks)
-                Text("Shop prices come from our wine list when we know the wine, else they are estimates. Markups are a guide, not a quote.")
-                    .font(.jero(size: 12)).foregroundStyle(Palette.inkFaint)
-                if Distribution.isTestFlight {
-                    Text(String(format: "TestFlight: reading this list cost %.2f¢", scan.costUSD * 100))
-                        .font(.jero(size: 12, weight: .semibold)).foregroundStyle(Palette.wine)
-                }
-                Color.clear.frame(height: 20)
             }
-            .padding(.horizontal, Metrics.margin).padding(.top, 8)
         }
-        .scrollIndicators(.hidden)
-        .background(Palette.paper.ignoresSafeArea())
-        .sheet(item: $open) { w in MenuWineSheet(item: w, score: picks.scores[w.id], currency: scan.currency) }
+        .fullScreenCover(item: $pagesAt) { st in
+            MenuPagesView(scan: scan, picks: picks, start: st)
+        }
+    }
+
+    private func show(_ w: MenuWine) {
+        if wide { withAnimation(.easeInOut(duration: 0.25)) { side = w } } else { open = w }
+    }
+
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Shop prices are from shops in the same part of the world as the list when our wine list has them, else estimates for a shop there. A guide, not a quote.")
+                .font(.jero(size: 12)).foregroundStyle(Palette.inkFaint).fixedSize(horizontal: false, vertical: true)
+            if Distribution.isTestFlight {
+                Text(String(format: "TestFlight: reading this list cost %.2f¢", scan.costUSD * 100))
+                    .font(.jero(size: 12, weight: .semibold)).foregroundStyle(Palette.wine)
+            }
+            Color.clear.frame(height: 20)
+        }
+    }
+
+    private func picksColumn(_ picks: MenuPicks) -> some View {
+        VStack(spacing: 14) {
+            ForEach(picks.picks) { p in
+                Button { show(p.wine) } label: { MenuPickCard(pick: p, currency: scan.currency) }
+                    .buttonStyle(PressableStyle())
+            }
+            if (scan.pages ?? 0) > 0, picks.picks.contains(where: { $0.marked && MenuReader.locate($0.wine, in: scan) != nil }) {
+                Button { pagesAt = .init(highlight: picks.picks.filter(\.marked).map(\.wine.id)) } label: {
+                    Label("See them on the wine list", systemImage: "viewfinder")
+                }
+                .buttonStyle(SecondaryButtonStyle(color: Palette.wine))
+            }
+        }
     }
 
     private func header(taste: MenuTaste) -> some View {
@@ -826,19 +1099,12 @@ struct MenuResultView: View {
         let avg = marks.isEmpty ? nil : marks.reduce(0, +) / Double(marks.count)
         let glasses = scan.wines.filter { $0.glass > 0 }.count
         return VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top, spacing: 14) {
-                if let d = scan.thumb, let img = UIImage(data: d) {
-                    Color.clear.frame(width: 64, height: 84).overlay { Image(uiImage: img).resizable().scaledToFill() }.clipped()
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .shadow(color: .black.opacity(0.1), radius: 6, y: 3)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Eyebrow("Wine list · " + scan.date.formatted(date: .abbreviated, time: .omitted), color: Palette.wine)
-                    Text(scan.title).font(.jero(size: 28, weight: .bold)).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.7)
-                    Text(taste.isEmpty ? "Taste a few wines in your journal and these picks get more personal."
-                                       : "Picked from your tastings, cellar and taste.")
-                        .font(.jero(size: 13.5)).foregroundStyle(Palette.inkSoft)
-                }
+            VStack(alignment: .leading, spacing: 2) {
+                Eyebrow("Wine list · " + scan.date.formatted(date: .abbreviated, time: .omitted), color: Palette.wine)
+                Text(scan.title).font(.jero(size: 28, weight: .bold)).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.7)
+                Text(taste.isEmpty ? "Taste a few wines in your journal and these picks get more personal."
+                                   : "Picked from your tastings, cellar and taste.")
+                    .font(.jero(size: 13.5)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 10) {
                 stat("\(scan.wines.count)", "wines")
@@ -851,10 +1117,30 @@ struct MenuResultView: View {
     private func stat(_ v: String, _ label: String) -> some View {
         VStack(spacing: 2) {
             Text(v).font(.numeric(20, .semibold)).foregroundStyle(Palette.ink)
-            Text(label).font(.jero(size: 11.5)).foregroundStyle(Palette.inkSoft)
+            Text(label).font(.jero(size: 11.5)).foregroundStyle(Palette.inkSoft).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 12)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.card))
+    }
+
+    /// The list photos: tap one to read it again.
+    @ViewBuilder private func pagesStrip(_ picks: MenuPicks) -> some View {
+        let n = scan.pages ?? 0
+        if n > 0 {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionTitle(text: n == 1 ? "The list" : "The list · \(n) pages")
+                ScrollView(.horizontal) {
+                    HStack(spacing: 10) {
+                        ForEach(0..<n, id: \.self) { i in
+                            Button { pagesAt = .init(page: i) } label: { MenuPageThumb(scan: scan, page: i) }
+                                .buttonStyle(PressableStyle())
+                                .accessibilityLabel("Page \(i + 1) of the list")
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+            }
+        }
     }
 
     private func allWines(_ picks: MenuPicks) -> some View {
@@ -865,6 +1151,7 @@ struct MenuResultView: View {
         case 1: list.sort { ($0.markup ?? 99) < ($1.markup ?? 99) }
         default: list.sort { $0.bottleEquivalent < $1.bottleEquivalent }
         }
+        let pickOf = Dictionary(picks.picks.map { ($0.wine.id, $0) }, uniquingKeysWith: { a, _ in a })
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
                 SectionTitle(text: "The whole list")
@@ -905,12 +1192,40 @@ struct MenuResultView: View {
             }
             GroupCard {
                 ForEach(Array(list.enumerated()), id: \.element.id) { i, w in
-                    Button { open = w } label: { MenuWineRow(item: w, score: picks.scores[w.id], currency: scan.currency) }
-                        .buttonStyle(RowPressStyle())
+                    Button { show(w) } label: {
+                        MenuWineRow(item: w, score: picks.scores[w.id], currency: scan.currency, pick: pickOf[w.id], selected: wide && side?.id == w.id)
+                    }
+                    .buttonStyle(RowPressStyle())
                     if i < list.count - 1 { Hairline().padding(.leading, 56) }
                 }
             }
         }
+    }
+}
+
+private struct MenuPageThumb: View {
+    let scan: MenuScan
+    let page: Int
+    @State private var image: UIImage? = nil
+    var body: some View {
+        Color.clear.frame(width: 96, height: 128)
+            .overlay {
+                if let image { Image(uiImage: image).resizable().scaledToFill() } else { Palette.cardAlt }
+            }
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.line, lineWidth: 0.5))
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
+                    .padding(6).background(Circle().fill(.black.opacity(0.45))).padding(6)
+            }
+            .task(id: page) {
+                let id = scan.id
+                image = await Task.detached(priority: .utility) { () -> UIImage? in
+                    guard let full = MenuStore.page(id, page) else { return nil }
+                    return full.preparingThumbnail(of: CGSize(width: 288, height: 384)) ?? full
+                }.value
+            }
     }
 }
 
@@ -936,11 +1251,12 @@ enum MenuStyle {
 struct MatchRing: View {
     let fit: Int
     var size: CGFloat = 54
+    var color: Color = Palette.wine
     var body: some View {
         ZStack {
             Circle().stroke(Palette.line, lineWidth: size * 0.09)
             Circle().trim(from: 0, to: CGFloat(fit) / 100)
-                .stroke(Palette.wine, style: StrokeStyle(lineWidth: size * 0.09, lineCap: .round))
+                .stroke(color, style: StrokeStyle(lineWidth: size * 0.09, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             VStack(spacing: -1) {
                 Text("\(fit)").font(.numeric(size * 0.32, .bold)).foregroundStyle(Palette.ink)
@@ -991,7 +1307,7 @@ private struct MenuPickCard: View {
                 Spacer()
                 if let t = pick.score.value { ValuePill(tag: t) }
             }
-            .foregroundStyle(Palette.wine)
+            .foregroundStyle(pick.color)
             .padding(.horizontal, 16).padding(.top, 14)
             HStack(alignment: .center, spacing: 14) {
                 ZStack {
@@ -1010,7 +1326,7 @@ private struct MenuPickCard: View {
                     PriceLine(item: w, currency: currency).padding(.top, 2)
                 }
                 Spacer(minLength: 0)
-                MatchRing(fit: pick.score.fit)
+                MatchRing(fit: pick.score.fit, color: pick.color)
             }
             .padding(.horizontal, 16).padding(.top, 10)
             let reasons = Array(pick.score.reasons.prefix(3))
@@ -1032,72 +1348,129 @@ private struct MenuPickCard: View {
             Color.clear.frame(height: 12)
         }
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card))
+        .overlay(alignment: .leading) {
+            // the pick's colour as a thin edge, the same colour as its mark on the photo and in the chart
+            UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 22, style: .continuous).fill(pick.color).frame(width: 4)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.line.opacity(0.8), lineWidth: 0.5))
         .shadow(color: .black.opacity(0.05), radius: 12, y: 5)
     }
 }
 
-/// Every wine on one line from good value to steep: where each sits against its shop price, the picks marked.
-private struct MenuValueStrip: View {
+/// Every wine as a dot: across, what it costs in a shop; up, how many times that the list charges. The background runs from
+/// green (good value, low) to red (steep, high); the picks are bigger, in their own colours.
+private struct MenuValueChart: View {
     let scan: MenuScan
     let picks: MenuPicks
-    private let lo = 1.0, hi = 6.0
 
     var body: some View {
-        let marks: [(MenuWine, Double)] = scan.wines.compactMap { w in w.markup.map { (w, min(hi, max(lo, $0))) } }
-        let pickIDs = Set(picks.picks.map(\.wine.id))
+        let pickOf = Dictionary(picks.picks.map { ($0.wine.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let dots = scan.wines.filter { $0.markup != nil && $0.shop > 0 }
+        let top = min(8, max(5, (dots.compactMap { $0.markup }.max() ?? 4) + 0.5))
+        let right = max(10, (dots.map { $0.shop }.max() ?? 10) * 1.12)
+        let others = dots.filter { pickOf[$0.id] == nil }
+        let marked = dots.filter { pickOf[$0.id] != nil }
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle(text: "Price against the shop")
-            VStack(alignment: .leading, spacing: 8) {
-                GeometryReader { g in
-                    let w = g.size.width
-                    let x: (Double) -> CGFloat = { v in CGFloat((v - lo) / (hi - lo)) * w }
-                    ZStack(alignment: .leading) {
-                        // zones: great, fair, pricey, steep
-                        HStack(spacing: 0) {
-                            Rectangle().fill(ValueTag.great.color.opacity(0.18)).frame(width: x(2.3))
-                            Rectangle().fill(ValueTag.fair.color.opacity(0.14)).frame(width: x(3.3) - x(2.3))
-                            Rectangle().fill(ValueTag.pricey.color.opacity(0.16)).frame(width: x(4.3) - x(3.3))
-                            Rectangle().fill(ValueTag.steep.color.opacity(0.16))
+            VStack(alignment: .leading, spacing: 12) {
+                Chart {
+                    RuleMark(y: .value("Typical", 3))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                        .foregroundStyle(Palette.ink.opacity(0.35))
+                        .annotation(position: .top, alignment: .trailing, spacing: 2) {
+                            Text("3× is typical").font(.jero(size: 10.5, weight: .semibold)).foregroundStyle(Palette.inkSoft)
                         }
-                        .frame(height: 34)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        // a typical list: three times the shop price
-                        Rectangle().fill(Palette.ink.opacity(0.35)).frame(width: 1, height: 44).offset(x: x(3))
-                        ForEach(Array(marks.enumerated()), id: \.element.0.id) { i, pair in
-                            let m = pair.0, v = pair.1
-                            let isPick = pickIDs.contains(m.id)
-                            Circle().fill(isPick ? Palette.wine : styleColor(m.wine.style).opacity(0.55))
-                                .overlay(Circle().strokeBorder(.white, lineWidth: isPick ? 2 : 1))
-                                .frame(width: isPick ? 14 : 9, height: isPick ? 14 : 9)
-                                .offset(x: x(v) - (isPick ? 7 : 4.5), y: CGFloat(i % 5 - 2) * 4)
-                                .zIndex(isPick ? 1 : 0)
-                        }
+                    ForEach(others) { w in
+                        PointMark(x: .value("Shop price", w.shop), y: .value("Times the shop price", min(w.markup ?? 1, top)))
+                            .symbol {
+                                Circle().fill(styleColor(w.wine.style).opacity(0.7))
+                                    .overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 0.75))
+                                    .frame(width: 8, height: 8)
+                            }
                     }
-                    .frame(height: 44)
+                    ForEach(marked) { w in
+                        let p = pickOf[w.id]!
+                        PointMark(x: .value("Shop price", w.shop), y: .value("Times the shop price", min(w.markup ?? 1, top)))
+                            .symbol {
+                                ZStack {
+                                    Circle().fill(.white).frame(width: 18, height: 18)
+                                    Circle().fill(p.color).frame(width: 13, height: 13)
+                                    Image(systemName: p.icon).font(.system(size: 6.5, weight: .bold)).foregroundStyle(.white)
+                                }
+                                .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
+                            }
+                    }
                 }
-                .frame(height: 44)
-                HStack {
-                    Text("1× shop").font(.jero(size: 11)).foregroundStyle(Palette.inkSoft)
+                .chartXScale(domain: 0...right)
+                .chartYScale(domain: 1...top)
+                .chartYAxis {
+                    AxisMarks(position: .leading, values: Array(stride(from: 1.0, through: top, by: 1))) { v in
+                        AxisGridLine().foregroundStyle(Palette.line.opacity(0.6))
+                        AxisValueLabel { if let d = v.as(Double.self) { Text("\(Int(d))×").font(.jero(size: 10.5)) } }
+                    }
+                }
+                .chartXAxis {
+                    AxisMarks(values: .automatic(desiredCount: 4)) { v in
+                        AxisGridLine().foregroundStyle(Palette.line.opacity(0.4))
+                        AxisValueLabel { if let d = v.as(Double.self) { Text(MenuMoney.text(d, scan.currency)).font(.jero(size: 10.5)) } }
+                    }
+                }
+                .chartPlotStyle { plot in
+                    plot.background(
+                        LinearGradient(stops: [
+                            .init(color: ValueTag.great.color.opacity(0.20), location: 0),
+                            .init(color: ValueTag.fair.color.opacity(0.08), location: min(0.9, 2.0 / (top - 1))),
+                            .init(color: ValueTag.pricey.color.opacity(0.13), location: min(0.95, 3.2 / (top - 1))),
+                            .init(color: ValueTag.steep.color.opacity(0.20), location: 1),
+                        ], startPoint: .bottom, endPoint: .top)
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+                .frame(height: 230)
+                HStack(spacing: 4) {
+                    Text("Shop price →").font(.jero(size: 11)).foregroundStyle(Palette.inkSoft)
                     Spacer()
-                    Text("3× is typical").font(.jero(size: 11, weight: .semibold)).foregroundStyle(Palette.ink.opacity(0.7))
-                    Spacer()
-                    Text("6×+").font(.jero(size: 11)).foregroundStyle(Palette.inkSoft)
+                    Text("Lower is better value").font(.jero(size: 11, weight: .semibold)).foregroundStyle(ValueTag.great.color)
                 }
-                HStack(spacing: 14) {
-                    legend(Palette.wine, "Our picks")
-                    legend(ValueTag.great.color, "Good value")
-                    legend(ValueTag.steep.color, "Steep")
+                // the picks, in their colours
+                FlowRow(spacing: 8) {
+                    ForEach(picks.picks.filter { $0.wine.markup != nil }) { p in
+                        HStack(spacing: 5) {
+                            Circle().fill(p.color).frame(width: 8, height: 8)
+                            Text(p.label).font(.jero(size: 11.5, weight: .semibold)).foregroundStyle(Palette.ink)
+                            Text(String(format: "%.1f×", p.wine.markup ?? 0)).font(.numeric(11.5, .medium)).foregroundStyle(Palette.inkSoft)
+                        }
+                        .padding(.horizontal, 9).padding(.vertical, 5)
+                        .background(Capsule().fill(p.color.opacity(0.1)))
+                    }
                 }
-                .padding(.top, 2)
             }
             .cardStyle(padding: 14)
         }
     }
-    private func legend(_ c: Color, _ t: String) -> some View {
-        HStack(spacing: 5) {
-            Circle().fill(c).frame(width: 8, height: 8)
-            Text(t).font(.jero(size: 11.5)).foregroundStyle(Palette.inkSoft)
+}
+
+/// Lays chips out in rows, wrapping to the next row when one is full.
+struct FlowRow: Layout {
+    var spacing: CGFloat = 8
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let w = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0, widest: CGFloat = 0
+        for s in subviews {
+            let z = s.sizeThatFits(.unspecified)
+            if x > 0, x + z.width > w { y += row + spacing; x = 0; row = 0 }
+            x += z.width + spacing; row = max(row, z.height); widest = max(widest, x - spacing)
+        }
+        return CGSize(width: min(w, widest), height: y + row)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, row: CGFloat = 0
+        for s in subviews {
+            let z = s.sizeThatFits(.unspecified)
+            if x > bounds.minX, x + z.width > bounds.maxX { y += row + spacing; x = bounds.minX; row = 0 }
+            s.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(z))
+            x += z.width + spacing; row = max(row, z.height)
         }
     }
 }
@@ -1106,13 +1479,18 @@ private struct MenuWineRow: View {
     let item: MenuWine
     let score: MenuScore?
     let currency: String
+    var pick: MenuPicks.Pick? = nil
+    var selected = false
     var body: some View {
         HStack(spacing: 12) {
             SilhouetteGlass(shape: MenuStyle.glass(item.wine.style), color: styleColor(item.wine.style), fill: 0.55,
                             sparkling: item.wine.style == "sparkling")
                 .frame(width: 30, height: 40)
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.title).font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(item.title).font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    if let p = pick { Image(systemName: p.icon).font(.system(size: 10, weight: .bold)).foregroundStyle(p.color) }
+                }
                 if !item.subtitle.isEmpty {
                     Text(item.subtitle).font(.jero(size: 12)).foregroundStyle(Palette.inkSoft).lineLimit(1)
                 }
@@ -1134,66 +1512,63 @@ private struct MenuWineRow: View {
                 if let t = score?.value { ValuePill(tag: t) }
             }
         }
-        .padding(.horizontal, 14).padding(.vertical, 10).contentShape(Rectangle())
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .background(selected ? Palette.wineSoft.opacity(0.7) : .clear)
+        .contentShape(Rectangle())
     }
 }
 
 /// One wine from the list, opened: why it suits you, the price against the shop, then what it is like.
-private struct MenuWineSheet: View {
+private struct MenuWineDetail: View {
     let item: MenuWine
     let score: MenuScore?
     let currency: String
-    @Environment(\.dismiss) private var dismiss
+    /// Shows the wine on the list photo (nil when it can't be found there).
+    var onList: (() -> Void)? = nil
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    HStack(alignment: .top, spacing: 14) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Eyebrow(MenuStyle.name(item.wine.style) + (item.section.isEmpty ? "" : " · " + item.section), color: Palette.wine)
-                            Text(item.title).font(.jero(size: 26, weight: .bold)).foregroundStyle(Palette.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                            if !item.subtitle.isEmpty {
-                                Text(item.subtitle).font(.jero(size: 14)).foregroundStyle(Palette.inkSoft)
-                            }
-                        }
-                        Spacer(minLength: 0)
-                        if let s = score { MatchRing(fit: s.fit, size: 64) }
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 14) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Eyebrow(MenuStyle.name(item.wine.style) + (item.section.isEmpty ? "" : " · " + item.section), color: Palette.wine)
+                    Text(item.title).font(.jero(size: 26, weight: .bold)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !item.subtitle.isEmpty {
+                        Text(item.subtitle).font(.jero(size: 14)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
                     }
-                    if let s = score, !s.reasons.isEmpty {
-                        VStack(alignment: .leading, spacing: 9) {
-                            Eyebrow("Why")
-                            ForEach(s.reasons, id: \.self) { r in
-                                HStack(alignment: .firstTextBaseline, spacing: 9) {
-                                    Image(systemName: r.icon).font(.system(size: 12)).foregroundStyle(r.color).frame(width: 16)
-                                    Text(r.text).font(.jero(size: 14.5)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                                }
-                            }
+                }
+                Spacer(minLength: 0)
+                if let s = score { MatchRing(fit: s.fit, size: 64) }
+            }
+            if let onList {
+                Button(action: onList) { Label("See it on the wine list", systemImage: "viewfinder") }
+                    .buttonStyle(SecondaryButtonStyle(color: Palette.wine))
+            }
+            if let s = score, !s.reasons.isEmpty {
+                VStack(alignment: .leading, spacing: 9) {
+                    Eyebrow("Why")
+                    ForEach(s.reasons, id: \.self) { r in
+                        HStack(alignment: .firstTextBaseline, spacing: 9) {
+                            Image(systemName: r.icon).font(.system(size: 12)).foregroundStyle(r.color).frame(width: 16)
+                            Text(r.text).font(.jero(size: 14.5)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                         }
-                        .cardStyle(padding: 16)
                     }
-                    priceCard
-                    BottleProfileCard(wine: item.wine)
-                    WineInfoCard(wine: item.wine, compact: true)
                 }
-                .padding(.horizontal, Metrics.margin).padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .cardStyle(padding: 16)
             }
-            .background(Palette.paper.ignoresSafeArea())
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { dismiss() } label: { Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)) }
-                        .foregroundStyle(Palette.ink).accessibilityLabel("Close")
-                }
-            }
+            priceCard
+            BottleProfileCard(wine: item.wine)
+            WineInfoCard(wine: item.wine, compact: true)
         }
-        .presentationDetents([.large])
     }
 
     /// The list's price and the shop's, as two bars.
     private var priceCard: some View {
         let list = item.bottleEquivalent
         let top = max(list, item.shop, 1)
+        let shopLabel = item.shopFromList ? "In shops in " + item.shopWhere
+            : (item.shopWhere.isEmpty ? "In a shop near here (estimate)" : "In shops in " + item.shopWhere + " (converted)")
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Eyebrow("Price")
@@ -1201,14 +1576,13 @@ private struct MenuWineSheet: View {
                 if let t = score?.value { ValuePill(tag: t) }
             }
             bar(item.bottle > 0 ? "On the list" : "On the list (5 glasses)", list, top, Palette.wine)
-            if item.shop > 0 {
-                bar(item.shopFromList ? "In a shop" : "In a shop (estimate)", item.shop, top, Palette.inkSoft.opacity(0.6))
-            }
+            if item.shop > 0 { bar(shopLabel, item.shop, top, Palette.inkSoft.opacity(0.6)) }
             if let m = item.markup {
                 Text(String(format: "%.1f× the shop price. Restaurants usually charge 2.5 to 3.5×.", m))
                     .font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle(padding: 16)
     }
 
@@ -1224,5 +1598,173 @@ private struct MenuWineSheet: View {
             }
             .frame(height: 10)
         }
+    }
+}
+
+// MARK: - The list photos, with the picks marked
+
+struct MenuPagesView: View {
+    struct Start: Identifiable {
+        var id = UUID()
+        var page: Int? = nil
+        /// The wines to mark on the photos (empty: just the photos).
+        var highlight: [UUID] = []
+    }
+    let scan: MenuScan
+    let picks: MenuPicks
+    let start: Start
+    @Environment(\.dismiss) private var dismiss
+    @State private var page = 0
+    @State private var images: [UIImage] = []
+
+    private struct Mark: Identifiable { var id: UUID; var page: Int; var rect: CGRect; var label: String; var icon: String; var color: Color }
+
+    private var marks: [Mark] {
+        start.highlight.compactMap { id in
+            guard let w = scan.wines.first(where: { $0.id == id }), let at = MenuReader.locate(w, in: scan) else { return nil }
+            let p = picks.picks.first { $0.wine.id == id }
+            return Mark(id: id, page: at.page, rect: at.rect, label: p?.label ?? w.title, icon: p?.icon ?? "wineglass.fill",
+                        color: p?.color ?? Palette.wine)
+        }
+    }
+
+    var body: some View {
+        let all = marks
+        ZStack(alignment: .top) {
+            Color.black.ignoresSafeArea()
+            if images.isEmpty {
+                ProgressView().tint(.white).frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                TabView(selection: $page) {
+                    ForEach(Array(images.enumerated()), id: \.offset) { i, img in
+                        ZoomablePage(image: img, marks: all.filter { $0.page == i }.map { ($0.rect, $0.label, $0.icon, $0.color) })
+                            .tag(i)
+                    }
+                }
+                .tabViewStyle(.page(indexDisplayMode: images.count > 1 ? .always : .never))
+                .ignoresSafeArea()
+            }
+            HStack {
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+                        .frame(width: 40, height: 40).background(Circle().fill(.black.opacity(0.45)))
+                }
+                .accessibilityLabel("Close")
+                Spacer()
+                if images.count > 1 {
+                    Text("Page \(page + 1) of \(images.count)").font(.jero(size: 13, weight: .semibold)).foregroundStyle(.white)
+                        .padding(.horizontal, 12).padding(.vertical, 7).background(Capsule().fill(.black.opacity(0.45)))
+                }
+            }
+            .padding(.horizontal, 16).padding(.top, 8)
+            if !all.isEmpty {
+                VStack {
+                    Spacer()
+                    // the picks: tap one to turn to its page
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 8) {
+                            ForEach(all) { m in
+                                Button { withAnimation { page = m.page } } label: {
+                                    HStack(spacing: 6) {
+                                        Image(systemName: m.icon).font(.system(size: 11, weight: .bold))
+                                        Text(m.label).font(.jero(size: 13, weight: .semibold))
+                                    }
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 12).frame(height: 34)
+                                    .background(Capsule().fill(m.color))
+                                    .overlay(Capsule().strokeBorder(.white.opacity(page == m.page ? 0.9 : 0), lineWidth: 1.5))
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                    .scrollIndicators(.hidden)
+                    .padding(.bottom, 24)
+                }
+            }
+        }
+        .statusBarHidden()
+        .task {
+            let s = scan
+            images = await Task.detached(priority: .userInitiated) { MenuStore.pageImages(s) }.value
+            if let p = start.page { page = p } else if let first = marks.first { page = first.page }
+        }
+    }
+}
+
+/// A page photo that can be pinched and dragged, with the marked wines drawn on it (they zoom with it).
+private struct ZoomablePage: View {
+    let image: UIImage
+    let marks: [(CGRect, String, String, Color)]
+    @State private var scale: CGFloat = 1
+    @State private var base: CGFloat = 1
+    @State private var offset: CGSize = .zero
+    @State private var dragBase: CGSize = .zero
+    @State private var pulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { g in
+            let fit = fitted(image.size, in: g.size)
+            ZStack(alignment: .topLeading) {
+                Image(uiImage: image).resizable().frame(width: fit.width, height: fit.height)
+                ForEach(Array(marks.enumerated()), id: \.offset) { _, m in
+                    let r = CGRect(x: m.0.minX * fit.width - 6, y: m.0.minY * fit.height - 5,
+                                   width: m.0.width * fit.width + 12, height: m.0.height * fit.height + 10)
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(m.3.opacity(0.16))
+                        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(m.3, lineWidth: 2.5 / scale))
+                        .shadow(color: m.3.opacity(pulse ? 0.7 : 0.2), radius: pulse ? 8 : 2)
+                        .frame(width: r.width, height: r.height)
+                        .offset(x: r.minX, y: r.minY)
+                    HStack(spacing: 4) {
+                        Image(systemName: m.2).font(.system(size: 9, weight: .bold))
+                        Text(m.1).font(.system(size: 11, weight: .semibold))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 7).padding(.vertical, 3)
+                    .background(Capsule().fill(m.3))
+                    .scaleEffect(1 / scale, anchor: .bottomLeading)
+                    .fixedSize()
+                    .offset(x: r.minX, y: max(0, r.minY - 22 / scale))
+                }
+            }
+            .frame(width: fit.width, height: fit.height)
+            .scaleEffect(scale)
+            .offset(offset)
+            .frame(width: g.size.width, height: g.size.height)
+            .contentShape(Rectangle())
+            .gesture(
+                MagnifyGesture()
+                    .onChanged { v in scale = min(5, max(1, base * v.magnification)) }
+                    .onEnded { _ in base = scale; if scale <= 1.01 { withAnimation { offset = .zero; dragBase = .zero } } }
+            )
+            .simultaneousGesture(
+                DragGesture(minimumDistance: scale > 1.01 ? 0 : 1000)
+                    .onChanged { v in offset = CGSize(width: dragBase.width + v.translation.width, height: dragBase.height + v.translation.height) }
+                    .onEnded { _ in dragBase = offset }
+            )
+            .onTapGesture(count: 2) {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                    if scale > 1.01 { scale = 1; base = 1; offset = .zero; dragBase = .zero }
+                    else if let m = marks.first {
+                        // zoom on the first marked wine
+                        scale = 2.5; base = 2.5
+                        let cx = (m.0.midX - 0.5) * fit.width, cy = (m.0.midY - 0.5) * fit.height
+                        offset = CGSize(width: -cx * 2.5, height: -cy * 2.5); dragBase = offset
+                    } else { scale = 2.5; base = 2.5 }
+                }
+            }
+        }
+        .onAppear {
+            guard !marks.isEmpty, !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 0.9).repeatCount(3, autoreverses: true)) { pulse = true }
+        }
+    }
+
+    private func fitted(_ s: CGSize, in box: CGSize) -> CGSize {
+        guard s.width > 0, s.height > 0 else { return box }
+        let k = min(box.width / s.width, box.height / s.height)
+        return CGSize(width: s.width * k, height: s.height * k)
     }
 }

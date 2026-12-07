@@ -119,7 +119,7 @@ struct JournalInsights: View {
         func bodyOf(_ w: WineIdentity) -> Int { matchGrape(w.grapes.first)?.body ?? 3 }
         for b in cellar where !b.wine.country.isEmpty {
             out.append(InsightWine(country: b.wine.country, region: b.wine.region, style: family(b.wine.style), grapes: b.wine.grapes,
-                                   price: b.price?.average, body: bodyOf(b.wine), rating: b.roughRating, date: b.added,
+                                   price: b.price?.usd, body: bodyOf(b.wine), rating: b.roughRating, date: b.added,
                                    tasted: false, title: b.title))
         }
         for e in entries where !e.wine.country.isEmpty {
@@ -284,10 +284,12 @@ struct JournalInsights: View {
         let cellar = journal.persist ? journal.cellar : []
         return VStack(spacing: 14) {
             if tasted, let line = TasteInsight.sentence(entries: tastings) { InsightSentenceCard(text: line) }
+            // side by side cards are always the same height (owner, 7 Dec: the grape card looked small beside the donut)
             HStack(alignment: .top, spacing: 12) {
                 stylesCard
                 topGrapeCard
             }
+            .fixedSize(horizontal: false, vertical: true)
             if tasted {
                 // what you have tasted: your palate, month by month, blind progress
                 if !tastings.isEmpty { TasteFingerprintCard(entries: tastings) }
@@ -306,15 +308,18 @@ struct JournalInsights: View {
         }
     }
 
-    private func card<C: View>(_ title: String, _ sub: String, @ViewBuilder _ content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+    private func card<C: View>(_ title: String, _ sub: String, fill: Bool = false, @ViewBuilder _ content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.ink)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 Text(sub).font(.system(size: 12.5)).foregroundStyle(Palette.inkSoft)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
             content()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // a card in a row of two stretches to the row's height (the row is fixed to its tallest card)
+        .frame(maxWidth: .infinity, maxHeight: fill ? .infinity : nil, alignment: .topLeading)
         .cardStyle(padding: 16)
     }
 
@@ -326,13 +331,16 @@ struct JournalInsights: View {
     private var stylesCard: some View {
         let counts = ["red", "white", "rosé", "sparkling", "sweet"].map { s in (s, wines.filter { $0.style == s }.count) }.filter { $0.1 > 0 }
         let reds = wines.filter { $0.style == "red" }.count
-        return card("Reds and whites", "\(reds) of \(wines.count) red") {
-            VStack(alignment: .leading, spacing: 10) {
+        return card("Reds and whites", "\(reds) of \(wines.count) red", fill: true) {
+            VStack(alignment: .leading, spacing: 14) {
+                // the donut sits centred with the same room above and below it
                 Chart(counts, id: \.0) { s, n in
                     SectorMark(angle: .value("Wines", n), innerRadius: .ratio(0.6), angularInset: 1.5)
                         .foregroundStyle(Self.styleColors[s] ?? Palette.wine)
                 }
+                .chartLegend(.hidden)
                 .frame(width: 92, height: 92)
+                .frame(maxWidth: .infinity)
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(counts, id: \.0) { s, n in
                         HStack(spacing: 6) {
@@ -352,12 +360,33 @@ struct JournalInsights: View {
         for w in wines { for g in w.grapes.prefix(1) { tally[g, default: 0] += 1 } }
         let top = tally.max { $0.value < $1.value || ($0.value == $1.value && $0.key > $1.key) }
         let grape = matchGrape(top?.key)
+        let share = wines.isEmpty ? 0 : Double(top?.value ?? 0) / Double(wines.count)
+        let next = tally.filter { $0.key != top?.key }.sorted { $0.value > $1.value || ($0.value == $1.value && $0.key < $1.key) }.prefix(2).map(\.key)
         return card(tasted ? "Your grape" : "Your cellar's grape",
-                    top == nil ? (tasted ? "Taste a wine to find it" : "Add a bottle to find it") : (tasted ? "The one you pick most" : "The one you keep most")) {
-            VStack(alignment: .leading, spacing: 8) {
-                if let g = grape { GrapeBadge(grape: g, size: 62) }
+                    top == nil ? (tasted ? "Taste a wine to find it" : "Add a bottle to find it") : (tasted ? "The one you pick most" : "The one you keep most"),
+                    fill: true) {
+            VStack(alignment: .leading, spacing: 10) {
+                Group {
+                    if let g = grape { GrapeBadge(grape: g, size: 92) }
+                    else { Image(systemName: "leaf").font(.system(size: 34, weight: .light)).foregroundStyle(Palette.wine.opacity(0.5)).frame(width: 92, height: 92) }
+                }
+                .frame(maxWidth: .infinity)
                 Text(top?.key ?? "–").font(.system(size: 19, weight: .bold)).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.8)
-                Text("\(top?.value ?? 0) \((top?.value ?? 0) == 1 ? "wine" : "wines")").font(.system(size: 13)).foregroundStyle(Palette.inkSoft)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(top?.value ?? 0) \((top?.value ?? 0) == 1 ? "wine" : "wines") · \(Int((share * 100).rounded()))%")
+                        .font(.system(size: 12.5).monospacedDigit()).foregroundStyle(Palette.inkSoft)
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Palette.line)
+                            Capsule().fill(Palette.wine.opacity(0.85)).frame(width: max(6, g.size.width * share))
+                        }
+                    }
+                    .frame(height: 6)
+                    if !next.isEmpty {
+                        Text("Then " + next.joined(separator: ", ")).font(.system(size: 12)).foregroundStyle(Palette.inkSoft).lineLimit(2)
+                            .padding(.top, 2)
+                    }
+                }
             }
         }
     }

@@ -1556,6 +1556,8 @@ struct PriceInfo: Codable, Hashable {
     var source: String          // "Wine-Searcher", "CellarTracker" or "Estimate"
     var url: String?
     var checked: Date = Date()
+    /// The shops' region ("EU", "US"…) when known: a price from your own region is the one to compare with.
+    var region: String? = nil
 
     var isEstimate: Bool { source == "Estimate" }
 
@@ -1568,6 +1570,8 @@ struct PriceInfo: Codable, Hashable {
     /// In the currency chosen in Settings (the price itself stays in the currency it was found in).
     func format(_ v: Double) -> String { Currency.format(v, from: currency) }
     var averageText: String { format(average) }
+    /// The average in US dollars (prices from shops in Europe or the UK are kept in their own currency).
+    var usd: Double { Currency.convert(average, from: currency.isEmpty ? "USD" : currency, to: "USD") }
 }
 
 extension WineRecognizer {

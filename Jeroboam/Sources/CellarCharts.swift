@@ -47,7 +47,7 @@ struct CellarChartPanel: View {
         let edges: [(String, Double, Double)] = [("<25", 0, 25), ("25–50", 25, 50), ("50–100", 50, 100), ("100–200", 100, 200), ("200+", 200, .infinity)]
         return edges.map { name, lo, hi in
             (name, bottles.filter { b in
-                guard let p = b.price?.average else { return false }
+                guard let p = b.price?.usd else { return false }
                 return p >= lo && p < hi
             }.reduce(0) { $0 + $1.quantity })
         }

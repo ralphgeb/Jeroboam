@@ -184,6 +184,8 @@ final class CloudSync {
         set { UserDefaults.standard.set(Array(newValue.suffix(500)), forKey: "jero.deletedIDs") }
     }
     func noteDeleted(_ id: UUID) { Self.deleted.insert(id.uuidString); schedulePush() }
+    /// A record that is not a tasting or bottle (a wine list) was deleted on this phone.
+    func noteDeletedRecord(_ name: String) { Self.deleted.insert(name); schedulePush() }
 
     private func pull() {
         guard enabled else { return }
@@ -422,6 +424,15 @@ final class JournalCloud {
                 continue
             }
             if gone.contains(rid) { continue }
+            // a wine list with its page photos (Scan a wine list)
+            if rid.hasPrefix(MenuStore.recordPrefix) {
+                if let url = (rec["photo"] as? CKAsset)?.fileURL, let file = try? Data(contentsOf: url) {
+                    if let scan = MenuStore.shared.restore(file: file), let meta = try? Self.encoder.encode(scan) {
+                        sentNow[rid] = Self.fingerprint(meta)
+                    }
+                }
+                continue
+            }
             let fp = Self.fingerprint(data)
             let asset = rec["photo"] as? CKAsset
             if rec.recordType == "Tasting", var e = try? JSONDecoder().decode(JournalEntry.self, from: data) {
@@ -450,6 +461,7 @@ final class JournalCloud {
             let before = entries.count + cellar.count
             entries.removeAll { $0.id.uuidString == rid }
             cellar.removeAll { $0.id.uuidString == rid }
+            if rid.hasPrefix(MenuStore.recordPrefix) { MenuStore.shared.removeFromCloud(rid) }
             if entries.count + cellar.count != before { changed = true }
             sentNow[rid] = nil
         }
@@ -508,6 +520,20 @@ final class JournalCloud {
                 scanList = rec; scanListFP = fp
             }
         }
+        // wine lists: one record each (the Bottle type again), the list and its readable page photos in one file
+        var listRecords: [CKRecord] = []
+        for scan in MenuStore.shared.scans {
+            let rid = MenuStore.recordName(scan.id)
+            guard let meta = try? Self.encoder.encode(scan) else { continue }
+            let fp = Self.fingerprint(meta)
+            if sentNow[rid] == fp || CloudSync.deleted.contains(rid) { continue }
+            guard let made = await Task.detached(priority: .utility, operation: { MenuStore.backupFile(scan) }).value else { continue }
+            let rec = CKRecord(recordType: "Bottle", recordID: CKRecord.ID(recordName: rid, zoneID: zoneID))
+            rec["payload"] = Data("{\"jeroWineList\":1}".utf8)
+            rec["photo"] = CKAsset(fileURL: made.url)
+            listRecords.append(rec)
+            prints[rid] = fp
+        }
         let names = Set(changes.compactMap { $0.photo })
         let files: [String: URL] = await Task.detached(priority: .utility) {
             var out: [String: URL] = [:]
@@ -522,6 +548,7 @@ final class JournalCloud {
             prints[c.rid] = c.fp
         }
         if let rec = scanList, let fp = scanListFP { records.append(rec); prints[Self.scanListID] = fp }
+        records += listRecords
         let toDelete = CloudSync.deleted.subtracting(deletedSent).map { CKRecord.ID(recordName: $0, zoneID: zoneID) }
         guard !records.isEmpty || !toDelete.isEmpty else { return }
 

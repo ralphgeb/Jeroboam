@@ -135,11 +135,11 @@ struct CellarView: View {
 
     // total value, average price, bottle count
     private func stats(_ list: [CellarBottle]) -> some View {
-        let value = list.reduce(0.0) { $0 + ($1.price?.average ?? 0) * Double($1.quantity) }
+        let value = list.reduce(0.0) { $0 + ($1.price?.usd ?? 0) * Double($1.quantity) }
         let n = list.reduce(0) { $0 + $1.quantity }
         let priced = list.filter { $0.price != nil }
         let bottlesPriced = priced.reduce(0) { $0 + $1.quantity }
-        let avg = bottlesPriced == 0 ? 0 : priced.reduce(0.0) { $0 + ($1.price?.average ?? 0) * Double($1.quantity) } / Double(bottlesPriced)
+        let avg = bottlesPriced == 0 ? 0 : priced.reduce(0.0) { $0 + ($1.price?.usd ?? 0) * Double($1.quantity) } / Double(bottlesPriced)
         let cur = journal.cellarCurrency
         return VStack(spacing: 0) {
             // the value takes two thirds of the row, the average bottle the last third

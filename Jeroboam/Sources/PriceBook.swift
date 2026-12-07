@@ -2,6 +2,36 @@ import Foundation
 
 /// The shop price list (content/prices): about 70,000 wines with their average price across shops. Looked up by name words
 /// and vintage when a bottle is scanned or typed in. Loaded the first time it is needed.
+/// Where shop prices come from: the list keeps each wine's price by region (US, UK, EU, CH, CA, AU, NZ).
+enum PriceRegion {
+    static func of(currency c: String) -> String? {
+        switch c.uppercased() {
+        case "USD": return "US"
+        case "GBP": return "UK"
+        case "EUR": return "EU"
+        case "CHF": return "CH"
+        case "CAD": return "CA"
+        case "AUD": return "AU"
+        case "NZD": return "NZ"
+        default: return nil
+        }
+    }
+    /// The region of the currency you use (it follows the country under About you).
+    static var current: String? { of(currency: Currency.code) }
+    static func name(_ r: String) -> String {
+        switch r {
+        case "US": return "the US"
+        case "UK": return "the UK"
+        case "EU": return "Europe"
+        case "CH": return "Switzerland"
+        case "CA": return "Canada"
+        case "AU": return "Australia"
+        case "NZ": return "New Zealand"
+        default: return r
+        }
+    }
+}
+
 final class PriceBook {
     static let shared = PriceBook()
 
@@ -16,6 +46,8 @@ final class PriceBook {
         let tokens: Set<String>
         let color: Int8      // 0 unknown, 1 red, 2 white, 3 rosé
         let detail: Detail?
+        /// Prices by region, as the list has them: "UK:18.50:GBP:link|EU:22.00:EUR:" (empty link = the row's own link).
+        var regional: Substring = ""
     }
     /// What the wine database knows about a bottle besides its price (only in the downloaded list).
     /// The list's grape field made readable: "Grenache^Cinsault;Cinsault;Rose Blend" (a shop's blend group, repeats, a style word)
@@ -237,7 +269,8 @@ final class PriceBook {
                                 food: f.count > 20 ? f[20].split(separator: ";").map(String.init) : [],
                                 factID: f.count > 21 ? f[21] : "")
             }
-            rows.append(Row(usd: usd, low: Double(f[5]) ?? 0, high: Double(f[6]) ?? 0, vintage: f[2], size: Int(f[3]) ?? 750, shops: Int(f[7]) ?? 1, link: f.count > 8 ? f[8] : "", maker: f[1], tokens: toks, color: Self.color(of: f[0] + " " + f[1] + " " + (f.count > 8 ? f[8].replacingOccurrences(of: "-", with: " ") : "")), detail: detail))
+            rows.append(Row(usd: usd, low: Double(f[5]) ?? 0, high: Double(f[6]) ?? 0, vintage: f[2], size: Int(f[3]) ?? 750, shops: Int(f[7]) ?? 1, link: f.count > 8 ? f[8] : "", maker: f[1], tokens: toks, color: Self.color(of: f[0] + " " + f[1] + " " + (f.count > 8 ? f[8].replacingOccurrences(of: "-", with: " ") : "")), detail: detail,
+                            regional: f.count > 22 ? Substring(f[22]) : ""))
             for t in toks { index[t, default: []].append(i) }
             labels.add(name: f[0], producer: f[1], place: f.count > 12 ? f[11] + " " + f[12] : "", appellation: f.count > 12 ? f[12] : "", row: i)
         }
@@ -246,7 +279,7 @@ final class PriceBook {
     /// The cheapest price for this wine in the list. Among the rows that match the name, the vintage decides first (the same
     /// year, else the closest year), then 750 ml, then the lowest price; the price shown is that cheapest shop's price and the
     /// link goes to the same shop.
-    func price(for w: WineIdentity) -> PriceInfo? {
+    func price(for w: WineIdentity, region: String? = PriceRegion.current) -> PriceInfo? {
         loadIfNeeded()
         let q = Self.tokens(w.producer + " " + w.name)
         let wineColor = Self.color(of: w)
@@ -309,14 +342,38 @@ final class PriceBook {
             return lowest(a.row) < lowest(b.row)
         }) else { return nil }
         let r = best.row
+        // shops near you first (owner, 7 Dec): a European list or bottle is priced from European shops, in euros, when the list has them
+        if let region, let local = Self.regionalPrice(r, region) {
+            var src = "Shops in " + PriceRegion.name(region)
+            if let want, let y = Int(r.vintage), y != want { src += " · \(r.vintage) vintage" }
+            let v = per750(r, local.price)
+            return PriceInfo(average: v, low: v, high: v, currency: local.currency, source: src,
+                             url: (local.link.isEmpty ? r.link : local.link).isEmpty ? nil : "https://" + (local.link.isEmpty ? r.link : local.link),
+                             region: region)
+        }
         var src = r.shops > 1 ? "Cheapest of \(r.shops) shops" : "Shop price"
         if let want, let y = Int(r.vintage), y != want { src += " · \(r.vintage) vintage" }
         if r.size > 0 && abs(r.size - 750) > 60 {
             let l = Double(r.size) / 1000
             src += " · \(l == l.rounded() ? String(Int(l)) : String(format: "%.1f", l)) L bottle, per 750 ml"
         }
+        // only shops elsewhere: say where they are (an American shop price is not what a bottle costs in Europe)
+        let away = Self.regions(r)
+        if let region, !away.isEmpty, !away.contains(region) { src += " · " + away.map(PriceRegion.name).joined(separator: ", ") }
         return PriceInfo(average: lowest(r), low: lowest(r), high: max(per750(r, r.high), lowest(r)), currency: "USD",
-                         source: src, url: r.link.isEmpty ? nil : "https://" + r.link)
+                         source: src, url: r.link.isEmpty ? nil : "https://" + r.link, region: away.count == 1 ? away[0] : nil)
+    }
+
+    private static func regionalPrice(_ r: Row, _ region: String) -> (price: Double, currency: String, link: String)? {
+        for part in r.regional.split(separator: "|") {
+            let f = part.split(separator: ":", maxSplits: 3, omittingEmptySubsequences: false)
+            guard f.count >= 3, f[0] == region, let v = Double(f[1]), v > 0 else { continue }
+            return (v, String(f[2]), f.count > 3 ? String(f[3]) : "")
+        }
+        return nil
+    }
+    private static func regions(_ r: Row) -> [String] {
+        r.regional.split(separator: "|").compactMap { $0.split(separator: ":").first.map(String.init) }
     }
 
     /// Whether the list knows this producer: every real word of its name (not Château/Domaine…, not places) is a word the list's
