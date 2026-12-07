@@ -118,3 +118,13 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
 
 ## Mascot (benched, 4 Dec)
 - Owner liked round 2 as a start but benched it: claude.ai/artifact/PftR3W7bb4ct7Brp8wCZUu ("Jero, the wine whale": glossy Bordeaux whale, 5 moods, 4 roles). Nothing in the app.
+
+## 7 Dec 2026 (run 142, v1.0.2 TestFlight beta, TestFlight settings on)
+- Bottle page: atlas map, else hidden extras map (same country only), else `PlaceCard` (flag + place + country).
+- Onboarding steps 1–3: name / experience (incl. WSET 1–3, preselects course level) / country (sets currency), each "Skip for now";
+  level, goal, reminders are now steps 4–6. `PlusOffer.once()` (Plus.swift, `jero.plusOfferShown`): after the first lesson/exam or the
+  third grape card opened.
+- Grapes + Wine cards merged (`GrapeRowCard`): slim card opens into `WineCardView(details: true)` (summary, drinking age, where it grows).
+  Wine cards tile gone; Wine styles in Explore; Glossary is a Serve tile.
+- Scan a wine list (`MenuReader.swift`, Jero Plus only) replaces the Blind tasting tile; blind-tasting entry points removed (code kept).
+  Cost per list is recorded in Scan timings as "Wine list: <name> (N wines)".
