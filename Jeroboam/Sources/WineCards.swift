@@ -6,6 +6,8 @@ struct WineCardView: View {
     let grape: Grape
     var index: Int? = nil
     var compact = false
+    /// The Grapes list's open card adds a short summary, how long it ages and where it grows.
+    var details = false
 
     static func tint(for g: Grape) -> Color {
         switch g.berry {
@@ -91,12 +93,53 @@ struct WineCardView: View {
                     }
                     .padding(.top, 2)
                 }
+                if details { detailRows }
             }
             .padding(20)
         }
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.line.opacity(0.8), lineWidth: 0.5))
         .shadow(color: .black.opacity(0.05), radius: 14, y: 6)
+    }
+}
+
+extension WineCardView {
+    /// First two sentences of the grape's summary (markdown kept for `rich`).
+    static func shortSummary(_ text: String) -> String {
+        var out = "", count = 0
+        var i = text.startIndex
+        while i < text.endIndex, count < 2 {
+            let c = text[i]
+            out.append(c)
+            let next = text.index(after: i)
+            if ".!?".contains(c), next == text.endIndex || text[next] == " " { count += 1 }
+            i = next
+        }
+        return out.trimmingCharacters(in: .whitespaces)
+    }
+
+    @ViewBuilder var detailRows: some View {
+        Hairline()
+        Text(rich(Self.shortSummary(grape.summary))).font(.jero(size: 14.5)).foregroundStyle(Palette.ink.opacity(0.9))
+            .lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+        if let a = grape.ageing, !a.isEmpty {
+            detailRow("hourglass", "Drinking age", a)
+        }
+        let places = ContentStore.shared.regions(forGrape: grape).map(\.name)
+        let grows = places.isEmpty ? grape.regions : places
+        if !grows.isEmpty {
+            detailRow("mappin.and.ellipse", "Where it grows", grows.prefix(6).joined(separator: " · "))
+        }
+    }
+
+    private func detailRow(_ icon: String, _ title: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: icon).font(.system(size: 15)).foregroundStyle(Self.tint(for: grape)).frame(width: 22)
+            VStack(alignment: .leading, spacing: 2) {
+                Eyebrow(title)
+                Text(text).font(.jero(size: 13.5)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }
 

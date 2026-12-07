@@ -68,7 +68,7 @@ struct GrapeRowCard: View {
             Button(action: toggle) {
                 Group {
                     if open {
-                        WineCardView(grape: grape)
+                        WineCardView(grape: grape, details: true)
                             .overlay(alignment: .topTrailing) {
                                 Image(systemName: "chevron.up").font(.system(size: 12, weight: .semibold))
                                     .foregroundStyle(Palette.inkFaint).padding(12)
@@ -100,7 +100,7 @@ struct GrapeRowCard: View {
     private var row: some View {
         let tint = WineCardView.tint(for: grape)
         return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 6) {
                     Text(WineCardView.styleLine(for: grape).uppercased()).font(.jero(size: 10.5, weight: .semibold)).kerning(1)
                         .foregroundStyle(tint)
@@ -110,16 +110,16 @@ struct GrapeRowCard: View {
                             .background(Capsule().fill(Palette.wineSoft))
                     }
                 }
-                Text(grape.name).font(.jero(size: 20, weight: .bold)).foregroundStyle(Palette.ink)
+                Text(grape.name).font(.jero(size: 22, weight: .bold)).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                Text(grape.aromas.prefix(3).joined(separator: " · ")).font(.jero(size: 13)).foregroundStyle(Palette.inkSoft)
+                Text(grape.aromas.prefix(3).joined(separator: " · ")).font(.jero(size: 14)).foregroundStyle(Palette.inkSoft)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
-            GrapeBadge(grape: grape, size: 64)
+            GrapeBadge(grape: grape, size: 82)
                 .overlay(alignment: .bottomTrailing) { if tried { TriedTick() } }
         }
-        .padding(.leading, 18).padding(.trailing, 12).padding(.vertical, 12)
+        .padding(.leading, 20).padding(.trailing, 14).padding(.vertical, 16)
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.line.opacity(0.8), lineWidth: 0.5))
         .shadow(color: .black.opacity(0.04), radius: 10, y: 4)
