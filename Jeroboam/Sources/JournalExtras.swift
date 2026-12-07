@@ -84,7 +84,7 @@ struct JournalExtras: View {
                 step(1, "camera.viewfinder", "Snap the label", "Jero reads it and finds the wine, its grapes and region.", last: false)
                 step(2, "tag", "See what it’s worth", "An average price from Wine-Searcher or CellarTracker.", last: false)
                 step(3, "square.stack.3d.up", "Build your cellar", "Keep count of bottles and what your cellar is worth.", last: false)
-                step(4, "eye.slash", "Or taste blind", "Guess the grape and country, then reveal and get a score out of 100.", last: true)
+                step(4, "list.bullet.rectangle", "At a restaurant", "Scan the wine list: Jero picks what you\u{2019}ll like and what\u{2019}s good value (Jero Plus).", last: true)
             }
         }
     }

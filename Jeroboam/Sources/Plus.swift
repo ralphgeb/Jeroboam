@@ -479,7 +479,7 @@ struct PlusSheet: View {
             row("10 scans a month", free: true, plus: true)
             row("Unlimited scans", free: false, plus: true)
             row("Your cellar and charts", free: false, plus: true)
-            row("Blind tasting", free: false, plus: true)
+            row("Restaurant wine lists", free: false, plus: true)
         }
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.card))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.line.opacity(0.6), lineWidth: 0.5))

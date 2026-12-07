@@ -71,43 +71,29 @@ struct NotePhotosRow: View {
     }
 }
 
-/// The Tastings tab before the first tasting: an invitation to taste blind, how the score works, and what you'll see.
+/// The Tastings tab before the first tasting: tastings start from a bottle in the cellar (blind tasting is off for now, owner 7 Dec).
 struct TastingsWelcome: View {
     var onBlind: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("BLIND TASTING").font(.jero(size: 11, weight: .semibold)).kerning(1.2).foregroundStyle(.white.opacity(0.75))
-                Text("Can you guess the wine?").font(.jero(size: 22, weight: .semibold)).foregroundStyle(.white)
-                Text("Snap the label, Jero hides it. Look, smell and taste, guess the grape and the country, then see how close you were.")
-                    .font(.jero(size: 14)).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
-                Button(action: onBlind) {
-                    Label("Start a blind tasting", systemImage: "eye.slash")
-                        .font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.bordeaux)
-                        .padding(.horizontal, 16).padding(.vertical, 11)
-                        .background(Capsule().fill(.white))
-                }
-                .buttonStyle(PressableStyle())
-                .padding(.top, 4)
+        VStack(alignment: .leading, spacing: 10) {
+            Text("TASTINGS").font(.jero(size: 11, weight: .semibold)).kerning(1.2).foregroundStyle(.white.opacity(0.75))
+            Text("How does it taste?").font(.jero(size: 22, weight: .semibold)).foregroundStyle(.white)
+            Text("Open a bottle in your cellar and tap Taste this bottle: look, smell and taste, keep your notes and score, and see how it compares with the wine's profile.")
+                .font(.jero(size: 14)).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+            Button(action: onBlind) {
+                Label("Go to your cellar", systemImage: "square.stack.3d.up")
+                    .font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.bordeaux)
+                    .padding(.horizontal, 16).padding(.vertical, 11)
+                    .background(Capsule().fill(.white))
             }
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(HeroCardBackground())
-            .clipShape(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
-
-            VStack(alignment: .leading, spacing: 10) {
-                Text("How you score").font(.jero(size: 16, weight: .semibold)).foregroundStyle(Palette.ink)
-                HStack(spacing: 8) {
-                    part("Grape", 30); part("Country", 20); part("Aromas", 30); part("Structure", 20)
-                }
-                Text("Out of 100. Tasting a bottle you know works too: tap a bottle in your cellar, then Taste this bottle.")
-                    .font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cardStyle(padding: 0)
+            .buttonStyle(PressableStyle())
+            .padding(.top, 4)
         }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(HeroCardBackground())
+        .clipShape(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
     }
 
     private func part(_ name: String, _ points: Int) -> some View {

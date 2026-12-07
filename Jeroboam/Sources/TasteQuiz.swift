@@ -284,7 +284,7 @@ struct JournalWelcome: View {
                 Text("YOUR WINE JOURNAL").font(.jero(size: 11, weight: .semibold)).kerning(1.2).foregroundStyle(.white.opacity(0.75))
                 Text("Every bottle you open, remembered").font(.jero(size: 22, weight: .semibold)).foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Snap a label: Jero finds the wine, its grapes, region and price. Keep a cellar, taste blind, and watch your palate take shape.")
+                Text("Snap a label: Jero finds the wine, its grapes, region and price. Keep a cellar, taste your bottles, and watch your palate take shape.")
                     .font(.jero(size: 14)).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
                 Button(action: onScan) {
                     Label("Scan your first bottle", systemImage: "camera.viewfinder")

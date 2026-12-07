@@ -412,18 +412,22 @@ struct JournalHome: View {
     @State private var section = 0
     @State private var scan = false
     @State private var blind = false
+    @State private var menu = false
     @AppStorage("jero.tastingsCompact") private var tastingsAsList = true   // like the cellar: the compact list first
 
     var body: some View {
         NavigationStack {
             CollapsingPage(eyebrow: "Your wines", title: "Cellar",
-                           subtitle: "Scan bottles into your cellar, or taste blind and see how close you get.") {
+                           subtitle: "Scan bottles into your cellar, taste them, and pick well from any wine list.") {
 
                     HStack(spacing: 12) {
                         actionTile(icon: ScanQuota.canScan ? "camera.viewfinder" : "lock.fill", title: "Scan a wine",
                                    detail: Plus.shared.active ? "Details and price" : ScanQuota.detail, primary: true) { scan = true }
-                        actionTile(icon: Plus.shared.active ? "eye.slash" : "lock.fill", title: "Blind tasting",
-                                   detail: Plus.shared.active ? "Scored out of 100" : "With Jero Plus", primary: false) { blind = true }
+                        // the wine list reader replaces blind tasting here (owner, 7 Dec); Jero Plus only
+                        actionTile(icon: Plus.shared.active ? "list.bullet.rectangle" : "lock.fill", title: "Scan a wine list",
+                                   detail: Plus.shared.active ? "Picks and value" : "With Jero Plus", primary: false) {
+                            if Plus.shared.active { menu = true } else { PaywallPresenter.shared.show("Scan restaurant wine lists with Jero Plus: the wines you\u{2019}ll like, and the ones that are good value.") }
+                        }
                     }
 
                     if journal.cellar.isEmpty && journal.entries.isEmpty {
@@ -468,6 +472,7 @@ struct JournalHome: View {
         }
         .fullScreenCover(isPresented: $scan) { ScanFlow() }
         .fullScreenCover(isPresented: $blind) { TastingFlow(blind: true) }
+        .fullScreenCover(isPresented: $menu) { WineListFlow().plusSheetHost() }
         // free: ten scans a month, blind tastings with Jero Plus (owner, 3 Dec)
         .onChange(of: scan) { _, on in
             if on && !ScanQuota.canScan { scan = false; PaywallPresenter.shared.show(ScanQuota.reason) }
@@ -624,7 +629,7 @@ struct JournalHome: View {
     // ---- tastings
     @ViewBuilder private var tastingsSection: some View {
         if journal.entries.isEmpty {
-            TastingsWelcome(onBlind: { blind = true })
+            TastingsWelcome(onBlind: { withAnimation { section = 0 } })
         } else {
             HStack(spacing: 10) {
                 stat("\(journal.entries.count)", journal.entries.count == 1 ? "tasting" : "tastings")
