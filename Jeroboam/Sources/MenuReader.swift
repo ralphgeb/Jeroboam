@@ -910,6 +910,7 @@ struct WineListFlow: View {
     @State private var stage: MenuReader.Stage? = nil
     @State private var result: MenuScan? = nil
     @State private var failed = false
+    @State private var capped = false     // this month's 10 wine lists are used
     @State private var store = MenuStore.shared
     @State private var width: CGFloat = 0
     @AppStorage(AIConsent.key) private var aiAllowed = true
@@ -974,6 +975,11 @@ struct WineListFlow: View {
                 pickerItems = []
             }
         }
+        .alert("You've reached this month's limit", isPresented: $capped) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Unfortunately you've used your \(MenuQuota.perMonth) wine list scans for this month. The team is working hard to raise the limit. Your scans come back on \(MenuQuota.resets).")
+        }
         .alert("We couldn't read this list", isPresented: $failed) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -981,7 +987,20 @@ struct WineListFlow: View {
         }
     }
 
-    private var start: some View {
+    @ViewBuilder private var start: some View {
+        if width >= AdaptiveLayout.twoPaneThreshold {
+            HStack(spacing: 0) {
+                MenuPagesPane(pages: pages).frame(width: width / 2)
+                Rectangle().fill(Palette.line.opacity(0.6)).frame(width: 0.5)
+                startScroll.frame(width: width / 2 - 0.5)
+                    .environment(\.windowWidth, width / 2).environment(\.isWide, false)
+            }
+        } else {
+            startScroll
+        }
+    }
+
+    private var startScroll: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 ScreenHeader(eyebrow: "At the restaurant", title: "Scan a wine list",
@@ -1008,13 +1027,13 @@ struct WineListFlow: View {
                         }
                     }
                     .scrollIndicators(.hidden)
-                    Button("Read \(pages.count == 1 ? "this list" : "these \(pages.count) pages")") { needHome { go() } }
+                    Button("Read \(pages.count == 1 ? "this list" : "these \(pages.count) pages")") { if MenuQuota.canScan { needHome { go() } } else { capped = true } }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!aiAllowed)
                 }
                 if pages.count < 3 {
                     HStack(spacing: 10) {
-                        Button { needHome { camera = true } } label: {
+                        Button { if MenuQuota.canScan { needHome { camera = true } } else { capped = true } } label: {
                             Label(pages.isEmpty ? "Take a photo" : "Add a page", systemImage: "camera")
                         }
                         .buttonStyle(pages.isEmpty ? AnyButtonStyle(PrimaryButtonStyle()) : AnyButtonStyle(SecondaryButtonStyle(color: Palette.wine)))
@@ -1026,6 +1045,9 @@ struct WineListFlow: View {
                         .accessibilityLabel("Choose from library")
                     }
                 }
+                Text(MenuQuota.left == 0 ? "You've used this month's \(MenuQuota.perMonth) wine lists. More on \(MenuQuota.resets)."
+                                         : "\(MenuQuota.left) of \(MenuQuota.perMonth) wine lists left this month.")
+                    .font(.jero(size: 12)).foregroundStyle(Palette.inkFaint)
                 if !aiAllowed {
                     Text("Identifying wines with AI is off (Settings > Privacy), so lists can't be read.")
                         .font(.jero(size: 12.5)).foregroundStyle(Palette.inkSoft)
@@ -1054,6 +1076,8 @@ struct WineListFlow: View {
     }
 
     private func go() {
+        guard MenuQuota.canScan else { capped = true; return }
+        MenuQuota.spend()
         let imgs = pages
         withAnimation { stage = .reading }
         Task {
@@ -1070,6 +1094,55 @@ struct WineListFlow: View {
                 failed = true
             }
         }
+    }
+}
+
+/// Wine lists: 10 a month for everyone, Plus included (owner, 7 Dec), counted in the Keychain so a reinstall doesn't reset it.
+enum MenuQuota {
+    static let perMonth = 10
+    private static var month: String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM"
+        return f.string(from: .now)
+    }
+    static var used: Int {
+        guard let s = SecureStore.string("menuScans"), s.hasPrefix(month + ":") else { return 0 }
+        return Int(s.dropFirst(month.count + 1)) ?? 0
+    }
+    static var left: Int { max(0, perMonth - used) }
+    static var canScan: Bool { left > 0 }
+    static func spend() { SecureStore.setString(month + ":" + String(used + 1), "menuScans") }
+    /// "1 January": when the next month's lists open.
+    static var resets: String {
+        let cal = Calendar.current
+        let next = cal.date(byAdding: .month, value: 1, to: cal.date(from: cal.dateComponents([.year, .month], from: .now)) ?? .now) ?? .now
+        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("d MMMM")
+        return f.string(from: next)
+    }
+}
+
+/// The open Duo: the wine list's pages on the left (like the label scanner), the controls on the right.
+private struct MenuPagesPane: View {
+    let pages: [UIImage]
+    var body: some View {
+        ZStack {
+            if let img = pages.last {
+                Color.clear.overlay { Image(uiImage: img).resizable().scaledToFill() }.clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous))
+                    .overlay(alignment: .bottomLeading) {
+                        if pages.count > 1 {
+                            Text("Page \(pages.count) of \(pages.count)").font(.jero(size: 12, weight: .semibold)).foregroundStyle(.white)
+                                .padding(.horizontal, 10).padding(.vertical, 5).background(Capsule().fill(.black.opacity(0.45))).padding(12)
+                        }
+                    }
+            } else {
+                RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).fill(Palette.wineSoft)
+                VStack(spacing: 12) {
+                    Image(systemName: "list.bullet.rectangle.portrait").font(.system(size: 44, weight: .light)).foregroundStyle(Palette.wine)
+                    Text("Your wine list shows here").font(.system(size: 15)).foregroundStyle(Palette.inkSoft)
+                }
+            }
+        }
+        .padding(Metrics.margin)
     }
 }
 

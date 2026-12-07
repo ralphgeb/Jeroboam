@@ -572,7 +572,7 @@ struct OnboardingView: View {
                 Image(systemName: "bell").font(.system(size: 44, weight: .light)).foregroundStyle(Palette.wine)
             }
             Text("A gentle nudge?").font(.serif(30)).foregroundStyle(Palette.ink).padding(.top, 32)
-            Text("A fun wine fact each morning, and a quiet nudge to practice in the evening. You can change this in your profile.")
+            Text("A fun wine fact at lunchtime, and a quiet nudge to practice in the evening. You can change this in your profile.")
                 .font(.system(size: 15.5)).foregroundStyle(Palette.inkSoft).multilineTextAlignment(.center)
                 .lineSpacing(3).padding(.horizontal, 20).padding(.top, 10)
             Spacer()

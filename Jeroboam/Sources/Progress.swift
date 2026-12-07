@@ -170,6 +170,9 @@ final class GameProgress {
         }
     }
 
+    /// The fun fact (and drinking-window alerts) arrive at noon, never earlier (owner, 7 Dec: mornings were too early for wine).
+    static func factHour(_ d: ProgressData) -> Int { max(12, d.factHour ?? 12) }
+
     var todayXP: Int { data.dailyXP[Self.day()] ?? 0 }
     var goalReached: Bool { todayXP >= data.dailyGoal }
     var activeToday: Bool { data.lastActiveDay == Self.day() }
@@ -478,7 +481,7 @@ final class Notifications {
         // drinking-window alerts, sent at the fun-fact hour; on those mornings they replace the fun fact
         var alertDays: Set<Date> = []
         if DrinkAlerts.enabled, let j = Achievement.journal, j.persist {
-            let alerts = DrinkAlerts.plan(cellar: j.cellar, tastings: j.entries, hour: p.data.factHour ?? 9)
+            let alerts = DrinkAlerts.plan(cellar: j.cellar, tastings: j.entries, hour: GameProgress.factHour(p.data))
             alertDays = DrinkAlerts.days(alerts)
             for (i, a) in alerts.enumerated() {
                 let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: a.date)
@@ -493,7 +496,7 @@ final class Notifications {
                 c.title = "Did you know? 🍇"
                 c.body = facts[(dayNumber + d) % facts.count]
                 c.sound = .default
-                add("fact-\(d)", c, day, hour: p.data.factHour ?? 9, minute: 0)
+                add("fact-\(d)", c, day, hour: GameProgress.factHour(p.data), minute: 0)
             }
             let (t, b) = evening[(dayNumber + d) % evening.count]
             let c = UNMutableNotificationContent()

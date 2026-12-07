@@ -326,7 +326,7 @@ struct ProfileView: View {
                     }
                     if progress.data.reminders {
                         Hairline()
-                        settingRow("Morning fun fact") {
+                        settingRow("Daily fun fact") {
                             Toggle("", isOn: Binding(get: { progress.data.morningFacts ?? true }, set: {
                                 progress.data.morningFacts = $0; progress.scheduleReminder()
                             }))

@@ -131,8 +131,8 @@ struct RecognitionResult {
 /// Every phone gets a small daily allowance for wines the databases don't know yet (those need a web check, which costs money).
 /// Wines already in the phone's or the shared database are free and never count.
 enum DailyBudget {
-    /// $0.20 a day per phone in the App Store; $0.50 in TestFlight builds (more testing, and Vision costs 0.35 cent a scan).
-    static var limitUSD: Double { Distribution.isTestFlight ? 0.50 : 0.25 }
+    /// $0.25 a day per phone (owner, 7 Dec): once reached, no more scans that day; the quota resets at midnight.
+    static var limitUSD: Double { 0.25 }
     /// The first 15 cents a day: Google Vision looks at every new photo from the start, side by side with everything else, so a
     /// new user's first 20–30 scans get the web's picture match as a cross-check. After that the cheaper order runs (Vision only
     /// for unclear labels), and web checks stop at `limitUSD`.
@@ -158,14 +158,14 @@ enum DailyBudget {
     /// The allowance for checking new wines on the web is used up (the TestFlight switch pretends it is).
     static var reached: Bool { testLimit || spent >= limitUSD }
     /// A safety stop far above the allowance: recognising wines is cheap, but not unlimited.
-    static var hardStop: Bool { spent >= limitUSD * 5 }
+    static var hardStop: Bool { reached }
 }
 
 enum RecognizerError: LocalizedError {
     case noKey, network(String), refused, badResponse, limit
     var errorDescription: String? {
         switch self {
-        case .limit: return "You've reached today's limit for checking new wines. Wines Jero already knows still work. Their details open again tomorrow."
+        case .limit: return "You've reached your limit for the day. Your quota resets at midnight."
         case .noKey: return "Wine recognition isn't set up in this build."
         case .network(let m): return m
         case .refused: return "The wine couldn't be identified."
@@ -316,6 +316,7 @@ enum WineRecognizer {
     /// Who the bottle is, as fast as possible: the phone's database, else the shared online list and Claude side by side
     /// (the list gets a short head start, since a hit there is free). The online check of a new wine is left to `finish`.
     static func identifyFast(image: UIImage) async throws -> RecognitionResult {
+        if DailyBudget.reached { throw RecognizerError.limit }   // the day's $0.25 is spent: no more scans until midnight
         lastPhoto = small(image)   // kept for the online producer search (see findProducerOnline)
         lastVision = nil; visionTask = nil; evidenceText = ""; startScan()
         let clock = ScanClock.shared

@@ -68,3 +68,8 @@
   (`offer:`/`bought:`/`closed:` + category, PlusSheet onAppear/onDisappear, Plus.activate), screens used (`use:` via `Usage.seen`,
   once per visit) + tasting saved / cellar add / taste quiz done, settings snapshot (appearance, reminders, text size, AI, iCloud,
   VoiceOver…). Worker: cards/quits columns (jero_meta usage_progress_v2), totals `cards`/`quits`, per phone `firstEver` + `allDays`.
+- (7 Dec) Wine list start page on the open Duo: pages on the left (`MenuPagesPane`), controls on the right, like ScanFlow.
+  Wine lists capped at 10 a month for everyone (`MenuQuota`, Keychain "menuScans" = "yyyy-MM:n", spent when reading starts;
+  alert "You've reached this month's limit"). Label scans: $0.25 a day for every build (`DailyBudget.limitUSD`), and once reached
+  NO scan runs that day (`identifyFast` throws .limit; card "You've reached your limit for the day. Your quota resets at midnight").
+  Fun facts + drinking-window alerts at noon, never earlier (`GameProgress.factHour`); "Daily fun fact" in Settings.

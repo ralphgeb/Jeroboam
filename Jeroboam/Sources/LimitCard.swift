@@ -44,15 +44,15 @@ struct LimitReachedCard: View {
             .padding(.top, 6)
 
             VStack(spacing: 6) {
-                Text("That's today's limit").font(.jero(size: 21, weight: .bold)).foregroundStyle(Palette.ink)
-                Text("New wines can't be checked online any more today, so their grapes and notes stay hidden until tomorrow.")
+                Text("You've reached your limit for the day").font(.jero(size: 21, weight: .bold)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center)
+                Text("Your quota resets at midnight. Your cellar, tastings and everything you've scanned are still here.")
                     .font(.system(size: 14.5)).foregroundStyle(Palette.inkSoft).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             HStack(spacing: 10) {
-                tile("checkmark.seal.fill", "Known wines", "Still free")
-                tile("clock.fill", "New wines", resetText)
+                tile("clock.fill", "Scans again", resetText)
             }
         }
         .padding(18)

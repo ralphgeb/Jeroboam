@@ -1469,6 +1469,7 @@ struct ScanFlow: View {
     /// The bottle appears as soon as it is known; its price is looked up and its grapes and notes checked side by side after that.
     private func identify() async {
         guard WineRecognizer.isAvailable else { return }
+        if DailyBudget.reached { error = RecognizerError.limit.errorDescription; return }   // before a free scan is spent
         if !ScanQuota.canScan { PaywallPresenter.shared.show(ScanQuota.reason); return }
         if !Plus.shared.active { ScanQuota.spend() }
         ScanClock.shared.start()
