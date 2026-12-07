@@ -914,7 +914,7 @@ struct WineListFlow: View {
     @State private var width: CGFloat = 0
     @AppStorage(AIConsent.key) private var aiAllowed = true
     @Environment(JournalStore.self) private var journal
-    @AppStorage("jero.menuCountry") private var country = ""        // "" = worked out from the list
+    @AppStorage("jero.menuCountry") private var country = ""        // "" = home (the "Scanning in" picker was removed, owner 7 Dec)
     @AppStorage("jero.country") private var homeCountry = ""
     @State private var askHome: (() -> Void)? = nil
     /// Automatic needs to know where you live (owner, 7 Dec): asked once, before the first photo, when About you has no country.
@@ -948,6 +948,7 @@ struct WineListFlow: View {
         })
         .environment(\.menuWide, width >= AdaptiveLayout.twoPaneThreshold)
         .cameraPicker(request: $camera, image: $shot)
+        .onAppear { if !country.isEmpty { country = "" } }   // an old "Scanning in" choice: lists now use home's shops and currency
         .sheet(isPresented: Binding(get: { askHome != nil }, set: { if !$0 { askHome = nil } })) {
             HomeCountrySheet { name in
                 homeCountry = name
@@ -989,28 +990,6 @@ struct WineListFlow: View {
                 if TasteQuiz.saved == nil && journal.cellar.isEmpty && journal.entries.isEmpty {
                     MenuQuizCard()
                 }
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        Text("Scanning in").font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
-                        Spacer()
-                        Menu {
-                            Picker("Scanning in", selection: $country) {
-                                Text("Automatic" + (homeCountry.isEmpty ? "" : " (home: \(homeCountry))")).tag("")
-                                ForEach(MenuCountry.choices, id: \.name) { c in Text(c.name).tag(c.name) }
-                            }
-                        } label: {
-                            HStack(spacing: 4) {
-                                Text(country.isEmpty ? "Automatic" : country)
-                                Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold))
-                            }
-                            .font(.jero(size: 14.5, weight: .semibold)).foregroundStyle(Palette.wine)
-                        }
-                    }
-                    Text(country.isEmpty ? (homeCountry.isEmpty ? "Prices are compared with shops where you live." : "Prices in \(Currency.code), compared with shops in \(homeCountry). Choose another country when you're away.")
-                                         : "Prices in \(MenuCountry.currency(country) ?? Currency.code), compared with shops in \(country).")
-                        .font(.jero(size: 12)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
-                }
-                .cardStyle(padding: 16)
                 if !pages.isEmpty {
                     ScrollView(.horizontal) {
                         HStack(spacing: 10) {
@@ -1115,20 +1094,20 @@ private struct MenuHowItWorks: View {
         HStack(alignment: .top, spacing: 0) {
             step("camera.viewfinder", "Snap", "Up to 3 pages")
             arrow
-            step("text.magnifyingglass", "We read it", "Every wine and price")
+            step("text.magnifyingglass", "We read it", "Every wine, priced")
             arrow
             step("heart.text.square", "You choose", "Picks, with reasons")
         }
-        .padding(.vertical, 16).padding(.horizontal, 8)
+        .padding(.vertical, 11).padding(.horizontal, 8)
         .background(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).fill(Palette.wineSoft.opacity(0.6)))
     }
     private var arrow: some View {
-        Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.wine.opacity(0.4)).padding(.top, 16)
+        Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.wine.opacity(0.4)).padding(.top, 13)
     }
     private func step(_ icon: String, _ title: String, _ detail: String) -> some View {
-        VStack(spacing: 6) {
-            Image(systemName: icon).font(.system(size: 22, weight: .light)).foregroundStyle(Palette.wine)
-                .frame(width: 46, height: 46).background(Circle().fill(Palette.card))
+        VStack(spacing: 4) {
+            Image(systemName: icon).font(.system(size: 19, weight: .light)).foregroundStyle(Palette.wine)
+                .frame(width: 38, height: 38).background(Circle().fill(Palette.card))
             Text(title).font(.jero(size: 13.5, weight: .semibold)).foregroundStyle(Palette.ink)
             Text(detail).font(.jero(size: 11.5)).foregroundStyle(Palette.inkSoft).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

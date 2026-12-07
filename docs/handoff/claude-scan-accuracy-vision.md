@@ -168,3 +168,5 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
   (`Usage.exam`, level/score/questions/time; `Session.examLevel`) + lesson scores of the day (`Usage.lesson`). Worker usage_days
   columns progress/exams/lessons (added once, jero_meta usage_progress_v1). Owner page: Level/XP/Lessons/Tests columns, phone page
   Progress + Mock exams, Mock exams card by level.
+- (7 Dec) Wine list start page: "Scanning in" card removed (home's shops + currency; the Where do you live sheet still asks when
+  About you has no country); how-it-works strip shorter.
