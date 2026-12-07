@@ -1,5 +1,6 @@
 import SwiftUI
 import Vision
+import CoreImage
 import PhotosUI
 import Charts
 
@@ -177,6 +178,72 @@ enum MenuReader {
         return UIGraphicsImageRenderer(size: size, format: fmt).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
     }
 
+    /// A photo of a list taken at an angle, made flat and level before it is read (owner, 7 Dec): the page's own edges are found
+    /// and pulled square (perspective), then the picture is turned so the text runs level. The straightened photo is the one kept,
+    /// so the highlights sit on the lines. Left as it is when nothing sure is found.
+    static func straighten(_ image: UIImage) -> UIImage {
+        guard let cg = image.cgImage else { return image }
+        let ctx = CIContext(options: [.useSoftwareRenderer: false])
+        var ci = CIImage(cgImage: cg)
+        var changed = false
+        // 1. the page's edges -> a flat rectangle
+        let doc = VNDetectDocumentSegmentationRequest()
+        try? VNImageRequestHandler(cgImage: cg, orientation: .up, options: [:]).perform([doc])
+        if let r = doc.results?.first, r.confidence > 0.6 {
+            let W = CGFloat(cg.width), H = CGFloat(cg.height)
+            let p = [r.topLeft, r.topRight, r.bottomRight, r.bottomLeft].map { CGPoint(x: $0.x * W, y: $0.y * H) }
+            var area: CGFloat = 0
+            for i in 0..<4 { let a = p[i], b = p[(i + 1) % 4]; area += a.x * b.y - b.x * a.y }
+            let share = abs(area) / 2 / (W * H)
+            // a real page (not a small box on it) that is not already the whole picture
+            if share > 0.3, share < 0.97, let f = CIFilter(name: "CIPerspectiveCorrection") {
+                f.setValue(ci, forKey: kCIInputImageKey)
+                f.setValue(CIVector(cgPoint: p[0]), forKey: "inputTopLeft")
+                f.setValue(CIVector(cgPoint: p[1]), forKey: "inputTopRight")
+                f.setValue(CIVector(cgPoint: p[2]), forKey: "inputBottomRight")
+                f.setValue(CIVector(cgPoint: p[3]), forKey: "inputBottomLeft")
+                if let out = f.outputImage, out.extent.width > 200, out.extent.height > 200 {
+                    ci = out.transformed(by: CGAffineTransform(translationX: -out.extent.minX, y: -out.extent.minY))
+                    changed = true
+                }
+            }
+        }
+        // 2. the slope of the text lines -> turned level
+        if let flat = changed ? ctx.createCGImage(ci, from: ci.extent) : cg {
+            let req = VNRecognizeTextRequest()
+            req.recognitionLevel = .fast
+            req.usesLanguageCorrection = false
+            try? VNImageRequestHandler(cgImage: flat, orientation: .up, options: [:]).perform([req])
+            let W = CGFloat(flat.width), H = CGFloat(flat.height)
+            var angles: [(a: CGFloat, w: CGFloat)] = []
+            for o in req.results ?? [] {
+                let dx = (o.topRight.x - o.topLeft.x) * W, dy = (o.topRight.y - o.topLeft.y) * H
+                let len = hypot(dx, dy)
+                guard len > W * 0.12 else { continue }   // long lines only: short ones give a shaky angle
+                angles.append((atan2(dy, dx), len))
+            }
+            if angles.count >= 3 {
+                // the weighted middle angle
+                let s = angles.sorted { $0.a < $1.a }
+                let half = s.reduce(0) { $0 + $1.w } / 2
+                var acc: CGFloat = 0, mid: CGFloat = 0
+                for x in s { acc += x.w; if acc >= half { mid = x.a; break } }
+                let deg = abs(mid) * 180 / .pi
+                if deg > 0.4, deg < 20 {
+                    let c = CGPoint(x: ci.extent.midX, y: ci.extent.midY)
+                    let t = CGAffineTransform(translationX: c.x, y: c.y).rotated(by: -mid).translatedBy(x: -c.x, y: -c.y)
+                    let turned = ci.transformed(by: t)
+                    let paper = CIImage(color: CIColor(red: 0.96, green: 0.95, blue: 0.94)).cropped(to: turned.extent)
+                    ci = turned.composited(over: paper)
+                    ci = ci.transformed(by: CGAffineTransform(translationX: -ci.extent.minX, y: -ci.extent.minY))
+                    changed = true
+                }
+            }
+        }
+        guard changed, let out = ctx.createCGImage(ci, from: ci.extent.integral) else { return image }
+        return UIImage(cgImage: out)
+    }
+
     /// The text of an upright page: pieces of text with their place (a second column is its own piece), and the rows in reading
     /// order for Gemini, where " || " separates two columns side by side.
     static func read(page image: UIImage) async -> (rows: [String], pieces: [MenuLine]) {
@@ -264,7 +331,8 @@ enum MenuReader {
         let spentBefore = DailyBudget.spent
         var t = Date()
         var scan = MenuScan()
-        let pages = await Task.detached(priority: .userInitiated) { images.map { upright($0) } }.value
+        // flat and level first, so the lines (and later the highlights) are straight
+        let pages = await Task.detached(priority: .userInitiated) { images.map { straighten(upright($0)) } }.value
         var all: [String] = []
         var pieces: [[MenuLine]] = []
         for p in pages {
@@ -384,16 +452,24 @@ enum MenuReader {
         for (wi, m) in scan.wines.enumerated() {
             let printed = Set(fold(m.printed ?? "").filter { $0.count >= 2 && Int($0) == nil && !stop.contains($0) })
             let named = Set(fold(m.wine.producer + " " + m.wine.name).filter { $0.count >= 2 && Int($0) == nil && !stop.contains($0) })
-            let want = printed.isEmpty ? named : printed
-            guard !want.isEmpty else { continue }
-            let weight = want.reduce(0) { $0 + idf($1) }
+            let wants = [printed, named].filter { !$0.isEmpty }
+            guard !wants.isEmpty else { continue }
             let price = [m.bottle, m.glass].filter { $0 > 0 }.map { $0 == $0.rounded() ? String(Int($0)) : String(format: "%.2f", $0) }
             for (pi, pc) in pieces.enumerated() {
-                let hit = want.intersection(pc.words)
-                guard !hit.isEmpty else { continue }
-                var score = hit.reduce(0) { $0 + idf($1) } / weight
-                score += Double(named.subtracting(want).intersection(pc.words).count) * 0.04
-                guard score >= 0.45 else { continue }
+                // the best of the words as printed (Gemini's copy) and the wine's own producer and name (owner, 7 Dec: a wine whose
+                // printed copy was off was never found); a line that is mostly this wine's words beats one that only shares a few
+                // (two Laurent-Perrier lines: the Rosé goes to the Rosé)
+                var score = 0.0
+                for want in wants {
+                    let hit = want.intersection(pc.words)
+                    guard !hit.isEmpty else { continue }
+                    let recall = hit.reduce(0) { $0 + idf($1) } / want.reduce(0) { $0 + idf($1) }
+                    let own = pc.words.filter { !stop.contains($0) }
+                    let precision = own.isEmpty ? 0 : hit.reduce(0) { $0 + idf($1) } / own.reduce(0) { $0 + idf($1) }
+                    score = max(score, recall + 0.25 * precision)
+                }
+                score += Double(named.subtracting(printed).intersection(pc.words).count) * 0.04
+                guard score >= 0.3 else { continue }
                 var extra: [Int] = []
                 var numbers = pc.numbers
                 let right = rowRight(pi)
@@ -406,7 +482,13 @@ enum MenuReader {
             }
         }
         var usedWine = Set<Int>(), usedPiece = Set<Int>()
-        for c in candidates.sorted(by: { $0.score > $1.score }) where !usedWine.contains(c.wine) && !usedPiece.contains(c.piece) {
+        // first the sure matches, one line per wine; then every wine still without a place takes its best line even if it is
+        // shared or a weaker match, so a pick is never missing from the photo
+        let sorted = candidates.sorted(by: { $0.score > $1.score })
+        let sure = sorted.filter { $0.score >= 0.5 }
+        let order = sure.map { ($0, false) } + sorted.map { ($0, true) }
+        for (c, relaxed) in order {
+            guard !usedWine.contains(c.wine), relaxed || !usedPiece.contains(c.piece) else { continue }
             usedWine.insert(c.wine); usedPiece.insert(c.piece)
             var r = pieces[c.piece].rect
             for j in c.extra { r = r.union(pieces[j].rect) }
@@ -801,14 +883,16 @@ struct MenuPicks {
             switch label {
             case "Best value": return Palette.correct
             case "Something new": return Palette.slate
-            case "By the glass": return Palette.brass
             default: return Palette.wine
             }
         }
-        /// The three picks that are marked on the list photo (By the glass is not).
-        var marked: Bool { label != "By the glass" }
+        /// Every pick is marked on the list photo.
+        var marked: Bool { true }
     }
+    /// Always the three best (owner, 7 Dec): best for you, best value, something new.
     var picks: [Pick] = []
+    /// With a price range chosen: the whole list's picks that are outside it and better than the ones inside it.
+    var better: [Pick] = []
     var scores: [UUID: MenuScore] = [:]
 
     /// True when no wine was in the chosen price range, so the picks come from the whole list.
@@ -826,28 +910,48 @@ struct MenuPicks {
         for w in scan.wines { sc[w.id] = MenuScore.of(w, taste: taste, currency: scan.currency, rank: valueRank[w.id]) }
         let fit: (MenuWine) -> Int = { sc[$0.id]?.fit ?? 0 }
         let isNew: (MenuWine) -> Bool = { w in (sc[w.id]?.reasons ?? []).contains { $0.kind == .new } }
-        var used = Set<UUID>()
-        var out: [Pick] = []
-        func take(_ label: String, _ icon: String, _ list: [MenuWine]) {
-            guard let w = list.first(where: { !used.contains($0.id) }), let score = sc[w.id] else { return }
-            used.insert(w.id)
-            out.append(Pick(label: label, icon: icon, wine: w, score: score))
-        }
-        var wines = scan.wines
-        if !budget.isEmpty {
-            let inside = wines.filter { budget.holds($0) }
-            if inside.isEmpty { outsideBudget = true } else { wines = inside }
-        }
         let rank: (MenuWine) -> Double = { Double(fit($0)) - ($0.markup ?? 3) * 2 }
-        // best for you: fit first, value as the tie-break
-        take(taste.isEmpty ? "Our pick" : "Best for you", "heart.fill", wines.sorted { rank($0) > rank($1) })
-        // best value: the lowest markup among the wines that suit you
-        take("Best value", "tag.fill", wines.filter { $0.markup != nil && fit($0) >= 45 }.sorted { ($0.markup ?? 9) < ($1.markup ?? 9) })
-        // something new
-        take("Something new", "sparkles", wines.filter { isNew($0) && fit($0) >= 40 }.sorted { fit($0) > fit($1) })
-        // by the glass
-        take("By the glass", "wineglass", wines.filter { $0.glass > 0 }.sorted { fit($0) > fit($1) })
-        picks = out
+        let forYou = taste.isEmpty ? "Our pick" : "Best for you"
+        func choose(_ wines: [MenuWine]) -> [Pick] {
+            var used = Set<UUID>()
+            var out: [Pick] = []
+            func take(_ label: String, _ icon: String, _ list: [MenuWine]) {
+                guard let w = list.first(where: { !used.contains($0.id) }), let score = sc[w.id] else { return }
+                used.insert(w.id)
+                out.append(Pick(label: label, icon: icon, wine: w, score: score))
+            }
+            // best for you: fit first, value as the tie-break
+            take(forYou, "heart.fill", wines.sorted { rank($0) > rank($1) })
+            // best value: the lowest markup among the wines that suit you (any wine with a markup when none suits well enough)
+            let valued = wines.filter { $0.markup != nil }.sorted { ($0.markup ?? 9) < ($1.markup ?? 9) }
+            take("Best value", "tag.fill", valued.filter { fit($0) >= 45 }.isEmpty ? valued : valued.filter { fit($0) >= 45 })
+            // something new (else the best-suited wine not picked yet, so there are always three)
+            let fresh = wines.filter { isNew($0) && fit($0) >= 40 }.sorted { fit($0) > fit($1) }
+            take("Something new", "sparkles", fresh.isEmpty ? wines.filter(isNew).sorted { fit($0) > fit($1) } : fresh)
+            return out
+        }
+        let whole = choose(scan.wines)
+        if budget.isEmpty {
+            picks = whole
+        } else {
+            let inside = scan.wines.filter { budget.holds($0) }
+            if inside.isEmpty {
+                outsideBudget = true
+                picks = whole
+            } else {
+                picks = choose(inside)
+                // the whole list's pick of each kind, when it is outside the range and better than the one inside it
+                for w in whole where !budget.holds(w.wine) {
+                    let mine = picks.first { $0.label == w.label }
+                    let isBetter: Bool
+                    switch w.label {
+                    case "Best value": isBetter = mine == nil || (w.wine.markup ?? 9) < (mine?.wine.markup ?? 9) - 0.1
+                    default: isBetter = mine == nil || rank(w.wine) > rank(mine!.wine) + 3
+                    }
+                    if isBetter { better.append(w) }
+                }
+            }
+        }
         scores = sc
     }
 }
@@ -1400,6 +1504,19 @@ struct MenuResultView: View {
                 if picks.outsideBudget {
                     Text("Nothing on this list is in your price range, so these are from the whole list.")
                         .font(.jero(size: 12)).foregroundStyle(Palette.inkSoft)
+                }
+            }
+            if !picks.better.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.up.right.circle.fill").foregroundStyle(Palette.wine)
+                        Text("Better options outside this price range").font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
+                    }
+                    ForEach(picks.better) { p in
+                        Button { show(p.wine) } label: { MenuPickCard(pick: p, currency: scan.currency) }
+                            .buttonStyle(PressableStyle())
+                    }
+                    Text("In your price range").font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink).padding(.top, 6)
                 }
             }
             ForEach(picks.picks) { p in

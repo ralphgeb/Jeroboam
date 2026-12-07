@@ -183,3 +183,9 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
   alert "You've reached this month's limit"). Label scans: $0.25 a day for every build (`DailyBudget.limitUSD`), and once reached
   NO scan runs that day (`identifyFast` throws .limit; card "You've reached your limit for the day. Your quota resets at midnight").
   Fun facts + drinking-window alerts at noon, never earlier (`GameProgress.factHour`); "Daily fun fact" in Settings.
+- (7 Dec) Wine list picks: always 3 (best for you, best value, something new; By the glass pick removed); with a price range,
+  `MenuPicks.better` = the whole list's picks outside the range that beat the ones inside ("Better options outside this price range").
+  `place`: best of printed/own-name words, recall + 0.25 x precision, sure pass (>= 0.5, one line per wine) then a relaxed pass
+  (shared/weaker lines) so every wine gets a box. `MenuReader.straighten`: page edges -> CIPerspectiveCorrection, then text slope
+  (fast Vision, weighted median of long lines, 0.4–20 deg) -> rotated; the straightened page is the one kept. Usage `visits`
+  [minute, seconds]; worker scan_log (every counted label scan with time + wine) + menus -> per phone `history`; owner page History.

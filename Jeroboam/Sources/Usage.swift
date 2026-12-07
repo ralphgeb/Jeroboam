@@ -15,6 +15,7 @@ final class Usage {
         var cards: [String: [Int]]? = nil   // question id -> [asked, wrong] (first try only), to find the hardest questions
         var quits: [String: Int]? = nil     // "lesson id@question number" -> times left there
         var texts: [String: String]? = nil  // question id -> the question's own words (app content, so the page can name it)
+        var visits: [[Int]]? = nil          // each time the app was opened: [minutes after midnight, seconds it stayed open]
     }
     struct Exam: Codable { var level: Int; var score: Int; var questions: Int; var time: String }
     /// The player's progress, read when the day is sent (set at launch).
@@ -143,7 +144,13 @@ final class Usage {
     func becameActive() {
         Self.seenNow = []
         activeSince = .now; tabSince = .now
-        change { $0.sessions += 1 }
+        let c = Calendar.current.dateComponents([.hour, .minute], from: .now)
+        change { d in
+            d.sessions += 1
+            var v = d.visits ?? []
+            if v.count < 60 { v.append([(c.hour ?? 0) * 60 + (c.minute ?? 0), 0]) }
+            d.visits = v
+        }
     }
     func tabChanged(_ t: Int) {
         closeTab()
@@ -160,7 +167,12 @@ final class Usage {
         closeTab()
         if let a = activeSince {
             let s = Date().timeIntervalSince(a)
-            if s > 0, s < 6 * 3600 { change { $0.seconds += s } }
+            if s > 0, s < 6 * 3600 {
+                change { d in
+                    d.seconds += s
+                    if var v = d.visits, !v.isEmpty { v[v.count - 1][1] += Int(s); d.visits = v }
+                }
+            }
         }
         activeSince = nil
         send()
@@ -181,7 +193,9 @@ final class Usage {
                                   "plus": Plus.shared.active, "tf": Distribution.isTestFlight,
                                   "exams": (u.exams ?? []).map { ["level": $0.level, "score": $0.score, "questions": $0.questions, "time": $0.time] },
                                   "lessonScores": u.lessons ?? [:], "progress": snapshot() ?? [:],
-                                  "cards": u.cards ?? [:], "quits": u.quits ?? [:], "texts": u.texts ?? [:]])
+                                  "cards": u.cards ?? [:], "quits": u.quits ?? [:], "texts": u.texts ?? [:],
+                                  "visits": (u.visits ?? []).map { v -> [Any] in
+                                      [String(format: "%02d:%02d", (v.first ?? 0) / 60, (v.first ?? 0) % 60), v.count > 1 ? v[1] : 0] }])
         }
         d.set(today, forKey: "jero.usage.sentDay")
         // a week is kept on the phone

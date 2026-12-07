@@ -651,11 +651,11 @@ async function usageTable(env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS usage_days (day TEXT NOT NULL, device TEXT NOT NULL, country TEXT, seconds INTEGER,
     sessions INTEGER, tabs TEXT, events TEXT, version TEXT, plus INTEGER, tf INTEGER, PRIMARY KEY (day, device))`).run();
   // level, XP and test results (owner, 7 Dec), added once
-  const m = await env.DB.prepare("SELECT v FROM jero_meta WHERE k = 'usage_progress_v2'").first().catch(() => null);
+  const m = await env.DB.prepare("SELECT v FROM jero_meta WHERE k = 'usage_progress_v3'").first().catch(() => null);
   if (!m) {
-    for (const c of ["progress TEXT", "exams TEXT", "lessons TEXT", "cards TEXT", "quits TEXT"]) { try { await env.DB.prepare("ALTER TABLE usage_days ADD COLUMN " + c).run(); } catch (e) {} }
+    for (const c of ["progress TEXT", "exams TEXT", "lessons TEXT", "cards TEXT", "quits TEXT", "visits TEXT"]) { try { await env.DB.prepare("ALTER TABLE usage_days ADD COLUMN " + c).run(); } catch (e) {} }
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS jero_meta (k TEXT PRIMARY KEY, v TEXT)").run();
-    await env.DB.prepare("INSERT OR REPLACE INTO jero_meta (k, v) VALUES ('usage_progress_v2', '1')").run();
+    await env.DB.prepare("INSERT OR REPLACE INTO jero_meta (k, v) VALUES ('usage_progress_v3', '1')").run();
   }
 }
 async function saveUsage(req, env) {
@@ -679,16 +679,17 @@ async function saveUsage(req, env) {
   for (const [k, v] of Object.entries(b.cards || {}).slice(0, 300)) if (Array.isArray(v)) cards[clean(k, 60)] = [num(v[0], 1e4), num(v[1], 1e4), clean((b.texts || {})[k], 90)];
   const quits = {};
   for (const [k, v] of Object.entries(b.quits || {}).slice(0, 100)) quits[clean(k, 70)] = num(v, 1e4);
+  const visits = (Array.isArray(b.visits) ? b.visits : []).slice(0, 60).map((v) => [clean(v[0], 5), num(v[1], 86400)]);
   const lessons = {};
   for (const [k, v] of Object.entries(b.lessonScores || {}).slice(0, 200)) lessons[clean(k, 60)] = num(v, 100);
   await usageTable(env);
-  await env.DB.prepare(`INSERT INTO usage_days (day, device, country, seconds, sessions, tabs, events, version, plus, tf, progress, exams, lessons, cards, quits) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  await env.DB.prepare(`INSERT INTO usage_days (day, device, country, seconds, sessions, tabs, events, version, plus, tf, progress, exams, lessons, cards, quits, visits) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(day, device) DO UPDATE SET country = excluded.country, seconds = excluded.seconds, sessions = excluded.sessions, tabs = excluded.tabs,
       events = excluded.events, version = excluded.version, plus = excluded.plus, tf = excluded.tf, progress = excluded.progress, exams = excluded.exams,
-      lessons = excluded.lessons, cards = excluded.cards, quits = excluded.quits`)
+      lessons = excluded.lessons, cards = excluded.cards, quits = excluded.quits, visits = excluded.visits`)
     .bind(d, device, "", Math.min(Number(b.seconds) || 0, 86400), Math.min(Number(b.sessions) || 0, 500),
           small(b.tabs), small(b.events), clean(b.version, 12), b.plus ? 1 : 0, b.tf ? 1 : 0,
-          b.progress ? JSON.stringify(progress) : null, JSON.stringify(exams), JSON.stringify(lessons), JSON.stringify(cards), JSON.stringify(quits)).run();
+          b.progress ? JSON.stringify(progress) : null, JSON.stringify(exams), JSON.stringify(lessons), JSON.stringify(cards), JSON.stringify(quits), JSON.stringify(visits)).run();
   return json({ ok: true });
 }
 async function adminUsage(req, env) {
@@ -699,7 +700,7 @@ async function adminUsage(req, env) {
   await usageTable(env);
   const days = Math.max(1, Math.min(Number(new URL(req.url).searchParams.get("days")) || 30, 400));
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
-  const { results } = await env.DB.prepare("SELECT day, device, country, seconds, sessions, tabs, events, version, plus, tf, progress, exams, lessons, cards, quits FROM usage_days WHERE day >= ? ORDER BY day").bind(since).all();
+  const { results } = await env.DB.prepare("SELECT day, device, country, seconds, sessions, tabs, events, version, plus, tf, progress, exams, lessons, cards, quits, visits FROM usage_days WHERE day >= ? ORDER BY day").bind(since).all();
   const cardsAll = {}, quitsAll = {}, perPhone = {}, byDay = {}, byCountry = {}, tabs = {}, events = {}, versions = {}, devices = new Set(), plusDevices = new Set();
   for (const r of results || []) {
     devices.add(r.device); if (r.plus) plusDevices.add(r.device);
@@ -735,7 +736,9 @@ async function adminUsage(req, env) {
     } } catch (e) {}
     for (const [k, v] of Object.entries(t)) p.tabs[k] = (p.tabs[k] || 0) + v;
     for (const [k, v] of Object.entries(ev)) p.events[k] = (p.events[k] || 0) + v;
-    p.daily.push({ day: r.day, seconds: r.seconds || 0, sessions: r.sessions || 0, tabs: t, events: ev, exams: ex, lessons: ls });
+    let vs = [];
+    try { vs = JSON.parse(r.visits || "[]"); } catch (e) {}
+    p.daily.push({ day: r.day, seconds: r.seconds || 0, sessions: r.sessions || 0, tabs: t, events: ev, exams: ex, lessons: ls, visits: vs });
   }
   for (const p of Object.values(perPhone)) p.daily.sort((a, b) => b.day.localeCompare(a.day));
   // label scans per phone (counted by the worker since 28 Nov, so older builds count too) and label photos kept
@@ -751,6 +754,22 @@ async function adminUsage(req, env) {
     }
     const ph = await env.DB.prepare("SELECT device, COUNT(*) AS n FROM photos WHERE day >= ? GROUP BY device").bind(since).all();
     for (const r of ph.results || []) if (perPhone[r.device]) perPhone[r.device].photos = r.n;
+  } catch (e) {}
+  // every scan with its time (label scans since this worker, wine lists since 7 Dec): the per-phone history
+  const sinceTs = Math.floor(Date.parse(since + "T00:00:00Z") / 1000);
+  try {
+    const sl = await env.DB.prepare("SELECT ts, device, key, name, producer, vintage FROM scan_log WHERE ts >= ? ORDER BY ts DESC LIMIT 5000").bind(sinceTs).all();
+    for (const r of sl.results || []) {
+      const p = perPhone[r.device]; if (!p) continue;
+      (p.history || (p.history = [])).push({ ts: r.ts, kind: "label", key: r.key, name: [r.producer, r.name, r.vintage].filter(Boolean).join(" ") });
+    }
+  } catch (e) {}
+  try {
+    const ml = await env.DB.prepare("SELECT id, device, created, restaurant, n_wines, country FROM menus WHERE created >= ? ORDER BY created DESC LIMIT 2000").bind(sinceTs).all();
+    for (const r of ml.results || []) {
+      const p = perPhone[r.device]; if (!p) continue;
+      (p.history || (p.history = [])).push({ ts: r.created, kind: "list", id: r.id, name: (r.restaurant || "Wine list") + " · " + r.n_wines + " wines" + (r.country ? " · " + r.country : "") });
+    }
   } catch (e) {}
   // the first day each phone was ever seen (any period), for retention
   try {
@@ -1004,6 +1023,10 @@ export default {
             await env.DB.prepare("CREATE TABLE IF NOT EXISTS scan_days (day TEXT NOT NULL, device TEXT NOT NULL, scans INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, device))").run();
             await env.DB.prepare("INSERT INTO scan_days (day, device, scans) VALUES (?, ?, 1) ON CONFLICT(day, device) DO UPDATE SET scans = scans + 1")
               .bind(new Date().toISOString().slice(0, 10), dev).run();
+            // each scan with its time, for the owner's per-phone history (install number + the wine; nothing about the person)
+            await env.DB.prepare("CREATE TABLE IF NOT EXISTS scan_log (ts INTEGER NOT NULL, device TEXT NOT NULL, key TEXT, name TEXT, producer TEXT, vintage TEXT)").run();
+            await env.DB.prepare("INSERT INTO scan_log (ts, device, key, name, producer, vintage) VALUES (?, ?, ?, ?, ?, ?)")
+              .bind(now, dev, key, clean(b.name, 120), clean(b.producer, 120), clean(b.vintage, 8)).run();
           } catch (e) {}
         }
         // a checked wine's grapes replace an unchecked guess, never the other way round; region and country fill in when known
