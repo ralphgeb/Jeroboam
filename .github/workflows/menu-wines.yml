@@ -1,0 +1,19 @@
+name: Look up a wine list's wines
+# Started by the owner's page (Fetch details on a wine list, when the worker has GITHUB_TOKEN) or by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      menu:
+        description: "Wine list id, or 'requested' for every list marked on the owner's page"
+        default: requested
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look up the wines
+        env:
+          URL: ${{ secrets.PRICE_DB_URL }}
+          KEY: ${{ secrets.PRICE_DB_KEY }}
+        run: python3 tools/menu_wines.py "${{ inputs.menu }}"

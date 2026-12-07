@@ -114,6 +114,48 @@ enum PriceCloud {
         return id
     }
 
+    /// One day of anonymous app use (`Usage`): replaces that day's row for this install number on the server.
+    static func sendUsage(_ body: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: body), var req = request("usage", method: "POST", body: data) else { return }
+        req.setValue(installID, forHTTPHeaderField: "x-jero-device")
+        req.timeoutInterval = 15
+        Task.detached(priority: .background) { _ = try? await URLSession.shared.data(for: req) }
+    }
+
+    /// A scanned restaurant wine list for the shared list of lists (owner, 7 Dec): the wines read from it, the country and currency,
+    /// and its page photos (1,600 px). Only when Settings > Privacy > Share label and wine-list photos is on. Nothing about the person.
+    static func shareMenu(_ scan: MenuScan) {
+        guard (UserDefaults.standard.object(forKey: "jero.sharePhotos") as? Bool ?? true) else { return }
+        let wines: [[String: Any]] = scan.wines.map { m in
+            ["producer": m.wine.producer, "name": m.wine.name, "vintage": m.wine.vintage, "colour": m.wine.style,
+             "region": m.wine.region, "country": m.wine.country, "grapes": m.wine.grapes.joined(separator: "/"),
+             "bottle": m.bottle, "glass": m.glass, "shop": m.shop, "section": m.section, "known": m.known]
+        }
+        let country = scan.country ?? ""
+        let body: [String: Any] = ["id": scan.id.uuidString, "country": country.isEmpty ? MenuCountry.guess(currency: scan.currency) : country,
+                                   "currency": scan.currency, "restaurant": scan.restaurant, "wines": wines, "pages": scan.pages ?? 0]
+        guard let data = try? JSONSerialization.data(withJSONObject: body), var req = request("menu", method: "POST", body: data) else { return }
+        req.setValue(installID, forHTTPHeaderField: "x-jero-device")
+        req.timeoutInterval = 20
+        Task.detached(priority: .background) {
+            guard let (_, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200 else { return }
+            for i in 0..<(scan.pages ?? 0) {
+                guard let img = MenuStore.page(scan.id, i) else { continue }
+                let k = min(1, 1600 / max(img.size.width, img.size.height))
+                let size = CGSize(width: img.size.width * k, height: img.size.height * k)
+                let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1; fmt.opaque = true
+                let small = UIGraphicsImageRenderer(size: size, format: fmt).image { _ in img.draw(in: CGRect(origin: .zero, size: size)) }
+                guard let jpeg = small.jpegData(compressionQuality: 0.6), jpeg.count < 900_000,
+                      var r = request("menu/page", query: [URLQueryItem(name: "id", value: scan.id.uuidString), URLQueryItem(name: "n", value: String(i))],
+                                      method: "POST", body: jpeg) else { continue }
+                r.setValue("image/jpeg", forHTTPHeaderField: "content-type")
+                r.setValue(installID, forHTTPHeaderField: "x-jero-device")
+                r.timeoutInterval = 30
+                _ = try? await URLSession.shared.data(for: r)
+            }
+        }
+    }
+
     /// The wine's key plus its color, so a white and a red of the same name never share a price.
     private static func cloudKey(_ w: WineIdentity) -> String { WineDB.key(w) + "|" + w.style.lowercased() }
 

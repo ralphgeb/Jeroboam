@@ -92,6 +92,7 @@ final class WineDB {
     }
     /// Remembers a scan: the wine stays in this list for good, even when it is removed from the cellar or the tastings.
     func noteScan(_ w: WineIdentity, image: UIImage?) {
+        Task { @MainActor in Usage.count("wine scan") }
         guard !w.name.isEmpty else { return }
         DailyBudget.countScan()
         PriceCloud.shareWine(w, count: true)   // counted anonymously (once per scan), so we can see what people scan

@@ -23,6 +23,8 @@ struct MenuWine: Codable, Identifiable, Hashable {
     var section: String = ""
     /// The words as the list printed them (producer and name), used to find the wine on the photo.
     var printed: String? = nil
+    /// Where it is on the list photos (worked out once the list is read; nil when it can't be found).
+    var spot: MenuSpot? = nil
 
     static func == (a: MenuWine, b: MenuWine) -> Bool { a.id == b.id }
     func hash(into h: inout Hasher) { h.combine(id) }
@@ -53,6 +55,13 @@ struct MenuLine: Codable, Hashable {
 }
 
 /// A photographed wine list.
+/// A wine's place on the list photos (fractions of the page, top left first).
+struct MenuSpot: Codable, Hashable {
+    var page: Int
+    var x: Double, y: Double, w: Double, h: Double
+    var rect: CGRect { CGRect(x: x, y: y, width: w, height: h) }
+}
+
 struct MenuScan: Codable, Identifiable, Hashable {
     var id = UUID()
     var date = Date()
@@ -65,6 +74,10 @@ struct MenuScan: Codable, Identifiable, Hashable {
     /// How many page photos are kept (MenuStore.page(_:_:)), and the text found on each, with its place.
     var pages: Int? = nil
     var lines: [[MenuLine]]? = nil
+    /// Every piece of text Vision read on each page, as it read it (older lists only have `lines`, merged across columns).
+    var obs: [[MenuLine]]? = nil
+    /// The country the list was scanned in, when chosen on the start page ("" or nil = worked out from the list).
+    var country: String? = nil
 
     static func == (a: MenuScan, b: MenuScan) -> Bool { a.id == b.id }
     func hash(into h: inout Hasher) { h.combine(id) }
@@ -93,6 +106,13 @@ struct MenuScan: Codable, Identifiable, Hashable {
         scans.insert(s, at: 0)
         scans.sort { $0.date > $1.date }
         while scans.count > 30, let old = scans.popLast() { forget(old) }
+        save()
+        CloudSync.shared.journalChanged()
+    }
+    /// A list changed after it was saved (its wines found on the photos).
+    func update(_ s: MenuScan) {
+        guard let i = scans.firstIndex(where: { $0.id == s.id }) else { return }
+        scans[i] = s
         save()
         CloudSync.shared.journalChanged()
     }
@@ -186,25 +206,21 @@ enum MenuReader {
                 }
             }
             var texts: [String] = []
-            var pieces: [MenuLine] = []
+            // every piece as Vision read it (one column's text; never merged across columns): what `place` looks in
+            let pieces = obs.map { MenuLine(text: $0.1, x: $0.0.minX, y: $0.0.minY, w: $0.0.width, h: $0.0.height) }
             for row in rows {
                 let sorted = row.sorted { $0.0.minX < $1.0.minX }
                 var out = ""
-                var piece: (CGRect, String)? = nil
+                var last: CGRect? = nil
                 for (box, s) in sorted {
-                    if let p = piece {
-                        if box.minX - p.0.maxX > 0.22 {
-                            // a second column: the row text marks it, and the first column's piece is closed
-                            pieces.append(MenuLine(text: p.1, x: p.0.minX, y: p.0.minY, w: p.0.width, h: p.0.height))
-                            piece = (box, s); out += " || " + s
-                        } else {
-                            piece = (p.0.union(box), p.1 + "  " + s); out += "  " + s
-                        }
+                    if let l = last {
+                        // a second column: the row text marks it for Gemini
+                        out += (box.minX - l.maxX > 0.22 ? " || " : "  ") + s
                     } else {
-                        piece = (box, s); out = s
+                        out = s
                     }
+                    last = box
                 }
-                if let p = piece { pieces.append(MenuLine(text: p.1, x: p.0.minX, y: p.0.minY, w: p.0.width, h: p.0.height)) }
                 texts.append(out)
             }
             return (texts, pieces)
@@ -222,7 +238,7 @@ enum MenuReader {
         return out.filter { !$0.isEmpty }
     }
 
-    static func prompt(_ lines: [String], currency: String) -> String {
+    static func prompt(_ lines: [String], currency: String, country: String = "") -> String {
         """
         These lines were read by a phone camera from a restaurant's wine list (OCR, so a few letters may be wrong; " || " separates \
         two columns side by side). Turn it into a list of the wines on it. Ignore food, cocktails, beer, spirits and soft drinks.
@@ -235,7 +251,7 @@ enum MenuReader {
         joined with "/" (what the wine is usually made from when not printed); region and country; shop_price = what a 750 ml bottle \
         of this wine (this vintage) usually costs in a wine shop or supermarket in the country where this restaurant is (not abroad), \
         in the list's currency, your best estimate; section = the heading it was listed under, or ""; printed = the wine's words \
-        exactly as they appear in the lines above (OCR slips included).
+        exactly as they appear in the lines above (OCR slips included).\(country.isEmpty ? "" : " The restaurant is in \(country).")
         Keep the order of the list. Never invent wines that are not on it.
 
         \(lines.joined(separator: "\n"))
@@ -243,7 +259,7 @@ enum MenuReader {
     }
 
     /// Reads the photos into a wine list, telling `stage` how far it got. The pages are kept with it.
-    static func read(_ images: [UIImage], stage: @escaping @MainActor (Stage) -> Void) async -> MenuScan? {
+    static func read(_ images: [UIImage], country: String = "", stage: @escaping @MainActor (Stage) -> Void) async -> MenuScan? {
         ScanClock.shared.start()
         let spentBefore = DailyBudget.spent
         var t = Date()
@@ -261,13 +277,14 @@ enum MenuReader {
         await stage(.sorting)
 
         t = Date()
-        let local = Currency.code
+        let chosen = MenuCountry.currency(country)
+        let local = chosen ?? Currency.code
         let parts = chunks(all)
         var answers: [[String: Any]] = []
         await withTaskGroup(of: [String: Any]?.self) { group in
             for (i, p) in parts.enumerated() {
                 group.addTask {
-                    await WineRecognizer.geminiJSON(prompt: prompt(p, currency: local), search: false,
+                    await WineRecognizer.geminiJSON(prompt: prompt(p, currency: local, country: country), search: false,
                                                     what: parts.count > 1 ? "wine list, part \(i + 1)" : "wine list")
                 }
             }
@@ -280,7 +297,8 @@ enum MenuReader {
         t = Date()
         scan.restaurant = answers.compactMap { ($0["r"] as? String)?.trimmingCharacters(in: .whitespaces) }.first { !$0.isEmpty } ?? ""
         let cur = answers.compactMap { ($0["c"] as? String)?.uppercased() }.first { $0.count == 3 } ?? local
-        scan.currency = Currency.rate(cur) != nil ? cur : local
+        scan.currency = chosen ?? (Currency.rate(cur) != nil ? cur : local)
+        scan.country = country.isEmpty ? nil : country
         var seen = Set<String>()
         for a in answers {
             for row in (a["w"] as? [[Any]]) ?? [] {
@@ -290,6 +308,13 @@ enum MenuReader {
                 enrich(&m, currency: scan.currency)
                 scan.wines.append(m)
             }
+        }
+        // shop prices for the wines our list has no local price for, asked on their own (owner, 7 Dec: asked next to the list's
+        // own prices, Gemini's estimates were all about half of them, so every wine looked like the same good value)
+        let missing = scan.wines.indices.filter { !scan.wines[$0].shopFromList }
+        if !missing.isEmpty {
+            let est = await shopEstimates(missing.map { scan.wines[$0] }, currency: scan.currency, country: country)
+            for (k, i) in missing.enumerated() where k < est.count && est[k] > 0 { scan.wines[i].shop = est[k]; scan.wines[i].shopWhere = "" }
         }
         let known = scan.wines.filter(\.known).count
         let regional = scan.wines.filter(\.shopFromList).count
@@ -306,33 +331,137 @@ enum MenuReader {
             return n
         }.value
         scan.pages = saved
-        scan.lines = pieces
+        scan.obs = pieces
+        scan = place(scan)
         scan.costUSD = max(0, DailyBudget.spent - spentBefore)
         if let first = pages.first { scan.thumb = small(first, side: 420) }
         ScanClock.shared.finish(wine: "Wine list: " + scan.title + " (\(scan.wines.count) wines)")
         return scan
     }
 
-    /// Where a wine is on the pages: the piece of text that shares the most of its words (nil when none does well enough).
+    /// Where a wine is on the pages (worked out by `place`).
     static func locate(_ m: MenuWine, in scan: MenuScan) -> (page: Int, rect: CGRect)? {
-        func words(_ s: String) -> Set<String> {
-            Set(s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
-                .split { !$0.isLetter && !$0.isNumber }.map(String.init).filter { $0.count >= 3 && Int($0) == nil })
-        }
-        let want = words(m.printed ?? "").union(words(m.wine.producer + " " + m.wine.name))
-        guard !want.isEmpty, let pages = scan.lines else { return nil }
-        var best: (Int, CGRect, Double)? = nil
+        guard let sp = scan.wines.first(where: { $0.id == m.id })?.spot ?? m.spot, sp.page < (scan.pages ?? 0) else { return nil }
+        return (sp.page, sp.rect)
+    }
+
+    private static func fold(_ s: String) -> [String] {
+        s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+            .split { !$0.isLetter && !$0.isNumber }.map(String.init)
+    }
+
+    /// Finds every wine on the photos. Each wine is matched to the piece of text that holds its rarest words (a word printed on
+    /// many lines, like a heading's "Amarone" or "Château", counts little), helped by its vintage and price printed on the same
+    /// row; a piece of text is given to one wine only, the best match first. The box covers the name and its vintage and price.
+    static func place(_ scan: MenuScan) -> MenuScan {
+        var scan = scan
+        guard let pages = scan.obs, !pages.isEmpty else { return scan }
+        struct Piece { var page: Int; var rect: CGRect; var words: Set<String>; var numbers: Set<String> }
+        var pieces: [Piece] = []
+        var df: [String: Int] = [:]
         for (p, lines) in pages.enumerated() {
             for l in lines {
-                let have = words(l.text)
-                let hit = Double(want.intersection(have).count)
-                guard hit > 0 else { continue }
-                let score = hit / Double(want.count) + hit * 0.05
-                if score > (best?.2 ?? 0) { best = (p, l.rect, score) }
+                let t = fold(l.text)
+                let w = Set(t.filter { $0.count >= 2 && Int($0) == nil })
+                let n = Set(t.filter { Int($0) != nil })
+                for x in w { df[x, default: 0] += 1 }
+                pieces.append(Piece(page: p, rect: l.rect, words: w, numbers: n))
             }
         }
-        guard let b = best, b.2 >= 0.45 else { return nil }
-        return (b.0, b.1)
+        let total = Double(max(1, pieces.count))
+        func idf(_ w: String) -> Double { log(total / Double(1 + (df[w] ?? 0))) + 0.2 }
+        let stop: Set<String> = ["the", "de", "du", "la", "le", "di", "del", "della", "et", "and", "les", "des", "il", "el", "da"]
+        // the same row, to the right: the dotted leader's vintage and price
+        func rowRight(_ i: Int) -> [Int] {
+            let a = pieces[i]
+            return pieces.indices.filter { j in
+                let b = pieces[j]
+                return j != i && b.page == a.page && b.rect.minX >= a.rect.midX && b.rect.minX - a.rect.maxX < 0.3
+                    && abs(b.rect.midY - a.rect.midY) < max(a.rect.height, b.rect.height) * 0.6
+            }
+        }
+        var candidates: [(wine: Int, piece: Int, score: Double, extra: [Int])] = []
+        for (wi, m) in scan.wines.enumerated() {
+            let printed = Set(fold(m.printed ?? "").filter { $0.count >= 2 && Int($0) == nil && !stop.contains($0) })
+            let named = Set(fold(m.wine.producer + " " + m.wine.name).filter { $0.count >= 2 && Int($0) == nil && !stop.contains($0) })
+            let want = printed.isEmpty ? named : printed
+            guard !want.isEmpty else { continue }
+            let weight = want.reduce(0) { $0 + idf($1) }
+            let price = [m.bottle, m.glass].filter { $0 > 0 }.map { $0 == $0.rounded() ? String(Int($0)) : String(format: "%.2f", $0) }
+            for (pi, pc) in pieces.enumerated() {
+                let hit = want.intersection(pc.words)
+                guard !hit.isEmpty else { continue }
+                var score = hit.reduce(0) { $0 + idf($1) } / weight
+                score += Double(named.subtracting(want).intersection(pc.words).count) * 0.04
+                guard score >= 0.45 else { continue }
+                var extra: [Int] = []
+                var numbers = pc.numbers
+                let right = rowRight(pi)
+                for j in right { numbers.formUnion(pieces[j].numbers) }
+                if !m.wine.vintage.isEmpty, numbers.contains(m.wine.vintage) { score += 0.15 }
+                if price.contains(where: { p in numbers.contains(p) || numbers.contains(p.replacingOccurrences(of: ".", with: "")) }) { score += 0.3 }
+                // the vintage and price beside the name (only short number pieces, not the next wine)
+                extra = right.filter { pieces[$0].words.count <= 1 && !pieces[$0].numbers.isEmpty }
+                candidates.append((wi, pi, score, extra))
+            }
+        }
+        var usedWine = Set<Int>(), usedPiece = Set<Int>()
+        for c in candidates.sorted(by: { $0.score > $1.score }) where !usedWine.contains(c.wine) && !usedPiece.contains(c.piece) {
+            usedWine.insert(c.wine); usedPiece.insert(c.piece)
+            var r = pieces[c.piece].rect
+            for j in c.extra { r = r.union(pieces[j].rect) }
+            scan.wines[c.wine].spot = MenuSpot(page: pieces[c.piece].page, x: r.minX, y: r.minY, w: r.width, h: r.height)
+        }
+        return scan
+    }
+
+    /// A list saved before the photos kept every piece of text: reads its pages again (on the phone, free) and finds the wines.
+    static func relocate(_ scan: MenuScan) async -> MenuScan? {
+        guard scan.obs == nil, (scan.pages ?? 0) > 0 else { return nil }
+        var s = scan
+        var obs: [[MenuLine]] = []
+        for i in 0..<(scan.pages ?? 0) {
+            guard let img = MenuStore.page(scan.id, i) else { obs.append([]); continue }
+            obs.append(await read(page: img).pieces)
+        }
+        s.obs = obs
+        return await Task.detached(priority: .utility) { place(s) }.value
+    }
+
+    /// What each wine costs in a shop where the restaurant is, asked without the list's prices in view. 0 = not known.
+    static func shopEstimates(_ wines: [MenuWine], currency: String, country: String) async -> [Double] {
+        let place = country.isEmpty ? "the country whose currency is \(currency)" : country
+        var out = [Double](repeating: 0, count: wines.count)
+        let size = 70
+        await withTaskGroup(of: (Int, [Double]).self) { group in
+            for start in stride(from: 0, to: wines.count, by: size) {
+                let part = Array(wines[start..<min(wines.count, start + size)])
+                group.addTask {
+                    let lines = part.enumerated().map { i, m in
+                        "\(i). " + [m.wine.producer, m.wine.name, m.wine.vintage, m.wine.region, m.wine.country].filter { !$0.isEmpty }.joined(separator: " | ")
+                    }
+                    let prompt = """
+                    For each wine below, what does a 750 ml bottle usually cost in a wine shop or supermarket in \(place), in \(currency)? \
+                    Use what you know of its normal retail price (famous estates and great vintages cost much more; everyday wines less). \
+                    Never base it on a restaurant's price. 0 when you really don't know the wine.
+                    Answer with ONE JSON object, no other text: {"p": [price for line 0, price for line 1, ...]} (numbers, same order).
+
+                    \(lines.joined(separator: "\n"))
+                    """
+                    let a = await WineRecognizer.geminiJSON(prompt: prompt, search: false, what: "wine list shop prices")
+                    let ps = ((a?["p"] as? [Any]) ?? []).map { v -> Double in
+                        if let d = v as? Double { return d }
+                        if let i = v as? Int { return Double(i) }
+                        return Double("\(v)".filter { $0.isNumber || $0 == "." }) ?? 0
+                    }
+                    return (start, ps)
+                }
+            }
+            for await (start, ps) in group {
+                for (k, v) in ps.enumerated() where start + k < out.count { out[start + k] = v }
+            }
+        }
+        return out
     }
 
     private static func num(_ v: Any?) -> Double {
@@ -517,14 +646,25 @@ struct MenuReason: Hashable {
 }
 
 enum ValueTag: String {
-    case great = "Great value", fair = "Fair price", pricey = "Pricey", steep = "Steep"
+    case great = "Great value", good = "Good value", fair = "Fair price", pricey = "Pricey", steep = "Steep"
     init?(_ markup: Double?) {
         guard let m = markup else { return nil }
         self = m <= 2.3 ? .great : m <= 3.3 ? .fair : m <= 4.3 ? .pricey : .steep
     }
+    /// The tag against the rest of the list (owner, 7 Dec: when every wine is about the same markup, they still run from best
+    /// to worst). `place` = 0 for the best value, 1 for the worst. A very high markup is never better than Pricey/Steep,
+    /// a very low one never worse than Great value.
+    init(markup m: Double, place: Double) {
+        var t: ValueTag = place < 0.2 ? .great : place < 0.5 ? .good : place < 0.8 ? .fair : .pricey
+        if m <= 1.6 { t = .great }
+        if m > 3.6, t == .great || t == .good || t == .fair { t = .pricey }
+        if m > 4.3 { t = .steep }
+        self = t
+    }
     var color: Color {
         switch self {
         case .great: return Palette.correct
+        case .good: return Color.dynamic("#4E8A3A", "#9ACB82")
         case .fair: return Palette.slate
         case .pricey: return Palette.brass
         case .steep: return Palette.wrong
@@ -537,7 +677,7 @@ struct MenuScore {
     var reasons: [MenuReason]
     var value: ValueTag?
 
-    static func of(_ m: MenuWine, taste t: MenuTaste, currency: String) -> MenuScore {
+    static func of(_ m: MenuWine, taste t: MenuTaste, currency: String, rank: (tag: ValueTag, n: Int, of: Int)? = nil) -> MenuScore {
         var score = 50.0
         var why: [MenuReason] = []
         let grapes = m.wine.grapes.map(MenuTaste.key)
@@ -607,14 +747,18 @@ struct MenuScore {
             }
         }
         // value against the shop price
-        let tag = ValueTag(m.markup)
+        let tag = rank?.tag ?? ValueTag(m.markup)
         if let mk = m.markup, let tag {
             let times = String(format: "%.1f", mk)
             let shop = MenuMoney.text(m.shop, currency)
+            let place = rank.map { " · #\($0.n) of \($0.of) for value" } ?? ""
             switch tag {
             case .great:
                 score += 8
-                why.append(MenuReason(kind: .value, text: "Only \(times)× its shop price (about \(shop)); most lists charge 3×"))
+                why.append(MenuReason(kind: .value, text: "\(times)× its shop price (about \(shop)), among the best value here\(place)"))
+            case .good:
+                score += 5
+                why.append(MenuReason(kind: .value, text: "\(times)× its shop price (about \(shop)), better than most\(place)"))
             case .fair:
                 score += 2
                 why.append(MenuReason(kind: .value, text: "\(times)× its shop price (about \(shop)), about normal"))
@@ -653,9 +797,19 @@ struct MenuPicks {
     var picks: [Pick] = []
     var scores: [UUID: MenuScore] = [:]
 
-    init(_ scan: MenuScan, taste: MenuTaste) {
+    /// True when no wine was in the chosen price range, so the picks come from the whole list.
+    var outsideBudget = false
+
+    init(_ scan: MenuScan, taste: MenuTaste, budget: MenuBudget = MenuBudget()) {
+        // value against the rest of the list: lowest markup first
+        let byValue = scan.wines.filter { $0.markup != nil }.sorted { ($0.markup ?? 9) < ($1.markup ?? 9) }
+        var rank: [UUID: (tag: ValueTag, n: Int, of: Int)] = [:]
+        for (i, w) in byValue.enumerated() {
+            let place = byValue.count > 1 ? Double(i) / Double(byValue.count - 1) : 0
+            rank[w.id] = (ValueTag(markup: w.markup ?? 3, place: place), i + 1, byValue.count)
+        }
         var sc: [UUID: MenuScore] = [:]
-        for w in scan.wines { sc[w.id] = MenuScore.of(w, taste: taste, currency: scan.currency) }
+        for w in scan.wines { sc[w.id] = MenuScore.of(w, taste: taste, currency: scan.currency, rank: rank[w.id]) }
         let fit: (MenuWine) -> Int = { sc[$0.id]?.fit ?? 0 }
         let isNew: (MenuWine) -> Bool = { w in (sc[w.id]?.reasons ?? []).contains { $0.kind == .new } }
         var used = Set<UUID>()
@@ -665,7 +819,11 @@ struct MenuPicks {
             used.insert(w.id)
             out.append(Pick(label: label, icon: icon, wine: w, score: score))
         }
-        let wines = scan.wines
+        var wines = scan.wines
+        if !budget.isEmpty {
+            let inside = wines.filter { budget.holds($0) }
+            if inside.isEmpty { outsideBudget = true } else { wines = inside }
+        }
         let rank: (MenuWine) -> Double = { Double(fit($0)) - ($0.markup ?? 3) * 2 }
         // best for you: fit first, value as the tie-break
         take(taste.isEmpty ? "Our pick" : "Best for you", "heart.fill", wines.sorted { rank($0) > rank($1) })
@@ -677,6 +835,46 @@ struct MenuPicks {
         take("By the glass", "wineglass", wines.filter { $0.glass > 0 }.sorted { fit($0) > fit($1) })
         picks = out
         scores = sc
+    }
+}
+
+/// The price ranges chosen on the start page (a bottle's price on the list; any of them).
+struct MenuBudget: Equatable {
+    static let ranges: [(lo: Double, hi: Double, name: String)] = [(50, 75, "50–75"), (75, 100, "75–100"), (100, 150, "100–150"),
+                                                                    (150, 200, "150–200"), (200, .infinity, "200+")]
+    var on: Set<Int> = []
+    var isEmpty: Bool { on.isEmpty }
+    init(_ stored: String = "") { on = Set(stored.split(separator: ",").compactMap { Int($0) }.filter { $0 < Self.ranges.count }) }
+    var stored: String { on.sorted().map(String.init).joined(separator: ",") }
+    func holds(_ m: MenuWine) -> Bool {
+        let p = m.bottle > 0 ? m.bottle : m.bottleEquivalent
+        return on.contains { i in p >= Self.ranges[i].lo && p < Self.ranges[i].hi }
+    }
+}
+
+/// Where the list is: chosen on the start page when it differs from home (a trip), else worked out from the list's prices.
+enum MenuCountry {
+    static let choices: [(name: String, currency: String)] = [
+        ("United Kingdom", "GBP"), ("United States", "USD"), ("France", "EUR"), ("Italy", "EUR"), ("Spain", "EUR"), ("Portugal", "EUR"),
+        ("Germany", "EUR"), ("Netherlands", "EUR"), ("Belgium", "EUR"), ("Ireland", "EUR"), ("Austria", "EUR"), ("Greece", "EUR"),
+        ("Switzerland", "CHF"), ("Canada", "CAD"), ("Australia", "AUD"), ("New Zealand", "NZD"), ("South Africa", "ZAR"),
+        ("United Arab Emirates", "AED"), ("Japan", "JPY"), ("Hong Kong", "HKD"), ("Singapore", "SGD"), ("Denmark", "DKK"),
+        ("Sweden", "SEK"), ("Norway", "NOK"), ("Mexico", "MXN"), ("Brazil", "BRL"), ("Argentina", "ARS"), ("Chile", "CLP"),
+    ]
+    static func currency(_ country: String) -> String? { choices.first { $0.name == country }?.currency }
+    /// A country for a list scanned on Automatic: home when the currency is home's, else the currency's main country.
+    static func guess(currency: String) -> String {
+        if let h = currency == Currency.code ? home : nil, !h.isEmpty { return h }
+        switch currency {
+        case "EUR": return "Europe"
+        default: return choices.first { $0.currency == currency }?.name ?? currency
+        }
+    }
+    /// Home, from About you (or the phone's region).
+    static var home: String {
+        let c = UserDefaults.standard.string(forKey: "jero.country") ?? ""
+        if !c.isEmpty { return c }
+        return Locale.current.region.flatMap { Locale.current.localizedString(forRegionCode: $0.identifier) } ?? ""
     }
 }
 
@@ -705,6 +903,8 @@ struct WineListFlow: View {
     @State private var store = MenuStore.shared
     @State private var width: CGFloat = 0
     @AppStorage(AIConsent.key) private var aiAllowed = true
+    @AppStorage("jero.menuBudget") private var budgetStored = ""
+    @AppStorage("jero.menuCountry") private var country = ""        // "" = worked out from the list
 
     var body: some View {
         NavigationStack {
@@ -759,6 +959,35 @@ struct WineListFlow: View {
                 ScreenHeader(eyebrow: "At the restaurant", title: "Scan a wine list",
                              subtitle: "Photograph the list and Jero picks the wines you'll like and the ones that are good value.")
                 MenuHowItWorks()
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Your price range").font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
+                        Spacer()
+                        Text("A bottle on the list").font(.jero(size: 12)).foregroundStyle(Palette.inkSoft)
+                    }
+                    MenuBudgetChips(stored: $budgetStored)
+                    HStack {
+                        Text("Scanning in").font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
+                        Spacer()
+                        Menu {
+                            Picker("Scanning in", selection: $country) {
+                                Text("Automatic" + (MenuCountry.home.isEmpty ? "" : " (home: \(MenuCountry.home))")).tag("")
+                                ForEach(MenuCountry.choices, id: \.name) { c in Text(c.name).tag(c.name) }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(country.isEmpty ? "Automatic" : country)
+                                Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold))
+                            }
+                            .font(.jero(size: 14.5, weight: .semibold)).foregroundStyle(Palette.wine)
+                        }
+                    }
+                    .padding(.top, 4)
+                    Text(country.isEmpty ? "Jero works out the country from the list's prices and compares them with shops there. Choose one when you're away and the list isn't clear."
+                                         : "Prices are compared with shops in \(country).")
+                        .font(.jero(size: 12)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
+                }
+                .cardStyle(padding: 16)
                 if !pages.isEmpty {
                     ScrollView(.horizontal) {
                         HStack(spacing: 10) {
@@ -826,9 +1055,11 @@ struct WineListFlow: View {
         let imgs = pages
         withAnimation { stage = .reading }
         Task {
-            let r = await MenuReader.read(imgs) { s in withAnimation { stage = s } }
+            let r = await MenuReader.read(imgs, country: country) { s in withAnimation { stage = s } }
             if let r {
                 store.add(r)
+                PriceCloud.shareMenu(r)
+                Usage.count("wine list scan")
                 try? await Task.sleep(nanoseconds: 450_000_000)
                 withAnimation(.easeInOut(duration: 0.35)) { result = r }
                 Haptics.success()
@@ -974,8 +1205,11 @@ private struct MenuReadingView: View {
 /// The scanned list. On a phone: the picks, the list photos, the price chart and every wine, one under the other. On the open
 /// Duo held sideways: every wine on the left, and on the right the three picks, or the wine you tapped.
 struct MenuResultView: View {
-    let scan: MenuScan
+    @State private var scan: MenuScan
+    init(scan: MenuScan) { _scan = State(initialValue: scan) }
     @Environment(JournalStore.self) private var journal
+    @AppStorage("jero.menuBudget") private var budgetStored = ""
+    @State private var showAll = false
     @Environment(\.menuWide) private var wide
     @State private var sort = 0          // 0 for you, 1 value, 2 price
     @State private var colour = "all"
@@ -985,7 +1219,7 @@ struct MenuResultView: View {
 
     var body: some View {
         let taste = MenuTaste.from(entries: journal.entries, cellar: journal.cellar)
-        let picks = MenuPicks(scan, taste: taste)
+        let picks = MenuPicks(scan, taste: taste, budget: MenuBudget(budgetStored))
         Group {
             if wide {
                 HStack(spacing: 0) {
@@ -1061,6 +1295,10 @@ struct MenuResultView: View {
         .fullScreenCover(item: $pagesAt) { st in
             MenuPagesView(scan: scan, picks: picks, start: st)
         }
+        .task(id: scan.id) {
+            // lists read before the photos kept every piece of text: found again on the phone, in the background
+            if let s = await MenuReader.relocate(scan) { scan = s; MenuStore.shared.update(s) }
+        }
     }
 
     private func show(_ w: MenuWine) {
@@ -1081,6 +1319,13 @@ struct MenuResultView: View {
 
     private func picksColumn(_ picks: MenuPicks) -> some View {
         VStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                MenuBudgetChips(stored: $budgetStored)
+                if picks.outsideBudget {
+                    Text("Nothing on this list is in your price range, so these are from the whole list.")
+                        .font(.jero(size: 12)).foregroundStyle(Palette.inkSoft)
+                }
+            }
             ForEach(picks.picks) { p in
                 Button { show(p.wine) } label: { MenuPickCard(pick: p, currency: scan.currency) }
                     .buttonStyle(PressableStyle())
@@ -1145,7 +1390,8 @@ struct MenuResultView: View {
 
     private func allWines(_ picks: MenuPicks) -> some View {
         let colours = ["all"] + ["red", "white", "rose", "sparkling", "sweet", "fortified", "orange"].filter { c in scan.wines.contains { $0.wine.style == c } }
-        var list = scan.wines.filter { colour == "all" || $0.wine.style == colour }
+        let budget = MenuBudget(budgetStored)
+        var list = scan.wines.filter { (colour == "all" || $0.wine.style == colour) && (budget.isEmpty || budget.holds($0)) }
         switch sort {
         case 0: list.sort { (picks.scores[$0.id]?.fit ?? 0) > (picks.scores[$1.id]?.fit ?? 0) }
         case 1: list.sort { ($0.markup ?? 99) < ($1.markup ?? 99) }
@@ -1154,7 +1400,7 @@ struct MenuResultView: View {
         let pickOf = Dictionary(picks.picks.map { ($0.wine.id, $0) }, uniquingKeysWith: { a, _ in a })
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
-                SectionTitle(text: "The whole list")
+                SectionTitle(text: MenuBudget(budgetStored).isEmpty ? "The whole list" : "In your price range")
                 Spacer()
                 Menu {
                     Picker("Sort", selection: $sort) {
@@ -1190,14 +1436,24 @@ struct MenuResultView: View {
                 }
                 .scrollIndicators(.hidden)
             }
+            let shown = showAll ? list : Array(list.prefix(20))
             GroupCard {
-                ForEach(Array(list.enumerated()), id: \.element.id) { i, w in
+                ForEach(Array(shown.enumerated()), id: \.element.id) { i, w in
                     Button { show(w) } label: {
                         MenuWineRow(item: w, score: picks.scores[w.id], currency: scan.currency, pick: pickOf[w.id], selected: wide && side?.id == w.id)
                     }
                     .buttonStyle(RowPressStyle())
-                    if i < list.count - 1 { Hairline().padding(.leading, 56) }
+                    if i < shown.count - 1 { Hairline().padding(.leading, 56) }
                 }
+            }
+            if list.count > shown.count {
+                Button { withAnimation(.easeInOut(duration: 0.25)) { showAll = true } } label: {
+                    Text("Show all \(list.count) wines")
+                }
+                .buttonStyle(SecondaryButtonStyle(color: Palette.wine))
+            } else if showAll && list.count > 20 {
+                Button { withAnimation(.easeInOut(duration: 0.25)) { showAll = false } } label: { Text("Show the top 20") }
+                    .buttonStyle(SecondaryButtonStyle(color: Palette.wine))
             }
         }
     }
@@ -1347,13 +1603,10 @@ private struct MenuPickCard: View {
             }
             Color.clear.frame(height: 12)
         }
+        // the pick's colour (the same as its mark on the photo and in the chart) as a soft border, inside the card
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card))
-        .overlay(alignment: .leading) {
-            // the pick's colour as a thin edge, the same colour as its mark on the photo and in the chart
-            UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 22, style: .continuous).fill(pick.color).frame(width: 4)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.line.opacity(0.8), lineWidth: 0.5))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(pick.color.opacity(0.45), lineWidth: 1.2))
+        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .shadow(color: .black.opacity(0.05), radius: 12, y: 5)
     }
 }
@@ -1363,10 +1616,22 @@ private struct MenuPickCard: View {
 private struct MenuValueChart: View {
     let scan: MenuScan
     let picks: MenuPicks
+    /// A few very expensive bottles squash everything else into a corner (owner, 7 Dec): they are left out unless asked for.
+    @AppStorage("jero.menuChartAll") private var everything = false
 
     var body: some View {
         let pickOf = Dictionary(picks.picks.map { ($0.wine.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let dots = scan.wines.filter { $0.markup != nil && $0.shop > 0 }
+        let priced = scan.wines.filter { $0.markup != nil && $0.shop > 0 }
+        let shops = priced.map(\.shop).sorted()
+        // the cut: the 90th percentile, or where the next bottle costs more than twice the last one shown
+        let cut: Double = {
+            guard shops.count >= 8 else { return .infinity }
+            var c = shops[Int(Double(shops.count - 1) * 0.9)]
+            for i in 1..<shops.count where shops[i] > shops[i - 1] * 2 && shops[i - 1] >= shops[shops.count / 2] { c = min(c, shops[i - 1]); break }
+            return c
+        }()
+        let hidden = everything ? 0 : priced.filter { $0.shop > cut && pickOf[$0.id] == nil }.count
+        let dots = everything ? priced : priced.filter { $0.shop <= cut || pickOf[$0.id] != nil }
         let top = min(8, max(5, (dots.compactMap { $0.markup }.max() ?? 4) + 0.5))
         let right = max(10, (dots.map { $0.shop }.max() ?? 10) * 1.12)
         let others = dots.filter { pickOf[$0.id] == nil }
@@ -1374,6 +1639,15 @@ private struct MenuValueChart: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle(text: "Price against the shop")
             VStack(alignment: .leading, spacing: 12) {
+                if hidden > 0 || everything {
+                    HStack {
+                        Text(everything ? "Every bottle" : "\(hidden) priciest \(hidden == 1 ? "bottle" : "bottles") left out")
+                            .font(.jero(size: 12)).foregroundStyle(Palette.inkSoft)
+                        Spacer()
+                        Toggle("Show every bottle", isOn: $everything.animation(.easeInOut(duration: 0.3)))
+                            .font(.jero(size: 12.5, weight: .semibold)).tint(Palette.wine).fixedSize()
+                    }
+                }
                 Chart {
                     RuleMark(y: .value("Typical", 3))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
@@ -1766,5 +2040,35 @@ private struct ZoomablePage: View {
         guard s.width > 0, s.height > 0 else { return box }
         let k = min(box.width / s.width, box.height / s.height)
         return CGSize(width: s.width * k, height: s.height * k)
+    }
+}
+
+/// The price ranges, as chips: tap to choose any of them (none = every price).
+struct MenuBudgetChips: View {
+    @Binding var stored: String
+    var body: some View {
+        let b = MenuBudget(stored)
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(Array(MenuBudget.ranges.enumerated()), id: \.offset) { i, r in
+                    let on = b.on.contains(i)
+                    Button {
+                        var n = b
+                        if on { n.on.remove(i) } else { n.on.insert(i) }
+                        withAnimation(.easeInOut(duration: 0.2)) { stored = n.stored }
+                        Haptics.tap()
+                    } label: {
+                        Text(r.name).font(.jero(size: 13.5, weight: .semibold)).monospacedDigit()
+                            .foregroundStyle(on ? Palette.onWine : Palette.ink)
+                            .padding(.horizontal, 13).frame(height: 34)
+                            .background(Capsule().fill(on ? Palette.wine : Palette.card))
+                            .overlay(Capsule().strokeBorder(on ? .clear : Palette.line, lineWidth: 0.75))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
     }
 }

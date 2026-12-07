@@ -102,6 +102,7 @@ struct RootView: View {
             CoverHost.shared.content = nil; CoverHost.shared.owner = nil
             if CoverHost.shared.paywall != nil { CoverHost.shared.paywall = nil; PaywallPresenter.shared.target = nil }
             tab = new
+            Usage.shared.tabChanged(new)
         })
     }
 
@@ -249,6 +250,7 @@ struct RootView: View {
         }
         .onChange(of: phase) { _, p in
             if p == .active {
+                Usage.shared.becameActive()
                 progress.refreshStreakState(); progress.scheduleReminder()
                 // a subscription bought, renewed or cancelled elsewhere shows as soon as you come back
                 Task { await Plus.shared.refresh() }
@@ -259,6 +261,7 @@ struct RootView: View {
                 Task { await WineFixes.sync() }
             }
             if p == .background || p == .inactive { progress.saveNow(); CloudSync.shared.pushAll() }
+            if p == .background { Usage.shared.wentAway() }
         }
         .onAppear {
             #if DEBUG

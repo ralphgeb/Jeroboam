@@ -548,6 +548,150 @@ async function adminPhotos(req, env, path) {
   return new Response(JSON.stringify({ photos: results || [], count: tot.n, bytes: tot.s }), { headers: { "content-type": "application/json", ...ADMIN } });
 }
 
+// ---- Restaurant wine lists (owner, 7 Dec). The app sends each scanned list (the wines it read, the country, the currency) and its
+// page photos (R2 bucket PHOTOS, keys menus/<id>/<n>.jpg). Nothing about the person: the install number only for the daily limit.
+//   POST /menu {id, country, currency, restaurant, wines:[...], pages}   (app key, header x-jero-device)
+//   POST /menu/page?id=&n=   body = JPEG (at most 900 KB)
+//   GET  /menus/export?id=   (app key) -> {menu, wines}     POST /menu/fetched {id, done, note}  (app key; tools/menu_wines.py)
+//   GET  /admin/menus  /admin/menu?id=  /admin/menu/page?id=&n=   POST /admin/menu/fetch?id=   (ADMIN_KEY; the owner's page)
+async function menuTable(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS menus (id TEXT PRIMARY KEY, device TEXT, day TEXT, country TEXT, currency TEXT,
+    restaurant TEXT, n_wines INTEGER, pages INTEGER DEFAULT 0, json TEXT, created INTEGER, fetch_state TEXT DEFAULT '', fetch_note TEXT DEFAULT '')`).run();
+}
+async function saveMenu(req, env) {
+  const device = String(req.headers.get("x-jero-device") || "").slice(0, 64);
+  if (!/^[0-9A-Fa-f-]{20,64}$/.test(device)) return json({ error: "device" }, 400);
+  let b;
+  try { b = await req.json(); } catch { return json({ error: "json" }, 400); }
+  const id = clean(b.id, 40);
+  if (!/^[0-9A-Fa-f-]{36}$/.test(id) || !Array.isArray(b.wines) || !b.wines.length) return json({ error: "bad" }, 400);
+  await menuTable(env);
+  const d = day();
+  const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM menus WHERE day = ? AND device = ?").bind(d, device).first();
+  if (n && n.n >= 20) return json({ error: "limit" }, 429);
+  const wines = JSON.stringify(b.wines.slice(0, 600)).slice(0, 900000);
+  await env.DB.prepare(`INSERT INTO menus (id, device, day, country, currency, restaurant, n_wines, pages, json, created)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?) ON CONFLICT(id) DO UPDATE SET country = excluded.country, currency = excluded.currency,
+      restaurant = excluded.restaurant, n_wines = excluded.n_wines, json = excluded.json`)
+    .bind(id, device, d, clean(b.country, 60), clean(b.currency, 3), clean(b.restaurant, 120), Math.min(b.wines.length, 600), wines,
+          Math.floor(Date.now() / 1000)).run();
+  await countUse(env, "menus", { usd: 0 });
+  return json({ ok: true });
+}
+async function saveMenuPage(req, env, url) {
+  if (!env.PHOTOS) return json({ error: "Photo storage is not set up (bind an R2 bucket named PHOTOS)." }, 503);
+  const id = clean(url.searchParams.get("id"), 40), n = Number(url.searchParams.get("n"));
+  if (!/^[0-9A-Fa-f-]{36}$/.test(id) || !(n >= 0 && n < 6)) return json({ error: "bad" }, 400);
+  await menuTable(env);
+  const row = await env.DB.prepare("SELECT pages FROM menus WHERE id = ?").bind(id).first();
+  if (!row) return json({ error: "Send the list first." }, 404);
+  const buf = await req.arrayBuffer();
+  const b = new Uint8Array(buf);
+  if (buf.byteLength < 2000 || buf.byteLength > 900000 || !(b[0] === 0xFF && b[1] === 0xD8)) return json({ error: "size" }, 400);
+  await env.PHOTOS.put(`menus/${id}/${n}.jpg`, buf, { httpMetadata: { contentType: "image/jpeg" } });
+  await env.DB.prepare("UPDATE menus SET pages = MAX(pages, ?) WHERE id = ?").bind(n + 1, id).run();
+  return json({ ok: true });
+}
+async function adminMenus(req, env, ctx, url) {
+  const reply = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", ...ADMIN_CORS } });
+  if (req.method === "OPTIONS") return new Response(null, { headers: ADMIN_CORS });
+  if (!env.ADMIN_KEY) return reply({ error: "Add a secret called ADMIN_KEY to the worker (Settings > Variables), then reload." }, 503);
+  if (req.headers.get("x-jero-admin") !== env.ADMIN_KEY) return reply({ error: "Wrong password." }, 401);
+  await menuTable(env);
+  const id = clean(url.searchParams.get("id"), 40);
+  if (url.pathname === "/admin/menu/page") {
+    if (!env.PHOTOS) return reply({ error: "Photo storage is not set up." }, 503);
+    const o = await env.PHOTOS.get(`menus/${id}/${Number(url.searchParams.get("n")) || 0}.jpg`);
+    if (!o) return new Response("none", { status: 404, headers: ADMIN_CORS });
+    return new Response(o.body, { headers: { "content-type": "image/jpeg", ...ADMIN_CORS } });
+  }
+  if (url.pathname === "/admin/menu/fetch" && req.method === "POST") {
+    // the owner asks for every wine on this list to be looked up: menu-wines.yml does it (started here when the worker has a
+    // GITHUB_TOKEN, else run it by hand with this id)
+    await env.DB.prepare("UPDATE menus SET fetch_state = 'requested' WHERE id = ?").bind(id).run();
+    let started = false;
+    if (env.GITHUB_TOKEN) {
+      const repo = env.GITHUB_REPO || "ralphgeb/Jeroboam";
+      const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/menu-wines.yml/dispatches`, {
+        method: "POST",
+        headers: { "authorization": `Bearer ${env.GITHUB_TOKEN}`, "accept": "application/vnd.github+json",
+                   "x-github-api-version": "2022-11-28", "user-agent": "jero-worker", "content-type": "application/json" },
+        body: JSON.stringify({ ref: "main", inputs: { menu: id } }),
+      }).catch(() => null);
+      started = !!(r && r.status < 300);
+    }
+    return reply({ ok: true, started });
+  }
+  if (url.pathname === "/admin/menu") {
+    const row = await env.DB.prepare("SELECT * FROM menus WHERE id = ?").bind(id).first();
+    if (!row) return reply({ error: "none" }, 404);
+    let wines = [];
+    try { wines = JSON.parse(row.json || "[]"); } catch (e) {}
+    delete row.json; delete row.device;
+    // which of the list's wines the wine table already knows (looked up by a phone or by the agent)
+    for (const w of wines) {
+      const k = wineKey(w);
+      const hit = await env.DB.prepare("SELECT json, checked FROM wines WHERE key = ?").bind(k).first();
+      w.key = k; w.known = !!hit; w.checked = hit ? hit.checked : 0;
+      if (hit && hit.json) { try { const j = JSON.parse(hit.json); w.details = { grapes: j.grapes, drinkWindow: j.drinkWindow, funFact: j.funFact, aromas: j.aromas }; } catch (e) {} }
+    }
+    return reply({ menu: row, wines });
+  }
+  const { results } = await env.DB.prepare(`SELECT id, day, country, currency, restaurant, n_wines, pages, fetch_state, fetch_note, created
+    FROM menus ORDER BY created DESC LIMIT 500`).all();
+  return reply({ menus: results || [] });
+}
+
+// ---- Anonymous app use (Settings > Privacy > Share how you use Jero): one row per install number and day, replaced as the day goes
+// on. Country = Cloudflare's country for the connection (country only, nothing finer).   POST /usage {day, seconds, sessions, tabs, events,
+// version, plus, tf}   GET /admin/usage (ADMIN_KEY) -> totals by day, country, tab and feature
+async function usageTable(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS usage_days (day TEXT NOT NULL, device TEXT NOT NULL, country TEXT, seconds INTEGER,
+    sessions INTEGER, tabs TEXT, events TEXT, version TEXT, plus INTEGER, tf INTEGER, PRIMARY KEY (day, device))`).run();
+}
+async function saveUsage(req, env) {
+  const device = String(req.headers.get("x-jero-device") || "").slice(0, 64);
+  if (!/^[0-9A-Fa-f-]{20,64}$/.test(device)) return json({ error: "device" }, 400);
+  let b;
+  try { b = await req.json(); } catch { return json({ error: "json" }, 400); }
+  const d = clean(b.day, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return json({ error: "day" }, 400);
+  const small = (o) => { const out = {}; for (const [k, v] of Object.entries(o || {}).slice(0, 40)) out[clean(k, 30)] = Math.max(0, Math.min(Number(v) || 0, 86400)); return JSON.stringify(out); };
+  await usageTable(env);
+  await env.DB.prepare(`INSERT INTO usage_days (day, device, country, seconds, sessions, tabs, events, version, plus, tf) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(day, device) DO UPDATE SET country = excluded.country, seconds = excluded.seconds, sessions = excluded.sessions, tabs = excluded.tabs,
+      events = excluded.events, version = excluded.version, plus = excluded.plus, tf = excluded.tf`)
+    .bind(d, device, clean((req.cf && req.cf.country) || "", 2), Math.min(Number(b.seconds) || 0, 86400), Math.min(Number(b.sessions) || 0, 500),
+          small(b.tabs), small(b.events), clean(b.version, 12), b.plus ? 1 : 0, b.tf ? 1 : 0).run();
+  return json({ ok: true });
+}
+async function adminUsage(req, env) {
+  const reply = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", ...ADMIN_CORS } });
+  if (req.method === "OPTIONS") return new Response(null, { headers: ADMIN_CORS });
+  if (!env.ADMIN_KEY) return reply({ error: "Add a secret called ADMIN_KEY to the worker (Settings > Variables), then reload." }, 503);
+  if (req.headers.get("x-jero-admin") !== env.ADMIN_KEY) return reply({ error: "Wrong password." }, 401);
+  await usageTable(env);
+  const days = Math.max(1, Math.min(Number(new URL(req.url).searchParams.get("days")) || 30, 400));
+  const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+  const { results } = await env.DB.prepare("SELECT day, device, country, seconds, sessions, tabs, events, version, plus, tf FROM usage_days WHERE day >= ?").bind(since).all();
+  const byDay = {}, byCountry = {}, tabs = {}, events = {}, versions = {}, devices = new Set(), plusDevices = new Set();
+  for (const r of results || []) {
+    devices.add(r.device); if (r.plus) plusDevices.add(r.device);
+    const dd = byDay[r.day] || (byDay[r.day] = { day: r.day, phones: 0, seconds: 0, sessions: 0 });
+    dd.phones++; dd.seconds += r.seconds || 0; dd.sessions += r.sessions || 0;
+    const c = byCountry[r.country || "?"] || (byCountry[r.country || "?"] = { country: r.country || "?", phones: new Set(), seconds: 0 });
+    c.phones.add(r.device); c.seconds += r.seconds || 0;
+    try { for (const [k, v] of Object.entries(JSON.parse(r.tabs || "{}"))) tabs[k] = (tabs[k] || 0) + v; } catch (e) {}
+    try { for (const [k, v] of Object.entries(JSON.parse(r.events || "{}"))) events[k] = (events[k] || 0) + v; } catch (e) {}
+    versions[r.version || "?"] = (versions[r.version || "?"] || 0) + 1;
+  }
+  return reply({
+    days: Object.values(byDay).sort((a, b) => b.day.localeCompare(a.day)),
+    countries: Object.values(byCountry).map((c) => ({ country: c.country, phones: c.phones.size, seconds: c.seconds })).sort((a, b) => b.phones - a.phones),
+    tabs, events, versions, phones: devices.size, plusPhones: plusDevices.size, since,
+  });
+}
+
 // ---- App Store numbers for the owner's page (App Store tab). asc-metrics.yml (GitHub, daily) reads Apple's sales and
 // subscription reports and POSTs one summary here; the page GETs it. Both need the ADMIN_KEY password.
 //   POST /admin/metrics {updated, app, days: [...]}     GET /admin/metrics -> the same
@@ -573,11 +717,31 @@ export default {
     if (new URL(req.url).pathname === "/admin/metrics") return adminMetrics(req, env);
     if (new URL(req.url).pathname === "/admin/photos" || new URL(req.url).pathname === "/admin/photo") return adminPhotos(req, env, new URL(req.url).pathname);
     if (new URL(req.url).pathname === "/admin/scans") return adminScans(req, env);
+    if (new URL(req.url).pathname.startsWith("/admin/menu")) return adminMenus(req, env, ctx, new URL(req.url));
+    if (new URL(req.url).pathname === "/admin/usage") return adminUsage(req, env);
     if (new URL(req.url).pathname === "/admin/fix") return adminFix(req, env, ctx);
     if (req.headers.get("x-jero-key") !== env.API_KEY) return json({ error: "no" }, 401);
     const url = new URL(req.url);
 
     if (url.pathname === "/photo" && req.method === "POST") return savePhoto(req, env);
+    if (url.pathname === "/menu" && req.method === "POST") return saveMenu(req, env);
+    if (url.pathname === "/usage" && req.method === "POST") return saveUsage(req, env);
+    if (url.pathname === "/menu/page" && req.method === "POST") return saveMenuPage(req, env, url);
+    if (url.pathname === "/menus/export") {
+      await menuTable(env);
+      const id = clean(url.searchParams.get("id"), 40);
+      const rows = id ? [await env.DB.prepare("SELECT * FROM menus WHERE id = ?").bind(id).first()].filter(Boolean)
+                      : ((await env.DB.prepare("SELECT * FROM menus WHERE fetch_state = 'requested' ORDER BY created LIMIT 20").all()).results || []);
+      return json({ menus: rows.map((r) => { let w = []; try { w = JSON.parse(r.json || "[]"); } catch (e) {} delete r.json; delete r.device;
+                                              return { ...r, wines: w.map((x) => ({ ...x, key: wineKey(x) })) }; }) });
+    }
+    if (url.pathname === "/menu/fetched" && req.method === "POST") {
+      await menuTable(env);
+      let b; try { b = await req.json(); } catch { return json({ error: "json" }, 400); }
+      await env.DB.prepare("UPDATE menus SET fetch_state = ?, fetch_note = ? WHERE id = ?")
+        .bind(b.done ? "done" : "partial", clean(b.note, 300), clean(b.id, 40)).run();
+      return json({ ok: true });
+    }
     if (url.pathname === "/claude/ping") return json({ ok: true, key: !!env.ANTHROPIC_API_KEY });
     if (url.pathname === "/gemini/ping") {
       const model = env.GEMINI_API_KEY ? (env.GEMINI_MODEL || (await geminiModel(env))) : null;

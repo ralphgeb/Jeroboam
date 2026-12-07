@@ -220,6 +220,7 @@ struct WineCardsScreen: View {
             .onAppear { if let g = grapes.first { AtlasQuota.use("cards", g.id) } }
             .onChange(of: page) { old, new in
                 swipes += 1
+                Usage.count("wine card")
                 if swipes == 3 { PlusOffer.once(after: 0.4) }   // a few cards in: the Plus offer, once
                 guard new != allowed, grapes.indices.contains(new) else { return }
                 if freeUse("cards", grapes[new].id, reason: "Swipe every wine card with Jero Plus.") { allowed = new }

@@ -265,7 +265,7 @@ enum AtlasQuota {
     var reason: String? = nil
     var target: UUID? = nil
     @ObservationIgnored var hosts: [UUID] = []
-    func show(_ reason: String) { self.reason = reason; target = hosts.last }
+    func show(_ reason: String) { self.reason = reason; target = hosts.last; Task { @MainActor in Usage.count("offer shown") } }
 }
 
 private struct PlusSheetHost: ViewModifier {

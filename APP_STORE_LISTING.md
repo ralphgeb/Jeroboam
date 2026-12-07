@@ -104,11 +104,15 @@ Wine lookups are estimates. Please drink responsibly. Jero is for adults of lega
      label photos (on by default, can be switched off in Profile > Settings > Privacy) a small copy of each scanned label photo is stored. Google Lens (through SerpApi) or Google Cloud Vision also
      receives the label photo, only when nothing else can name the wine, to find matching web pages, and Brave Search receives the wine's name as a text query.)
   2. Other User Content (the text read from a label)
-  3. Product Interaction under Usage Data (the anonymous wine count: which wines are looked up)
+  3. Product Interaction under Usage Data (the anonymous wine count: which wines are looked up; and, from v1.0.2, anonymous app use:
+     time in the app, time per tab, how often features are used; purposes App Functionality + **Analytics**)
+  3b. Coarse Location under Location (from v1.0.2: the country of the connection, kept with the anonymous app use; purpose **Analytics**;
+     the app never asks for location)
+  1b. Photos also covers restaurant wine-list photos and Other User Content the wines read from them (Share label and wine-list photos)
   4. Device ID under Identifiers (a random number made by the app on first use, sent with wine lookups so Jero's server can
      keep each phone to its small daily allowance, and with each scan so it can count phones per day; purposes: App
      Functionality + Analytics; not the advertising ID, not linked to the person)
-- Everything else: not collected (no name, email, contact, location, purchases, diagnostics).
+- Everything else: not collected (no name, email, contact, precise location, purchases, diagnostics).
 - Privacy Policy URL: step 3 link.
 
 ## 6. Subscription (left menu: Monetization > Subscriptions)

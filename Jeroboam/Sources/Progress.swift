@@ -291,6 +291,7 @@ final class GameProgress {
     }
 
     func completeLesson(_ id: String, accuracy: Double) {
+        Usage.count("lesson")
         var r = data.lessons[id] ?? LessonRecord()
         r.completions += 1
         r.bestAccuracy = max(r.bestAccuracy, accuracy)

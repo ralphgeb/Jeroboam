@@ -36,6 +36,7 @@ struct GrapeListView: View {
                             guard freeUse("grapes", g.id, reason: "Every grape and wine card comes with Jero Plus.") else { return }
                             Haptics.tap()
                             opened += 1
+                            Usage.count("grape card")
                             if opened == 3 { PlusOffer.once(after: 1.2) }   // a few cards in: the Plus offer, once
                             withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { open = g.id }
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
