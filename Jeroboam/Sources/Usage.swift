@@ -2,13 +2,10 @@ import Foundation
 
 /// Anonymous app use for the owner's page (owner, 7 Dec): time in the app each day, time on each tab, and how often a few things
 /// are done (lessons, scans, wine lists, maps, grape cards, the offer). Kept per day on the phone and sent when the app goes to the
-/// background, with the random install number only (never linked to a person). Off with Settings > Privacy > Share how you use Jero.
-/// The server notes the country from the connection (country only). App Privacy: Product Interaction + Coarse Location, analytics,
-/// not linked, no tracking.
+/// background, with the random install number only (never linked to a person; no country, no location). Always on (owner, 7 Dec).
+/// App Privacy: Product Interaction, not linked, no tracking.
 final class Usage {
     static let shared = Usage()
-    static let settingKey = "jero.shareUsage"
-    static var isOn: Bool { UserDefaults.standard.object(forKey: settingKey) as? Bool ?? true }
 
     private struct Day: Codable { var seconds: Double = 0; var tabs: [String: Double] = [:]; var events: [String: Int] = [:]; var sessions = 0 }
     private static let tabNames = ["learn", "practice", "atlas", "cellar"]
@@ -61,7 +58,6 @@ final class Usage {
 
     /// Today's totals (and any earlier day not sent yet), replacing what the server had for that day.
     private func send() {
-        guard Self.isOn else { return }
         let d = UserDefaults.standard
         let today = Self.dayKey()
         var days = [today]

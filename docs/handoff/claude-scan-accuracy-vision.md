@@ -155,3 +155,6 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
   Coarse Location (Analytics); APP_STORE_LISTING §5 and docs/privacy.html updated.
 - Owner must paste the new worker.js into Cloudflare and Deploy (menus, usage). App Privacy answers in App Store Connect need the
   Analytics purpose + Coarse Location before the next App Store submission.
+- (7 Dec) Owner: usage can't be switched off (no setting), and no country/location is kept (worker stores ''; no Coarse Location;
+  App Privacy answers unchanged). Wine list page asks "Where do you live?" (`HomeCountrySheet`) before the first scan when About you has no
+  country and Scanning in is Automatic.

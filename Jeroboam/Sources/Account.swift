@@ -720,7 +720,6 @@ struct PrivacySettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("jero.sharePhotos") private var sharePhotos = true
     @AppStorage(AIConsent.key) private var aiAllowed = true
-    @AppStorage(Usage.settingKey) private var shareUsage = true
 
     var body: some View {
         NavigationStack {
@@ -734,9 +733,7 @@ struct PrivacySettingsView: View {
                             Hairline()
                             row("photo.on.rectangle", "Share label and wine-list photos",
                                 "Anonymous photos of labels and restaurant wine lists help the next person's scan.", $sharePhotos)
-                            Hairline()
-                            row("chart.bar", "Share how you use Jero",
-                                "Anonymous: time in the app, which tabs and features you use, and your country. Nothing about you.", $shareUsage)
+
                         }
                         .padding(.horizontal, 14)
                     }

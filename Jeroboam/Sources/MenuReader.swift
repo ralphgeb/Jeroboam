@@ -870,12 +870,8 @@ enum MenuCountry {
         default: return choices.first { $0.currency == currency }?.name ?? currency
         }
     }
-    /// Home, from About you (or the phone's region).
-    static var home: String {
-        let c = UserDefaults.standard.string(forKey: "jero.country") ?? ""
-        if !c.isEmpty { return c }
-        return Locale.current.region.flatMap { Locale.current.localizedString(forRegionCode: $0.identifier) } ?? ""
-    }
+    /// Home, from About you ("" when never given: the wine list page asks before the first scan).
+    static var home: String { UserDefaults.standard.string(forKey: "jero.country") ?? "" }
 }
 
 enum MenuMoney {
@@ -905,6 +901,12 @@ struct WineListFlow: View {
     @AppStorage(AIConsent.key) private var aiAllowed = true
     @AppStorage("jero.menuBudget") private var budgetStored = ""
     @AppStorage("jero.menuCountry") private var country = ""        // "" = worked out from the list
+    @AppStorage("jero.country") private var homeCountry = ""
+    @State private var askHome: (() -> Void)? = nil
+    /// Automatic needs to know where you live (owner, 7 Dec): asked once, before the first photo, when About you has no country.
+    private func needHome(_ then: @escaping () -> Void) {
+        if country.isEmpty && homeCountry.isEmpty { askHome = then } else { then() }
+    }
 
     var body: some View {
         NavigationStack {
@@ -932,6 +934,17 @@ struct WineListFlow: View {
         })
         .environment(\.menuWide, width >= AdaptiveLayout.twoPaneThreshold)
         .cameraPicker(request: $camera, image: $shot)
+        .sheet(isPresented: Binding(get: { askHome != nil }, set: { if !$0 { askHome = nil } })) {
+            HomeCountrySheet { name in
+                homeCountry = name
+                if let code = Currency.forCountry(named: name), Currency.choices.contains(code) { Currency.code = code }
+                CloudSync.shared.profileChanged()
+                let then = askHome
+                askHome = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { then?() }
+            }
+            .presentationDetents([.large])
+        }
         .onChange(of: shot) { _, img in if let img { pages.append(img); shot = nil } }
         .onChange(of: pickerItems) { _, items in
             guard !items.isEmpty else { return }
@@ -971,7 +984,7 @@ struct WineListFlow: View {
                         Spacer()
                         Menu {
                             Picker("Scanning in", selection: $country) {
-                                Text("Automatic" + (MenuCountry.home.isEmpty ? "" : " (home: \(MenuCountry.home))")).tag("")
+                                Text("Automatic" + (homeCountry.isEmpty ? "" : " (home: \(homeCountry))")).tag("")
                                 ForEach(MenuCountry.choices, id: \.name) { c in Text(c.name).tag(c.name) }
                             }
                         } label: {
@@ -1006,13 +1019,13 @@ struct WineListFlow: View {
                         }
                     }
                     .scrollIndicators(.hidden)
-                    Button("Read \(pages.count == 1 ? "this list" : "these \(pages.count) pages")") { go() }
+                    Button("Read \(pages.count == 1 ? "this list" : "these \(pages.count) pages")") { needHome { go() } }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!aiAllowed)
                 }
                 if pages.count < 3 {
                     HStack(spacing: 10) {
-                        Button { camera = true } label: {
+                        Button { needHome { camera = true } } label: {
                             Label(pages.isEmpty ? "Take a photo" : "Add a page", systemImage: "camera")
                         }
                         .buttonStyle(pages.isEmpty ? AnyButtonStyle(PrimaryButtonStyle()) : AnyButtonStyle(SecondaryButtonStyle(color: Palette.wine)))
@@ -2070,5 +2083,35 @@ struct MenuBudgetChips: View {
             }
         }
         .scrollIndicators(.hidden)
+    }
+}
+
+/// "Where do you live?": asked on the wine list page when About you has no country, so Automatic knows home's shops and currency.
+struct HomeCountrySheet: View {
+    let choose: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var q = ""
+    var body: some View {
+        let all = Array(AboutYouSection.countries(including: "").dropFirst())
+        let shown = q.isEmpty ? all : all.filter { $0.localizedCaseInsensitiveContains(q) }
+        NavigationStack {
+            List {
+                Section {
+                    Text("Jero compares a wine list with shop prices where you are. Where do you live? You can change it later under About you.")
+                        .font(.jero(size: 14)).foregroundStyle(Palette.inkSoft)
+                }
+                Section {
+                    ForEach(shown, id: \.self) { c in
+                        Button { choose(c) } label: { Text(c).foregroundStyle(Palette.ink) }
+                    }
+                }
+            }
+            .searchable(text: $q, prompt: "Search countries")
+            .navigationTitle("Where do you live?")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
+            }
+        }
     }
 }

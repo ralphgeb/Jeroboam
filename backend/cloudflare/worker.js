@@ -642,8 +642,7 @@ async function adminMenus(req, env, ctx, url) {
   return reply({ menus: results || [] });
 }
 
-// ---- Anonymous app use (Settings > Privacy > Share how you use Jero): one row per install number and day, replaced as the day goes
-// on. Country = Cloudflare's country for the connection (country only, nothing finer).   POST /usage {day, seconds, sessions, tabs, events,
+// ---- Anonymous app use: one row per install number and day, replaced as the day goes on. No country or location is kept.   POST /usage {day, seconds, sessions, tabs, events,
 // version, plus, tf}   GET /admin/usage (ADMIN_KEY) -> totals by day, country, tab and feature
 async function usageTable(env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS usage_days (day TEXT NOT NULL, device TEXT NOT NULL, country TEXT, seconds INTEGER,
@@ -661,7 +660,7 @@ async function saveUsage(req, env) {
   await env.DB.prepare(`INSERT INTO usage_days (day, device, country, seconds, sessions, tabs, events, version, plus, tf) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(day, device) DO UPDATE SET country = excluded.country, seconds = excluded.seconds, sessions = excluded.sessions, tabs = excluded.tabs,
       events = excluded.events, version = excluded.version, plus = excluded.plus, tf = excluded.tf`)
-    .bind(d, device, clean((req.cf && req.cf.country) || "", 2), Math.min(Number(b.seconds) || 0, 86400), Math.min(Number(b.sessions) || 0, 500),
+    .bind(d, device, "", Math.min(Number(b.seconds) || 0, 86400), Math.min(Number(b.sessions) || 0, 500),
           small(b.tabs), small(b.events), clean(b.version, 12), b.plus ? 1 : 0, b.tf ? 1 : 0).run();
   return json({ ok: true });
 }
