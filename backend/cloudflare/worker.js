@@ -673,7 +673,7 @@ async function adminUsage(req, env) {
   const days = Math.max(1, Math.min(Number(new URL(req.url).searchParams.get("days")) || 30, 400));
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
   const { results } = await env.DB.prepare("SELECT day, device, country, seconds, sessions, tabs, events, version, plus, tf FROM usage_days WHERE day >= ?").bind(since).all();
-  const byDay = {}, byCountry = {}, tabs = {}, events = {}, versions = {}, devices = new Set(), plusDevices = new Set();
+  const perPhone = {}, byDay = {}, byCountry = {}, tabs = {}, events = {}, versions = {}, devices = new Set(), plusDevices = new Set();
   for (const r of results || []) {
     devices.add(r.device); if (r.plus) plusDevices.add(r.device);
     const dd = byDay[r.day] || (byDay[r.day] = { day: r.day, phones: 0, seconds: 0, sessions: 0 });
@@ -683,11 +683,25 @@ async function adminUsage(req, env) {
     try { for (const [k, v] of Object.entries(JSON.parse(r.tabs || "{}"))) tabs[k] = (tabs[k] || 0) + v; } catch (e) {}
     try { for (const [k, v] of Object.entries(JSON.parse(r.events || "{}"))) events[k] = (events[k] || 0) + v; } catch (e) {}
     versions[r.version || "?"] = (versions[r.version || "?"] || 0) + 1;
+    // each phone on its own (owner, 7 Dec): totals + every day it was used
+    const p = perPhone[r.device] || (perPhone[r.device] = { phone: r.device.slice(0, 8), first: r.day, last: r.day, days: 0, seconds: 0,
+      sessions: 0, tabs: {}, events: {}, version: "", plus: 0, tf: 0, daily: [] });
+    p.days++; p.seconds += r.seconds || 0; p.sessions += r.sessions || 0;
+    if (r.day < p.first) p.first = r.day;
+    if (r.day >= p.last) { p.last = r.day; p.version = r.version || ""; p.plus = r.plus ? 1 : 0; p.tf = r.tf ? 1 : 0; }
+    let t = {}, ev = {};
+    try { t = JSON.parse(r.tabs || "{}"); } catch (e) {}
+    try { ev = JSON.parse(r.events || "{}"); } catch (e) {}
+    for (const [k, v] of Object.entries(t)) p.tabs[k] = (p.tabs[k] || 0) + v;
+    for (const [k, v] of Object.entries(ev)) p.events[k] = (p.events[k] || 0) + v;
+    p.daily.push({ day: r.day, seconds: r.seconds || 0, sessions: r.sessions || 0, tabs: t, events: ev });
   }
+  for (const p of Object.values(perPhone)) p.daily.sort((a, b) => b.day.localeCompare(a.day));
   return reply({
     days: Object.values(byDay).sort((a, b) => b.day.localeCompare(a.day)),
     countries: Object.values(byCountry).map((c) => ({ country: c.country, phones: c.phones.size, seconds: c.seconds })).sort((a, b) => b.phones - a.phones),
     tabs, events, versions, phones: devices.size, plusPhones: plusDevices.size, since,
+    each: Object.values(perPhone).sort((a, b) => b.seconds - a.seconds),
   });
 }
 

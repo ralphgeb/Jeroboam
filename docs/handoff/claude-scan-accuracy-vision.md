@@ -162,3 +162,5 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
   under "Choose your price"; quiz card (`MenuQuizCard`) on the start page for people with no quiz, cellar or tastings; stats = wines
   (2/3) + avg markup; list shows 10, then "See the other N wines"; chart legend in a grid; photo marks are icon badges on the box's
   left edge; a wine's second line (name over producer) joins its box; no TestFlight cost line on the result.
+- (7 Dec) Worker /admin/usage also returns `each` (one entry per install: days, time, opens, tabs, events, version, plus, daily list);
+  halopro.xyz/jero Usage tab has an "Each phone" table and a day-by-day page per phone.
