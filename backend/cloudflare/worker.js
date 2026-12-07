@@ -543,7 +543,10 @@ async function adminPhotos(req, env, path) {
     if (!o) return new Response("none", { status: 404, headers: ADMIN });
     return new Response(o.body, { headers: { "content-type": "image/jpeg", ...ADMIN } });
   }
-  const { results } = await env.DB.prepare("SELECT id, wine_key, day, bytes FROM photos ORDER BY created DESC LIMIT 500").all();
+  const dev = (new URL(req.url).searchParams.get("phone") || "").replace(/[^0-9A-Fa-f-]/g, "").slice(0, 64);
+  const { results } = dev
+    ? await env.DB.prepare("SELECT id, wine_key, day, bytes, substr(device, 1, 8) AS phone FROM photos WHERE device LIKE ? ORDER BY created DESC LIMIT 200").bind(dev + "%").all()
+    : await env.DB.prepare("SELECT id, wine_key, day, bytes, substr(device, 1, 8) AS phone FROM photos ORDER BY created DESC LIMIT 500").all();
   const tot = await env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(bytes), 0) AS s FROM photos").first();
   return new Response(JSON.stringify({ photos: results || [], count: tot.n, bytes: tot.s }), { headers: { "content-type": "application/json", ...ADMIN } });
 }
@@ -735,6 +738,20 @@ async function adminUsage(req, env) {
     p.daily.push({ day: r.day, seconds: r.seconds || 0, sessions: r.sessions || 0, tabs: t, events: ev, exams: ex, lessons: ls });
   }
   for (const p of Object.values(perPhone)) p.daily.sort((a, b) => b.day.localeCompare(a.day));
+  // label scans per phone (counted by the worker since 28 Nov, so older builds count too) and label photos kept
+  try {
+    const sc = await env.DB.prepare("SELECT device, day, scans FROM scan_days WHERE day >= ?").bind(since).all();
+    for (const r of sc.results || []) {
+      const p = perPhone[r.device] || (perPhone[r.device] = { phone: r.device.slice(0, 8), first: r.day, last: r.day, days: 0, seconds: 0,
+        sessions: 0, tabs: {}, events: {}, version: "", plus: 0, tf: 0, daily: [], progress: null, exams: [], noUsage: true });
+      p.scans = (p.scans || 0) + (r.scans || 0);
+      (p.scanDays || (p.scanDays = {}))[r.day] = r.scans;
+      if (r.day < p.first) p.first = r.day;
+      if (r.day > p.last) p.last = r.day;
+    }
+    const ph = await env.DB.prepare("SELECT device, COUNT(*) AS n FROM photos WHERE day >= ? GROUP BY device").bind(since).all();
+    for (const r of ph.results || []) if (perPhone[r.device]) perPhone[r.device].photos = r.n;
+  } catch (e) {}
   // the first day each phone was ever seen (any period), for retention
   try {
     const f = await env.DB.prepare("SELECT device, MIN(day) AS first FROM usage_days GROUP BY device").all();

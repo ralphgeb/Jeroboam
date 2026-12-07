@@ -175,3 +175,6 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
   (`offer:`/`bought:`/`closed:` + category, PlusSheet onAppear/onDisappear, Plus.activate), screens used (`use:` via `Usage.seen`,
   once per visit) + tasting saved / cellar add / taste quiz done, settings snapshot (appearance, reminders, text size, AI, iCloud,
   VoiceOver…). Worker: cards/quits columns (jero_meta usage_progress_v2), totals `cards`/`quits`, per phone `firstEver` + `allDays`.
+- (7 Dec) Worker /admin/usage: per phone `scans` + `scanDays` (scan_days, older builds too; phones with only scans get `noUsage`)
+  and `photos`; /admin/photos?phone=<8 chars> lists that phone's label photos (+ `phone` on every row). Owner page: Scans column,
+  phone page label photos, full-screen photo viewer (labels, wine-list pages).
