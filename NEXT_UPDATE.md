@@ -34,3 +34,19 @@
 - Regional shop prices: app_wines.tsv.z column 22 'UK:18.50:GBP:link|EU:…' (regions US, UK, EU, CH, CA, AU, NZ). `PriceBook.price`
   prefers the phone's region (`PriceRegion.current` from Currency.code); menus compare only with shops in the list's region, else
   Gemini's local estimate. Cellar totals add `PriceInfo.usd`.
+
+- (7 Dec, after run 143) Wine lists round 3: wines are found on the photos from Vision's own text pieces (`MenuScan.obs`, never merged
+  across columns) by their rarest printed words + vintage/price on the same row, one piece per wine (`MenuReader.place`, stored as
+  `MenuWine.spot`; older lists are re-read on the phone in the background, `relocate`). Shop prices are asked in a separate Gemini call
+  without the list's prices (`shopEstimates`; the first pass halved the list price). Value tags are ranked within the list
+  (`ValueTag(markup:place:)`, Great/Good/Fair/Pricey/Steep, "#n of N for value"). Start page: price-range chips (`MenuBudget`,
+  `jero.menuBudget`) and "Scanning in" (`MenuCountry`, `jero.menuCountry`). Result: top 20 + Show all; chart leaves out the priciest
+  bottles (toggle `jero.menuChartAll`); pick cards have a border in their colour (no side bar).
+- Lists go to the server (`PriceCloud.shareMenu`, worker `/menu`, `/menu/page` into R2 PHOTOS `menus/<id>/<n>.jpg`, table `menus`);
+  owner's page tab "Wine lists" (pages, every wine, Look up every wine -> `menu-wines.yml` / `tools/menu_wines.py`, Gemini + search
+  through /gemini with the agent's own device id, results POSTed to /wine; needs the worker's GITHUB_TOKEN to start from the page).
+- Anonymous usage (`Usage.swift`, `jero.shareUsage`): seconds/day, per tab, sessions, event counts; sent on background to `/usage`
+  (table `usage_days`, country = request.cf.country). Owner's page tab "Usage". Privacy manifest: Product Interaction + Analytics,
+  Coarse Location (Analytics); APP_STORE_LISTING §5 and docs/privacy.html updated.
+- Owner must paste the new worker.js into Cloudflare and Deploy (menus, usage). App Privacy answers in App Store Connect need the
+  Analytics purpose + Coarse Location before the next App Store submission.
