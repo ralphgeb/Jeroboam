@@ -101,6 +101,7 @@ struct ColorChartScreen: View {
     private var sheetBinding: Binding<WineColor?> { split ? .constant(nil) : $picked }
 
     var body: some View {
+        let _ = Usage.seen("color chart")
         let colors = ContentStore.shared.library.colors.filter { $0.chart == true && $0.family == family }
         if split {
             // the chart on the left; the open color (the first to begin with) with its glass on the right

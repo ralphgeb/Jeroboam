@@ -55,6 +55,8 @@ struct OnboardingView: View {
             }
         }
         .animation(.easeInOut(duration: 0.35), value: step)
+        .onAppear { Usage.onboarding(step) }
+        .onChange(of: step) { _, s in Usage.onboarding(s) }   // where new people stop (owner's page)
         .fullScreenCover(isPresented: $quiz) {
             PlacementQuizView { result in
                 if step >= 10 {
@@ -593,6 +595,7 @@ struct OnboardingView: View {
         for n in 1...level where !d.unlockedLevels.contains(n) { d.unlockedLevels.append(n) }
         d.onboarded = true
         progress.data = d
+        Usage.count("ob:done")
         if reminders { progress.setReminders(true) }
         Haptics.success()
     }

@@ -49,6 +49,7 @@ struct StyleGuideScreen: View {
     @Environment(\.windowWidth) private var width
 
     var body: some View {
+        let _ = Usage.seen("style guide")
         if width >= AdaptiveLayout.twoPaneThreshold { wideBody } else { narrowBody }
     }
 

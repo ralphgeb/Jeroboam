@@ -1225,6 +1225,7 @@ struct MapExplorer: View {
     private var isWide: Bool { pageWidth >= AdaptiveLayout.twoPaneThreshold }
 
     var body: some View {
+        let _ = Usage.seen("map")
         let g = MapGeometry.get(mapID)
         GeometryReader { geo in
             HStack(spacing: 0) {

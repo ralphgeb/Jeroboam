@@ -73,6 +73,7 @@ enum Distribution {
     }
 
     func activate(fromStore: Bool) {
+        if !active { Usage.offerBought() }
         let d = UserDefaults.standard
         d.set(false, forKey: Self.asNewKey)
         d.set(fromStore, forKey: Self.storeKey)
@@ -265,7 +266,7 @@ enum AtlasQuota {
     var reason: String? = nil
     var target: UUID? = nil
     @ObservationIgnored var hosts: [UUID] = []
-    func show(_ reason: String) { self.reason = reason; target = hosts.last; Task { @MainActor in Usage.count("offer shown") } }
+    func show(_ reason: String) { self.reason = reason; target = hosts.last; Usage.count("offer shown") }
 }
 
 private struct PlusSheetHost: ViewModifier {
@@ -455,6 +456,8 @@ struct PlusSheet: View {
                 if bought { welcomeThenClose(fromStore: false) } else { step = .offer }
             }
         }
+        .onAppear { Usage.offerShown(reason) }
+        .onDisappear { if !Plus.shared.active { Usage.offerClosed() } }
     }
 
     static let privacyURL = URL(string: "https://ralphgeb.github.io/Jeroboam/privacy.html")!

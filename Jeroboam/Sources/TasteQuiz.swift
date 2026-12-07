@@ -171,6 +171,7 @@ struct TasteQuizView: View {
     @State private var winePage: Wine? = nil
 
     var body: some View {
+        let _ = Usage.seen("taste quiz")
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -208,6 +209,7 @@ struct TasteQuizView: View {
                         if answers.count == TasteQuiz.questions.count {
                             let r = TasteQuiz.result(answers)
                             TasteQuiz.saved = r
+                            Usage.use("taste quiz done")
                             done = r
                         }
                     }

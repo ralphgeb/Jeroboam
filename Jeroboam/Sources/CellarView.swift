@@ -70,6 +70,7 @@ struct CellarView: View {
     private var filtersOn: Bool { !color.isEmpty || priceBand > 0 || minRating > 0 || !vintage.isEmpty }
 
     var body: some View {
+        let _ = Usage.seen("cellar page")
         let list = shown
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {

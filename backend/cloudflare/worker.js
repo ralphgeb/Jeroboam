@@ -648,11 +648,11 @@ async function usageTable(env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS usage_days (day TEXT NOT NULL, device TEXT NOT NULL, country TEXT, seconds INTEGER,
     sessions INTEGER, tabs TEXT, events TEXT, version TEXT, plus INTEGER, tf INTEGER, PRIMARY KEY (day, device))`).run();
   // level, XP and test results (owner, 7 Dec), added once
-  const m = await env.DB.prepare("SELECT v FROM jero_meta WHERE k = 'usage_progress_v1'").first().catch(() => null);
+  const m = await env.DB.prepare("SELECT v FROM jero_meta WHERE k = 'usage_progress_v2'").first().catch(() => null);
   if (!m) {
-    for (const c of ["progress TEXT", "exams TEXT", "lessons TEXT"]) { try { await env.DB.prepare("ALTER TABLE usage_days ADD COLUMN " + c).run(); } catch (e) {} }
+    for (const c of ["progress TEXT", "exams TEXT", "lessons TEXT", "cards TEXT", "quits TEXT"]) { try { await env.DB.prepare("ALTER TABLE usage_days ADD COLUMN " + c).run(); } catch (e) {} }
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS jero_meta (k TEXT PRIMARY KEY, v TEXT)").run();
-    await env.DB.prepare("INSERT OR REPLACE INTO jero_meta (k, v) VALUES ('usage_progress_v1', '1')").run();
+    await env.DB.prepare("INSERT OR REPLACE INTO jero_meta (k, v) VALUES ('usage_progress_v2', '1')").run();
   }
 }
 async function saveUsage(req, env) {
@@ -662,7 +662,7 @@ async function saveUsage(req, env) {
   try { b = await req.json(); } catch { return json({ error: "json" }, 400); }
   const d = clean(b.day, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return json({ error: "day" }, 400);
-  const small = (o) => { const out = {}; for (const [k, v] of Object.entries(o || {}).slice(0, 40)) out[clean(k, 30)] = Math.max(0, Math.min(Number(v) || 0, 86400)); return JSON.stringify(out); };
+  const small = (o) => { const out = {}; for (const [k, v] of Object.entries(o || {}).slice(0, 150)) out[clean(k, 40)] = Math.max(0, Math.min(Number(v) || 0, 86400)); return JSON.stringify(out); };
   const num = (v, max) => Math.max(0, Math.min(Number(v) || 0, max));
   const exams = (Array.isArray(b.exams) ? b.exams : []).slice(0, 50).map((e) => ({ level: num(e.level, 9), score: num(e.score, 100),
     questions: num(e.questions, 200), time: clean(e.time, 5) }));
@@ -670,17 +670,22 @@ async function saveUsage(req, env) {
   const progress = { xp: num(pr.xp, 1e7), streak: num(pr.streak, 1e4), bestStreak: num(pr.bestStreak, 1e4), startLevel: num(pr.startLevel, 9),
     lessons: num(pr.lessons, 1e4), perfect: num(pr.perfect, 1e4), answered: num(pr.answered, 1e7), correct: num(pr.correct, 1e7),
     practice: num(pr.practice, 1e5), badges: num(pr.badges, 500), xpToday: num(pr.xpToday, 1e5),
+    settings: (() => { const o = {}; for (const [k, v] of Object.entries(pr.settings || {}).slice(0, 20)) o[clean(k, 20)] = typeof v === "boolean" ? v : typeof v === "number" ? num(v, 1e4) : clean(v, 20); return o; })(),
     levels: (Array.isArray(pr.levels) ? pr.levels : []).slice(0, 9).map((l) => ({ level: num(l.level, 9), done: num(l.done, 1e3), total: num(l.total, 1e3), open: !!l.open })) };
+  const cards = {};
+  for (const [k, v] of Object.entries(b.cards || {}).slice(0, 300)) if (Array.isArray(v)) cards[clean(k, 60)] = [num(v[0], 1e4), num(v[1], 1e4), clean((b.texts || {})[k], 90)];
+  const quits = {};
+  for (const [k, v] of Object.entries(b.quits || {}).slice(0, 100)) quits[clean(k, 70)] = num(v, 1e4);
   const lessons = {};
   for (const [k, v] of Object.entries(b.lessonScores || {}).slice(0, 200)) lessons[clean(k, 60)] = num(v, 100);
   await usageTable(env);
-  await env.DB.prepare(`INSERT INTO usage_days (day, device, country, seconds, sessions, tabs, events, version, plus, tf, progress, exams, lessons) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  await env.DB.prepare(`INSERT INTO usage_days (day, device, country, seconds, sessions, tabs, events, version, plus, tf, progress, exams, lessons, cards, quits) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(day, device) DO UPDATE SET country = excluded.country, seconds = excluded.seconds, sessions = excluded.sessions, tabs = excluded.tabs,
       events = excluded.events, version = excluded.version, plus = excluded.plus, tf = excluded.tf, progress = excluded.progress, exams = excluded.exams,
-      lessons = excluded.lessons`)
+      lessons = excluded.lessons, cards = excluded.cards, quits = excluded.quits`)
     .bind(d, device, "", Math.min(Number(b.seconds) || 0, 86400), Math.min(Number(b.sessions) || 0, 500),
           small(b.tabs), small(b.events), clean(b.version, 12), b.plus ? 1 : 0, b.tf ? 1 : 0,
-          b.progress ? JSON.stringify(progress) : null, JSON.stringify(exams), JSON.stringify(lessons)).run();
+          b.progress ? JSON.stringify(progress) : null, JSON.stringify(exams), JSON.stringify(lessons), JSON.stringify(cards), JSON.stringify(quits)).run();
   return json({ ok: true });
 }
 async function adminUsage(req, env) {
@@ -691,8 +696,8 @@ async function adminUsage(req, env) {
   await usageTable(env);
   const days = Math.max(1, Math.min(Number(new URL(req.url).searchParams.get("days")) || 30, 400));
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
-  const { results } = await env.DB.prepare("SELECT day, device, country, seconds, sessions, tabs, events, version, plus, tf, progress, exams, lessons FROM usage_days WHERE day >= ? ORDER BY day").bind(since).all();
-  const perPhone = {}, byDay = {}, byCountry = {}, tabs = {}, events = {}, versions = {}, devices = new Set(), plusDevices = new Set();
+  const { results } = await env.DB.prepare("SELECT day, device, country, seconds, sessions, tabs, events, version, plus, tf, progress, exams, lessons, cards, quits FROM usage_days WHERE day >= ? ORDER BY day").bind(since).all();
+  const cardsAll = {}, quitsAll = {}, perPhone = {}, byDay = {}, byCountry = {}, tabs = {}, events = {}, versions = {}, devices = new Set(), plusDevices = new Set();
   for (const r of results || []) {
     devices.add(r.device); if (r.plus) plusDevices.add(r.device);
     const dd = byDay[r.day] || (byDay[r.day] = { day: r.day, phones: 0, seconds: 0, sessions: 0 });
@@ -715,16 +720,39 @@ async function adminUsage(req, env) {
     try { ls = JSON.parse(r.lessons || "{}"); } catch (e) {}
     try { if (r.progress) p.progress = JSON.parse(r.progress); } catch (e) {}   // rows come oldest first: the last one wins
     for (const e of ex) p.exams.push({ day: r.day, ...e });
+    // every phone's questions and quits, added up (hardest questions, where people give up)
+    try { for (const [k, v] of Object.entries(JSON.parse(r.cards || "{}"))) {
+      const c = cardsAll[k] || (cardsAll[k] = { id: k, text: "", asked: 0, wrong: 0, phones: new Set() });
+      c.asked += v[0] || 0; c.wrong += v[1] || 0; if (v[2]) c.text = v[2]; c.phones.add(r.device);
+    } } catch (e) {}
+    try { for (const [k, v] of Object.entries(JSON.parse(r.quits || "{}"))) {
+      const at = k.lastIndexOf("@"), what = k.slice(0, at), pos = k.slice(at + 1);
+      const q = quitsAll[what] || (quitsAll[what] = { what, times: 0, at: {} });
+      q.times += v; q.at[pos] = (q.at[pos] || 0) + v;
+    } } catch (e) {}
     for (const [k, v] of Object.entries(t)) p.tabs[k] = (p.tabs[k] || 0) + v;
     for (const [k, v] of Object.entries(ev)) p.events[k] = (p.events[k] || 0) + v;
     p.daily.push({ day: r.day, seconds: r.seconds || 0, sessions: r.sessions || 0, tabs: t, events: ev, exams: ex, lessons: ls });
   }
   for (const p of Object.values(perPhone)) p.daily.sort((a, b) => b.day.localeCompare(a.day));
+  // the first day each phone was ever seen (any period), for retention
+  try {
+    const f = await env.DB.prepare("SELECT device, MIN(day) AS first FROM usage_days GROUP BY device").all();
+    for (const r of f.results || []) if (perPhone[r.device]) perPhone[r.device].firstEver = r.first;
+    const all = await env.DB.prepare("SELECT device, day FROM usage_days WHERE day >= ?").bind(new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10)).all();
+    var everDays = {};
+    for (const r of all.results || []) (everDays[r.device] || (everDays[r.device] = [])).push(r.day);
+    for (const [d, list] of Object.entries(everDays)) if (perPhone[d]) perPhone[d].allDays = list.sort();
+    // phones first seen in the period but with no row in it are impossible; cohorts are built on the page from firstEver + allDays
+  } catch (e) {}
   return reply({
     days: Object.values(byDay).sort((a, b) => b.day.localeCompare(a.day)),
     countries: Object.values(byCountry).map((c) => ({ country: c.country, phones: c.phones.size, seconds: c.seconds })).sort((a, b) => b.phones - a.phones),
     tabs, events, versions, phones: devices.size, plusPhones: plusDevices.size, since,
     each: Object.values(perPhone).sort((a, b) => b.seconds - a.seconds),
+    cards: Object.values(cardsAll).map((c) => ({ id: c.id, text: c.text, asked: c.asked, wrong: c.wrong, phones: c.phones.size })).filter((c) => c.asked >= 1)
+      .sort((a, b) => b.wrong / b.asked - a.wrong / a.asked || b.asked - a.asked).slice(0, 300),
+    quits: Object.values(quitsAll).sort((a, b) => b.times - a.times).slice(0, 200),
   });
 }
 

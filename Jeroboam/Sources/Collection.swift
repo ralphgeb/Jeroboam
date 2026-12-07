@@ -124,6 +124,7 @@ struct CollectionView: View {
     private func key(_ c: Region) -> String { Tried.countryKey(c.country.isEmpty ? c.name : c.country) }
 
     var body: some View {
+        let _ = Usage.seen("collection")
         let t = tried
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
@@ -479,6 +480,7 @@ struct AchievementsView: View {
     @Environment(GameProgress.self) private var progress
 
     var body: some View {
+        let _ = Usage.seen("achievements")
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 ScreenHeader(eyebrow: "Profile", title: "Achievements",

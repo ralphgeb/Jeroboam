@@ -116,7 +116,7 @@ struct LessonPlayer: View {
             #endif
         }
         .confirmationDialog("Leave this lesson?", isPresented: $confirmQuit, titleVisibility: .visible) {
-            Button("Leave lesson", role: .destructive) { dismiss() }
+            Button("Leave lesson", role: .destructive) { noteQuit(); dismiss() }
             Button("Keep learning", role: .cancel) {}
         } message: {
             Text("Your progress in this lesson will be lost.")
@@ -170,6 +170,7 @@ struct LessonPlayer: View {
         let card = queue[index]
         let isRetry = retried.contains(card.id)
         progress.recordAnswer(cardID: card.id, correct: correct)
+        if !isRetry { Usage.answered(card.id, text: card.question ?? card.title, correct: correct) }
         answeredCount += 1
         if correct {
             if !isRetry { firstTryCorrect += 1 }
@@ -184,6 +185,12 @@ struct LessonPlayer: View {
             }
         }
         feedback = Feedback(correct: correct, answer: correct ? nil : correctText, explain: card.explain, visual: card.visual)
+    }
+
+    /// Where people give up (owner's page): the lesson (or "practice", "exam L2") and the question they were on.
+    private func noteQuit() {
+        let what = session.lessonID ?? (session.isExam ? "exam L\(session.examLevel)" : "practice")
+        Usage.quit(what, at: index + 1, of: queue.count)
     }
 
     private func advance() {

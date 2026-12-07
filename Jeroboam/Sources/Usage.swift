@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// Anonymous app use for the owner's page (owner, 7 Dec): time in the app each day, time on each tab, and how often a few things
 /// are done (lessons, scans, wine lists, maps, grape cards, the offer). Kept per day on the phone and sent when the app goes to the
@@ -11,6 +12,9 @@ final class Usage {
         var seconds: Double = 0; var tabs: [String: Double] = [:]; var events: [String: Int] = [:]; var sessions = 0
         var exams: [Exam]? = nil            // mock exams taken that day (optional: older saved days load)
         var lessons: [String: Int]? = nil   // lesson id -> score in % (the best of the day)
+        var cards: [String: [Int]]? = nil   // question id -> [asked, wrong] (first try only), to find the hardest questions
+        var quits: [String: Int]? = nil     // "lesson id@question number" -> times left there
+        var texts: [String: String]? = nil  // question id -> the question's own words (app content, so the page can name it)
     }
     struct Exam: Codable { var level: Int; var score: Int; var questions: Int; var time: String }
     /// The player's progress, read when the day is sent (set at launch).
@@ -37,6 +41,64 @@ final class Usage {
 
     /// Something done (a lesson, a scan, a map opened…).
     static func count(_ event: String) { shared.change { $0.events[event, default: 0] += 1 } }
+
+    /// A feature used (counted per day; the owner's page shows how many phones ever used each one).
+    static func use(_ feature: String) { count("use:" + feature) }
+    /// A screen opened: counted once per visit to the app (safe to call from a view's body).
+    private static var seenNow: Set<String> = []
+    static func seen(_ feature: String) {
+        guard !seenNow.contains(feature) else { return }
+        seenNow.insert(feature)
+        DispatchQueue.main.async { use(feature) }
+    }
+
+    /// A step of onboarding reached (where new people stop).
+    static func onboarding(_ step: Int) { count("ob:\(step)") }
+
+    /// A question answered for the first time in a session.
+    static func answered(_ card: String, text: String?, correct: Bool) {
+        shared.change { d in
+            var c = d.cards ?? [:]
+            guard c[card] != nil || c.count < 300 else { return }
+            var v = c[card] ?? [0, 0]
+            v[0] += 1; if !correct { v[1] += 1 }
+            c[card] = v; d.cards = c
+            if let t = text, !t.isEmpty { var x = d.texts ?? [:]; x[card] = String(t.prefix(90)); d.texts = x }
+        }
+    }
+    /// A lesson, practice or exam left before the end: where (`what`) and at which question (1-based).
+    static func quit(_ what: String, at question: Int, of total: Int) {
+        shared.change { d in
+            var q = d.quits ?? [:]
+            let k = String(what.prefix(50)) + "@" + String(question) + "/" + String(total)
+            q[k, default: 0] += 1; d.quits = q
+            d.events["quit", default: 0] += 1
+        }
+    }
+
+    /// The Plus offer: why it opened, and whether it was bought or closed (by the same reason).
+    private static var lastOffer = "other"
+    static func offerShown(_ reason: String?) {
+        let r = (reason ?? "").lowercased()
+        let cat: String
+        if r.contains("exam") { cat = "exam" }
+        else if r.contains("guidebook") { cat = "guidebook" }
+        else if r.contains("level") { cat = "level" }
+        else if r.contains("search") { cat = "search" }
+        else if r.contains("blind") { cat = "blind tasting" }
+        else if r.contains("wine list") { cat = "wine list" }
+        else if r.contains("pairing") || r.contains("food") { cat = "food" }
+        else if r.contains("country") || r.contains("france is free") { cat = "country" }
+        else if r.contains("scan") { cat = "scans" }
+        else if r.contains("cellar") || r.contains("journal") || r.contains("bottle") { cat = "cellar" }
+        else if r.contains("atlas") || r.contains("card") || r.contains("aroma") || r.contains("colo") || r.contains("label") { cat = "atlas" }
+        else if r.isEmpty || r.contains("every level, the whole atlas") { cat = "general" }
+        else { cat = "other" }
+        lastOffer = cat
+        count("offer:" + cat)
+    }
+    static func offerBought() { count("bought:" + lastOffer) }
+    static func offerClosed() { count("closed:" + lastOffer) }
 
     /// A mock exam finished (owner, 7 Dec: see how people do in tests).
     static func exam(level: Int, score: Double, questions: Int) {
@@ -67,10 +129,19 @@ final class Usage {
         return ["xp": d.xp, "streak": d.streak, "bestStreak": d.bestStreak, "startLevel": d.startLevel,
                 "lessons": d.lessons.count, "perfect": d.perfectLessons, "answered": d.answered, "correct": d.correct,
                 "practice": d.practiceSessions, "badges": d.achievements.count, "xpToday": d.dailyXP[GameProgress.day()] ?? 0,
-                "levels": levels]
+                "levels": levels,
+                "settings": ["appearance": ["auto", "light", "dark"][min(max(d.appearance, 0), 2)],
+                             "reminders": d.reminders, "facts": d.morningFacts ?? d.reminders, "goal": d.dailyGoal,
+                             "textSize": Int((TypeScale.factor * 100).rounded()),
+                             "ai": UserDefaults.standard.bool(forKey: "jero.aiConsent"),
+                             "icloud": (UserDefaults.standard.object(forKey: "jero.icloudSync") as? Bool) ?? true,
+                             "drinkAlerts": (UserDefaults.standard.object(forKey: "jero.drinkAlerts") as? Bool) ?? true,
+                             "sharePhotos": (UserDefaults.standard.object(forKey: "jero.sharePhotos") as? Bool) ?? true,
+                             "voiceOver": UIAccessibility.isVoiceOverRunning, "reduceMotion": UIAccessibility.isReduceMotionEnabled]]
     }
 
     func becameActive() {
+        Self.seenNow = []
         activeSince = .now; tabSince = .now
         change { $0.sessions += 1 }
     }
@@ -109,7 +180,8 @@ final class Usage {
                                   "tabs": u.tabs.mapValues { Int($0) }, "events": u.events, "version": version,
                                   "plus": Plus.shared.active, "tf": Distribution.isTestFlight,
                                   "exams": (u.exams ?? []).map { ["level": $0.level, "score": $0.score, "questions": $0.questions, "time": $0.time] },
-                                  "lessonScores": u.lessons ?? [:], "progress": snapshot() ?? [:]])
+                                  "lessonScores": u.lessons ?? [:], "progress": snapshot() ?? [:],
+                                  "cards": u.cards ?? [:], "quits": u.quits ?? [:], "texts": u.texts ?? [:]])
         }
         d.set(today, forKey: "jero.usage.sentDay")
         // a week is kept on the phone

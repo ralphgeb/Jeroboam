@@ -100,6 +100,7 @@ struct RegionDetailView: View {
     private func openFull(_ ref: MapRef) { if !inMapExplorer { explore = ref } }
 
     var body: some View {
+        let _ = Usage.seen("region page")
         let r = region
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {

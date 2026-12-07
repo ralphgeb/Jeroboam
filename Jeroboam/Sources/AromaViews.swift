@@ -139,6 +139,7 @@ struct AromaWheelScreen: View {
     }
 
     var body: some View {
+        let _ = Usage.seen("aroma wheel")
         let lib = ContentStore.shared.library
         if width >= AdaptiveLayout.twoPaneThreshold {
             // the wheel fills the left half; the descriptors of the chosen slice (the first one to begin with) fill the right

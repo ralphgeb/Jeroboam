@@ -71,6 +71,7 @@ struct WinesScreen: View {
     @State private var kind: WineKind = .all
 
     var body: some View {
+        let _ = Usage.seen("wines of the world")
         let all = ContentStore.shared.library.wines ?? []
         let shown = all.filter { kind == .all || $0.kind == kind }
         let countries = shown.reduce(into: [String]()) { if !$0.contains($1.country) { $0.append($1.country) } }

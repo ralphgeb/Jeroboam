@@ -170,3 +170,8 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
   Progress + Mock exams, Mock exams card by level.
 - (7 Dec) Wine list start page: "Scanning in" card removed (home's shops + currency; the Where do you live sheet still asks when
   About you has no country); how-it-works strip shorter.
+- (7 Dec) Usage round 2: onboarding steps (`ob:N`, `ob:done`), first-try answers per question (`Day.cards` [asked, wrong] +
+  question words `texts`), where people leave a lesson/practice/exam (`Day.quits` "what@q/total"), Plus offer reason/bought/closed
+  (`offer:`/`bought:`/`closed:` + category, PlusSheet onAppear/onDisappear, Plus.activate), screens used (`use:` via `Usage.seen`,
+  once per visit) + tasting saved / cellar add / taste quiz done, settings snapshot (appearance, reminders, text size, AI, iCloud,
+  VoiceOver…). Worker: cards/quits columns (jero_meta usage_progress_v2), totals `cards`/`quits`, per phone `firstEver` + `allDays`.

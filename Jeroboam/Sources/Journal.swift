@@ -1581,6 +1581,7 @@ struct ScanFlow: View {
     }
 
     private func addToCellar() {
+        Usage.use("cellar add")
         var b = CellarBottle()
         b.wine = wine
         b.quantity = quantity
@@ -2164,6 +2165,7 @@ struct TastingFlow: View {
     }
 
     private func finish() {
+        Usage.use("tasting saved")
         if let img = photo { entry.photo = journal.savePhoto(img, id: entry.id) }
         entry.date = Date()
         if blind { entry.score = TastingScore.total(entry) }

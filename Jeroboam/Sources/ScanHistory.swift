@@ -19,6 +19,7 @@ struct ScanHistoryView: View {
     }
 
     var body: some View {
+        let _ = Usage.seen("scan history")
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 ScreenHeader(eyebrow: "Your wines", title: "Everything you've scanned",

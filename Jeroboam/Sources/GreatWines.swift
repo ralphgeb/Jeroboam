@@ -392,6 +392,7 @@ struct GreatWinesScreen: View {
     }
 
     var body: some View {
+        let _ = Usage.seen("great wines")
         let wines = ContentStore.shared.library.great ?? []
         let q = applied.trimmingCharacters(in: .whitespaces)
         let shown = wines.filter { inCountry($0) && inSub($0) && (q.isEmpty || Search.matches(q, $0.name, $0.producer, $0.zone, $0.area)) }
