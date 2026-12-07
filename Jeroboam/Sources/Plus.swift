@@ -787,3 +787,17 @@ struct JeroPrivacyView: View {
         }
     }
 }
+
+/// The Jero Plus offer opens once by itself, after a player's first real go (a finished lesson or exam, or a few wine
+/// cards), never again; it closes like any sheet.
+enum PlusOffer {
+    private static let key = "jero.plusOfferShown"
+    static func once(after delay: Double = 0.9) {
+        guard !Plus.shared.active, !UserDefaults.standard.bool(forKey: key) else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            guard !Plus.shared.active else { return }
+            PaywallPresenter.shared.show("Every level, the whole atlas and your journal.")
+        }
+    }
+}

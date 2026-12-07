@@ -64,8 +64,17 @@ struct WineGlance: View {
 /// Where the wine comes from, on the Atlas map, with a link to that place's page.
 struct RegionMapCard: View {
     let wine: WineIdentity
+    /// The Atlas place (or one of the extra maps) this wine comes from, if it is in the wine's own country.
+    private var place: Region? {
+        guard let r = ContentStore.shared.regionMatching(wine.region, country: wine.country), r.map != nil else { return nil }
+        func fold(_ s: String) -> String { s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
+        let c = fold(wine.country).trimmingCharacters(in: .whitespaces), rc = fold(r.kind == "country" ? r.name : r.country)
+        // "Galilee" found in another country's map is not this wine's place
+        if !c.isEmpty, !rc.isEmpty, !(rc.contains(c) || c.contains(rc)) { return nil }
+        return r
+    }
     var body: some View {
-        if let r = ContentStore.shared.regionMatching(wine.region, country: wine.country), let m = r.map {
+        if let r = place, let m = r.map {
             DetailLink(value: r) {
                 VStack(alignment: .leading, spacing: 0) {
                     WineMapView(mapID: m, highlight: Set(r.highlight ?? (r.kind == "country" ? [] : [r.id])), showCities: false, labelScale: 0.85, fill: true)
@@ -86,6 +95,38 @@ struct RegionMapCard: View {
                 .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(Palette.line.opacity(0.7), lineWidth: 0.5))
             }
             .buttonStyle(PressableStyle())
+        } else if !(wine.country + wine.region).trimmingCharacters(in: .whitespaces).isEmpty {
+            PlaceCard(wine: wine)   // no map for this country yet: where it is from, in words (owner, 7 Dec)
         }
+    }
+}
+
+/// Where a wine comes from when no map has it: the flag, the place and the country.
+struct PlaceCard: View {
+    let wine: WineIdentity
+    var body: some View {
+        let country = wine.country.trimmingCharacters(in: .whitespaces)
+        let parts = wine.region.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && $0.caseInsensitiveCompare(country) != .orderedSame }
+        HStack(spacing: 14) {
+            Text(Flag.emoji(for: country)).font(.system(size: 38))
+                .frame(width: 64, height: 64)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.wineSoft))
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Where it's from").font(.jero(size: 12, weight: .semibold)).foregroundStyle(Palette.wine)
+                Text(parts.first ?? (country.isEmpty ? "Unknown place" : country)).font(.jero(size: 17, weight: .semibold)).foregroundStyle(Palette.ink)
+                    .lineLimit(2)
+                let rest = (parts.dropFirst() + (parts.isEmpty ? [] : [country])).filter { !$0.isEmpty }
+                if !rest.isEmpty {
+                    Text(rest.joined(separator: " · ")).font(.jero(size: 13.5)).foregroundStyle(Palette.inkSoft).lineLimit(2)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).fill(Palette.card))
+        .overlay(RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).strokeBorder(Palette.line.opacity(0.7), lineWidth: 0.5))
+        .accessibilityElement(children: .combine)
     }
 }

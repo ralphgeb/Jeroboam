@@ -16,6 +16,12 @@ struct OnboardingView: View {
     @State private var crop: CropItem? = nil
     @State private var placed: Int? = nil
     @State private var levelBefore = 1
+    // about you (steps 1–3), each can be skipped
+    @AppStorage("jero.experience") private var experience = ""
+    @AppStorage("jero.country") private var country = ""
+    @State private var nameDraft = ""
+    @State private var countryDraft = OnboardingView.phoneCountry
+    @FocusState private var nameFocused: Bool
 
     var body: some View {
         ZStack {
@@ -23,7 +29,7 @@ struct OnboardingView: View {
             VStack(spacing: 0) {
                 if step > 0 && step < 10 {
                     HStack(spacing: 6) {
-                        ForEach(1..<4) { i in
+                        ForEach(1..<7) { i in
                             Capsule().fill(i <= step ? Palette.wine : Palette.line).frame(height: 3)
                         }
                     }
@@ -33,9 +39,12 @@ struct OnboardingView: View {
                 Group {
                     switch step {
                     case 0: welcome
-                    case 1: levelStep
-                    case 2: goalStep
-                    case 3: reminderStep
+                    case 1: nameStep
+                    case 2: experienceStep
+                    case 3: countryStep
+                    case 4: levelStep
+                    case 5: goalStep
+                    case 6: reminderStep
                     case 10: welcomeBack
                     case 11: pickUp
                     default: quizResult
@@ -51,7 +60,7 @@ struct OnboardingView: View {
                 if step >= 10 {
                     // coming back: the quiz can only open more levels, never take any away
                     if let result { levelBefore = currentLevel; placed = result; unlock(upTo: result); step = 12 }
-                } else if let result { level = result; step = 2 }
+                } else if let result { level = result; step = 5 }
                 quiz = false
             }
         }
@@ -265,6 +274,155 @@ struct OnboardingView: View {
         }
     }
 
+    // MARK: About you
+
+    /// The phone's own country, offered first on "Where do you live?".
+    static var phoneCountry: String {
+        guard let r = Locale.current.region?.identifier else { return "" }
+        return Locale.current.localizedString(forRegionCode: r) ?? ""
+    }
+
+    static let experiences: [(String, String, Int)] = [
+        ("Just starting", "I enjoy a glass, I'd like to know more", 1),
+        ("Enthusiast", "I read labels and have favorites", 2),
+        ("Studying WSET 1", "Or the level 1 course of another school", 3),
+        ("Studying WSET 2", "Grapes, regions and how wine is made", 4),
+        ("Studying WSET 3", "The great regions in depth", 5),
+        ("Trade professional", "I sell, buy or make wine", 5),
+        ("Sommelier", "Wine is my job on the floor", 5),
+    ]
+
+    private func aboutHeader(_ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(.serif(30)).foregroundStyle(Palette.ink)
+            Text(detail).font(.jero(size: 15)).foregroundStyle(Palette.inkSoft)
+        }
+        .padding(.top, 30)
+    }
+
+    private func aboutButtons(canContinue: Bool, next: Int, save: @escaping () -> Void) -> some View {
+        VStack(spacing: 10) {
+            Button("Continue") { Haptics.tap(); save(); nameFocused = false; step = next }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(!canContinue).opacity(canContinue ? 1 : 0.45)
+            Button("Skip for now") { nameFocused = false; step = next }
+                .buttonStyle(SecondaryButtonStyle(color: Palette.inkSoft))
+        }
+        .padding(.top, 8).padding(.bottom, 16)
+    }
+
+    private var nameStep: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            aboutHeader("What shall we call you?", "Your name appears on your profile and in your journal.")
+            TextField("Your name", text: $nameDraft)
+                .font(.jero(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
+                .textContentType(.givenName).textInputAutocapitalization(.words).autocorrectionDisabled()
+                .submitLabel(.continue)
+                .focused($nameFocused)
+                .onSubmit { if !trimmedName.isEmpty { saveName(); step = 2 } }
+                .padding(.horizontal, 18).frame(height: 58)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.card))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(nameFocused ? Palette.wine.opacity(0.6) : Palette.line, lineWidth: 1))
+                .padding(.top, 30)
+            Spacer()
+            aboutButtons(canContinue: !trimmedName.isEmpty, next: 2) { saveName() }
+        }
+        .padding(.horizontal, Metrics.margin)
+        .onAppear {
+            if nameDraft.isEmpty { nameDraft = storedName }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { if step == 1 { nameFocused = true } }
+        }
+    }
+
+    private var trimmedName: String { nameDraft.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private func saveName() {
+        storedName = trimmedName
+        progress.data.name = trimmedName
+        CloudSync.shared.profileChanged()
+    }
+
+    private var experienceStep: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    aboutHeader(storedName.isEmpty ? "Where are you with wine?" : "Where are you with wine, \(storedName)?",
+                                "Studying for an exam? Tell us and we'll suggest where to start.")
+                    VStack(spacing: 8) {
+                        ForEach(Self.experiences, id: \.0) { e in experienceOption(e.0, e.1, e.2) }
+                    }
+                    .padding(.top, 24)
+                }
+            }
+            .scrollIndicators(.hidden)
+            aboutButtons(canContinue: !experience.isEmpty, next: 3) { }
+        }
+        .padding(.horizontal, Metrics.margin)
+    }
+
+    private func experienceOption(_ title: String, _ detail: String, _ suggested: Int) -> some View {
+        let on = experience == title
+        return Button {
+            Haptics.tap()
+            experience = title
+            level = suggested   // the level page opens on the level that suits it
+            CloudSync.shared.profileChanged()
+        } label: {
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(.jero(size: 16.5, weight: .semibold)).foregroundStyle(Palette.ink)
+                    Text(detail).font(.jero(size: 13.5)).foregroundStyle(Palette.inkSoft).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 20, weight: .light))
+                    .foregroundStyle(on ? Palette.wine : Palette.inkFaint)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 13)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(on ? Palette.wineSoft : Palette.card))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(on ? Palette.wine.opacity(0.6) : Palette.line, lineWidth: 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var countryStep: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            aboutHeader("Where do you live?", "We'll show prices in your currency and point out wines from near you.")
+            Menu {
+                Picker("Country", selection: $countryDraft) {
+                    ForEach(AboutYouSection.countries(including: countryDraft), id: \.self) {
+                        Text($0.isEmpty ? "Not set" : $0).tag($0)
+                    }
+                }
+            } label: {
+                HStack(spacing: 14) {
+                    Text(countryDraft.isEmpty ? "🌍" : Flag.emoji(for: countryDraft)).font(.system(size: 28))
+                    Text(countryDraft.isEmpty ? "Choose your country" : countryDraft)
+                        .font(.jero(size: 18, weight: .semibold))
+                        .foregroundStyle(countryDraft.isEmpty ? Palette.inkSoft : Palette.ink)
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Palette.inkSoft)
+                }
+                .padding(.horizontal, 18).frame(height: 64)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.card))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Palette.line, lineWidth: 1))
+            }
+            .padding(.top, 30)
+            Spacer()
+            aboutButtons(canContinue: !countryDraft.isEmpty, next: 4) {
+                country = countryDraft
+                if let code = Currency.forCountry(named: countryDraft), Currency.choices.contains(code) { Currency.code = code }
+                CloudSync.shared.profileChanged()
+            }
+        }
+        .padding(.horizontal, Metrics.margin)
+        .onAppear { if !country.isEmpty { countryDraft = country } }
+    }
+
     private var levelStep: some View {
         VStack(alignment: .leading, spacing: 0) {
           ScrollView {
@@ -326,7 +484,7 @@ struct OnboardingView: View {
            }
           }
           .scrollIndicators(.hidden)
-            Button("Continue with Level \(level)") { step = 2 }
+            Button("Continue with Level \(level)") { step = 5 }
                 .buttonStyle(PrimaryButtonStyle())
                 .padding(.top, 8).padding(.bottom, 16)
         }
@@ -375,7 +533,7 @@ struct OnboardingView: View {
             .cardStyle(padding: 4)
             .padding(.top, 30)
             Spacer()
-            Button("Continue") { step = 3 }
+            Button("Continue") { step = 6 }
                 .buttonStyle(PrimaryButtonStyle())
                 .padding(.bottom, 16)
         }

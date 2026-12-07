@@ -49,6 +49,7 @@ struct LessonPlayer: View {
                 LessonComplete(session: session, accuracy: accuracy, reward: reward, seconds: Int(Date().timeIntervalSince(started))) {
                     onFinish()
                     dismiss()
+                    PlusOffer.once()   // the first finished lesson or exam opens the Plus offer, once
                 }
                 .transition(.opacity)
             } else if index < queue.count {

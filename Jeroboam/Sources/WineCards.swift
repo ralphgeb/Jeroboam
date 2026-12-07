@@ -141,6 +141,7 @@ struct WineCardsScreen: View {
     @State private var filter = 0
     @State private var page = 0
     @State private var allowed = 0
+    @State private var swipes = 0
 
     var body: some View {
         let all = ContentStore.shared.library.grapes.sorted { ($0.level, $0.name) < ($1.level, $1.name) }
@@ -175,6 +176,8 @@ struct WineCardsScreen: View {
             // free users swipe through five cards a month (owner, 3 Dec); the next one slides back and opens Jero Plus
             .onAppear { if let g = grapes.first { AtlasQuota.use("cards", g.id) } }
             .onChange(of: page) { old, new in
+                swipes += 1
+                if swipes == 3 { PlusOffer.once(after: 0.4) }   // a few cards in: the Plus offer, once
                 guard new != allowed, grapes.indices.contains(new) else { return }
                 if freeUse("cards", grapes[new].id, reason: "Swipe every wine card with Jero Plus.") { allowed = new }
                 else { withAnimation { page = allowed } }
