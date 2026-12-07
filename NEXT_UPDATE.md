@@ -13,7 +13,7 @@
   course level) and "Where do you live?" (phone's country first; sets the currency), each with Skip for now.
 - Jero Plus offer opens by itself once (`jero.plusOfferShown`): after the first finished lesson or exam, or the third grape card opened.
 - Grapes + Wine cards are one list: slim cards (style, name, aromas left; bunch right) that open into the full wine card,
-  with "Everything about <grape>" under it. Wine cards tile removed; Wine styles moved to Explore; Glossary is a Serve tile.
+  with "Everything about <grape>" under it. The open card also has a two-sentence summary, drinking age and where it grows. Wine cards tile removed; Wine styles moved to Explore; Glossary is a Serve tile.
 
 ## Still to do
 - Scan a wine list (replaces the Blind tasting tile next to Scan a wine) — waiting for Ralph's go on the plan.
