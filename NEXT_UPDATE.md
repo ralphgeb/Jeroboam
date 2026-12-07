@@ -57,3 +57,7 @@
   under "Choose your price"; quiz card (`MenuQuizCard`) on the start page for people with no quiz, cellar or tastings; stats = wines
   (2/3) + avg markup; list shows 10, then "See the other N wines"; chart legend in a grid; photo marks are icon badges on the box's
   left edge; a wine's second line (name over producer) joins its box; no TestFlight cost line on the result.
+- (7 Dec) Usage also sends a progress snapshot (xp, streak, lessons, levels done/total/open, answers right) + each mock exam
+  (`Usage.exam`, level/score/questions/time; `Session.examLevel`) + lesson scores of the day (`Usage.lesson`). Worker usage_days
+  columns progress/exams/lessons (added once, jero_meta usage_progress_v1). Owner page: Level/XP/Lessons/Tests columns, phone page
+  Progress + Mock exams, Mock exams card by level.

@@ -13,6 +13,7 @@ struct JeroboamApp: App {
         DebugScreens.prepare(p)
         #endif
         _progress = State(initialValue: p)
+        Usage.shared.progress = p
         // no white bar behind the page's own header (it showed as a white strip on the Duo)
         let bar = UINavigationBarAppearance()
         bar.configureWithTransparentBackground()

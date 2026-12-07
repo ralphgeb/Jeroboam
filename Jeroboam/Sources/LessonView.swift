@@ -8,6 +8,7 @@ struct Session: Identifiable {
     let cards: [Card]
     var accent: Color = Palette.wine
     var isExam = false
+    var examLevel = 0
 }
 
 /// Plays a session card by card, with feedback and an end screen.
@@ -201,7 +202,12 @@ struct LessonPlayer: View {
             progress.completeLesson(id, accuracy: accuracy)
         } else {
             progress.data.practiceSessions += 1
-            if session.isExam { progress.examPassed(accuracy: accuracy) }
+            if session.isExam {
+                progress.examPassed(accuracy: accuracy)
+                Usage.exam(level: session.examLevel, score: accuracy, questions: questionTotal)
+            } else {
+                Usage.count("practice")
+            }
         }
         reward = progress.award(xp: xp)
         finished = true

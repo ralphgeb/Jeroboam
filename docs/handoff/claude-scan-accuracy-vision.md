@@ -164,3 +164,7 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
   left edge; a wine's second line (name over producer) joins its box; no TestFlight cost line on the result.
 - (7 Dec) Worker /admin/usage also returns `each` (one entry per install: days, time, opens, tabs, events, version, plus, daily list);
   halopro.xyz/jero Usage tab has an "Each phone" table and a day-by-day page per phone.
+- (7 Dec) Usage also sends a progress snapshot (xp, streak, lessons, levels done/total/open, answers right) + each mock exam
+  (`Usage.exam`, level/score/questions/time; `Session.examLevel`) + lesson scores of the day (`Usage.lesson`). Worker usage_days
+  columns progress/exams/lessons (added once, jero_meta usage_progress_v1). Owner page: Level/XP/Lessons/Tests columns, phone page
+  Progress + Mock exams, Mock exams card by level.

@@ -647,6 +647,13 @@ async function adminMenus(req, env, ctx, url) {
 async function usageTable(env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS usage_days (day TEXT NOT NULL, device TEXT NOT NULL, country TEXT, seconds INTEGER,
     sessions INTEGER, tabs TEXT, events TEXT, version TEXT, plus INTEGER, tf INTEGER, PRIMARY KEY (day, device))`).run();
+  // level, XP and test results (owner, 7 Dec), added once
+  const m = await env.DB.prepare("SELECT v FROM jero_meta WHERE k = 'usage_progress_v1'").first().catch(() => null);
+  if (!m) {
+    for (const c of ["progress TEXT", "exams TEXT", "lessons TEXT"]) { try { await env.DB.prepare("ALTER TABLE usage_days ADD COLUMN " + c).run(); } catch (e) {} }
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS jero_meta (k TEXT PRIMARY KEY, v TEXT)").run();
+    await env.DB.prepare("INSERT OR REPLACE INTO jero_meta (k, v) VALUES ('usage_progress_v1', '1')").run();
+  }
 }
 async function saveUsage(req, env) {
   const device = String(req.headers.get("x-jero-device") || "").slice(0, 64);
@@ -656,12 +663,24 @@ async function saveUsage(req, env) {
   const d = clean(b.day, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return json({ error: "day" }, 400);
   const small = (o) => { const out = {}; for (const [k, v] of Object.entries(o || {}).slice(0, 40)) out[clean(k, 30)] = Math.max(0, Math.min(Number(v) || 0, 86400)); return JSON.stringify(out); };
+  const num = (v, max) => Math.max(0, Math.min(Number(v) || 0, max));
+  const exams = (Array.isArray(b.exams) ? b.exams : []).slice(0, 50).map((e) => ({ level: num(e.level, 9), score: num(e.score, 100),
+    questions: num(e.questions, 200), time: clean(e.time, 5) }));
+  const pr = b.progress || {};
+  const progress = { xp: num(pr.xp, 1e7), streak: num(pr.streak, 1e4), bestStreak: num(pr.bestStreak, 1e4), startLevel: num(pr.startLevel, 9),
+    lessons: num(pr.lessons, 1e4), perfect: num(pr.perfect, 1e4), answered: num(pr.answered, 1e7), correct: num(pr.correct, 1e7),
+    practice: num(pr.practice, 1e5), badges: num(pr.badges, 500), xpToday: num(pr.xpToday, 1e5),
+    levels: (Array.isArray(pr.levels) ? pr.levels : []).slice(0, 9).map((l) => ({ level: num(l.level, 9), done: num(l.done, 1e3), total: num(l.total, 1e3), open: !!l.open })) };
+  const lessons = {};
+  for (const [k, v] of Object.entries(b.lessonScores || {}).slice(0, 200)) lessons[clean(k, 60)] = num(v, 100);
   await usageTable(env);
-  await env.DB.prepare(`INSERT INTO usage_days (day, device, country, seconds, sessions, tabs, events, version, plus, tf) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  await env.DB.prepare(`INSERT INTO usage_days (day, device, country, seconds, sessions, tabs, events, version, plus, tf, progress, exams, lessons) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(day, device) DO UPDATE SET country = excluded.country, seconds = excluded.seconds, sessions = excluded.sessions, tabs = excluded.tabs,
-      events = excluded.events, version = excluded.version, plus = excluded.plus, tf = excluded.tf`)
+      events = excluded.events, version = excluded.version, plus = excluded.plus, tf = excluded.tf, progress = excluded.progress, exams = excluded.exams,
+      lessons = excluded.lessons`)
     .bind(d, device, "", Math.min(Number(b.seconds) || 0, 86400), Math.min(Number(b.sessions) || 0, 500),
-          small(b.tabs), small(b.events), clean(b.version, 12), b.plus ? 1 : 0, b.tf ? 1 : 0).run();
+          small(b.tabs), small(b.events), clean(b.version, 12), b.plus ? 1 : 0, b.tf ? 1 : 0,
+          b.progress ? JSON.stringify(progress) : null, JSON.stringify(exams), JSON.stringify(lessons)).run();
   return json({ ok: true });
 }
 async function adminUsage(req, env) {
@@ -672,7 +691,7 @@ async function adminUsage(req, env) {
   await usageTable(env);
   const days = Math.max(1, Math.min(Number(new URL(req.url).searchParams.get("days")) || 30, 400));
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
-  const { results } = await env.DB.prepare("SELECT day, device, country, seconds, sessions, tabs, events, version, plus, tf FROM usage_days WHERE day >= ?").bind(since).all();
+  const { results } = await env.DB.prepare("SELECT day, device, country, seconds, sessions, tabs, events, version, plus, tf, progress, exams, lessons FROM usage_days WHERE day >= ? ORDER BY day").bind(since).all();
   const perPhone = {}, byDay = {}, byCountry = {}, tabs = {}, events = {}, versions = {}, devices = new Set(), plusDevices = new Set();
   for (const r of results || []) {
     devices.add(r.device); if (r.plus) plusDevices.add(r.device);
@@ -685,16 +704,20 @@ async function adminUsage(req, env) {
     versions[r.version || "?"] = (versions[r.version || "?"] || 0) + 1;
     // each phone on its own (owner, 7 Dec): totals + every day it was used
     const p = perPhone[r.device] || (perPhone[r.device] = { phone: r.device.slice(0, 8), first: r.day, last: r.day, days: 0, seconds: 0,
-      sessions: 0, tabs: {}, events: {}, version: "", plus: 0, tf: 0, daily: [] });
+      sessions: 0, tabs: {}, events: {}, version: "", plus: 0, tf: 0, daily: [], progress: null, exams: [] });
     p.days++; p.seconds += r.seconds || 0; p.sessions += r.sessions || 0;
     if (r.day < p.first) p.first = r.day;
     if (r.day >= p.last) { p.last = r.day; p.version = r.version || ""; p.plus = r.plus ? 1 : 0; p.tf = r.tf ? 1 : 0; }
-    let t = {}, ev = {};
+    let t = {}, ev = {}, ex = [], ls = {};
     try { t = JSON.parse(r.tabs || "{}"); } catch (e) {}
     try { ev = JSON.parse(r.events || "{}"); } catch (e) {}
+    try { ex = JSON.parse(r.exams || "[]"); } catch (e) {}
+    try { ls = JSON.parse(r.lessons || "{}"); } catch (e) {}
+    try { if (r.progress) p.progress = JSON.parse(r.progress); } catch (e) {}   // rows come oldest first: the last one wins
+    for (const e of ex) p.exams.push({ day: r.day, ...e });
     for (const [k, v] of Object.entries(t)) p.tabs[k] = (p.tabs[k] || 0) + v;
     for (const [k, v] of Object.entries(ev)) p.events[k] = (p.events[k] || 0) + v;
-    p.daily.push({ day: r.day, seconds: r.seconds || 0, sessions: r.sessions || 0, tabs: t, events: ev });
+    p.daily.push({ day: r.day, seconds: r.seconds || 0, sessions: r.sessions || 0, tabs: t, events: ev, exams: ex, lessons: ls });
   }
   for (const p of Object.values(perPhone)) p.daily.sort((a, b) => b.day.localeCompare(a.day));
   return reply({
