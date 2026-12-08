@@ -263,7 +263,10 @@ async function gemini(req, env) {
         await env.DB.batch([env.DB.prepare(q).bind(d, device + ":menu", usd), env.DB.prepare(q).bind(d, "*menu", usd)]);
       } else await addSpend(env, d, device, usd);
     }
-    await countUse(env, "gemini", { usd });
+    // the owner page's Pricing tab: Gemini (tokens) and Google searches counted apart, bottles apart from wine lists
+    const searchUsd = queries.length * GROUNDING_USD;
+    await countUse(env, menu ? "gemini_list" : "gemini", { usd: usd - searchUsd });
+    if (queries.length) await countUse(env, menu ? "search_list" : "search", { calls: queries.length, usd: searchUsd });
   } catch {}
   await env.DB.prepare(`INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, 'gemini', ?, 1)
                         ON CONFLICT(day, device) DO UPDATE SET usd = usd + excluded.usd, calls = calls + 1`).bind(d, usd).run();
@@ -510,13 +513,18 @@ async function adminScans(req, env) {
   const phones = await all("SELECT COUNT(DISTINCT device) AS n FROM scan_days");
   const ai = await all("SELECT day, COUNT(*) AS phones, SUM(calls) AS calls, ROUND(SUM(usd), 4) AS usd FROM claude_usage WHERE device != 'gemini' AND device NOT LIKE '%:menu' AND device != '*menu' GROUP BY day ORDER BY day DESC LIMIT 90");
   const aiPhones = await all("SELECT COUNT(DISTINCT device) AS n FROM claude_usage WHERE device != 'gemini' AND device NOT LIKE '%:menu' AND device != '*menu'");
-  const services = await all("SELECT day, service, calls, cached, ROUND(usd, 4) AS usd FROM service_use ORDER BY day DESC, service LIMIT 3000");
+  const services = await all("SELECT day, service, calls, cached, ROUND(usd, 4) AS usd FROM service_use ORDER BY day DESC, service LIMIT 6000");
   // for the dashboard: all-time totals per service, and phones per month (a phone scanning on many days counts once a month)
   const serviceTotals = await all("SELECT service, SUM(calls) AS calls, SUM(cached) AS cached, ROUND(SUM(usd), 4) AS usd FROM service_use GROUP BY service");
   const months = await all("SELECT substr(day, 1, 7) AS month, COUNT(DISTINCT device) AS phones, SUM(scans) AS scans FROM scan_days GROUP BY month ORDER BY month DESC LIMIT 24");
   const allDays = await all("SELECT day, COUNT(*) AS phones, SUM(scans) AS scans FROM scan_days GROUP BY day ORDER BY day DESC LIMIT 400");
+  // wine lists per day, and the caps in force (Cloudflare variables, else the defaults) for the Pricing tab
+  const lists = await all("SELECT day, COUNT(*) AS lists, COUNT(DISTINCT device) AS phones, SUM(n_wines) AS wines FROM menus GROUP BY day ORDER BY day DESC LIMIT 400");
+  const caps = { bottleDay: Number(env.DEVICE_DAILY_USD || 0.2), bottleDayTF: Number(env.TESTFLIGHT_DEVICE_DAILY_USD || 0.5), allDay: Number(env.GLOBAL_DAILY_USD || 5),
+                 listMonth: Number(env.MENU_DEVICE_MONTHLY_USD || 3), listAllDay: Number(env.MENU_GLOBAL_DAILY_USD || 10),
+                 geminiCalls: Number(env.GEMINI_DAILY_CALLS || 5000), lensDay: Number(env.LENS_DAILY_CALLS || 150), searchUSD: GROUNDING_USD, freeSearches: 5000 };
   return reply({ wines, days: allDays.length ? allDays : days, services, serviceTotals, months, phones: (phones[0] || {}).n || 0, ai,
-                 aiPhones: (aiPhones[0] || {}).n || 0, at: Math.floor(Date.now() / 1000) });
+                 aiPhones: (aiPhones[0] || {}).n || 0, lists, caps, at: Math.floor(Date.now() / 1000) });
 }
 
 // ---- Label photos (opt-in in the app: Settings > "Share label photos"). Needs an R2 bucket bound as PHOTOS; without it the route says so.
