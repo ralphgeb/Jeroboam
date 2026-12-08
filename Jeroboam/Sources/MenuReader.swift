@@ -379,6 +379,9 @@ enum MenuReader {
         }
         // shop prices for the wines our list has no local price for, asked on their own (owner, 7 Dec: asked next to the list's
         // own prices, Gemini's estimates were all about half of them, so every wine looked like the same good value)
+        // owner, 8 Dec: real shop prices from a web search instead of guesses. First the prices already searched for anyone's
+        // list in this region (free), then one search for the rest (kept for everyone), then a guess only where nothing was found.
+        await searchShopPrices(&scan, country: country)
         let missing = scan.wines.indices.filter { !scan.wines[$0].shopFromList }
         if !missing.isEmpty {
             let est = await shopEstimates(missing.map { scan.wines[$0] }, currency: scan.currency, country: country)
@@ -522,6 +525,77 @@ enum MenuReader {
         }
         s.obs = obs
         return await Task.detached(priority: .utility) { place(s) }.value
+    }
+
+    /// The key a searched shop price is kept under (the shared price list's key: wine key + colour).
+    static func shopKey(_ w: WineIdentity) -> String { WineDB.key(w) + "|" + w.style.lowercased() }
+
+    /// Shop prices for the wines our own list has no local price for: the shared searched prices of this region first, then
+    /// Gemini with Google Search (a dozen wines a call), whose answers are shared for the next list. Sets `shopFromList`.
+    static func searchShopPrices(_ scan: inout MenuScan, country: String) async {
+        let region = PriceRegion.of(currency: scan.currency) ?? scan.currency.uppercased()
+        let place = country.isEmpty || country == "Europe" ? (PriceRegion.of(currency: scan.currency).map(PriceRegion.name) ?? "the country whose currency is \(scan.currency)") : country
+        var todo = scan.wines.indices.filter { !scan.wines[$0].shopFromList && !(scan.wines[$0].wine.name.isEmpty && scan.wines[$0].wine.producer.isEmpty) }
+        guard !todo.isEmpty else { return }
+        let t = Date()
+        // 1. already searched (by anyone, for a list in this region, in the last six months)
+        let known = await PriceCloud.shopPrices(keys: todo.map { shopKey(scan.wines[$0].wine) }, region: region)
+        for i in todo {
+            guard let hit = known[shopKey(scan.wines[i].wine)] else { continue }
+            scan.wines[i].shop = hit.currency.isEmpty || hit.currency == scan.currency ? hit.price : Currency.convert(hit.price, from: hit.currency, to: scan.currency)
+            scan.wines[i].shopFromList = true
+            scan.wines[i].shopWhere = place
+        }
+        todo = todo.filter { !scan.wines[$0].shopFromList }
+        ScanClock.shared.add("Shop prices already searched: \(known.count)", since: t)
+        guard !todo.isEmpty else { return }
+        // 2. searched now
+        let wines = todo.map { scan.wines[$0].wine }
+        let currency = scan.currency
+        let size = 12
+        var found = [Int: (price: Double, url: String?)]()
+        await withTaskGroup(of: [(Int, Double, String?)].self) { group in
+            for start in stride(from: 0, to: wines.count, by: size) {
+                let part = Array(wines[start..<min(wines.count, start + size)])
+                group.addTask {
+                    let lines = part.enumerated().map { i, w in
+                        "\(i). " + [w.producer, w.name, w.vintage.isEmpty ? "" : "vintage " + w.vintage, w.region, w.country]
+                            .filter { !$0.isEmpty }.joined(separator: " | ")
+                    }
+                    let prompt = """
+                    Find what each wine below costs in wine shops in \(place). Search the web for the exact wine (producer, name and vintage \
+                    when given) on shop sites and price comparison sites, and give the usual price of ONE 750 ml bottle in \(currency) \
+                    (convert when the shop uses another currency; a case or magnum price divided down to one 750 ml bottle). \
+                    Use shops in \(place) when you can find them, else the nearest country's shops. Never a restaurant price, never an auction. \
+                    0 when you cannot find this exact wine (another vintage of it is fine).
+                    Answer with ONE JSON object, no other text: {"p": [{"i": line number, "price": number, "url": "the shop page used"}, ...]}
+
+                    \(lines.joined(separator: "\n"))
+                    """
+                    let a = await WineRecognizer.geminiJSON(prompt: prompt, search: true, what: "wine list shop price search", daily: false)
+                    return ((a?["p"] as? [[String: Any]]) ?? []).compactMap { o in
+                        guard let i = (o["i"] as? NSNumber)?.intValue, i >= 0, i < part.count else { return nil }
+                        let v = (o["price"] as? NSNumber)?.doubleValue ?? Double("\(o["price"] ?? "")".filter { $0.isNumber || $0 == "." }) ?? 0
+                        let url = (o["url"] as? String).flatMap { $0.hasPrefix("http") ? $0 : nil }
+                        return v > 0 ? (start + i, v, url) : nil
+                    }
+                }
+            }
+            for await rows in group { for (k, v, url) in rows { found[k] = (v, url) } }
+        }
+        var share: [[String: Any]] = []
+        for (k, hit) in found {
+            let i = todo[k]
+            let w = scan.wines[i].wine
+            scan.wines[i].shop = hit.price
+            scan.wines[i].shopFromList = true
+            scan.wines[i].shopWhere = place
+            share.append(["key": shopKey(w), "style": w.style, "price": hit.price, "currency": currency,
+                          "usd": Currency.convert(hit.price, from: currency, to: "USD"), "name": w.name, "producer": w.producer,
+                          "vintage": w.vintage, "url": hit.url ?? "", "source": "Web search"])
+        }
+        PriceCloud.shareShopPrices(share, region: region)
+        ScanClock.shared.add("Shop prices searched: \(found.count) of \(todo.count)", since: t)
     }
 
     /// What each wine costs in a shop where the restaurant is, asked without the list's prices in view. 0 = not known.
@@ -1014,7 +1088,7 @@ struct WineListFlow: View {
     @State private var stage: MenuReader.Stage? = nil
     @State private var result: MenuScan? = nil
     @State private var failed = false
-    @State private var capped = false     // this month's 10 wine lists are used
+    @State private var capped = false     // this month's wine lists are used
     @State private var store = MenuStore.shared
     @State private var width: CGFloat = 0
     @AppStorage(AIConsent.key) private var aiAllowed = true
@@ -1201,11 +1275,12 @@ struct WineListFlow: View {
     }
 }
 
-/// Wine lists: 10 a month for everyone, Plus included (owner, 7 Dec), counted in the Keychain so a reinstall doesn't reset it.
+/// Wine lists: 8 a month (was 10) for everyone, Plus included (owner, 7 Dec), counted in the Keychain so a reinstall doesn't reset it.
 enum MenuQuota {
     /// Pages per wine list (owner, 8 Dec: one page for now; was 3).
     static let maxPages = 1
-    static let perMonth = 10
+    /// Wine lists a month (owner, 8 Dec: 8; each one searches the web for shop prices).
+    static let perMonth = 8
     private static var month: String {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM"
         return f.string(from: .now)

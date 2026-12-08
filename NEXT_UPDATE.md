@@ -82,3 +82,4 @@
 
 - Wine list (8 Dec): with a price range chosen, only its own three picks show; better wines from other ranges are no longer cards, just a note "There are better options in other price ranges (100–150)."
 - Wine list (8 Dec): one page per scan for now (`MenuQuota.maxPages = 1`, was 3).
+- Wine list (8 Dec): shop prices come from a web search (Gemini + Google Search, 12 wines a call, `MenuReader.searchShopPrices`); found prices are kept per region in the worker table `shop_prices` (`/shopprices`, `/shopprices/lookup`, reused for six months) and in the shared `prices` table in dollars; the old guess only where nothing is found. The search does not count against the daily $0.25 bottle-scan allowance (`geminiJSON(daily: false)`), but the worker per-phone cap still applies. 8 wine lists a month (was 10). Needs the new worker pasted + deployed.

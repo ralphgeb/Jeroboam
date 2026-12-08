@@ -1789,7 +1789,8 @@ extension WineRecognizer {
 
     /// One Gemini call through the worker; the JSON object in its answer. `search: false` turns Google Search off (the fun fact,
     /// food and price questions need no search). Its cost goes to the day's allowance and the scan timings.
-    static func geminiJSON(prompt: String, jpeg: Data? = nil, search: Bool, what: String) async -> [String: Any]? {
+    /// `daily: false` = not counted in the phone's daily scan allowance (a wine list's price search has its own monthly limit).
+    static func geminiJSON(prompt: String, jpeg: Data? = nil, search: Bool, what: String, daily: Bool = true) async -> [String: Any]? {
         guard AIConsent.granted, !DailyBudget.hardStop else { return nil }
         var body: [String: Any] = ["prompt": prompt, "model": geminiModel, "thinking": ["thinkingLevel": "low"]]
         if let jpeg { body["image"] = jpeg.base64EncodedString() }
@@ -1806,7 +1807,7 @@ extension WineRecognizer {
         let outTok = ((u["candidatesTokenCount"] as? Int) ?? 0) + ((u["thoughtsTokenCount"] as? Int) ?? 0)
         let queries = ((cand["groundingMetadata"] as? [String: Any])?["webSearchQueries"] as? [Any])?.count ?? 0
         let cost = Double(inTok) * geminiInUSD / 1e6 + Double(outTok) * geminiOutUSD / 1e6 + Double(queries) * groundingUSD
-        DailyBudget.add(cost)
+        if daily { DailyBudget.add(cost) }
         ScanClock.shared.addCost("Gemini (" + what + (queries > 0 ? ", \(queries) Google search\(queries == 1 ? "" : "es"))" : ")"), cost)
         guard let a = text.firstIndex(of: "{"), let b = text.lastIndex(of: "}"), a < b else { return nil }
         return try? JSONSerialization.jsonObject(with: Data(text[a...b].utf8)) as? [String: Any]

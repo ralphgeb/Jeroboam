@@ -156,6 +156,30 @@ enum PriceCloud {
         }
     }
 
+    // MARK: shop prices searched for wine lists (owner, 8 Dec: every price found is kept for the next list)
+
+    /// Prices already searched for these wines in shops of this region (EU, UK, US… or the list's currency), by wine key.
+    static func shopPrices(keys: [String], region: String) async -> [String: (price: Double, currency: String, url: String?)] {
+        guard !keys.isEmpty, let data = try? JSONSerialization.data(withJSONObject: ["region": region, "keys": keys]),
+              var req = request("shopprices/lookup", method: "POST", body: data) else { return [:] }
+        req.timeoutInterval = 6
+        guard let (d, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let ps = o["prices"] as? [String: [String: Any]] else { return [:] }
+        var out: [String: (price: Double, currency: String, url: String?)] = [:]
+        for (k, v) in ps {
+            guard let p = (v["price"] as? NSNumber)?.doubleValue, p > 0 else { continue }
+            out[k] = (p, (v["currency"] as? String) ?? "", (v["url"] as? String).flatMap { $0.isEmpty ? nil : $0 })
+        }
+        return out
+    }
+
+    /// Keeps searched shop prices for everyone (and, in dollars, in the shared price list). Fire and forget.
+    static func shareShopPrices(_ items: [[String: Any]], region: String) {
+        guard !items.isEmpty, let data = try? JSONSerialization.data(withJSONObject: ["region": region, "items": items]),
+              let req = request("shopprices", method: "POST", body: data) else { return }
+        Task.detached(priority: .background) { _ = try? await URLSession.shared.data(for: req) }
+    }
+
     /// The wine's key plus its color, so a white and a red of the same name never share a price.
     private static func cloudKey(_ w: WineIdentity) -> String { WineDB.key(w) + "|" + w.style.lowercased() }
 

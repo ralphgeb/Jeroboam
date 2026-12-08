@@ -557,6 +557,65 @@ async function adminPhotos(req, env, path) {
 //   POST /menu/page?id=&n=   body = JPEG (at most 900 KB)
 //   GET  /menus/export?id=   (app key) -> {menu, wines}     POST /menu/fetched {id, done, note}  (app key; tools/menu_wines.py)
 //   GET  /admin/menus  /admin/menu?id=  /admin/menu/page?id=&n=   POST /admin/menu/fetch?id=   (ADMIN_KEY; the owner's page)
+// ---- Shop prices found by searching the web for a wine list's wines (owner, 8 Dec): kept per region (EU, UK, US… or the currency)
+// so the next list with the same wine needs no search, and each is also offered to the shared `prices` table in dollars.
+async function shopPriceTable(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS shop_prices (key TEXT, region TEXT, price REAL, currency TEXT, usd REAL, name TEXT,
+    producer TEXT, vintage TEXT, url TEXT, source TEXT, hits INTEGER DEFAULT 0, updated INTEGER, PRIMARY KEY (key, region))`).run();
+}
+async function saveShopPrices(req, env) {
+  let b;
+  try { b = await req.json(); } catch { return json({ error: "json" }, 400); }
+  const region = clean(b.region, 8).toUpperCase();
+  if (!/^[A-Z]{2,3}$/.test(region) || !Array.isArray(b.items)) return json({ error: "bad" }, 400);
+  await shopPriceTable(env);
+  await pricesColumns(env);
+  const now = Math.floor(Date.now() / 1000);
+  let n = 0;
+  for (const it of b.items.slice(0, 80)) {
+    const key = clean(it.key, 300), price = Number(it.price), usd = Number(it.usd);
+    if (!key || !(price > 0 && price < 1e7)) continue;
+    const url = /^https?:\/\//.test(String(it.url || "")) ? clean(it.url, 500) : null;
+    await env.DB.prepare(`INSERT INTO shop_prices (key, region, price, currency, usd, name, producer, vintage, url, source, hits, updated)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?) ON CONFLICT(key, region) DO UPDATE SET price = excluded.price, currency = excluded.currency,
+        usd = excluded.usd, url = COALESCE(excluded.url, url), source = excluded.source, updated = excluded.updated`)
+      .bind(key, region, price, clean(it.currency, 3), usd > 0 ? usd : null, clean(it.name), clean(it.producer), clean(it.vintage, 12), url,
+            clean(it.source, 40) || "Web search", now).run();
+    // the shared dollar price (key = wine key + "|" + colour, as the app's cloudKey), only where nothing better is known
+    if (usd > 0 && usd < 200000) {
+      const ex = await env.DB.prepare("SELECT rank FROM prices WHERE key = ?").bind(key).first();
+      if (!ex || ex.rank <= RANK.Shop)
+        await env.DB.prepare(`INSERT INTO prices (key, name, producer, vintage, usd, low, high, source, rank, hits, updated, url)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'Shop price', ?, 1, ?, ?) ON CONFLICT(key) DO UPDATE SET usd = excluded.usd, low = excluded.low,
+            high = excluded.high, source = excluded.source, rank = excluded.rank, updated = excluded.updated, url = COALESCE(excluded.url, url)`)
+          .bind(key, clean(it.name), clean(it.producer), clean(it.vintage, 12), usd, usd * 0.85, usd * 1.2,
+                RANK.Shop, now, url).run();
+    }
+    n++;
+  }
+  return json({ ok: true, saved: n });
+}
+async function lookupShopPrices(req, env) {
+  let b;
+  try { b = await req.json(); } catch { return json({ error: "json" }, 400); }
+  const region = clean(b.region, 8).toUpperCase();
+  const keys = (Array.isArray(b.keys) ? b.keys : []).slice(0, 120).map((k) => clean(k, 300)).filter(Boolean);
+  if (!region || !keys.length) return json({ prices: {} });
+  await shopPriceTable(env);
+  const since = Math.floor(Date.now() / 1000) - 180 * 86400;    // prices older than six months are searched again
+  const out = {};
+  for (let i = 0; i < keys.length; i += 40) {
+    const part = keys.slice(i, i + 40);
+    const { results } = await env.DB.prepare(`SELECT key, price, currency, url FROM shop_prices WHERE region = ? AND updated > ?
+        AND key IN (${part.map(() => "?").join(",")})`).bind(region, since, ...part).all();
+    for (const r of results || []) out[r.key] = { price: r.price, currency: r.currency, url: r.url };
+  }
+  const found = Object.keys(out);
+  if (found.length) await env.DB.prepare(`UPDATE shop_prices SET hits = hits + 1 WHERE region = ? AND key IN (${found.map(() => "?").join(",")})`)
+    .bind(region, ...found).run();
+  return json({ prices: out });
+}
+
 async function menuTable(env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS menus (id TEXT PRIMARY KEY, device TEXT, day TEXT, country TEXT, currency TEXT,
     restaurant TEXT, n_wines INTEGER, pages INTEGER DEFAULT 0, json TEXT, created INTEGER, fetch_state TEXT DEFAULT '', fetch_note TEXT DEFAULT '')`).run();
@@ -824,6 +883,8 @@ export default {
     const url = new URL(req.url);
 
     if (url.pathname === "/photo" && req.method === "POST") return savePhoto(req, env);
+    if (url.pathname === "/shopprices" && req.method === "POST") return saveShopPrices(req, env);
+    if (url.pathname === "/shopprices/lookup" && req.method === "POST") return lookupShopPrices(req, env);
     if (url.pathname === "/menu" && req.method === "POST") return saveMenu(req, env);
     if (url.pathname === "/usage" && req.method === "POST") return saveUsage(req, env);
     if (url.pathname === "/menu/page" && req.method === "POST") return saveMenuPage(req, env, url);
