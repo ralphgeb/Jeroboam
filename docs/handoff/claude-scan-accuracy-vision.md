@@ -202,3 +202,4 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
 - `GET /admin/scancost?key=<wine key>` -> last 10 scans of that wine (scan_log) with the phone's calls from 120 s before until
   20 s before its next scan (max +300 s); `?menu=<id>` -> the list's 'menu' calls up to 10 min before it was saved.
 - Owner page: "What this scan cost" in the wine drawer, "What this list cost" in the list drawer. Only from the deploy on.
+- `GET /admin/searches?month=` (8 Dec): every Google search from call_log, numbered, with its scan (scan_log, -5/+2 min) or list (menu saved within 10 min); Pricing tab table.

@@ -211,6 +211,40 @@ async function adminScanCost(req, env, url) {
   return reply({ scans: out, loggingSince: since });
 }
 
+// every Google search Gemini ran in a month (call_log), oldest first and numbered against Google's 5,000 free, each with the scan
+// (wine) or wine list it belonged to.   GET /admin/searches?month=YYYY-MM  (ADMIN_KEY)
+async function adminSearches(req, env, url) {
+  const reply = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", ...ADMIN_CORS } });
+  if (req.method === "OPTIONS") return new Response(null, { headers: ADMIN_CORS });
+  if (!env.ADMIN_KEY || req.headers.get("x-jero-admin") !== env.ADMIN_KEY) return reply({ error: "Wrong password." }, 401);
+  const month = /^\d{4}-\d{2}$/.test(url.searchParams.get("month") || "") ? url.searchParams.get("month") : day().slice(0, 7);
+  const from = Math.floor(Date.parse(month + "-01T00:00:00Z") / 1000);
+  const end = new Date(from * 1000); end.setUTCMonth(end.getUTCMonth() + 1);
+  const to = Math.floor(end.getTime() / 1000);
+  const all = async (q, ...a) => { try { return (await env.DB.prepare(q).bind(...a).all()).results || []; } catch (e) { return []; } };
+  const calls = await all("SELECT ts, device, purpose, detail FROM call_log WHERE service = 'gemini' AND ts >= ? AND ts < ? AND detail LIKE '%\"queries\":[\"%' ORDER BY ts LIMIT 20000", from, to);
+  const scans = await all("SELECT ts, device, key, name, producer, vintage FROM scan_log WHERE ts >= ? AND ts < ? ORDER BY ts", from - 600, to + 600);
+  const menus = await all("SELECT id, device, created, restaurant, country FROM menus WHERE created >= ? AND created < ? ORDER BY created", from - 600, to + 900);
+  const out = [];
+  for (const c of calls) {
+    let d = {}; try { d = JSON.parse(c.detail || "{}"); } catch (e) {}
+    const list = c.purpose === "menu";
+    let what = null;
+    if (list) {   // the list is saved after its prices are found: the phone's first list saved after this call (within 10 min)
+      const m = menus.find((m) => m.device === c.device && m.created >= c.ts && m.created <= c.ts + 600);
+      if (m) what = { menu: m.id, name: m.restaurant || "Wine list", country: m.country };
+    } else {      // the phone's scan nearest in time (logged up to 2 min after, or up to 5 min before this call)
+      let best = null;
+      for (const sc of scans) if (sc.device === c.device && sc.ts >= c.ts - 300 && sc.ts <= c.ts + 120 && (!best || Math.abs(sc.ts - c.ts) < Math.abs(best.ts - c.ts))) best = sc;
+      if (best) what = { key: best.key, name: [best.producer, best.name, best.vintage].filter(Boolean).join(" ") };
+    }
+    for (const q of d.queries || []) out.push({ ts: c.ts, q, list, phone: c.device.slice(0, 6), what });
+  }
+  let since = null;
+  try { const r = await env.DB.prepare("SELECT MIN(ts) AS t FROM call_log").first(); since = r && r.t; } catch (e) {}
+  return reply({ month, searches: out, free: 5000, usd: GROUNDING_USD, loggingSince: since });
+}
+
 async function spent(env, d, device) {
   const row = await env.DB.prepare("SELECT usd FROM claude_usage WHERE day = ? AND device = ?").bind(d, device).first();
   return row ? row.usd : 0;
@@ -980,6 +1014,7 @@ export default {
     if (new URL(req.url).pathname === "/admin/photos" || new URL(req.url).pathname === "/admin/photo") return adminPhotos(req, env, new URL(req.url).pathname);
     if (new URL(req.url).pathname === "/admin/scans") return adminScans(req, env);
     if (new URL(req.url).pathname === "/admin/scancost") return adminScanCost(req, env, new URL(req.url));
+    if (new URL(req.url).pathname === "/admin/searches") return adminSearches(req, env, new URL(req.url));
     if (new URL(req.url).pathname.startsWith("/admin/menu")) return adminMenus(req, env, ctx, new URL(req.url));
     if (new URL(req.url).pathname === "/admin/usage") return adminUsage(req, env);
     if (new URL(req.url).pathname === "/admin/fix") return adminFix(req, env, ctx);
