@@ -189,3 +189,9 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
   (shared/weaker lines) so every wine gets a box. `MenuReader.straighten`: page edges -> CIPerspectiveCorrection, then text slope
   (fast Vision, weighted median of long lines, 0.4–20 deg) -> rotated; the straightened page is the one kept. Usage `visits`
   [minute, seconds]; worker scan_log (every counted label scan with time + wine) + menus -> per phone `history`; owner page History.
+
+## 8 Dec
+- Wine list: price range shows only its own picks + a note about better ones elsewhere; one page per scan (`MenuQuota.maxPages`); 8 lists a month.
+- Shop prices: `MenuReader.searchShopPrices` (shared `shop_prices` table first, then Gemini + Google Search, 12 wines a call, results shared; guess only as last resort). Not counted in the $0.25 daily bottle allowance; the worker's per-phone cap still applies.
+- halopro.xyz/jero rewritten (fridgecheck `jero/index.html`): Wine searches / Wine lists / Usage / App Store. Mock test: scratchpad dash/mock.js.
+- Owner must paste + deploy the worker (shop price routes, menus shopPrices). Not on TestFlight yet.
