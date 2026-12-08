@@ -199,11 +199,13 @@ async function adminScanCost(req, env, url) {
     } else if (key) {
       await placeColumns(env);
       const scans = (await env.DB.prepare("SELECT ts, device, country, region, city FROM scan_log WHERE key = ? ORDER BY ts DESC LIMIT 10").bind(key).all()).results || [];
+      const guess = scans.some((x) => !x.country) ? await placeGuesses(env) : {};
       for (const sc of scans) {
         const prev = await env.DB.prepare("SELECT MAX(ts) AS t FROM scan_log WHERE device = ? AND ts < ?").bind(sc.device, sc.ts).first();
         const next = await env.DB.prepare("SELECT MIN(ts) AS t FROM scan_log WHERE device = ? AND ts > ?").bind(sc.device, sc.ts).first();
         const calls = await callsAround(env, sc.device, sc.ts, prev && prev.t, next && next.t, "");
-        out.push({ ts: sc.ts, phone: sc.device.slice(0, 6), place: placeText(sc), calls, usd: calls.reduce((a, c) => a + (c.usd || 0), 0) });
+        const g = !sc.country && guess[sc.device];
+        out.push({ ts: sc.ts, phone: sc.device.slice(0, 6), place: placeText(sc) || (g ? g.place + " (" + g.source + ")" : ""), calls, usd: calls.reduce((a, c) => a + (c.usd || 0), 0) });
       }
     }
   } catch (e) { return reply({ scans: out, error: String(e).slice(0, 200) }); }
@@ -237,6 +239,49 @@ async function placeColumns(env) {
   } catch (e) {}
 }
 const placeText = (r) => [r.city, r.country].filter(Boolean).join(", ");
+
+// Best guess for scans and lists made before 8 Dec (no city kept then), per phone, marked with where the guess comes from:
+// 1. a country saved with the phone's app use (one worker version on 7 Dec), 2. its time zone: the phone's visit times (its own
+// clock) lined up against the server time of its scans, 3. the country it chose for wine lists ("Where do you live?").
+const TZ_NAMES = { "-10": "Hawaii", "-9": "Alaska", "-8": "US West Coast", "-7": "US Mountain", "-6": "US Central / Mexico", "-5": "US East Coast / Canada East",
+  "-4": "Atlantic / Caribbean", "-3": "Brazil / Argentina", "0": "UK / Ireland / Portugal", "1": "France / Italy / Spain / Germany / Switzerland",
+  "2": "Greece / Lebanon / Israel / South Africa / Eastern Europe", "3": "Turkey / Moscow / Gulf (Saudi)", "4": "UAE / Georgia / Armenia", "5.5": "India",
+  "7": "Thailand / Vietnam", "8": "Singapore / Hong Kong / China", "9": "Japan / Korea", "10": "Australia (Queensland)", "10.5": "Australia (Adelaide)",
+  "11": "Australia (Sydney / Melbourne)", "13": "New Zealand" };
+async function placeGuesses(env) {
+  const all = async (q) => { try { return (await env.DB.prepare(q).all()).results || []; } catch (e) { return []; } };
+  const out = {};
+  for (const r of await all("SELECT device, country FROM menus WHERE COALESCE(country, '') <> '' ORDER BY created"))
+    out[r.device] = { place: r.country, source: "chosen for wine lists" };
+  // time zone: the offset (whole or half hours) that puts most of the phone's scans inside its own visits
+  const visits = {};
+  for (const r of await all("SELECT device, day, visits FROM usage_days WHERE visits IS NOT NULL AND visits <> '[]'")) {
+    let v = []; try { v = JSON.parse(r.visits || "[]"); } catch (e) {}
+    const base = Date.parse(r.day + "T00:00:00Z") / 1000;
+    for (const x of v) { const hm = String(x[0] || "").split(":"); if (hm.length < 2) continue;
+      (visits[r.device] || (visits[r.device] = [])).push([base + (+hm[0]) * 3600 + (+hm[1]) * 60, Number(x[1]) || 0]); }
+  }
+  const scans = {};
+  for (const r of await all("SELECT device, ts FROM scan_log")) (scans[r.device] || (scans[r.device] = [])).push(r.ts);
+  for (const r of await all("SELECT device, created AS ts FROM menus")) (scans[r.device] || (scans[r.device] = [])).push(r.ts);
+  for (const dev of Object.keys(visits)) {
+    const ts = scans[dev]; if (!ts || !ts.length) continue;
+    let best = null, second = 0;
+    for (let o = -10; o <= 13; o += 0.5) {
+      // local time = UTC + o, so a visit that starts at local L started at UTC L - o hours
+      let hit = 0;
+      for (const t of ts) if (visits[dev].some(([L, sec]) => { const st = L - o * 3600; return t >= st - 90 && t <= st + sec + 180; })) hit++;
+      if (!best || hit > best.hit) { second = best ? best.hit : 0; best = { o, hit }; } else if (hit > second) second = hit;
+    }
+    if (best && best.hit > 0 && best.hit > second) {
+      const name = TZ_NAMES[String(best.o)];
+      out[dev] = { place: (name ? name + " " : "") + "(UTC" + (best.o >= 0 ? "+" : "") + best.o + ")", source: "from time zone", offset: best.o };
+    }
+  }
+  for (const r of await all("SELECT device, country FROM usage_days WHERE COALESCE(country, '') <> '' ORDER BY day"))
+    out[r.device] = { place: r.country, source: "from app use, 7 Dec" };
+  return out;
+}
 
 // every Google search Gemini ran in a month (call_log), oldest first and numbered against Google's 5,000 free, each with the scan
 // (wine) or wine list it belonged to.   GET /admin/searches?month=YYYY-MM  (ADMIN_KEY)
@@ -664,9 +709,19 @@ async function adminScans(req, env) {
                       WHERE COALESCE(country, '') <> '' GROUP BY country, region, city ORDER BY n DESC LIMIT 400`),
     lists: await all(`SELECT ip_country AS country, ip_region AS region, ip_city AS city, COUNT(*) AS n, COUNT(DISTINCT device) AS phones, MAX(created) AS last
                       FROM menus WHERE COALESCE(ip_country, '') <> '' GROUP BY ip_country, ip_region, ip_city ORDER BY n DESC LIMIT 400`),
-    recent: await all(`SELECT ts, key, name, producer, vintage, country, city, substr(device, 1, 6) AS phone FROM scan_log
-                       WHERE COALESCE(country, '') <> '' ORDER BY ts DESC LIMIT 300`),
+    recent: await all(`SELECT ts, key, name, producer, vintage, country, city, device FROM scan_log ORDER BY ts DESC LIMIT 300`),
   };
+  // older scans and lists (before the city was kept): each phone's best guess, counted
+  const guess = await placeGuesses(env);
+  const est = {};
+  const addEst = (dev) => { const g = guess[dev]; const k = g ? g.place + "|" + g.source : "Unknown|no clue";
+    const o = est[k] || (est[k] = { place: g ? g.place : "Unknown", source: g ? g.source : "no clue", n: 0, phones: new Set() }); o.n++; o.phones.add(dev); };
+  for (const r of await all("SELECT device FROM scan_log WHERE COALESCE(country, '') = ''")) addEst(r.device);
+  for (const r of await all("SELECT device FROM menus WHERE COALESCE(ip_country, '') = ''")) addEst(r.device);
+  places.estimated = Object.values(est).map((o) => ({ place: o.place, source: o.source, n: o.n, phones: o.phones.size })).sort((a, b) => b.n - a.n);
+  places.recent = places.recent.map((r) => { const g = !r.country && guess[r.device];
+    return { ts: r.ts, key: r.key, name: r.name, producer: r.producer, vintage: r.vintage, country: r.country, city: r.city, phone: r.device.slice(0, 6),
+             guess: g ? g.place : "", source: g ? g.source : "" }; });
   const lists = await all("SELECT day, COUNT(*) AS lists, COUNT(DISTINCT device) AS phones, SUM(n_wines) AS wines FROM menus GROUP BY day ORDER BY day DESC LIMIT 400");
   const caps = { bottleDay: Number(env.DEVICE_DAILY_USD || 0.2), bottleDayTF: Number(env.TESTFLIGHT_DEVICE_DAILY_USD || 0.5), allDay: Number(env.GLOBAL_DAILY_USD || 5),
                  listMonth: Number(env.MENU_DEVICE_MONTHLY_USD || 3), listAllDay: Number(env.MENU_GLOBAL_DAILY_USD || 10),
@@ -1014,6 +1069,8 @@ async function adminUsage(req, env) {
       if (place && !p.place) p.place = place;
     }
   } catch (e) {}
+  // phones with no city yet: their best guess (marked with its source)
+  try { const g = await placeGuesses(env); for (const [dev, p] of Object.entries(perPhone)) if (!p.place && g[dev]) p.place = g[dev].place + " (" + g[dev].source + ")"; } catch (e) {}
   // the first day each phone was ever seen (any period), for retention
   try {
     const f = await env.DB.prepare("SELECT device, MIN(day) AS first FROM usage_days GROUP BY device").all();

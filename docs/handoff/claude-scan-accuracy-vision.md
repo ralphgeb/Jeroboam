@@ -206,3 +206,4 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
 - (8 Dec) Places: `placeOf(req)` (Cloudflare cf.country/region/city) stored in scan_log (country, region, city) and menus
   (ip_country, ip_region, ip_city), columns added once (`placeColumns`, jero_meta place_v1). /admin/scans `places`
   {scans, lists, recent}; scancost/searches/usage history carry `place`. Privacy page + listing §5 (5b Coarse Location) updated.
+- (8 Dec) `placeGuesses`: scans/lists from before the city was kept get a per-phone guess (usage_days country from 7 Dec, else the time zone that lines visit times up with scan times, else the wine-list home country), always shown with its source.
