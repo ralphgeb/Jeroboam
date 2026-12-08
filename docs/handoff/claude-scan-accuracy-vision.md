@@ -195,3 +195,10 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
 - Shop prices: `MenuReader.searchShopPrices` (shared `shop_prices` table first, then Gemini + Google Search, 12 wines a call, results shared; guess only as last resort). Not counted in the $0.25 daily bottle allowance; the worker's per-phone cap still applies.
 - halopro.xyz/jero rewritten (fridgecheck `jero/index.html`): Wine searches / Wine lists / Usage / App Store. Mock test: scratchpad dash/mock.js.
 - Owner must paste + deploy the worker (shop price routes, menus shopPrices). Not on TestFlight yet.
+
+## 8 Dec: cost per scan / per wine list (worker only, no app change)
+- Worker table `call_log` (ts, device, service, purpose, usd, detail JSON: model, tokens, image, search, Google queries, Brave q);
+  `logCall` in claude/gemini/lens/vision/brave; rows > 120 days cleared now and then.
+- `GET /admin/scancost?key=<wine key>` -> last 10 scans of that wine (scan_log) with the phone's calls from 120 s before until
+  20 s before its next scan (max +300 s); `?menu=<id>` -> the list's 'menu' calls up to 10 min before it was saved.
+- Owner page: "What this scan cost" in the wine drawer, "What this list cost" in the list drawer. Only from the deploy on.

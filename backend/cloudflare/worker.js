@@ -143,6 +143,74 @@ async function countUse(env, service, { calls = 1, cached = 0, usd = 0 } = {}) {
   } catch (e) { /* counting never blocks a request */ }
 }
 
+// Every paid call a phone makes, for the owner's page: which scan or wine list it belonged to and what it cost (dashboard
+// "What this scan cost"). Install number, time, service, dollars and what was asked (Google's search words, model, tokens);
+// nothing about the person. Rows older than 120 days are cleared now and then.
+let callLogReady = false;
+async function logCall(env, req, service, usd, detail = {}, purpose = "") {
+  const device = clean(req.headers.get("x-jero-device"), 64);
+  if (!/^[0-9A-Fa-f-]{20,64}$/.test(device)) return;
+  try {
+    if (!callLogReady) {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS call_log (ts INTEGER NOT NULL, device TEXT NOT NULL, service TEXT, purpose TEXT, usd REAL, detail TEXT)").run();
+      await env.DB.prepare("CREATE INDEX IF NOT EXISTS call_log_dev ON call_log (device, ts)").run();
+      callLogReady = true;
+    }
+    const now = Math.floor(Date.now() / 1000);
+    await env.DB.prepare("INSERT INTO call_log (ts, device, service, purpose, usd, detail) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(now, device, service, purpose, usd || 0, JSON.stringify(detail).slice(0, 2000)).run();
+    if (Math.random() < 0.01) await env.DB.prepare("DELETE FROM call_log WHERE ts < ?").bind(now - 120 * 86400).run();
+  } catch (e) { /* logging never blocks a request */ }
+}
+
+// the calls that belong to one scan (or wine list): the phone's calls from shortly before it was logged until just before
+// its next one (scan_log is written when the wine is known; the online check, fun fact and price come after)
+async function callsAround(env, device, ts, prevTs, nextTs, purpose) {
+  try {
+    const from = Math.max(ts - 120, prevTs ? Math.min(prevTs + 1, ts) : 0);
+    const to = Math.min(ts + 300, nextTs ? Math.max(nextTs - 20, ts + 1) : Infinity);
+    const q = purpose === "menu"
+      ? "SELECT ts, service, usd, detail FROM call_log WHERE device = ? AND ts >= ? AND ts < ? AND purpose = 'menu' ORDER BY ts"
+      : "SELECT ts, service, usd, detail FROM call_log WHERE device = ? AND ts >= ? AND ts < ? AND purpose <> 'menu' ORDER BY ts";
+    const rows = (await env.DB.prepare(q).bind(device, from, Math.floor(to)).all()).results || [];
+    return rows.map((r) => { let d = {}; try { d = JSON.parse(r.detail || "{}"); } catch (e) {} return { t: r.ts - ts, service: r.service, usd: r.usd, ...d }; });
+  } catch (e) { return []; }
+}
+
+async function adminScanCost(req, env, url) {
+  const reply = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", ...ADMIN_CORS } });
+  if (req.method === "OPTIONS") return new Response(null, { headers: ADMIN_CORS });
+  if (!env.ADMIN_KEY || req.headers.get("x-jero-admin") !== env.ADMIN_KEY) return reply({ error: "Wrong password." }, 401);
+  const key = clean(url.searchParams.get("key"), 300), menu = clean(url.searchParams.get("menu"), 40);
+  const out = [];
+  try {
+    if (menu) {
+      const m = await env.DB.prepare("SELECT device, created FROM menus WHERE id = ?").bind(menu).first();
+      if (m && m.device) {
+        const prev = await env.DB.prepare("SELECT MAX(created) AS t FROM menus WHERE device = ? AND created < ?").bind(m.device, m.created).first();
+        const next = await env.DB.prepare("SELECT MIN(created) AS t FROM menus WHERE device = ? AND created > ?").bind(m.device, m.created).first();
+        // a list is saved after it is read and priced, so its calls come before it: up to 10 minutes back
+        const from = Math.max(m.created - 600, prev && prev.t ? prev.t + 1 : 0);
+        const rows = (await env.DB.prepare("SELECT ts, service, usd, detail FROM call_log WHERE device = ? AND ts >= ? AND ts < ? AND purpose = 'menu' ORDER BY ts")
+          .bind(m.device, from, Math.min(m.created + 300, next && next.t ? next.t - 1 : Infinity)).all()).results || [];
+        const calls = rows.map((r) => { let d = {}; try { d = JSON.parse(r.detail || "{}"); } catch (e) {} return { t: r.ts - m.created, service: r.service, usd: r.usd, ...d }; });
+        out.push({ ts: m.created, calls, usd: calls.reduce((a, c) => a + (c.usd || 0), 0) });
+      }
+    } else if (key) {
+      const scans = (await env.DB.prepare("SELECT ts, device FROM scan_log WHERE key = ? ORDER BY ts DESC LIMIT 10").bind(key).all()).results || [];
+      for (const sc of scans) {
+        const prev = await env.DB.prepare("SELECT MAX(ts) AS t FROM scan_log WHERE device = ? AND ts < ?").bind(sc.device, sc.ts).first();
+        const next = await env.DB.prepare("SELECT MIN(ts) AS t FROM scan_log WHERE device = ? AND ts > ?").bind(sc.device, sc.ts).first();
+        const calls = await callsAround(env, sc.device, sc.ts, prev && prev.t, next && next.t, "");
+        out.push({ ts: sc.ts, phone: sc.device.slice(0, 6), calls, usd: calls.reduce((a, c) => a + (c.usd || 0), 0) });
+      }
+    }
+  } catch (e) { return reply({ scans: out, error: String(e).slice(0, 200) }); }
+  let since = null;
+  try { const r = await env.DB.prepare("SELECT MIN(ts) AS t FROM call_log").first(); since = r && r.t; } catch (e) {}
+  return reply({ scans: out, loggingSince: since });
+}
+
 async function spent(env, d, device) {
   const row = await env.DB.prepare("SELECT usd FROM claude_usage WHERE day = ? AND device = ?").bind(d, device).first();
   return row ? row.usd : 0;
@@ -187,6 +255,8 @@ async function claude(req, env) {
     if (usd > 0) await addSpend(env, d, device, usd);
     await countUse(env, "claude", { usd: usd - searches * SEARCH_USD });
     if (searches) await countUse(env, "claude_web", { calls: searches, usd: searches * SEARCH_USD });
+    await logCall(env, req, "claude", usd, { model: clean(body.model, 40), tin: u.input_tokens || 0, tout: u.output_tokens || 0, searches,
+      image: JSON.stringify(body.messages || []).includes('"image"') });
   } catch {}
   return new Response(text, { status: res.status, headers: { "content-type": "application/json" } });
 }
@@ -267,6 +337,9 @@ async function gemini(req, env) {
     const searchUsd = queries.length * GROUNDING_USD;
     await countUse(env, menu ? "gemini_list" : "gemini", { usd: usd - searchUsd });
     if (queries.length) await countUse(env, menu ? "search_list" : "search", { calls: queries.length, usd: searchUsd });
+    await logCall(env, req, "gemini", usd, { model, tin: u.promptTokenCount || 0, tout: (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0),
+      image: typeof b.image === "string" && b.image.length > 100, search: b.search !== false, queries: queries.slice(0, 12).map((x) => clean(x, 120)),
+      searchUsd, ok: res.ok }, menu ? "menu" : "");
   } catch {}
   await env.DB.prepare(`INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, 'gemini', ?, 1)
                         ON CONFLICT(day, device) DO UPDATE SET usd = usd + excluded.usd, calls = calls + 1`).bind(d, usd).run();
@@ -293,6 +366,7 @@ async function vision(req, env) {
   await env.DB.prepare(`INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, 'vision', 0, 1)
                         ON CONFLICT(day, device) DO UPDATE SET calls = calls + 1`).bind(d).run();
   await countUse(env, "vision", { usd: 0.0035 });
+  await logCall(env, req, "vision", 0.0035, { ok: res.ok });
   if (!res.ok) return claudeError("Vision answered " + res.status, 502);
   const j = await res.json();
   const w = (j.responses && j.responses[0] && j.responses[0].webDetection) || {};
@@ -336,6 +410,7 @@ async function lens(req, env) {
                 ON CONFLICT(day, device) DO UPDATE SET calls = calls + 1`;
   await env.DB.batch([env.DB.prepare(bump).bind(d, "lens"), env.DB.prepare(bump).bind(d, "lens:" + device)]);
   await countUse(env, "lens", { usd: 0.015 });
+  await logCall(env, req, "lens", 0.015, { ok: res.ok });
   if (!res.ok) return claudeError("Lens answered " + res.status, 502);
   const j = await res.json();
   const kg = Array.isArray(j.knowledge_graph) ? j.knowledge_graph : (j.knowledge_graph ? [j.knowledge_graph] : []);
@@ -357,7 +432,7 @@ async function braveSearch(req, env) {
   const k = q.toLowerCase().replace(/\s+/g, " ");
   const now = Math.floor(Date.now() / 1000);
   const row = await env.DB.prepare("SELECT json, created FROM web_cache WHERE k = ?").bind(k).first();
-  if (row && now - row.created < 30 * 86400) { try { const hit = { ...JSON.parse(row.json), cached: true }; await countUse(env, "brave", { calls: 0, cached: 1 }); return json(hit); } catch {} }
+  if (row && now - row.created < 30 * 86400) { try { const hit = { ...JSON.parse(row.json), cached: true }; await countUse(env, "brave", { calls: 0, cached: 1 }); await logCall(env, req, "brave", 0, { q: clean(q, 120), cached: true }); return json(hit); } catch {} }
   const d = day();
   const used = await env.DB.prepare("SELECT calls FROM claude_usage WHERE day = ? AND device = 'brave'").bind(d).first();
   if (used && used.calls >= Number(env.BRAVE_DAILY_CALLS || 400)) return claudeError("The daily web search limit is reached.", 429, "limit");
@@ -367,6 +442,7 @@ async function braveSearch(req, env) {
   await env.DB.prepare(`INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, 'brave', 0, 1)
                         ON CONFLICT(day, device) DO UPDATE SET calls = calls + 1`).bind(d).run();
   await countUse(env, "brave", { usd: 0.005 });
+  await logCall(env, req, "brave", 0.005, { q: clean(q, 120), ok: res.ok });
   if (!res.ok) return claudeError("Search answered " + res.status, 502);
   const j = await res.json();
   const strip = (t) => String(t || "").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&").trim();
@@ -903,6 +979,7 @@ export default {
     if (new URL(req.url).pathname === "/admin/metrics") return adminMetrics(req, env);
     if (new URL(req.url).pathname === "/admin/photos" || new URL(req.url).pathname === "/admin/photo") return adminPhotos(req, env, new URL(req.url).pathname);
     if (new URL(req.url).pathname === "/admin/scans") return adminScans(req, env);
+    if (new URL(req.url).pathname === "/admin/scancost") return adminScanCost(req, env, new URL(req.url));
     if (new URL(req.url).pathname.startsWith("/admin/menu")) return adminMenus(req, env, ctx, new URL(req.url));
     if (new URL(req.url).pathname === "/admin/usage") return adminUsage(req, env);
     if (new URL(req.url).pathname === "/admin/fix") return adminFix(req, env, ctx);
