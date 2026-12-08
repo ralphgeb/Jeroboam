@@ -203,3 +203,6 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
   20 s before its next scan (max +300 s); `?menu=<id>` -> the list's 'menu' calls up to 10 min before it was saved.
 - Owner page: "What this scan cost" in the wine drawer, "What this list cost" in the list drawer. Only from the deploy on.
 - `GET /admin/searches?month=` (8 Dec): every Google search from call_log, numbered, with its scan (scan_log, -5/+2 min) or list (menu saved within 10 min); Pricing tab table.
+- (8 Dec) Places: `placeOf(req)` (Cloudflare cf.country/region/city) stored in scan_log (country, region, city) and menus
+  (ip_country, ip_region, ip_city), columns added once (`placeColumns`, jero_meta place_v1). /admin/scans `places`
+  {scans, lists, recent}; scancost/searches/usage history carry `place`. Privacy page + listing §5 (5b Coarse Location) updated.

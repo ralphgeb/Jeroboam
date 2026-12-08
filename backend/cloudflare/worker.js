@@ -197,12 +197,13 @@ async function adminScanCost(req, env, url) {
         out.push({ ts: m.created, calls, usd: calls.reduce((a, c) => a + (c.usd || 0), 0) });
       }
     } else if (key) {
-      const scans = (await env.DB.prepare("SELECT ts, device FROM scan_log WHERE key = ? ORDER BY ts DESC LIMIT 10").bind(key).all()).results || [];
+      await placeColumns(env);
+      const scans = (await env.DB.prepare("SELECT ts, device, country, region, city FROM scan_log WHERE key = ? ORDER BY ts DESC LIMIT 10").bind(key).all()).results || [];
       for (const sc of scans) {
         const prev = await env.DB.prepare("SELECT MAX(ts) AS t FROM scan_log WHERE device = ? AND ts < ?").bind(sc.device, sc.ts).first();
         const next = await env.DB.prepare("SELECT MIN(ts) AS t FROM scan_log WHERE device = ? AND ts > ?").bind(sc.device, sc.ts).first();
         const calls = await callsAround(env, sc.device, sc.ts, prev && prev.t, next && next.t, "");
-        out.push({ ts: sc.ts, phone: sc.device.slice(0, 6), calls, usd: calls.reduce((a, c) => a + (c.usd || 0), 0) });
+        out.push({ ts: sc.ts, phone: sc.device.slice(0, 6), place: placeText(sc), calls, usd: calls.reduce((a, c) => a + (c.usd || 0), 0) });
       }
     }
   } catch (e) { return reply({ scans: out, error: String(e).slice(0, 200) }); }
@@ -210,6 +211,32 @@ async function adminScanCost(req, env, url) {
   try { const r = await env.DB.prepare("SELECT MIN(ts) AS t FROM call_log").first(); since = r && r.t; } catch (e) {}
   return reply({ scans: out, loggingSince: since });
 }
+
+// Where a scan or wine list comes from: Cloudflare's guess from the internet connection (country, region, city; never finer,
+// often the carrier's hub city on mobile data). Owner, 8 Dec: stored with each scan and list, shown on the owner's page;
+// declared in docs/privacy.html and as Coarse Location (Analytics, not linked) in App Store Connect.
+function placeOf(req) {
+  const cf = req.cf || {};
+  return { country: clean(cf.country, 2), region: clean(cf.region, 60), city: clean(cf.city, 60) };
+}
+let placeReady = false;
+async function placeColumns(env) {
+  if (placeReady) return;
+  try {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS jero_meta (k TEXT PRIMARY KEY, v TEXT)").run();
+    if (!(await env.DB.prepare("SELECT v FROM jero_meta WHERE k = 'place_v1'").first())) {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS scan_log (ts INTEGER NOT NULL, device TEXT NOT NULL, key TEXT, name TEXT, producer TEXT, vintage TEXT)").run();
+      await menuTable(env);
+      for (const q of ["ALTER TABLE scan_log ADD COLUMN country TEXT DEFAULT ''", "ALTER TABLE scan_log ADD COLUMN region TEXT DEFAULT ''",
+                       "ALTER TABLE scan_log ADD COLUMN city TEXT DEFAULT ''", "ALTER TABLE menus ADD COLUMN ip_country TEXT DEFAULT ''",
+                       "ALTER TABLE menus ADD COLUMN ip_region TEXT DEFAULT ''", "ALTER TABLE menus ADD COLUMN ip_city TEXT DEFAULT ''"])
+        try { await env.DB.prepare(q).run(); } catch (e) { /* already there */ }
+      await env.DB.prepare("INSERT OR REPLACE INTO jero_meta (k, v) VALUES ('place_v1', '1')").run();
+    }
+    placeReady = true;
+  } catch (e) {}
+}
+const placeText = (r) => [r.city, r.country].filter(Boolean).join(", ");
 
 // every Google search Gemini ran in a month (call_log), oldest first and numbered against Google's 5,000 free, each with the scan
 // (wine) or wine list it belonged to.   GET /admin/searches?month=YYYY-MM  (ADMIN_KEY)
@@ -223,8 +250,9 @@ async function adminSearches(req, env, url) {
   const to = Math.floor(end.getTime() / 1000);
   const all = async (q, ...a) => { try { return (await env.DB.prepare(q).bind(...a).all()).results || []; } catch (e) { return []; } };
   const calls = await all("SELECT ts, device, purpose, detail FROM call_log WHERE service = 'gemini' AND ts >= ? AND ts < ? AND detail LIKE '%\"queries\":[\"%' ORDER BY ts LIMIT 20000", from, to);
-  const scans = await all("SELECT ts, device, key, name, producer, vintage FROM scan_log WHERE ts >= ? AND ts < ? ORDER BY ts", from - 600, to + 600);
-  const menus = await all("SELECT id, device, created, restaurant, country FROM menus WHERE created >= ? AND created < ? ORDER BY created", from - 600, to + 900);
+  await placeColumns(env);
+  const scans = await all("SELECT ts, device, key, name, producer, vintage, country, city FROM scan_log WHERE ts >= ? AND ts < ? ORDER BY ts", from - 600, to + 600);
+  const menus = await all("SELECT id, device, created, restaurant, country, ip_country, ip_city FROM menus WHERE created >= ? AND created < ? ORDER BY created", from - 600, to + 900);
   const out = [];
   for (const c of calls) {
     let d = {}; try { d = JSON.parse(c.detail || "{}"); } catch (e) {}
@@ -232,11 +260,11 @@ async function adminSearches(req, env, url) {
     let what = null;
     if (list) {   // the list is saved after its prices are found: the phone's first list saved after this call (within 10 min)
       const m = menus.find((m) => m.device === c.device && m.created >= c.ts && m.created <= c.ts + 600);
-      if (m) what = { menu: m.id, name: m.restaurant || "Wine list", country: m.country };
+      if (m) what = { menu: m.id, name: m.restaurant || "Wine list", country: m.country, place: placeText({ city: m.ip_city, country: m.ip_country }) };
     } else {      // the phone's scan nearest in time (logged up to 2 min after, or up to 5 min before this call)
       let best = null;
       for (const sc of scans) if (sc.device === c.device && sc.ts >= c.ts - 300 && sc.ts <= c.ts + 120 && (!best || Math.abs(sc.ts - c.ts) < Math.abs(best.ts - c.ts))) best = sc;
-      if (best) what = { key: best.key, name: [best.producer, best.name, best.vintage].filter(Boolean).join(" ") };
+      if (best) what = { key: best.key, name: [best.producer, best.name, best.vintage].filter(Boolean).join(" "), place: placeText(best) };
     }
     for (const q of d.queries || []) out.push({ ts: c.ts, q, list, phone: c.device.slice(0, 6), what });
   }
@@ -629,12 +657,22 @@ async function adminScans(req, env) {
   const months = await all("SELECT substr(day, 1, 7) AS month, COUNT(DISTINCT device) AS phones, SUM(scans) AS scans FROM scan_days GROUP BY month ORDER BY month DESC LIMIT 24");
   const allDays = await all("SELECT day, COUNT(*) AS phones, SUM(scans) AS scans FROM scan_days GROUP BY day ORDER BY day DESC LIMIT 400");
   // wine lists per day, and the caps in force (Cloudflare variables, else the defaults) for the Pricing tab
+  // where scans and lists come from (city from the internet connection, since 8 Dec), with the last time and its wines' keys
+  await placeColumns(env);
+  const places = {
+    scans: await all(`SELECT country, region, city, COUNT(*) AS n, COUNT(DISTINCT device) AS phones, MAX(ts) AS last FROM scan_log
+                      WHERE COALESCE(country, '') <> '' GROUP BY country, region, city ORDER BY n DESC LIMIT 400`),
+    lists: await all(`SELECT ip_country AS country, ip_region AS region, ip_city AS city, COUNT(*) AS n, COUNT(DISTINCT device) AS phones, MAX(created) AS last
+                      FROM menus WHERE COALESCE(ip_country, '') <> '' GROUP BY ip_country, ip_region, ip_city ORDER BY n DESC LIMIT 400`),
+    recent: await all(`SELECT ts, key, name, producer, vintage, country, city, substr(device, 1, 6) AS phone FROM scan_log
+                       WHERE COALESCE(country, '') <> '' ORDER BY ts DESC LIMIT 300`),
+  };
   const lists = await all("SELECT day, COUNT(*) AS lists, COUNT(DISTINCT device) AS phones, SUM(n_wines) AS wines FROM menus GROUP BY day ORDER BY day DESC LIMIT 400");
   const caps = { bottleDay: Number(env.DEVICE_DAILY_USD || 0.2), bottleDayTF: Number(env.TESTFLIGHT_DEVICE_DAILY_USD || 0.5), allDay: Number(env.GLOBAL_DAILY_USD || 5),
                  listMonth: Number(env.MENU_DEVICE_MONTHLY_USD || 3), listAllDay: Number(env.MENU_GLOBAL_DAILY_USD || 10),
                  geminiCalls: Number(env.GEMINI_DAILY_CALLS || 5000), lensDay: Number(env.LENS_DAILY_CALLS || 150), searchUSD: GROUNDING_USD, freeSearches: 5000 };
   return reply({ wines, days: allDays.length ? allDays : days, services, serviceTotals, months, phones: (phones[0] || {}).n || 0, ai,
-                 aiPhones: (aiPhones[0] || {}).n || 0, lists, caps, at: Math.floor(Date.now() / 1000) });
+                 aiPhones: (aiPhones[0] || {}).n || 0, lists, caps, places, at: Math.floor(Date.now() / 1000) });
 }
 
 // ---- Label photos (opt-in in the app: Settings > "Share label photos"). Needs an R2 bucket bound as PHOTOS; without it the route says so.
@@ -770,6 +808,11 @@ async function saveMenu(req, env) {
       restaurant = excluded.restaurant, n_wines = excluded.n_wines, json = excluded.json`)
     .bind(id, device, d, clean(b.country, 60), clean(b.currency, 3), clean(b.restaurant, 120), Math.min(b.wines.length, 600), wines,
           Math.floor(Date.now() / 1000)).run();
+  try {
+    await placeColumns(env);
+    const pl = placeOf(req);
+    await env.DB.prepare("UPDATE menus SET ip_country = ?, ip_region = ?, ip_city = ? WHERE id = ? AND COALESCE(ip_country, '') = ''").bind(pl.country, pl.region, pl.city, id).run();
+  } catch (e) {}
   await countUse(env, "menus", { usd: 0 });
   return json({ ok: true });
 }
@@ -954,17 +997,21 @@ async function adminUsage(req, env) {
   // every scan with its time (label scans since this worker, wine lists since 7 Dec): the per-phone history
   const sinceTs = Math.floor(Date.parse(since + "T00:00:00Z") / 1000);
   try {
-    const sl = await env.DB.prepare("SELECT ts, device, key, name, producer, vintage FROM scan_log WHERE ts >= ? ORDER BY ts DESC LIMIT 5000").bind(sinceTs).all();
+    await placeColumns(env);
+    const sl = await env.DB.prepare("SELECT ts, device, key, name, producer, vintage, country, city FROM scan_log WHERE ts >= ? ORDER BY ts DESC LIMIT 5000").bind(sinceTs).all();
     for (const r of sl.results || []) {
       const p = perPhone[r.device]; if (!p) continue;
-      (p.history || (p.history = [])).push({ ts: r.ts, kind: "label", key: r.key, name: [r.producer, r.name, r.vintage].filter(Boolean).join(" ") });
+      (p.history || (p.history = [])).push({ ts: r.ts, kind: "label", key: r.key, name: [r.producer, r.name, r.vintage].filter(Boolean).join(" "), place: placeText(r) });
+      if (r.country && !p.place) p.place = placeText(r);
     }
   } catch (e) {}
   try {
-    const ml = await env.DB.prepare("SELECT id, device, created, restaurant, n_wines, country FROM menus WHERE created >= ? ORDER BY created DESC LIMIT 2000").bind(sinceTs).all();
+    const ml = await env.DB.prepare("SELECT id, device, created, restaurant, n_wines, country, ip_country, ip_city FROM menus WHERE created >= ? ORDER BY created DESC LIMIT 2000").bind(sinceTs).all();
     for (const r of ml.results || []) {
       const p = perPhone[r.device]; if (!p) continue;
-      (p.history || (p.history = [])).push({ ts: r.created, kind: "list", id: r.id, name: (r.restaurant || "Wine list") + " · " + r.n_wines + " wines" + (r.country ? " · " + r.country : "") });
+      const place = placeText({ city: r.ip_city, country: r.ip_country });
+      (p.history || (p.history = [])).push({ ts: r.created, kind: "list", id: r.id, name: (r.restaurant || "Wine list") + " · " + r.n_wines + " wines" + (r.country ? " · " + r.country : ""), place });
+      if (place && !p.place) p.place = place;
     }
   } catch (e) {}
   // the first day each phone was ever seen (any period), for retention
@@ -1225,8 +1272,10 @@ export default {
               .bind(new Date().toISOString().slice(0, 10), dev).run();
             // each scan with its time, for the owner's per-phone history (install number + the wine; nothing about the person)
             await env.DB.prepare("CREATE TABLE IF NOT EXISTS scan_log (ts INTEGER NOT NULL, device TEXT NOT NULL, key TEXT, name TEXT, producer TEXT, vintage TEXT)").run();
-            await env.DB.prepare("INSERT INTO scan_log (ts, device, key, name, producer, vintage) VALUES (?, ?, ?, ?, ?, ?)")
-              .bind(now, dev, key, clean(b.name, 120), clean(b.producer, 120), clean(b.vintage, 8)).run();
+            await placeColumns(env);
+            const pl = placeOf(req);
+            await env.DB.prepare("INSERT INTO scan_log (ts, device, key, name, producer, vintage, country, region, city) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+              .bind(now, dev, key, clean(b.name, 120), clean(b.producer, 120), clean(b.vintage, 8), pl.country, pl.region, pl.city).run();
           } catch (e) {}
         }
         // a checked wine's grapes replace an unchecked guess, never the other way round; region and country fill in when known

@@ -107,10 +107,12 @@ Wine lookups are estimates. Please drink responsibly. Jero is for adults of lega
   3. Product Interaction under Usage Data (the anonymous wine count: which wines are looked up; from v1.0.2 also anonymous app use:
      time in the app, time per tab, how often features are used; no location. Answers unchanged, owner's choice 7 Dec)
   1b. Photos also covers restaurant wine-list photos and Other User Content the wines read from them (Share label and wine-list photos)
+  5b. Coarse Location (from 8 Dec 2026): the city and country of each wine scan and wine list, from the internet connection
+     (Cloudflare), never GPS; purpose **Analytics**, not linked, not used for tracking
   4. Device ID under Identifiers (a random number made by the app on first use, sent with wine lookups so Jero's server can
      keep each phone to its small daily allowance, and with each scan so it can count phones per day; purposes: App
      Functionality + Analytics; not the advertising ID, not linked to the person)
-- Everything else: not collected (no name, email, contact, precise location, purchases, diagnostics).
+- Everything else: not collected (no name, email, contact, precise location, purchases, diagnostics). Coarse Location only as 5b.
 - Privacy Policy URL: step 3 link.
 
 ## 6. Subscription (left menu: Monetization > Subscriptions)
