@@ -1492,6 +1492,19 @@ struct MenuResultView: View {
         }
     }
 
+    /// "There are better options in other price ranges (100–150)."
+    private func betterNote(_ picks: MenuPicks) -> String {
+        var names: [String] = []
+        for p in picks.better {
+            let price = p.wine.bottle > 0 ? p.wine.bottle : p.wine.bottleEquivalent
+            let name = price < MenuBudget.ranges[0].lo ? "under \(Int(MenuBudget.ranges[0].lo))"
+                : (MenuBudget.ranges.first { price >= $0.lo && price < $0.hi }?.name ?? "")
+            if !name.isEmpty, !names.contains(name) { names.append(name) }
+        }
+        let ranges = names.isEmpty ? "" : " (" + names.joined(separator: ", ") + ")"
+        return "There are better options in other price ranges\(ranges)."
+    }
+
     private func picksColumn(_ picks: MenuPicks) -> some View {
         VStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 8) {
@@ -1506,18 +1519,16 @@ struct MenuResultView: View {
                         .font(.jero(size: 12)).foregroundStyle(Palette.inkSoft)
                 }
             }
+            // with a price range chosen only its own picks show; a short note says when other ranges have better ones (owner, 8 Dec)
             if !picks.better.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "arrow.up.right.circle.fill").foregroundStyle(Palette.wine)
-                        Text("Better options outside this price range").font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
-                    }
-                    ForEach(picks.better) { p in
-                        Button { show(p.wine) } label: { MenuPickCard(pick: p, currency: scan.currency) }
-                            .buttonStyle(PressableStyle())
-                    }
-                    Text("In your price range").font(.jero(size: 15, weight: .semibold)).foregroundStyle(Palette.ink).padding(.top, 6)
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "arrow.up.right.circle.fill").foregroundStyle(Palette.wine)
+                    Text(betterNote(picks)).font(.jero(size: 13)).foregroundStyle(Palette.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
                 }
+                .padding(12)
+                .background(Palette.wine.opacity(0.07), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             ForEach(picks.picks) { p in
                 Button { show(p.wine) } label: { MenuPickCard(pick: p, currency: scan.currency) }

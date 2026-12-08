@@ -79,3 +79,5 @@
   (shared/weaker lines) so every wine gets a box. `MenuReader.straighten`: page edges -> CIPerspectiveCorrection, then text slope
   (fast Vision, weighted median of long lines, 0.4–20 deg) -> rotated; the straightened page is the one kept. Usage `visits`
   [minute, seconds]; worker scan_log (every counted label scan with time + wine) + menus -> per phone `history`; owner page History.
+
+- Wine list (8 Dec): with a price range chosen, only its own three picks show; better wines from other ranges are no longer cards, just a note "There are better options in other price ranges (100–150)."
