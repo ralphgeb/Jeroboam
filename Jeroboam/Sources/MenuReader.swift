@@ -1065,7 +1065,7 @@ struct WineListFlow: View {
             }
             .presentationDetents([.large])
         }
-        .onChange(of: shot) { _, img in if let img { pages.append(img); shot = nil } }
+        .onChange(of: shot) { _, img in if let img { if pages.count < MenuQuota.maxPages { pages.append(img) }; shot = nil } }
         .onChange(of: pickerItems) { _, items in
             guard !items.isEmpty else { return }
             Task {
@@ -1073,7 +1073,7 @@ struct WineListFlow: View {
                     // the library photo is kept big (the small print has to stay readable)
                     if let d = try? await it.loadTransferable(type: Data.self),
                        let img = await Task.detached(priority: .userInitiated, operation: { UIImage.jeroThumbnail(from: d, maxSide: 2400) }).value {
-                        if pages.count < 3 { pages.append(img) }
+                        if pages.count < MenuQuota.maxPages { pages.append(img) }
                     }
                 }
                 pickerItems = []
@@ -1135,13 +1135,13 @@ struct WineListFlow: View {
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!aiAllowed)
                 }
-                if pages.count < 3 {
+                if pages.count < MenuQuota.maxPages {
                     HStack(spacing: 10) {
                         Button { if MenuQuota.canScan { needHome { camera = true } } else { capped = true } } label: {
                             Label(pages.isEmpty ? "Take a photo" : "Add a page", systemImage: "camera")
                         }
                         .buttonStyle(pages.isEmpty ? AnyButtonStyle(PrimaryButtonStyle()) : AnyButtonStyle(SecondaryButtonStyle(color: Palette.wine)))
-                        PhotosPicker(selection: $pickerItems, maxSelectionCount: 3 - pages.count, matching: .images) {
+                        PhotosPicker(selection: $pickerItems, maxSelectionCount: MenuQuota.maxPages - pages.count, matching: .images) {
                             Image(systemName: "photo.on.rectangle").font(.system(size: 18, weight: .medium)).foregroundStyle(Palette.wine)
                                 .frame(width: 52, height: 52)
                                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Palette.line, lineWidth: 1))
@@ -1203,6 +1203,8 @@ struct WineListFlow: View {
 
 /// Wine lists: 10 a month for everyone, Plus included (owner, 7 Dec), counted in the Keychain so a reinstall doesn't reset it.
 enum MenuQuota {
+    /// Pages per wine list (owner, 8 Dec: one page for now; was 3).
+    static let maxPages = 1
     static let perMonth = 10
     private static var month: String {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM"
@@ -1269,7 +1271,7 @@ struct AnyButtonStyle: ButtonStyle {
 private struct MenuHowItWorks: View {
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            step("camera.viewfinder", "Snap", "Up to 3 pages")
+            step("camera.viewfinder", "Snap", MenuQuota.maxPages == 1 ? "One page" : "Up to \(MenuQuota.maxPages) pages")
             arrow
             step("text.magnifyingglass", "We read it", "Every wine, priced")
             arrow

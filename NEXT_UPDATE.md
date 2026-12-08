@@ -81,3 +81,4 @@
   [minute, seconds]; worker scan_log (every counted label scan with time + wine) + menus -> per phone `history`; owner page History.
 
 - Wine list (8 Dec): with a price range chosen, only its own three picks show; better wines from other ranges are no longer cards, just a note "There are better options in other price ranges (100–150)."
+- Wine list (8 Dec): one page per scan for now (`MenuQuota.maxPages = 1`, was 3).
