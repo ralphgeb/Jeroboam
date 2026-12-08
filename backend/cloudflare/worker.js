@@ -701,7 +701,11 @@ async function adminMenus(req, env, ctx, url) {
   }
   const { results } = await env.DB.prepare(`SELECT id, day, country, currency, restaurant, n_wines, pages, fetch_state, fetch_note, created
     FROM menus ORDER BY created DESC LIMIT 500`).all();
-  return reply({ menus: results || [] });
+  // shop prices found by the lists' web searches, and how often a later list reused one for free
+  await shopPriceTable(env);
+  const sp = await env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(hits), 0) AS hits FROM shop_prices").first();
+  const regions = (await env.DB.prepare("SELECT region, COUNT(*) AS n FROM shop_prices GROUP BY region ORDER BY n DESC").all()).results || [];
+  return reply({ menus: results || [], shopPrices: { n: sp ? sp.n : 0, reused: sp ? sp.hits : 0, regions } });
 }
 
 // ---- Anonymous app use: one row per install number and day, replaced as the day goes on. No country or location is kept.   POST /usage {day, seconds, sessions, tabs, events,
