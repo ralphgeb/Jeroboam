@@ -1790,9 +1790,11 @@ extension WineRecognizer {
     /// One Gemini call through the worker; the JSON object in its answer. `search: false` turns Google Search off (the fun fact,
     /// food and price questions need no search). Its cost goes to the day's allowance and the scan timings.
     /// `daily: false` = not counted in the phone's daily scan allowance (a wine list's price search has its own monthly limit).
-    static func geminiJSON(prompt: String, jpeg: Data? = nil, search: Bool, what: String, daily: Bool = true) async -> [String: Any]? {
-        guard AIConsent.granted, !DailyBudget.hardStop else { return nil }
+    /// `purpose: "menu"`: a wine-list call, counted on the server against the wine-list allowance, not the daily bottle one.
+    static func geminiJSON(prompt: String, jpeg: Data? = nil, search: Bool, what: String, daily: Bool = true, purpose: String? = nil) async -> [String: Any]? {
+        guard AIConsent.granted, !(daily && DailyBudget.hardStop) else { return nil }
         var body: [String: Any] = ["prompt": prompt, "model": geminiModel, "thinking": ["thinkingLevel": "low"]]
+        if let purpose { body["purpose"] = purpose }
         if let jpeg { body["image"] = jpeg.base64EncodedString() }
         if !search { body["search"] = false }
         guard let req = PriceCloud.geminiRequest(body: body),

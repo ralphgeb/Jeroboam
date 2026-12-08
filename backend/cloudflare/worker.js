@@ -209,7 +209,16 @@ async function gemini(req, env) {
   if (row && row.calls >= Number(env.GEMINI_DAILY_CALLS || 5000)) return claudeError("Gemini's daily limit is reached.", 429, "limit");
   const device = String(req.headers.get("x-jero-device") || "").slice(0, 64);
   const isPhone = /^[0-9A-Fa-f-]{20,64}$/.test(device);
-  if (isPhone) {
+  // two separate allowances (owner, 8 Dec): bottles scanned one by one keep the daily per-phone cap; wine lists (b.purpose "menu",
+  // already limited to 8 a month in the app) have their own: MENU_DEVICE_MONTHLY_USD per phone a month (default 3, a safety net)
+  // and MENU_GLOBAL_DAILY_USD for everyone a day (default 10). Wine-list spend is kept under "<device>:menu" and "*menu".
+  const menu = b.purpose === "menu";
+  if (isPhone && menu) {
+    const month = d.slice(0, 7) + "%";
+    const m = await env.DB.prepare("SELECT COALESCE(SUM(usd), 0) AS usd FROM claude_usage WHERE device = ? AND day LIKE ?").bind(device + ":menu", month).first();
+    if (m && m.usd >= Number(env.MENU_DEVICE_MONTHLY_USD || 3)) return claudeError("This month's wine-list allowance is used up.", 429, "limit");
+    if ((await spent(env, d, "*menu")) >= Number(env.MENU_GLOBAL_DAILY_USD || 10)) return claudeError("Jero's daily wine-list limit is reached. Try again tomorrow.", 429, "limit");
+  } else if (isPhone) {
     const tf = req.headers.get("x-jero-tf") === "1";
     const perDevice = tf ? Number(env.TESTFLIGHT_DEVICE_DAILY_USD || 0.5) : Number(env.DEVICE_DAILY_USD || 0.2);
     if ((await spent(env, d, device)) >= perDevice) return claudeError("Today's allowance is used up.", 429, "limit");
@@ -247,7 +256,13 @@ async function gemini(req, env) {
     const queries = (((o.candidates || [])[0] || {}).groundingMetadata || {}).webSearchQueries || [];
     usd = (u.promptTokenCount || 0) * pin / 1e6 + ((u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0)) * pout / 1e6
         + queries.length * GROUNDING_USD;
-    if (isPhone && usd > 0) await addSpend(env, d, device, usd);
+    if (isPhone && usd > 0) {
+      if (menu) {
+        const q = `INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, ?, ?, 1)
+                   ON CONFLICT(day, device) DO UPDATE SET usd = usd + excluded.usd, calls = calls + 1`;
+        await env.DB.batch([env.DB.prepare(q).bind(d, device + ":menu", usd), env.DB.prepare(q).bind(d, "*menu", usd)]);
+      } else await addSpend(env, d, device, usd);
+    }
     await countUse(env, "gemini", { usd });
   } catch {}
   await env.DB.prepare(`INSERT INTO claude_usage (day, device, usd, calls) VALUES (?, 'gemini', ?, 1)
@@ -493,8 +508,8 @@ async function adminScans(req, env) {
   if (!wines.length) wines = await all("SELECT name, producer, vintage, region, country, style, scans, first_seen, last_seen FROM wines ORDER BY last_seen DESC LIMIT 5000");
   const days = await all("SELECT day, COUNT(*) AS phones, SUM(scans) AS scans FROM scan_days GROUP BY day ORDER BY day DESC LIMIT 90");
   const phones = await all("SELECT COUNT(DISTINCT device) AS n FROM scan_days");
-  const ai = await all("SELECT day, COUNT(*) AS phones, SUM(calls) AS calls, ROUND(SUM(usd), 4) AS usd FROM claude_usage WHERE device != 'gemini' GROUP BY day ORDER BY day DESC LIMIT 90");
-  const aiPhones = await all("SELECT COUNT(DISTINCT device) AS n FROM claude_usage WHERE device != 'gemini'");
+  const ai = await all("SELECT day, COUNT(*) AS phones, SUM(calls) AS calls, ROUND(SUM(usd), 4) AS usd FROM claude_usage WHERE device != 'gemini' AND device NOT LIKE '%:menu' AND device != '*menu' GROUP BY day ORDER BY day DESC LIMIT 90");
+  const aiPhones = await all("SELECT COUNT(DISTINCT device) AS n FROM claude_usage WHERE device != 'gemini' AND device NOT LIKE '%:menu' AND device != '*menu'");
   const services = await all("SELECT day, service, calls, cached, ROUND(usd, 4) AS usd FROM service_use ORDER BY day DESC, service LIMIT 3000");
   // for the dashboard: all-time totals per service, and phones per month (a phone scanning on many days counts once a month)
   const serviceTotals = await all("SELECT service, SUM(calls) AS calls, SUM(cached) AS cached, ROUND(SUM(usd), 4) AS usd FROM service_use GROUP BY service");

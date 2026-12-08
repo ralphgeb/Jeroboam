@@ -353,7 +353,7 @@ enum MenuReader {
             for (i, p) in parts.enumerated() {
                 group.addTask {
                     await WineRecognizer.geminiJSON(prompt: prompt(p, currency: local, country: country), search: false,
-                                                    what: parts.count > 1 ? "wine list, part \(i + 1)" : "wine list")
+                                                    what: parts.count > 1 ? "wine list, part \(i + 1)" : "wine list", daily: false, purpose: "menu")
                 }
             }
             for await a in group { if let a { answers.append(a) } }
@@ -382,11 +382,6 @@ enum MenuReader {
         // owner, 8 Dec: real shop prices from a web search instead of guesses. First the prices already searched for anyone's
         // list in this region (free), then one search for the rest (kept for everyone), then a guess only where nothing was found.
         await searchShopPrices(&scan, country: country)
-        let missing = scan.wines.indices.filter { !scan.wines[$0].shopFromList }
-        if !missing.isEmpty {
-            let est = await shopEstimates(missing.map { scan.wines[$0] }, currency: scan.currency, country: country)
-            for (k, i) in missing.enumerated() where k < est.count && est[k] > 0 { scan.wines[i].shop = est[k]; scan.wines[i].shopWhere = "" }
-        }
         let known = scan.wines.filter(\.known).count
         let regional = scan.wines.filter(\.shopFromList).count
         ScanClock.shared.add("Our wine list knew \(known) of \(scan.wines.count), \(regional) with local shop prices", since: t)
@@ -527,11 +522,15 @@ enum MenuReader {
         return await Task.detached(priority: .utility) { place(s) }.value
     }
 
+    /// Wines searched on the web per list, at most (the ones Gemini is unsure of, dearest first).
+    static let searchMax = 10
+
     /// The key a searched shop price is kept under (the shared price list's key: wine key + colour).
     static func shopKey(_ w: WineIdentity) -> String { WineDB.key(w) + "|" + w.style.lowercased() }
 
-    /// Shop prices for the wines our own list has no local price for: the shared searched prices of this region first, then
-    /// Gemini with Google Search (a dozen wines a call), whose answers are shared for the next list. Sets `shopFromList`.
+    /// Shop prices for the wines our own list has no local price for: the shared searched prices of this region first (free),
+    /// then Gemini's own knowledge with a "sure" flag (no search), then ONE Google-searched call for at most `searchMax` wines it
+    /// was unsure of, whose answers are shared for the next list. Searched and shared prices set `shopFromList`.
     static func searchShopPrices(_ scan: inout MenuScan, country: String) async {
         let region = PriceRegion.of(currency: scan.currency) ?? scan.currency.uppercased()
         let place = country.isEmpty || country == "Europe" ? (PriceRegion.of(currency: scan.currency).map(PriceRegion.name) ?? "the country whose currency is \(scan.currency)") : country
@@ -549,10 +548,23 @@ enum MenuReader {
         todo = todo.filter { !scan.wines[$0].shopFromList }
         ScanClock.shared.add("Shop prices already searched: \(known.count)", since: t)
         guard !todo.isEmpty else { return }
-        // 2. searched now
+        // 2. Gemini's own knowledge (no search), with how sure it is: famous, widely sold wines need no search
+        let est = await shopEstimates(todo.map { scan.wines[$0] }, currency: scan.currency, country: country)
+        var unsure: [Int] = []
+        for (k, i) in todo.enumerated() {
+            let e: (price: Double, sure: Bool) = k < est.count ? est[k] : (price: 0, sure: false)
+            if e.price > 0 { scan.wines[i].shop = e.price; scan.wines[i].shopWhere = "" }
+            if !(e.price > 0 && e.sure) { unsure.append(i) }
+        }
+        // 3. a web search only for the wines it is unsure of (owner, 8 Dec), at most `searchMax` per list, the dearest first
+        //    (they decide the value picks); Google bills each search Gemini runs, about one or two a wine
+        unsure.sort { scan.wines[$0].bottleEquivalent > scan.wines[$1].bottleEquivalent }
+        todo = Array(unsure.prefix(searchMax))
+        ScanClock.shared.add("Shop prices Gemini knows: \(est.filter { $0.sure && $0.price > 0 }.count); to search: \(todo.count) of \(unsure.count)", since: t)
+        guard !todo.isEmpty else { return }
         let wines = todo.map { scan.wines[$0].wine }
         let currency = scan.currency
-        let size = 12
+        let size = searchMax
         var found = [Int: (price: Double, url: String?)]()
         await withTaskGroup(of: [(Int, Double, String?)].self) { group in
             for start in stride(from: 0, to: wines.count, by: size) {
@@ -564,7 +576,8 @@ enum MenuReader {
                     }
                     let prompt = """
                     Find what each wine below costs in wine shops in \(place). Search the web for the exact wine (producer, name and vintage \
-                    when given) on shop sites and price comparison sites, and give the usual price of ONE 750 ml bottle in \(currency) \
+                    when given) on shop sites and price comparison sites; one search a wine at most, and search several wines together \
+                    when you can, and give the usual price of ONE 750 ml bottle in \(currency) \
                     (convert when the shop uses another currency; a case or magnum price divided down to one 750 ml bottle). \
                     Use shops in \(place) when you can find them, else the nearest country's shops. Never a restaurant price, never an auction. \
                     0 when you cannot find this exact wine (another vintage of it is fine).
@@ -572,7 +585,7 @@ enum MenuReader {
 
                     \(lines.joined(separator: "\n"))
                     """
-                    let a = await WineRecognizer.geminiJSON(prompt: prompt, search: true, what: "wine list shop price search", daily: false)
+                    let a = await WineRecognizer.geminiJSON(prompt: prompt, search: true, what: "wine list shop price search", daily: false, purpose: "menu")
                     return ((a?["p"] as? [[String: Any]]) ?? []).compactMap { o in
                         guard let i = (o["i"] as? NSNumber)?.intValue, i >= 0, i < part.count else { return nil }
                         let v = (o["price"] as? NSNumber)?.doubleValue ?? Double("\(o["price"] ?? "")".filter { $0.isNumber || $0 == "." }) ?? 0
@@ -599,11 +612,11 @@ enum MenuReader {
     }
 
     /// What each wine costs in a shop where the restaurant is, asked without the list's prices in view. 0 = not known.
-    static func shopEstimates(_ wines: [MenuWine], currency: String, country: String) async -> [Double] {
+    static func shopEstimates(_ wines: [MenuWine], currency: String, country: String) async -> [(price: Double, sure: Bool)] {
         let place = country.isEmpty ? "the country whose currency is \(currency)" : country
-        var out = [Double](repeating: 0, count: wines.count)
+        var out = [(price: Double, sure: Bool)](repeating: (0, false), count: wines.count)
         let size = 70
-        await withTaskGroup(of: (Int, [Double]).self) { group in
+        await withTaskGroup(of: (Int, [Double], [Bool]).self) { group in
             for start in stride(from: 0, to: wines.count, by: size) {
                 let part = Array(wines[start..<min(wines.count, start + size)])
                 group.addTask {
@@ -614,21 +627,25 @@ enum MenuReader {
                     For each wine below, what does a 750 ml bottle usually cost in a wine shop or supermarket in \(place), in \(currency)? \
                     Use what you know of its normal retail price (famous estates and great vintages cost much more; everyday wines less). \
                     Never base it on a restaurant's price. 0 when you really don't know the wine.
-                    Answer with ONE JSON object, no other text: {"p": [price for line 0, price for line 1, ...]} (numbers, same order).
+                    "s": true only when you know this exact wine and its usual shop price well (a famous or widely sold wine); \
+                    false when you are guessing from its region, grape or producer.
+                    Answer with ONE JSON object, no other text: {"p": [price for line 0, price for line 1, ...], "s": [true/false for line 0, ...]} \
+                    (same order).
 
                     \(lines.joined(separator: "\n"))
                     """
-                    let a = await WineRecognizer.geminiJSON(prompt: prompt, search: false, what: "wine list shop prices")
+                    let a = await WineRecognizer.geminiJSON(prompt: prompt, search: false, what: "wine list shop prices", daily: false, purpose: "menu")
                     let ps = ((a?["p"] as? [Any]) ?? []).map { v -> Double in
                         if let d = v as? Double { return d }
                         if let i = v as? Int { return Double(i) }
                         return Double("\(v)".filter { $0.isNumber || $0 == "." }) ?? 0
                     }
-                    return (start, ps)
+                    let ss = ((a?["s"] as? [Any]) ?? []).map { ($0 as? Bool) ?? false }
+                    return (start, ps, ss)
                 }
             }
-            for await (start, ps) in group {
-                for (k, v) in ps.enumerated() where start + k < out.count { out[start + k] = v }
+            for await (start, ps, ss) in group {
+                for (k, v) in ps.enumerated() where start + k < out.count { out[start + k] = (v, k < ss.count && ss[k]) }
             }
         }
         return out
