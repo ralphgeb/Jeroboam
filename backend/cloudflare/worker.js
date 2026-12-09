@@ -1118,8 +1118,70 @@ async function adminMetrics(req, env) {
   return new Response(row ? row.v : JSON.stringify({ days: [], none: true }), { headers: { "content-type": "application/json", ...ADMIN_CORS } });
 }
 
+// ---- tracked links for posts (Reddit etc.): https://<worker>/go/<name> counts the click and sends the person on.
+// Kept per click: time, rough place (Cloudflare's country/city of the connection), phone or computer, the site it came from,
+// and whether it was a link-preview robot (Reddit, Facebook, Slack… fetch the link to draw a preview; not counted as people).
+// No IP address and nothing that identifies a person. Links are made on the owner's page (POST /admin/links, ADMIN_KEY).
+const BOT_UA = /bot|crawl|spider|preview|facebookexternalhit|embedly|slack|discord|whatsapp|telegram|twitter|skype|curl|wget|python|headless|monitor/i;
+async function linkTables(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS links (slug TEXT PRIMARY KEY, url TEXT NOT NULL, note TEXT DEFAULT '', created INTEGER)").run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS link_clicks (ts INTEGER NOT NULL, slug TEXT NOT NULL, country TEXT, region TEXT, city TEXT,
+                        kind TEXT, os TEXT, ref TEXT, bot INTEGER DEFAULT 0, visitor TEXT)`).run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS link_clicks_slug ON link_clicks (slug, ts)").run();
+}
+async function goLink(req, env, ctx, slug) {
+  let row = null;
+  try { row = await env.DB.prepare("SELECT url FROM links WHERE slug = ?").bind(slug).first(); } catch (e) {}
+  if (!row) return new Response("This link does not exist.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+  const ua = req.headers.get("user-agent") || "", p = placeOf(req);
+  const os = /iPhone|iPad|iPod/i.test(ua) ? "iOS" : /Android/i.test(ua) ? "Android" : /Macintosh|Mac OS X/i.test(ua) ? "Mac" : /Windows/i.test(ua) ? "Windows" : /Linux|CrOS/i.test(ua) ? "Linux" : "Other";
+  const kind = /Mobi|iPhone|Android/i.test(ua) ? "phone" : /iPad|Tablet/i.test(ua) ? "tablet" : "computer";
+  let ref = ""; try { ref = new URL(req.headers.get("referer") || "").hostname.replace(/^www\./, ""); } catch (e) {}
+  if (/reddit/i.test(ua)) ref = ref || "reddit app";
+  // same browser twice in a day = one visitor: a hash of the connection + browser + day, never stored in the clear
+  const raw = (req.headers.get("cf-connecting-ip") || "") + "|" + ua + "|" + day();
+  const visitor = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)))].slice(0, 6).map((b) => b.toString(16).padStart(2, "0")).join("");
+  ctx.waitUntil(env.DB.prepare("INSERT INTO link_clicks (ts, slug, country, region, city, kind, os, ref, bot, visitor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(Math.floor(Date.now() / 1000), slug, p.country, p.region, p.city, kind, os, clean(ref, 80), BOT_UA.test(ua) ? 1 : 0, visitor).run().catch(() => {}));
+  return new Response(null, { status: 302, headers: { location: row.url, "cache-control": "no-store" } });
+}
+//   GET  /admin/links                         every link with its clicks (people / robots), last 300 clicks
+//   POST /admin/links {slug, url, note}       make or change a link;  {slug, remove: true} deletes it and its clicks
+async function adminLinks(req, env) {
+  const reply = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", ...ADMIN_CORS } });
+  if (req.method === "OPTIONS") return new Response(null, { headers: ADMIN_CORS });
+  if (!env.ADMIN_KEY || req.headers.get("x-jero-admin") !== env.ADMIN_KEY) return reply({ error: "Wrong password." }, 401);
+  await linkTables(env);
+  if (req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    const slug = String(b.slug || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
+    if (!slug) return reply({ error: "Give the link a short name (letters, numbers, dashes)." }, 400);
+    if (b.remove) {
+      await env.DB.prepare("DELETE FROM links WHERE slug = ?").bind(slug).run();
+      await env.DB.prepare("DELETE FROM link_clicks WHERE slug = ?").bind(slug).run();
+      return reply({ ok: true });
+    }
+    let u; try { u = new URL(String(b.url || "")); } catch (e) { return reply({ error: "The destination must be a full web address (https://…)." }, 400); }
+    if (u.protocol !== "https:") return reply({ error: "The destination must start with https://" }, 400);
+    await env.DB.prepare("INSERT INTO links (slug, url, note, created) VALUES (?, ?, ?, ?) ON CONFLICT(slug) DO UPDATE SET url = excluded.url, note = excluded.note")
+      .bind(slug, u.toString(), clean(b.note || "", 120), Math.floor(Date.now() / 1000)).run();
+    return reply({ ok: true, slug });
+  }
+  const all = async (q, ...a) => { try { return (await env.DB.prepare(q).bind(...a).all()).results || []; } catch (e) { return []; } };
+  const links = await all(`SELECT l.slug, l.url, l.note, l.created,
+      (SELECT COUNT(*) FROM link_clicks c WHERE c.slug = l.slug AND c.bot = 0) AS clicks,
+      (SELECT COUNT(DISTINCT visitor) FROM link_clicks c WHERE c.slug = l.slug AND c.bot = 0) AS people,
+      (SELECT COUNT(*) FROM link_clicks c WHERE c.slug = l.slug AND c.bot = 1) AS bots,
+      (SELECT MAX(ts) FROM link_clicks c WHERE c.slug = l.slug AND c.bot = 0) AS last
+    FROM links l ORDER BY l.created DESC`);
+  const clicks = await all("SELECT ts, slug, country, region, city, kind, os, ref, bot, visitor FROM link_clicks ORDER BY ts DESC LIMIT 2000");
+  return reply({ links, clicks, at: Math.floor(Date.now() / 1000) });
+}
+
 export default {
   async fetch(req, env, ctx) {
+    if (new URL(req.url).pathname.startsWith("/go/")) return goLink(req, env, ctx, decodeURIComponent(new URL(req.url).pathname.slice(4)).toLowerCase().replace(/[^a-z0-9-]/g, ""));
+    if (new URL(req.url).pathname === "/admin/links") return adminLinks(req, env);
     if (new URL(req.url).pathname === "/admin/metrics") return adminMetrics(req, env);
     if (new URL(req.url).pathname === "/admin/photos" || new URL(req.url).pathname === "/admin/photo") return adminPhotos(req, env, new URL(req.url).pathname);
     if (new URL(req.url).pathname === "/admin/scans") return adminScans(req, env);
