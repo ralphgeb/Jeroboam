@@ -1054,6 +1054,9 @@ struct ZoomableWineMap: View {
     @State private var baseZoom: CGFloat = 1
     @State private var baseOffset: CGSize = .zero
     @State private var pinchAnchor: CGPoint? = nil
+    /// The size the map was last fitted to. Some phones (Display Zoom, odd text sizes) report sizes that wobble by a fraction
+    /// of a point on every layout pass; refitting on each one snapped the map back and made pinch, drag and +/- do nothing.
+    @State private var fittedSize: CGSize = .zero
     @Environment(\.colorScheme) private var scheme
 
     private let maxZoom: CGFloat = 14
@@ -1130,7 +1133,10 @@ struct ZoomableWineMap: View {
                     }
                 }
                 .onAppear { fitInitial(size: size, g: g) }
-                .onChange(of: size) { _, new in fitInitial(size: new, g: g) }
+                .onChange(of: size) { _, new in
+                    // only a real change (opening, rotating, folding) refits; rounding wobbles keep the reader's zoom
+                    if abs(new.width - fittedSize.width) > 8 || abs(new.height - fittedSize.height) > 8 { fitInitial(size: new, g: g) }
+                }
             }
         }
         .clipped()
@@ -1149,6 +1155,7 @@ struct ZoomableWineMap: View {
     /// Open centered on the wine areas (or the focused one), with the map covering the whole screen.
     private func fitInitial(size: CGSize, g: MapGeometry) {
         guard size.width > 0 else { return }
+        fittedSize = size
         // detail levels are measured from the whole-map view
         let (base, _) = g.fitLayout(size: size, padding: 0.14)
         // open wide: the wine areas plus a generous ring of the surrounding country and neighbours
