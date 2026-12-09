@@ -722,6 +722,12 @@ async function adminScans(req, env) {
   places.recent = places.recent.map((r) => { const g = !r.country && guess[r.device];
     return { ts: r.ts, key: r.key, name: r.name, producer: r.producer, vintage: r.vintage, country: r.country, city: r.city, phone: r.device.slice(0, 6),
              guess: g ? g.place : "", source: g ? g.source : "" }; });
+  // each wine's latest scan: where it was (SQLite takes the bare columns from the MAX(ts) row), else that phone's best guess
+  places.byWine = {};
+  for (const r of await all("SELECT key, country, city, device, MAX(ts) AS ts FROM scan_log WHERE COALESCE(key, '') <> '' GROUP BY key")) {
+    if (r.country) places.byWine[r.key] = { country: r.country, city: r.city || "" };
+    else if (guess[r.device]) places.byWine[r.key] = { guess: guess[r.device].place, source: guess[r.device].source };
+  }
   const lists = await all("SELECT day, COUNT(*) AS lists, COUNT(DISTINCT device) AS phones, SUM(n_wines) AS wines FROM menus GROUP BY day ORDER BY day DESC LIMIT 400");
   const caps = { bottleDay: Number(env.DEVICE_DAILY_USD || 0.2), bottleDayTF: Number(env.TESTFLIGHT_DEVICE_DAILY_USD || 0.5), allDay: Number(env.GLOBAL_DAILY_USD || 5),
                  listMonth: Number(env.MENU_DEVICE_MONTHLY_USD || 3), listAllDay: Number(env.MENU_GLOBAL_DAILY_USD || 10),
