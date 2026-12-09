@@ -134,7 +134,8 @@ def main():
     for i in range(DAYS, 0, -1):
         d = (date.today() - timedelta(days=i)).isoformat()
         day = {"date": d, "downloads": 0, "redownloads": 0, "updates": 0, "purchases": 0, "proceeds_usd": 0.0,
-               "active_paid": None, "active_trial": None, "billing_retry": None, "grace": None, "events": {}, "countries": {}}
+               "active_paid": None, "active_trial": None, "billing_retry": None, "grace": None, "events": {}, "countries": {},
+               "sub_countries": {}, "trial_countries": {}, "buy_countries": {}, "proceeds_countries": {}}
         sales, err = report("SALES", "SUMMARY", d, ["1_1", "1_0"])
         if err:
             problems.append(f"{d} sales {err}")
@@ -152,9 +153,13 @@ def main():
             elif t.startswith("7"):
                 day["updates"] += units
             elif t.startswith("IA") or t == "FI1":
+                c = col(r, "Country Code") or "?"
                 if t in ("IAY", "IA1", "IA9", "IAC"):
                     day["purchases"] += units
-                day["proceeds_usd"] += usd(num(col(r, "Developer Proceeds")) * units, col(r, "Currency of Proceeds"))
+                    day["buy_countries"][c] = day["buy_countries"].get(c, 0) + units
+                money = usd(num(col(r, "Developer Proceeds")) * units, col(r, "Currency of Proceeds"))
+                day["proceeds_usd"] += money
+                day["proceeds_countries"][c] = round(day["proceeds_countries"].get(c, 0) + money, 2)
         subs, err = report("SUBSCRIPTION", "SUMMARY", d, ["1_4", "1_3", "1_2"])
         if err:
             problems.append(f"{d} subscriptions {err}")
@@ -163,8 +168,14 @@ def main():
             for r in subs:
                 if col(r, "App Apple ID") != app_id:
                     continue
-                paid += num(col(r, "Active Standard Price Subscriptions"))
-                trial += num(col(r, "Active Free Trial Introductory Offer Subscriptions"))
+                p_, t_ = num(col(r, "Active Standard Price Subscriptions")), num(col(r, "Active Free Trial Introductory Offer Subscriptions"))
+                paid += p_
+                trial += t_
+                c = col(r, "Country", "Country Code") or "?"
+                if p_:
+                    day["sub_countries"][c] = day["sub_countries"].get(c, 0) + p_
+                if t_:
+                    day["trial_countries"][c] = day["trial_countries"].get(c, 0) + t_
                 retry += num(col(r, "Billing Retry"))
                 grace += num(col(r, "Grace Period"))
             day.update(active_paid=paid, active_trial=trial, billing_retry=retry, grace=grace)
