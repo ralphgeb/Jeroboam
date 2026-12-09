@@ -1,5 +1,14 @@
 # Next update (owner's list; build only when Ralph says)
 
+## Fixes for the next update (owner, 9 Dec)
+1. [done on main, not on TestFlight] Full map (France etc.): pinch, drag and +/- did nothing on some phones (owner's videos
+   IMG_3314 / IMG_3220). `ZoomableWineMap` refitted on every size change and snapped back; now only on a change > 8 pt.
+   Confirm on the affected phones (ask whether Display Zoom / large text is on).
+2. [to do] Drinking-window chart on a scanned bottle (`DrinkWindowChart`, Journal.swift): pressing a point on the curve shows the
+   wrong year and always "Too young". It must show the year under the finger and the right stage there (Too young / Getting
+   there / At its peak / Past its peak, still good / Past its best). Check the DragGesture's x against the chart's own width
+   inside the scan result's ScrollView, and the year/phase maths (`phase`, `Life.start/end/peak`).
+
 ## Done on main, not shipped yet (5 Dec)
 - End of a tasting of a cellar bottle: "Move to tastings" / "Keep in cellar"; the tasting keeps a copy (`JournalEntry.cellarCopy`)
   and its page has "Move back to cellar" at the top.
