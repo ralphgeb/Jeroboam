@@ -135,7 +135,8 @@ def main():
         d = (date.today() - timedelta(days=i)).isoformat()
         day = {"date": d, "downloads": 0, "redownloads": 0, "updates": 0, "purchases": 0, "proceeds_usd": 0.0,
                "active_paid": None, "active_trial": None, "billing_retry": None, "grace": None, "events": {}, "countries": {},
-               "sub_countries": {}, "trial_countries": {}, "buy_countries": {}, "proceeds_countries": {}}
+               "sub_countries": {}, "trial_countries": {}, "buy_countries": {}, "proceeds_countries": {},
+               "update_versions": {}, "download_versions": {}}
         sales, err = report("SALES", "SUMMARY", d, ["1_1", "1_0"])
         if err:
             problems.append(f"{d} sales {err}")
@@ -146,12 +147,16 @@ def main():
             t, units = col(r, "Product Type Identifier"), num(col(r, "Units"))
             if t in ("1", "1F", "1T", "F1", "1E", "1EP", "1EU"):
                 day["downloads"] += units
+                v = col(r, "Version") or "?"
+                day["download_versions"][v] = day["download_versions"].get(v, 0) + units
                 c = col(r, "Country Code")
                 day["countries"][c] = day["countries"].get(c, 0) + units
             elif t.startswith("3"):
                 day["redownloads"] += units
             elif t.startswith("7"):
                 day["updates"] += units
+                v = col(r, "Version") or "?"
+                day["update_versions"][v] = day["update_versions"].get(v, 0) + units
             elif t.startswith("IA") or t == "FI1":
                 c = col(r, "Country Code") or "?"
                 if t in ("IAY", "IA1", "IA9", "IAC"):
@@ -189,7 +194,7 @@ def main():
             day["events"][ev] = day["events"].get(ev, 0) + num(col(r, "Quantity"))
         day["proceeds_usd"] = round(day["proceeds_usd"], 2)
         days.append(day)
-        print(d, "downloads", day["downloads"], "purchases", day["purchases"], "paid subs", day["active_paid"], "events", day["events"])
+        print(d, "updates", dict(day["update_versions"]), "downloads", day["downloads"], "purchases", day["purchases"], "paid subs", day["active_paid"], "events", day["events"])
 
     out = {"updated": int(time.time()), "app": {"name": name, "id": app_id}, "days": days, "problems": problems[-20:]}
     if problems:
