@@ -147,7 +147,7 @@ def main():
             t, units = col(r, "Product Type Identifier"), num(col(r, "Units"))
             if t in ("1", "1F", "1T", "F1", "1E", "1EP", "1EU"):
                 day["downloads"] += units
-                v = col(r, "Version") or "?"
+                v = col(r, "Version").strip() or "?"
                 day["download_versions"][v] = day["download_versions"].get(v, 0) + units
                 c = col(r, "Country Code")
                 day["countries"][c] = day["countries"].get(c, 0) + units
@@ -155,7 +155,7 @@ def main():
                 day["redownloads"] += units
             elif t.startswith("7"):
                 day["updates"] += units
-                v = col(r, "Version") or "?"
+                v = col(r, "Version").strip() or "?"
                 day["update_versions"][v] = day["update_versions"].get(v, 0) + units
             elif t.startswith("IA") or t == "FI1":
                 c = col(r, "Country Code") or "?"
