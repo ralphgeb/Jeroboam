@@ -2741,10 +2741,13 @@ struct DrinkWindowChart: View {
     }
 
     private func phase(_ yr: Int, _ l: Life) -> String {
-        if yr < l.start { return "Too young" }
+        // Follows the curve, not the window's first year: a past-peak wine whose window was read as "now–2026" used to show
+        // "Too young" on its own peak.
+        let t = Double(yr)
         if yr > l.end { return "Past its best" }
-        if abs(Double(yr) - l.peak) <= max(1, Double(l.end - l.start) * 0.15) { return "At its peak" }
-        return Double(yr) < l.peak ? "Getting there" : "Past its peak, still good"
+        if abs(t - l.peak) <= max(1, Double(l.end - l.lo) * 0.15) { return "At its peak" }
+        if t > l.peak { return "Past its peak, still good" }
+        return l.level(t) < 0.6 ? "Too young" : "Getting there"
     }
 
     var body: some View {
