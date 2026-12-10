@@ -999,7 +999,8 @@ async function adminUsage(req, env) {
   if (req.headers.get("x-jero-admin") !== env.ADMIN_KEY) return reply({ error: "Wrong password." }, 401);
   await usageTable(env);
   const days = Math.max(1, Math.min(Number(new URL(req.url).searchParams.get("days")) || 30, 400));
-  const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+  // ?today=1: today only (the page's Today button); else the last `days` days
+  const since = new URL(req.url).searchParams.get("today") === "1" ? day() : new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
   const { results } = await env.DB.prepare("SELECT day, device, country, seconds, sessions, tabs, events, version, plus, tf, progress, exams, lessons, cards, quits, visits FROM usage_days WHERE day >= ? ORDER BY day").bind(since).all();
   const cardsAll = {}, quitsAll = {}, perPhone = {}, byDay = {}, byCountry = {}, tabs = {}, events = {}, versions = {}, devices = new Set(), plusDevices = new Set();
   for (const r of results || []) {
