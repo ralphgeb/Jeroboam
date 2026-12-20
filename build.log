@@ -1,0 +1,1238 @@
+Command line invocation:
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/xcodebuild build -project Jeroboam.xcodeproj -scheme Jeroboam -configuration Debug -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'Jeroboam' in project 'Jeroboam'
+        ➜ Explicit dependency on target 'JeroWidget' in project 'Jeroboam'
+    Target 'JeroWidget' in project 'Jeroboam' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+ExecuteExternalTool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+Build description signature: 3a735bb8f8a2fe9fc84b6fb30dad2b2d
+Build description path: /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/XCBuildData/3a735bb8f8a2fe9fc84b6fb30dad2b2d.xcbuilddata
+CreateBuildDirectory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Jeroboam.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Jeroboam.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex
+
+CreateBuildDirectory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/CompilationCache.noindex
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Jeroboam.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/CompilationCache.noindex
+
+CreateBuildDirectory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Jeroboam.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products
+
+CreateBuildDirectory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Jeroboam.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Jeroboam.xcodeproj
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -o /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam-6fcb90b65b2e74eaa7f76d7f119e9327-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Jeroboam.xcodeproj
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam-6fcb90b65b2e74eaa7f76d7f119e9327-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Jeroboam.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Jeroboam.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/PrecompiledHeaders
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Jeroboam.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/PrecompiledHeaders
+
+CreateBuildDirectory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Jeroboam.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Jeroboam.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam_const_extract_protocols.json (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.SwiftFileList (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.SwiftConstValuesFileList (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.LinkFileList (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam-OutputFileMap.json (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam.hmap (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam.DependencyStaticMetadataFileList (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam.DependencyMetadataFileList (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-project-headers.hmap (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-own-target-headers.hmap (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-generated-files.hmap (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-all-target-headers.hmap (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-all-non-framework-target-headers.hmap (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-DebugDylibPath-normal-arm64.txt (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-DebugDylibInstallName-normal-arm64.txt (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-DebugDylibInstallName-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget_const_extract_protocols.json (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.SwiftFileList (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.SwiftConstValuesFileList (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.LinkFileList (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget-OutputFileMap.json (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget.hmap (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget.DependencyStaticMetadataFileList (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget.DependencyMetadataFileList (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-project-headers.hmap (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-own-target-headers.hmap (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-generated-files.hmap (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-all-target-headers.hmap (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-all-non-framework-target-headers.hmap (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-DebugEntryPoint-normal-arm64.txt (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-DebugEntryPoint-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-DebugDylibPath-normal-arm64.txt (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-DebugDylibInstallName-normal-arm64.txt (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    write-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-DebugDylibInstallName-normal-arm64.txt
+
+MkDir /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/PlugIns (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /bin/mkdir -p /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/PlugIns
+
+MkDir /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /bin/mkdir -p /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app
+
+MkDir /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /bin/mkdir -p /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex
+
+ProcessInfoPlistFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/Info.plist /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/JeroWidget/Info.plist (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-infoPlistUtility /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/JeroWidget/Info.plist -producttype com.apple.product-type.app-extension -expandbuildsettings -format binary -platform iphonesimulator -o /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/Info.plist
+
+Ld /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/__preview.dylib normal (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -install_name @rpath/JeroWidget.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget_dependency_info.dat -o /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/__preview.dylib
+
+CpResource /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/widget.json /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/JeroWidget/Resources/widget.json (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/JeroWidget/Resources/widget.json /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex
+
+CpResource /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/PrivacyInfo.xcprivacy /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/JeroWidget/PrivacyInfo.xcprivacy (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/JeroWidget/PrivacyInfo.xcprivacy /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex
+
+CpResource /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/Bottles /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/JeroWidget/Resources/Bottles (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/JeroWidget/Resources/Bottles /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex
+
+SwiftDriver JeroWidget normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftDriver -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JeroWidget -Onone @/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -application-extension -enable-testing -index-store-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-generated-files.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-own-target-headers.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-project-headers.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget-Swift.h -working-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/ptrauth-B480OJZFURHZC26SMPCB3PQ9Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_float-60NW6AB2K7LRJUJOPGCT9P5GY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_stdarg-DQ86Q079RRQ3NMP148PR1U9UK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/SwiftShims-BTYGTZWQAJLTH2YSZYZLC4SAW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/ActivityKit-2471K7XX4GUUI3DBS9B6IPHM0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_AvailabilityInternal-AXDXBFFVCFUZ6IJUXYVVX33NL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_stdbool-CNJE2L8MI1E2VYOAUZ0Z87JU8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-DC1TZJHLS4ZY33784WRM3U7BW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_stddef-DNAEGUWYZ0SKFKPHPBDOETQH1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/ptrcheck-78ZWFGIXOA6GLIZ9QI5HDOFJ6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/DeveloperToolsSupport-CVFKVG440L3B6NLSE378F277S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_DarwinFoundation1-3U597YQ1MHVB9OSPALFVSQ1YK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_DarwinFoundation2-AQR84VUX17RSIDR6QSHYM4YTV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_limits-8WQZTT3E0Z6F3ZQU2XRTN9IPY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/ExtensionFoundation-3P2PRLIIXC8W97QNONK1XU1J6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/string_h-9YZ84DXAQDAG43QNY37E7BCUY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_tgmath-8CQ2WCZB1MZ5JBUCXSSFOMNHL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_stdint-BBBUZ6PHU5484JJ3Y1MOHIOES.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/sys_types-KJFBUMGAC3VMVR1JOI0C8TL2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_DarwinFoundation3-8DIVU7AV9G59OH0HHWX608U5Q.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_stdatomic-4Z350LB66EWNQILUN2UFLQU7H.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_intrinsics-9VX1LRDLU3LSG9L8ZHXSKR1I9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_inttypes-R9CERC4RM1DB3MYRVHNXG0GU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Darwin-6FF2FD8XZOPPP37Y2CPFTI0Y8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/simd-E2YI44ND9DL7VCSRHFQ23264F.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/ObjectiveC-97L6041AFATMEHI43GYNCKMFL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/MachO-2QWM0TB9BJYO2CM0QFV1M4MT7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/os_object-78FVS0ROB044UWTIMY4HI90MU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/os_workgroup-7ZH51EAN6ZQA6ANK0HYMA196A.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Dispatch-32JCH6S43JLCBQJST9D9O4Y1O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/XPC-KK3VDRQ47N72VF1TOHMB4B4S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/dnssd-AOAASCWSYKF9EF4FWW3WQYOG5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreFoundation-3X0729443782V2EHSYAVNIKT8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Spatial-657TFEAGOMARZDCRFZILC1TKR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/os-BH9L24OH5P7HX0RHMS6RU7E37.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreGraphics-A8SPNN7EI792XUR5LK653WVI0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CFNetwork-4TKLHYOQ0Q9GZJMMAICK39SGR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Security-8NDLROMQZOU5Z7J5DM9BG7F75.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreAudioTypes-21EMQJJXXT6QN67DRGFA2GLH7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreText-1N4RD6Q2QVJR8PQCQJDUOQ7LZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/ImageIO-EBR6CXKPVFJHDE7HSW5WPS4Y3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreAudio-XRXVGYHU4O0SIG2MJTG6BEX8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Foundation-1KOKAWXA57KUSGWUXIICVR877.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/WidgetKit-DCDESHGJPEHCMNO122VO0JKEP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/UIUtilities-3H87SOU3OKVT6I1SCAV8JTX62.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreTransferable-CWHB3AWAF2NGNKH7U9TF132S0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Network-EPWV6XIKSM1F5PUS028HCKSYM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/AppIntentsTypeSupport-1BQXYWPZ8XWEDTZIDQFVP7H6B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-1R67CE8RVNQQ5YFHDAKOZ2PJ7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/OSLog-2TTJVXP01MYJ6ATN5PD3YZ8XV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_LocationEssentials-CLTZX9SPFUS9WB97134WSYY8Q.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreSpotlight-3HOFUCM7IA3T7AQGXRE5BATOU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/RelevanceKit-3R1BM3FJBEEYZDIEVY7CKWQHC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Symbols-1CAMN2LLGI0GTS8NM0I2LUQRH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreLocation-CHPAXXFAZBT8EJG3WCF38PF1U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/IOSurface-F0MTC90BEHAC8OIB4CFZX7BE8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/UserNotifications-EEVQZMEOQB1LY5JOQNGH1MEDU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/FileProvider-6FSXGLJA3TC29EX3FY2I309GX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Accessibility-1HJDGE5XAZTIXKB2MUOJKL542.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Metal-72G462JNW4SOF6R41RLCE9YDY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreData-B5S2OVPLVZ3ZYWRGWRE3T6QNP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreMotion-AF502EEN7A0UWZP8HRR51LZWJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/OpenGLES-1USRE1959KY0MJD3BZW0OKSF6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Intents-6HLNWJK1CNAL8BTP3OOV52HHS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/DataDetection-9DP9J6VU164BCYHF009VB5CG1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/AppIntents-3O8PBKEWGTWRAHKRXRUPLJWA1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreVideo-2NAYDLGW0WRZX7G1T79TEE2L6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreImage-8LDW4QC4MN0W489TU5DD3U11L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/QuartzCore-7KJNGIL9VBGHO29GAHIWYP38T.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreMedia-5E0DXOGKKV25ZL2IYLDZ6LQWI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/SwiftUICore-932BRWPF9FU7DAGW2K7WY9L64.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/UIKit-9VFSF36DKX8WPUP3UMCJXMR96.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/SwiftUI-860M2FXGJEKPMML533QXVPBA8.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ JeroWidget (in target 'JeroWidget' from project 'Jeroboam')
+
+SwiftCompile normal arm64 (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    
+
+SwiftCompile normal arm64 Compiling\ BrandShapes.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/BrandShapes.swift (in target 'JeroWidget' from project 'Jeroboam')
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/BrandShapes.swift (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile BrandShapes.swift
+
+SwiftCompile normal arm64 Compiling\ JeroWidget.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/JeroWidget/JeroWidget.swift (in target 'JeroWidget' from project 'Jeroboam')
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/JeroWidget/JeroWidget.swift (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile JeroWidget.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for JeroWidget (in target 'JeroWidget' from project 'Jeroboam')
+
+SwiftDriver\ Compilation\ Requirements JeroWidget normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JeroWidget -Onone @/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -application-extension -enable-testing -index-store-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-generated-files.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-own-target-headers.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-project-headers.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget-Swift.h -working-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/DerivedSources/JeroWidget-Swift.h /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget-Swift.h (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget-Swift.h -o /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/DerivedSources/JeroWidget-Swift.h
+
+Copy /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.swiftmodule (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.swiftmodule /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.swiftdoc (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.swiftdoc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.abi.json (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.abi.json /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.swiftsourceinfo (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.swiftsourceinfo /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+MkDir /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_output/unthinned (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /bin/mkdir -p /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_output/unthinned
+
+MkDir /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_output/thinned (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /bin/mkdir -p /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_output/thinned
+
+GenerateAssetSymbols /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/Assets.xcassets (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/actool /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/Assets.xcassets --compile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_generated_info.plist --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --minimum-deployment-target 17.0 --platform iphonesimulator --bundle-identifier com.ralphgeb.jero --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CompileAssetCatalogVariant thinned /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/Assets.xcassets (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/actool /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/Assets.xcassets --compile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --filter-for-thinning-device-configuration iPhone19,2 --filter-for-device-os-version 27.2 --development-region en --target-device iphone --minimum-deployment-target 17.0 --platform iphonesimulator
+/* com.apple.actool.compilation-results */
+/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_output/thinned/Assets.car
+
+
+LinkAssetCatalog /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/Assets.xcassets (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-linkAssetCatalog --thinned /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app --plist-output /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/AppIcon76x76@2x~ipad.png (in target 'Jeroboam' from project 'Jeroboam')
+note: Emplaced /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/AppIcon60x60@2x.png (in target 'Jeroboam' from project 'Jeroboam')
+note: Emplaced /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Assets.car (in target 'Jeroboam' from project 'Jeroboam')
+
+SwiftDriver Jeroboam normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftDriver -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Jeroboam -Onone @/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-generated-files.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-own-target-headers.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-project-headers.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam-Swift.h -working-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/SwiftShims-89QO81O3OB0JZDC7ZJBEJUFBC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_stdbool-1QXCHV6MT33SU0UYWFCRSEEOR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_AvailabilityInternal-P2RXWSCM8ULS6WUPSHQ0XIC7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-ED22Z7ABA2XRDJEHKEWU90YXG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_stddef-3T6DOUNYYFLG11QMD3SXLYCI3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/ptrauth-92JLHS65DP58690HPYVPVZZV3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/DeveloperToolsSupport-5S1ARZ7AG7F32A0FBFBKQJG59.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_StoreKit_SwiftUI-EP8KJOJOBEMB53FRSWYEELX3D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_stdarg-4FYTHPW5NDJZ4RPLB6ACGRXP3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/ptrcheck-DFPAQBP2RW971EMK82HYBHNF8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/ActivityKit-HUC25WNSTA4BGFZJ0JDW9OXP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_float-2PUIQ57R7KHIID38JBQQDPR2R.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_DarwinFoundation1-ENTR04WK6CHS2SAW1BRL3F99Q.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/ExtensionFoundation-2A8FCQ4RXH0JGYM7UZKSPFTHG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_limits-DXQUM6R31Z3A4JS7ZP7AHCQPK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_DarwinFoundation2-1Z8KZVKK1ELL3N4P2KQ6FVCZG.pcm
+
+SwiftDriverJobDiscovery normal arm64 Compiling BrandShapes.swift (in target 'JeroWidget' from project 'Jeroboam')
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_stdint-CELFDOZE7NSPWRC3QXPNYEQMW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/string_h-5V8ACQL3PWMTDBSJUB5TJLOBE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/sys_types-AC5H16OC5O3KOK5MC7DRAHHC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_tgmath-EFKGRLN2OA434H6K2RIIZ6WWE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_intrinsics-8H9J9VVUH91ZDC3CUNXL099Z2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_stdatomic-3XP438DO1R93HM2UNRKJTGGU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_DarwinFoundation3-UCVTQ6XPR5H4UEBI2EXV5R0V.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_Builtin_inttypes-70O4JKMB1ABDRDJKBCSVXZR7V.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Darwin-7QHE0XQ1NFLS7Z6UXLMTIZ8G9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/simd-D8RS6L8SEE2GM97LPSW4FPDUQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Compression-4CR39HI136GL66QQ1M7SUIVAK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/ObjectiveC-1ADIGBF65N9WRMX0V7TVU61R8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/MachO-6VRV7A9BMDWJXJJLEQXDVMTPD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/os_object-70JNZXDP9UIVKWP4S4Z4GSUD1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/os_workgroup-814QZN0AWMOPPKTEH70SYCG1C.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Dispatch-D1C9IAVW2XDPBWIHSVK7SD2EM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Spatial-8K6P45BL9LX4DX4SH021V8MCJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/dnssd-CBJACDJGF80P8DO9LFNCYZ9D3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/XPC-82IDMZK9OMJ9D1YGIDZ1Y15G3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreFoundation-DT8UYX1OXUHWUQNPY4VQ4TOBN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/os-90C04JQQYHHHK3AYFKHOE9469.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreGraphics-CODVF2WBC8TOXHX3255UIU25Q.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Security-17DM4GPLGLUPAZBTX87ZVJ9Y2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreAudioTypes-5KPM8TPYU13WGH74V4IKGSXJN.pcm
+
+SwiftDriverJobDiscovery normal arm64 Compiling JeroWidget.swift (in target 'JeroWidget' from project 'Jeroboam')
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CFNetwork-8MGVI70UK8LTF2BZBWRZTUSTF.pcm
+
+SwiftDriver\ Compilation JeroWidget normal arm64 com.apple.xcode.tools.swift.compiler (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-Swift-Compilation -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name JeroWidget -Onone @/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -application-extension -enable-testing -index-store-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-generated-files.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-own-target-headers.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-project-headers.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget-Swift.h -working-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreText-3VO4PRZH2DOKDDRN9CZWZUTEO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/ImageIO-DJSVRTLHZ3HEIVCNGTMA8L5IZ.pcm
+
+Ld /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/JeroWidget.debug.dylib normal (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -filelist /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.LinkFileList -install_name @rpath/JeroWidget.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/../../Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget_dependency_info.dat -fapplication-extension -fobjc-link-runtime -L/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.swiftmodule -Xlinker -alias -Xlinker _NSExtensionMain -Xlinker ___debug_main_executable_dylib_entry_point -o /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/JeroWidget.debug.dylib
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Foundation-6MHUFPF83HN153PQWU69DAVNJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreAudio-7ISMQRLQ7JW8YZDIENUYN2MZO.pcm
+
+ConstructStubExecutorLinkFileList /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-ExecutorLinkFileList-normal-arm64.txt (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    construct-stub-executor-link-file-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/JeroWidget.debug.dylib /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'JeroWidget' from project 'Jeroboam')
+
+Ld /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/JeroWidget normal (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/../../Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_entry -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-DebugEntryPoint-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget-ExecutorLinkFileList-normal-arm64.txt /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/JeroWidget.debug.dylib -o /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/JeroWidget
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreMIDI-E2JTWEDX4LPVP2OEOQSLPFMCR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/RelevanceKit-4Z6C11T4W46MK7OSDXRUI7LBE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/OpenGLES-B6FFXKW0DR5BJEY540XEMLYXH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/FileProvider-9UN6E6062XWXN3VGZIA8MQX11.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/UIUtilities-2Q62GX8Y39UKX0OAYQQTHDL0K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/AudioToolbox-AU45AQCL353ATNB8P8MVLE5GA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-B3XUOPG07O6ERM01UQZGFD9SO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/AppIntents-5HRH9SB33FVB5D6BV4I2DACR9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/LocalAuthentication-B09DUAJ4YQWSJRLELPT20DYDQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreData-8CIYNHP62KM2J7U59XGZXTAG7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreSpotlight-9UN8360Y1Q607GRS4QSIRCLMW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/UserNotifications-2V1VQHVB5Z6D2409Q98NJPWY2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Accessibility-36R7QC65GO3N4X84DC0ETEHZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/BackgroundAssets-6KXCDQCDEC4XCS9XEX70YSHK0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Network-55EDC010HFB7AKWGJ579CIXA1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/_LocationEssentials-2PV5LSNQ1ICFFEM01DNQQLRWW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Symbols-1X08F3TLL4BXVKI28J2B7O4A8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreTransferable-HPX4J2BGPXQPEYDNFO5X3A8F.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreLocation-SPW06820QE7F1BU35XPLE6JI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/WidgetKit-BA4PQ2GYDHAY21GV1E428JB76.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/OSLog-E2MEH7O17HXHRZXP9T9MZ61QR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/DataDetection-7WELRWYXN2MM07XZLKCP0QL0U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreMotion-45TD13X7IHIPD69X21SF9K0LX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Intents-BUTZS60SRGS6YK6DJ0M7R9XXF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CloudKit-4AI1X3MAKYGARX1T2P1B3P1VU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/AVRouting-3X4SIK1U74VXVUS0WNKKC3VPH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/IOSurface-EZCB51R9NZV3DMC9O7S8YLTYT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/AppIntentsTypeSupport-6VYZYWQC8ODEJNEJGG5UOENRI.pcm
+
+ExtractAppIntentsMetadata (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name JeroWidget --sdk-root /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.ralphgeb.jero.widget --output /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/JeroWidget --dependency-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget_dependency_info.dat --stringsdata-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.SwiftFileList --metadata-file-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/Objects-normal/arm64/JeroWidget.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-20 12:53:02.529 appintentsmetadataprocessor[14330:41352] Starting App Intents metadata extraction
+2026-12-20 12:53:02.677 appintentsmetadataprocessor[14330:41352] Extracted no relevant App Intents symbols, skipping writing output
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Metal-A6ZI2U91TJNWEUZ3VF5KBLQA3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreVideo-375KYNQU2QY2JP07486DNU761.pcm
+
+AppIntentsSSUTraining (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/Info.plist --temp-dir-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/ssu --bundle-id com.ralphgeb.jero.widget --product-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex --extracted-metadata-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/Metadata.appintents --metadata-file-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/JeroWidget.build/JeroWidget.DependencyMetadataFileList --source-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex/Info.plist --archive-ssu-assets
+2026-12-20 12:53:02.716 appintentsnltrainingprocessor[14333:41368] Parsing options for appintentsnltrainingprocessor
+2026-12-20 12:53:02.716 appintentsnltrainingprocessor[14333:41368] Starting AppIntents SSU YAML Generation
+2026-12-20 12:53:02.720 appintentsnltrainingprocessor[14333:41368] No AppShortcuts found - Skipping.
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreML-BLOSU6OY669BWIUZWB565OZGO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/QuartzCore-KV5GEHNG1552J85FRZFKBSYO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Accelerate-58CIOT2YTYMRP42125DSK6N6K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreImage-68U76VH36BNQIAIRDP8UE69Q6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/CoreMedia-5TGRBTHXI04HTVZCAI660NWQR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/SwiftUICore-2VDAH5JJCL29CUE918EXH5CZM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/UIKit-EPOXVZM7E2U4GPZHE2C3O3BPM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/VideoToolbox-4QMP73WMJWLBB3ZSQB3XBK3XE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/MediaToolbox-DN25E3U1FIRCZ17KNWABJ0E90.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Vision-5QYOAN4TWKL3PYZ6ED52B4Q0A.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/AVFAudio-4MGCUUA08ACD5Y8PUEK4W2V4M.pcm
+
+RegisterExecutionPolicyException /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex
+
+Touch /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex (in target 'JeroWidget' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /usr/bin/touch -c /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex
+
+CpResource /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/PrivacyInfo.xcprivacy /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/PrivacyInfo.xcprivacy (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/PrivacyInfo.xcprivacy /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app
+
+Ld /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/__preview.dylib normal (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -install_name @rpath/Jeroboam.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam_dependency_info.dat -o /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/__preview.dylib
+
+CpResource /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Photos /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/Photos (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/Photos /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app
+
+CpResource /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Maps /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/Maps (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/Maps /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/AVFoundation-3F3FQNC8ZO5ETP7C8F9DRP6YF.pcm
+
+CpResource /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Grapes /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/Grapes (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/Grapes /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/StoreKit-A7C23U3JKWZFBR64CEF9LNUES.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/SwiftUI-8JJCQ2QYJO6HSEIHZHECFQO6V.pcm
+
+CpResource /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Content /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/Content (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Resources/Content /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/Photos-3IZUWTS5U1HAZZLFPB3YDIWAV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules/PhotosUI-19E79E8GX1N948JZ15O7OJV8U.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Jeroboam (in target 'Jeroboam' from project 'Jeroboam')
+
+SwiftCompile normal arm64 (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    
+
+SwiftCompile normal arm64 Compiling\ AIConsent.swift,\ Account.swift,\ Adaptive.swift,\ AppReview.swift,\ AromaViews.swift,\ AvatarCrop.swift,\ BadgeReveal.swift,\ Badges.swift,\ BrandShapes.swift,\ CameraAccess.swift,\ CellarCharts.swift,\ CellarView.swift,\ CloudWines.swift,\ Collection.swift,\ ColorChart.swift,\ ContentStore.swift,\ Credits.swift,\ Currency.swift,\ DebugScreens.swift,\ DemoCellar.swift,\ DetailPane.swift,\ Diagrams.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/AIConsent.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Account.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Adaptive.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/AppReview.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/AromaViews.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/AvatarCrop.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/BadgeReveal.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Badges.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/BrandShapes.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/CameraAccess.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/CellarCharts.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/CellarView.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/CloudWines.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Collection.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/ColorChart.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/ContentStore.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Credits.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Currency.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/DebugScreens.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/DemoCellar.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/DetailPane.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Diagrams.swift (in target 'Jeroboam' from project 'Jeroboam')
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/AIConsent.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile AIConsent.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Account.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Account.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Adaptive.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Adaptive.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/AppReview.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile AppReview.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/AromaViews.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile AromaViews.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/AvatarCrop.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile AvatarCrop.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/BadgeReveal.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile BadgeReveal.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Badges.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Badges.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/BrandShapes.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile BrandShapes.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/CameraAccess.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile CameraAccess.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/CellarCharts.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile CellarCharts.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/CellarView.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile CellarView.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/CloudWines.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile CloudWines.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Collection.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Collection.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/ColorChart.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile ColorChart.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/ContentStore.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile ContentStore.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Credits.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Credits.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Currency.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Currency.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/DebugScreens.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile DebugScreens.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/DemoCellar.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile DemoCellar.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/DetailPane.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile DetailPane.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Diagrams.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Diagrams.swift
+
+SwiftCompile normal arm64 Compiling\ Search.swift,\ SecureStore.swift,\ SessionPane.swift,\ Skeleton.swift,\ SplashMark.swift,\ StyleGuide.swift,\ TasteQuiz.swift,\ TastingExtras.swift,\ Theme.swift,\ Usage.swift,\ UserProfile.swift,\ WebFacts.swift,\ WidgetSettings.swift,\ WineBelt.swift,\ WineCards.swift,\ WineDB.swift,\ WineFixes.swift,\ WineProfile.swift,\ WineRecognizer.swift,\ Wines.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Search.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/SecureStore.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/SessionPane.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Skeleton.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/SplashMark.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/StyleGuide.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/TasteQuiz.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/TastingExtras.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Theme.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Usage.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/UserProfile.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WebFacts.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WidgetSettings.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WineBelt.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WineCards.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WineDB.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WineFixes.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WineProfile.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WineRecognizer.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Wines.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Jeroboam' from project 'Jeroboam')
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Search.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Search.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/SecureStore.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile SecureStore.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/SessionPane.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile SessionPane.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Skeleton.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Skeleton.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/SplashMark.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile SplashMark.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/StyleGuide.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile StyleGuide.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/TasteQuiz.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile TasteQuiz.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/TastingExtras.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile TastingExtras.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Theme.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Theme.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Usage.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Usage.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/UserProfile.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile UserProfile.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WebFacts.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile WebFacts.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WidgetSettings.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile WidgetSettings.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WineBelt.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile WineBelt.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WineCards.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile WineCards.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WineDB.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile WineDB.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WineFixes.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile WineFixes.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WineProfile.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile WineProfile.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WineRecognizer.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile WineRecognizer.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Wines.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Wines.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile GeneratedAssetSymbols.swift
+
+/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/WineRecognizer.swift:995:13: warning: initialization of immutable value 'pageText' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+ 993 |         let tv = Date()
+ 994 |         let looked = vd.pictures
+ 995 |         let pageText = vd.pageText
+     |             `- warning: initialization of immutable value 'pageText' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+ 996 |         let results = vd.results
+ 997 |         let guess = [w.producer, w.name, w.vintage, w.style, w.region, w.country].filter { !$0.isEmpty }.joined(separator: ", ")
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+SwiftCompile normal arm64 Compiling\ LibraryView.swift,\ LimitCard.swift,\ MapTerms.swift,\ MapView.swift,\ MenuReader.swift,\ Models.swift,\ Onboarding.swift,\ PhotoViewer.swift,\ PlacementQuiz.swift,\ Plus.swift,\ PracticeView.swift,\ PriceBook.swift,\ PriceCloud.swift,\ PriceUpdater.swift,\ ProfileView.swift,\ Progress.swift,\ QuizGenerator.swift,\ RefMaps.swift,\ RegionViews.swift,\ ScanClock.swift,\ ScanHistory.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/LibraryView.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/LimitCard.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/MapTerms.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/MapView.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/MenuReader.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Models.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Onboarding.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/PhotoViewer.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/PlacementQuiz.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Plus.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/PracticeView.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/PriceBook.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/PriceCloud.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/PriceUpdater.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/ProfileView.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Progress.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/QuizGenerator.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/RefMaps.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/RegionViews.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/ScanClock.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/ScanHistory.swift (in target 'Jeroboam' from project 'Jeroboam')
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/LibraryView.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile LibraryView.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/LimitCard.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile LimitCard.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/MapTerms.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile MapTerms.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/MapView.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile MapView.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/MenuReader.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile MenuReader.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Models.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Models.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Onboarding.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Onboarding.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/PhotoViewer.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile PhotoViewer.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/PlacementQuiz.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile PlacementQuiz.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Plus.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Plus.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/PracticeView.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile PracticeView.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/PriceBook.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile PriceBook.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/PriceCloud.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile PriceCloud.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/PriceUpdater.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile PriceUpdater.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/ProfileView.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile ProfileView.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Progress.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Progress.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/QuizGenerator.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile QuizGenerator.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/RefMaps.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile RefMaps.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/RegionViews.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile RegionViews.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/ScanClock.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile ScanClock.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/ScanHistory.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile ScanHistory.swift
+
+/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/MapView.swift:681:25: warning: variable 't' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+ 679 |                 let screenArea = a.area * s * s
+ 680 |                 for opt in options {
+ 681 |                     var t = ctx
+     |                         `- warning: variable 't' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+ 682 |                     let resolved = opt.map { t.resolve(Text($0).font(.system(size: fs, weight: .semibold)).foregroundColor(ink)) }
+ 683 |                     let sizes = resolved.map { $0.measure(in: CGSize(width: 300, height: 60)) }
+
+/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/MapView.swift:735:25: warning: variable 't' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+ 733 |                     let c = screen(v.at)
+ 734 |                     guard full.insetBy(dx: -40, dy: -20).contains(c) else { continue }
+ 735 |                     var t = ctx
+     |                         `- warning: variable 't' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+ 736 |                     // on a filled appellation the name is white, on a pale or hatched area dark grey: no outline either way
+ 737 |                     // (the white-outlined black names looked messy, owner 2 Dec)
+
+/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/MapView.swift:786:13: warning: variable 't' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+ 784 |         let s = fit * zoom
+ 785 |         let c = CGPoint(x: a.centroid.x * s + offset.width, y: a.centroid.y * s + offset.height)
+ 786 |         var t = ctx
+     |             `- warning: variable 't' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+ 787 |         let title = t.resolve(Text(a.name).font(.system(size: 12.5 * max(1, labelScale * 0.9), weight: .semibold)).foregroundColor(Palette.ink))
+ 788 |         let tsz = title.measure(in: CGSize(width: 240, height: 60))
+
+/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/MapView.swift:955:13: warning: initialization of immutable value 'byID' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+ 953 |     func zoneRect(for ids: Set<String>) -> CGRect? {
+ 954 |         guard !insets.isEmpty, !ids.isEmpty else { return nil }
+ 955 |         let byID = Dictionary(uniqueKeysWithValues: areas.map { ($0.id, $0) })
+     |             `- warning: initialization of immutable value 'byID' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+ 956 |         var rect: CGRect? = nil
+ 957 |         for a in areas where ids.contains(a.id) {
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[#VariableNeverMutated]: <https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated>
+SwiftDriverJobDiscovery normal arm64 Emitting module for Jeroboam (in target 'Jeroboam' from project 'Jeroboam')
+
+SwiftDriver\ Compilation\ Requirements Jeroboam normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Jeroboam -Onone @/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-generated-files.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-own-target-headers.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-project-headers.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam-Swift.h -working-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling AIConsent.swift, Account.swift, Adaptive.swift, AppReview.swift, AromaViews.swift, AvatarCrop.swift, BadgeReveal.swift, Badges.swift, BrandShapes.swift, CameraAccess.swift, CellarCharts.swift, CellarView.swift, CloudWines.swift, Collection.swift, ColorChart.swift, ContentStore.swift, Credits.swift, Currency.swift, DebugScreens.swift, DemoCellar.swift, DetailPane.swift, Diagrams.swift (in target 'Jeroboam' from project 'Jeroboam')
+
+SwiftCompile normal arm64 Compiling\ DrinkAlerts.swift,\ DuoPreview.swift,\ ExtraAtlas.swift,\ Flags.swift,\ FlavorIcons.swift,\ Gates.swift,\ GlassArt.swift,\ GrapeViews.swift,\ GreatWines.swift,\ Illustrations.swift,\ JeroboamApp.swift,\ Journal.swift,\ JournalCards.swift,\ JournalCharts.swift,\ JournalExtras.swift,\ JournalInsights.swift,\ LabelMatcher.swift,\ LabelPrint.swift,\ LabelViews.swift,\ LearnView.swift,\ LessonView.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/DrinkAlerts.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/DuoPreview.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/ExtraAtlas.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Flags.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/FlavorIcons.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Gates.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/GlassArt.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/GrapeViews.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/GreatWines.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Illustrations.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/JeroboamApp.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Journal.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/JournalCards.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/JournalCharts.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/JournalExtras.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/JournalInsights.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/LabelMatcher.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/LabelPrint.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/LabelViews.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/LearnView.swift /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/LessonView.swift (in target 'Jeroboam' from project 'Jeroboam')
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/DrinkAlerts.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile DrinkAlerts.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/DuoPreview.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile DuoPreview.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/ExtraAtlas.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile ExtraAtlas.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Flags.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Flags.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/FlavorIcons.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile FlavorIcons.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Gates.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Gates.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/GlassArt.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile GlassArt.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/GrapeViews.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile GrapeViews.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/GreatWines.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile GreatWines.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Illustrations.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Illustrations.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/JeroboamApp.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile JeroboamApp.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Journal.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile Journal.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/JournalCards.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile JournalCards.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/JournalCharts.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile JournalCharts.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/JournalExtras.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile JournalExtras.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/JournalInsights.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile JournalInsights.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/LabelMatcher.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile LabelMatcher.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/LabelPrint.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile LabelPrint.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/LabelViews.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile LabelViews.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/LearnView.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile LearnView.swift
+
+SwiftCompile normal arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/LessonView.swift (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-SwiftPerFileCompile LessonView.swift
+
+/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Journal.swift:2558:46: warning: reference to captured var 'c' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+2556 |         journal.upsert(c)
+2557 |         Task {
+2558 |             async let priced: Void = refresh(c, corrected: true)
+     |                                              `- warning: reference to captured var 'c' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+2559 |             let (e, cost) = await WineRecognizer.enrich(c.wine, force: true)
+2560 |             journal.noteCost(cost)
+
+/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/JournalInsights.swift:143:48: warning: main actor-isolated static method 'makeReal(cellar:entries:)' cannot be called from outside of the actor; this is an error in the Swift 6 language mode
+141 |             let cellar = journal.cellar, entries = journal.entries
+142 |             snap = await Task.detached(priority: .userInitiated) { () -> Snapshot in
+143 |                 Snapshot(real: JournalInsights.makeReal(cellar: cellar, entries: entries))
+    |                                                `- warning: main actor-isolated static method 'makeReal(cellar:entries:)' cannot be called from outside of the actor; this is an error in the Swift 6 language mode
+144 |             }.value
+145 |         }
+
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
+SwiftMergeGeneratedHeaders /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources/Jeroboam-Swift.h /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam-Swift.h (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam-Swift.h -o /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources/Jeroboam-Swift.h
+
+SwiftDriverJobDiscovery normal arm64 Compiling Search.swift, SecureStore.swift, SessionPane.swift, Skeleton.swift, SplashMark.swift, StyleGuide.swift, TasteQuiz.swift, TastingExtras.swift, Theme.swift, Usage.swift, UserProfile.swift, WebFacts.swift, WidgetSettings.swift, WineBelt.swift, WineCards.swift, WineDB.swift, WineFixes.swift, WineProfile.swift, WineRecognizer.swift, Wines.swift, GeneratedAssetSymbols.swift (in target 'Jeroboam' from project 'Jeroboam')
+
+Copy /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.swiftmodule (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.swiftmodule /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.swiftdoc (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.swiftdoc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.abi.json (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.abi.json /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.swiftsourceinfo (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.swiftsourceinfo /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling LibraryView.swift, LimitCard.swift, MapTerms.swift, MapView.swift, MenuReader.swift, Models.swift, Onboarding.swift, PhotoViewer.swift, PlacementQuiz.swift, Plus.swift, PracticeView.swift, PriceBook.swift, PriceCloud.swift, PriceUpdater.swift, ProfileView.swift, Progress.swift, QuizGenerator.swift, RefMaps.swift, RegionViews.swift, ScanClock.swift, ScanHistory.swift (in target 'Jeroboam' from project 'Jeroboam')
+
+SwiftDriverJobDiscovery normal arm64 Compiling DrinkAlerts.swift, DuoPreview.swift, ExtraAtlas.swift, Flags.swift, FlavorIcons.swift, Gates.swift, GlassArt.swift, GrapeViews.swift, GreatWines.swift, Illustrations.swift, JeroboamApp.swift, Journal.swift, JournalCards.swift, JournalCharts.swift, JournalExtras.swift, JournalInsights.swift, LabelMatcher.swift, LabelPrint.swift, LabelViews.swift, LearnView.swift, LessonView.swift (in target 'Jeroboam' from project 'Jeroboam')
+
+SwiftDriver\ Compilation Jeroboam normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-Swift-Compilation -- /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Jeroboam -Onone @/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKStatCaches.noindex/iphonesimulator27.3-24C60-c6da2a957b134b2e825a549b8064f0c7.sdkstatcache -output-file-map /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-generated-files.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-own-target-headers.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-project-headers.hmap -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam-Swift.h -working-directory /Users/runner/work/Jeroboam/Jeroboam/Jeroboam -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Jeroboam.debug.dylib normal (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -filelist /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.LinkFileList -install_name @rpath/Jeroboam.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -o /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Jeroboam.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-ExecutorLinkFileList-normal-arm64.txt (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    construct-stub-executor-link-file-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Jeroboam.debug.dylib /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Jeroboam' from project 'Jeroboam')
+
+Ld /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Jeroboam normal (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam-ExecutorLinkFileList-normal-arm64.txt /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Jeroboam.debug.dylib -o /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Jeroboam
+
+Copy /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/PlugIns/JeroWidget.appex /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/JeroWidget.appex /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/PlugIns
+
+ProcessInfoPlistFile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Info.plist /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Info.plist (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-infoPlistUtility /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/Sources/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/PlugIns/JeroWidget.appex -o /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Info.plist
+
+ExtractAppIntentsMetadata (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name Jeroboam --sdk-root /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.ralphgeb.jero --output /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Jeroboam --dependency-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam_dependency_info.dat --stringsdata-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.SwiftFileList --metadata-file-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Objects-normal/arm64/Jeroboam.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-20 12:54:03.652 appintentsmetadataprocessor[16384:46018] Starting App Intents metadata extraction
+2026-12-20 12:54:03.800 appintentsmetadataprocessor[16384:46018] Extracted no relevant App Intents symbols, skipping writing output
+
+CopySwiftLibs /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Jeroboam.debug.dylib --scan-folder /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Frameworks --scan-folder /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/PlugIns --scan-folder /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/SystemExtensions --scan-folder /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ValidateEmbeddedBinary /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/PlugIns/JeroWidget.appex (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/PlugIns/JeroWidget.appex -info-plist-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Info.plist
+
+AppIntentsSSUTraining (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Info.plist --temp-dir-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/ssu --bundle-id com.ralphgeb.jero --product-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app --extracted-metadata-path /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Metadata.appintents --metadata-file-list /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/Jeroboam.build/Debug-iphonesimulator/Jeroboam.build/Jeroboam.DependencyMetadataFileList --source-file /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app/Info.plist --archive-ssu-assets
+2026-12-20 12:54:03.835 appintentsnltrainingprocessor[16386:46027] Parsing options for appintentsnltrainingprocessor
+2026-12-20 12:54:03.836 appintentsnltrainingprocessor[16386:46027] Starting AppIntents SSU YAML Generation
+2026-12-20 12:54:03.836 appintentsnltrainingprocessor[16386:46027] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app
+
+Validate /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    builtin-validationUtility /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app (in target 'Jeroboam' from project 'Jeroboam')
+    cd /Users/runner/work/Jeroboam/Jeroboam/Jeroboam
+    /usr/bin/touch -c /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Products/Debug-iphonesimulator/Jeroboam.app
+
+PruneExplicitPrecompiledModules /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/Jeroboam/Jeroboam/Jeroboam/build/dd/SDKExplicitPrecompiledModules
+
+** BUILD SUCCEEDED **
+
