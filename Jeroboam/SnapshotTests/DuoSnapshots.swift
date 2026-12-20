@@ -452,20 +452,22 @@ final class DuoSnapshots: XCTestCase {
         var scan = MenuScan()
         scan.restaurant = "The Ledbury"; scan.currency = "GBP"
         scan.wines = [
-            w("Sancerre Les Monts Damnés", "Henri Bourgeois", "Sancerre", "France", "White", ["Sauvignon Blanc"], "2022", bottle: 68, glass: 14, shop: 28, section: "White"),
-            w("Chablis Premier Cru Montée de Tonnerre", "William Fèvre", "Chablis", "France", "White", ["Chardonnay"], "2021", bottle: 95, shop: 42, section: "White"),
-            w("Albariño", "Pazo de Señoráns", "Rías Baixas", "Spain", "White", ["Albariño"], "2023", bottle: 52, glass: 11, shop: 19, section: "White"),
-            w("Whispering Angel", "Château d'Esclans", "Côtes de Provence", "France", "Rosé", ["Grenache", "Cinsault"], "2023", bottle: 58, glass: 12, shop: 20, section: "Rosé"),
-            w("Barolo", "G.D. Vajra", "Barolo", "Italy", "Red", ["Nebbiolo"], "2019", bottle: 120, shop: 48, section: "Red"),
-            w("Tignanello", "Antinori", "Toscana", "Italy", "Red", ["Sangiovese", "Cabernet Sauvignon"], "2020", bottle: 260, shop: 110, section: "Red"),
-            w("Malbec Reserva", "Catena", "Mendoza", "Argentina", "Red", ["Malbec"], "2021", bottle: 45, glass: 10, shop: 16, section: "Red"),
-            w("Château Musar", "Château Musar", "Bekaa Valley", "Lebanon", "Red", ["Cabernet Sauvignon", "Cinsault", "Carignan"], "2016", bottle: 110, shop: 48, section: "Red"),
-            w("Côtes du Rhône", "E. Guigal", "Côtes du Rhône", "France", "Red", ["Grenache", "Syrah"], "2021", bottle: 38, glass: 9, shop: 12, known: false, section: "Red"),
-            w("Pinot Noir", "Felton Road", "Central Otago", "New Zealand", "Red", ["Pinot Noir"], "2022", bottle: 98, shop: 45, section: "Red"),
-            w("Brut Réserve", "Charles Heidsieck", "Champagne", "France", "Sparkling", ["Chardonnay", "Pinot Noir", "Meunier"], "NV", bottle: 115, glass: 19, shop: 52, section: "Champagne"),
+            w("Sancerre Les Monts Damnés", "Henri Bourgeois", "Sancerre", "France", "white", ["Sauvignon Blanc"], "2022", bottle: 68, glass: 14, shop: 28, section: "White"),
+            w("Chablis Premier Cru Montée de Tonnerre", "William Fèvre", "Chablis", "France", "white", ["Chardonnay"], "2021", bottle: 95, shop: 42, section: "White"),
+            w("Albariño", "Pazo de Señoráns", "Rías Baixas", "Spain", "white", ["Albariño"], "2023", bottle: 52, glass: 11, shop: 19, section: "White"),
+            w("Whispering Angel", "Château d'Esclans", "Côtes de Provence", "France", "rose", ["Grenache", "Cinsault"], "2023", bottle: 58, glass: 12, shop: 20, section: "Rosé"),
+            w("Barolo", "G.D. Vajra", "Barolo", "Italy", "red", ["Nebbiolo"], "2019", bottle: 120, shop: 48, section: "Red"),
+            w("Tignanello", "Antinori", "Toscana", "Italy", "red", ["Sangiovese", "Cabernet Sauvignon"], "2020", bottle: 260, shop: 110, section: "Red"),
+            w("Malbec Reserva", "Catena", "Mendoza", "Argentina", "red", ["Malbec"], "2021", bottle: 45, glass: 10, shop: 16, section: "Red"),
+            w("Château Musar", "Château Musar", "Bekaa Valley", "Lebanon", "red", ["Cabernet Sauvignon", "Cinsault", "Carignan"], "2016", bottle: 110, shop: 48, section: "Red"),
+            w("Côtes du Rhône", "E. Guigal", "Côtes du Rhône", "France", "red", ["Grenache", "Syrah"], "2021", bottle: 38, glass: 9, shop: 12, known: false, section: "Red"),
+            w("Pinot Noir", "Felton Road", "Central Otago", "New Zealand", "red", ["Pinot Noir"], "2022", bottle: 98, shop: 45, section: "Red"),
+            w("Brut Réserve", "Charles Heidsieck", "Champagne", "France", "sparkling", ["Chardonnay", "Pinot Noir", "Meunier"], "NV", bottle: 115, glass: 19, shop: 52, section: "Champagne"),
         ]
         shot("wl-start", phone, settle: 2.5, page(WineListFlow()))
         shot("wl-result", CGSize(width: 402, height: 2400), settle: 3.5, page(NavigationStack { MenuResultView(scan: scan) }))
+        shot("wl-detail", CGSize(width: 402, height: 1900), settle: 3.5,
+             page(ScrollView { MenuWineDetail(item: scan.wines[7], score: nil, currency: "GBP").padding(.horizontal, 16) }))
         shot("wl-result-top", phone, settle: 3.5, page(NavigationStack { MenuResultView(scan: scan) }))
     }
 

@@ -1641,13 +1641,10 @@ struct MenuResultView: View {
         let marks = scan.wines.compactMap(\.markup)
         let avg = marks.isEmpty ? nil : marks.reduce(0, +) / Double(marks.count)
         return VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 2) {
-                Eyebrow("Wine list · " + scan.date.formatted(date: .abbreviated, time: .omitted), color: Palette.wine)
-                Text(scan.title).font(.jero(size: 28, weight: .bold)).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.7)
-                Text(taste.isEmpty ? "Taste a few wines in your journal and these picks get more personal."
-                                   : "Picked from your tastings, cellar and taste.")
-                    .font(.jero(size: 13.5)).foregroundStyle(Palette.inkSoft).fixedSize(horizontal: false, vertical: true)
-            }
+            // the same header as every other screen
+            ScreenHeader(eyebrow: "Wine list · " + scan.date.formatted(date: .abbreviated, time: .omitted), title: scan.title,
+                         subtitle: taste.isEmpty ? "Taste a few wines in your journal and these picks get more personal."
+                                                 : "Picked from your tastings, cellar and taste.")
             // the wine count takes two thirds, the average markup one third
             GeometryReader { g in
                 HStack(spacing: 10) {
@@ -2095,7 +2092,7 @@ private struct MenuWineRow: View {
 }
 
 /// One wine from the list, opened: why it suits you, the price against the shop, then what it is like.
-private struct MenuWineDetail: View {
+struct MenuWineDetail: View {
     let item: MenuWine
     let score: MenuScore?
     let currency: String
