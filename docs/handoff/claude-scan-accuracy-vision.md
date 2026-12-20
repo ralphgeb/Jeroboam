@@ -207,3 +207,8 @@ Owner to-do: paste + Deploy backend/cloudflare/worker.js (Gemini per-phone caps,
   (ip_country, ip_region, ip_city), columns added once (`placeColumns`, jero_meta place_v1). /admin/scans `places`
   {scans, lists, recent}; scancost/searches/usage history carry `place`. Privacy page + listing §5 (5b Coarse Location) updated.
 - (8 Dec) `placeGuesses`: scans/lists from before the city was kept get a per-phone guess (usage_days country from 7 Dec, else the time zone that lines visit times up with scan times, else the wine-list home country), always shown with its source.
+
+## 20 Dec 2026
+- Grape chips everywhere (`GrapeChip`), exam banks (`content/exams`, ~200 per level), App Store rating prompt (`ReviewPrompt`),
+  wine-list tidy (standard header, failed reads refunded, eyebrow/plural fixes), prices by place (`PriceRegion.order/suits`:
+  Europe -> European shops else estimate; others -> US). Snapshot test `testWineListShots`. TestFlight run 152 started.
