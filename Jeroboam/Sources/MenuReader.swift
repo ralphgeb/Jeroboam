@@ -1178,7 +1178,7 @@ struct WineListFlow: View {
         .alert("We couldn't read this list", isPresented: $failed) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Try a sharper photo, flat and in good light, with the wine names and prices in view.")
+            Text("Try a sharper photo, flat and in good light, with the wine names and prices in view. This one didn't count toward your monthly scans.")
         }
     }
 
@@ -1285,6 +1285,7 @@ struct WineListFlow: View {
                 withAnimation(.easeInOut(duration: 0.35)) { result = r }
                 Haptics.success()
             } else {
+                MenuQuota.refund()   // nothing was read: the scan doesn't count
                 stage = nil
                 failed = true
             }
@@ -1309,6 +1310,8 @@ enum MenuQuota {
     static var left: Int { max(0, perMonth - used) }
     static var canScan: Bool { left > 0 }
     static func spend() { SecureStore.setString(month + ":" + String(used + 1), "menuScans") }
+    /// A list that couldn't be read gives its scan back.
+    static func refund() { if used > 0 { SecureStore.setString(month + ":" + String(used - 1), "menuScans") } }
     /// "1 January": when the next month's lists open.
     static var resets: String {
         let cal = Calendar.current

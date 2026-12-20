@@ -403,13 +403,10 @@ final class DuoSnapshots: XCTestCase {
         for id in ["portugal", "california", "germany", "chile", "south-africa"] {
             for l in 0...1 { snap("r4-\(id)-\(l)", settle: 4.0) { MapExplorer(mapID: id, startLayer: l) } }
         }
-        for three in [true, false] {
-            UserDefaults.standard.set(three, forKey: MapPlan.threeLevelsKey)
-            for id in ["france", "italy", "spain"] {
-                for l in 0...(three ? 2 : 1) { snap("r4-\(id)\(three ? "3" : "2")-\(l)", settle: 4.0) { MapExplorer(mapID: id, startLayer: l) } }
-            }
+        // every map has two levels now (MapPlan.threeLevels is fixed off)
+        for id in ["france", "italy", "spain"] {
+            for l in 0...1 { snap("r4-\(id)-\(l)", settle: 4.0) { MapExplorer(mapID: id, startLayer: l) } }
         }
-        UserDefaults.standard.removeObject(forKey: MapPlan.threeLevelsKey)
     }
 
     /// Ad pictures (20 Dec): real screens at an ordinary iPhone's size (402×874 points), with room at the top for a status bar
