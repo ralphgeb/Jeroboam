@@ -31,7 +31,7 @@
   whole list with sort + colour chips, wine sheet (why, price bars, profile, info). Last 20 lists kept on the phone.
   Cost shows in Settings > TestFlight > Scan timings ("Wine list: ...") and on the result page in TestFlight builds.
 - Blind tasting entry points removed (tile, tastings welcome now points to the cellar); the code stays.
-- Version 1.0.2 (1.0.1 is with App Review).
+- Version 1.0.3 (1.0.2 is approved; 20 Dec).
 
 - (7 Dec, after run 142) Wine lists, round 2: page photos kept (Documents/winelists/<id>-<n>.jpg, 2,200 px, readable) and backed up
   to iCloud as `winelist-<id>` records (Bottle type, payload `{"jeroWineList":1}`, asset = scan + pages); history and page thumbnails
