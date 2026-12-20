@@ -1748,7 +1748,7 @@ struct MenuResultView: View {
             }
             if list.count > shown.count {
                 Button { withAnimation(.easeInOut(duration: 0.25)) { showAll = true } } label: {
-                    Text("See the other \(list.count - shown.count) wines")
+                    Text(list.count - shown.count == 1 ? "See 1 more wine" : "See the other \(list.count - shown.count) wines")
                 }
                 .buttonStyle(SecondaryButtonStyle(color: Palette.wine))
             } else if showAll && list.count > 10 {
@@ -2106,7 +2106,11 @@ struct MenuWineDetail: View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .top, spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Eyebrow(MenuStyle.name(item.wine.style) + (item.section.isEmpty ? "" : " · " + item.section), color: Palette.wine)
+                    // the list's heading only when it adds something ("Red · Red" was shown)
+                    let style = MenuStyle.name(item.wine.style)
+                    let extra = item.section.isEmpty || item.section.lowercased() == style.lowercased()
+                        || MenuStyle.name(item.section.lowercased()).lowercased() == style.lowercased()
+                    Eyebrow(style + (extra ? "" : " · " + item.section), color: Palette.wine)
                     Text(item.title).font(.jero(size: 26, weight: .bold)).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     if !item.subtitle.isEmpty {
