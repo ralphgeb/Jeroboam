@@ -412,6 +412,27 @@ final class DuoSnapshots: XCTestCase {
         UserDefaults.standard.removeObject(forKey: MapPlan.threeLevelsKey)
     }
 
+    /// Ad pictures (20 Dec): real screens at an ordinary iPhone's size (402×874 points), with room at the top for a status bar
+    /// drawn on the ad: Bordeaux and Tuscany zoomed out, and the charts at the bottom of the cellar.
+    func testAdShots() {
+        let progress = GameProgress(); progress.data.onboarded = true
+        let journal = JournalStore.sample
+        let phone = CGSize(width: 402, height: 874)
+        func page<V: View>(_ v: V) -> some View {
+            v.safeAreaPadding(.top, 54).safeAreaPadding(.bottom, 24)
+                .environment(progress).environment(journal).background(Palette.paper)
+        }
+        for (name, id, hl, layer) in [("ad-bordeaux-1", "france", Set(["bordeaux"]), 1), ("ad-bordeaux-2", "france", Set(["bordeaux"]), 2),
+                                      ("ad-medoc-2", "france", Set(["haut-medoc"]), 2), ("ad-tuscany-it-1", "italy", Set(["tuscany"]), 1),
+                                      ("ad-tuscany-it-2", "italy", Set(["tuscany"]), 2), ("ad-tuscany-map", "tuscany", Set<String>(), 1),
+                                      ("ad-chianti-2", "italy", Set(["chianti-classico"]), 2)] {
+            shot(name, phone, settle: 4.5, page(MapExplorer(mapID: id, highlight: hl, startLayer: layer)))
+        }
+        shot("ad-cellar-charts", CGSize(width: 402, height: 2600), settle: 4.5,
+             page(ScrollView { JournalInsights(tasted: false).padding(.horizontal, 16) }))
+        shot("ad-cellar-top", phone, settle: 3.5, page(NavigationStack { CellarView() }))
+    }
+
     /// Owner round 5 (2 Dec): profile settings and About you, the Plus sheet, a selected appellation lifted with a white edge.
     func testOwnerRound5() {
         snap("r5-margaux", settle: 4.0) { MapExplorer(mapID: "france", highlight: ["margaux"], startLayer: 2) }
