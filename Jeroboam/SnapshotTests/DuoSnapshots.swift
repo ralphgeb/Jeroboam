@@ -433,6 +433,42 @@ final class DuoSnapshots: XCTestCase {
         shot("ad-cellar-top", phone, settle: 3.5, page(NavigationStack { CellarView() }))
     }
 
+    /// Wine list scanning on an iPhone: the start page and a result with a sample list (no photos).
+    func testWineListShots() {
+        let progress = GameProgress(); progress.data.onboarded = true
+        let journal = JournalStore.sample
+        let phone = CGSize(width: 402, height: 874)
+        func page<V: View>(_ v: V) -> some View {
+            v.safeAreaPadding(.top, 54).safeAreaPadding(.bottom, 24)
+                .environment(progress).environment(journal).background(Palette.paper)
+        }
+        func w(_ name: String, _ producer: String, _ region: String, _ country: String, _ style: String, _ grapes: [String],
+               _ vintage: String, bottle: Double, glass: Double = 0, shop: Double, known: Bool = true, section: String = "") -> MenuWine {
+            var id = WineIdentity.empty
+            id.found = true; id.name = name; id.producer = producer; id.region = region; id.country = country
+            id.style = style; id.grapes = grapes; id.vintage = vintage; id.currency = "GBP"
+            return MenuWine(wine: id, glass: glass, bottle: bottle, shop: shop, shopFromList: known, shopWhere: known ? "the UK" : "", known: known, section: section)
+        }
+        var scan = MenuScan()
+        scan.restaurant = "The Ledbury"; scan.currency = "GBP"
+        scan.wines = [
+            w("Sancerre Les Monts Damnés", "Henri Bourgeois", "Sancerre", "France", "White", ["Sauvignon Blanc"], "2022", bottle: 68, glass: 14, shop: 28, section: "White"),
+            w("Chablis Premier Cru Montée de Tonnerre", "William Fèvre", "Chablis", "France", "White", ["Chardonnay"], "2021", bottle: 95, shop: 42, section: "White"),
+            w("Albariño", "Pazo de Señoráns", "Rías Baixas", "Spain", "White", ["Albariño"], "2023", bottle: 52, glass: 11, shop: 19, section: "White"),
+            w("Whispering Angel", "Château d'Esclans", "Côtes de Provence", "France", "Rosé", ["Grenache", "Cinsault"], "2023", bottle: 58, glass: 12, shop: 20, section: "Rosé"),
+            w("Barolo", "G.D. Vajra", "Barolo", "Italy", "Red", ["Nebbiolo"], "2019", bottle: 120, shop: 48, section: "Red"),
+            w("Tignanello", "Antinori", "Toscana", "Italy", "Red", ["Sangiovese", "Cabernet Sauvignon"], "2020", bottle: 260, shop: 110, section: "Red"),
+            w("Malbec Reserva", "Catena", "Mendoza", "Argentina", "Red", ["Malbec"], "2021", bottle: 45, glass: 10, shop: 16, section: "Red"),
+            w("Château Musar", "Château Musar", "Bekaa Valley", "Lebanon", "Red", ["Cabernet Sauvignon", "Cinsault", "Carignan"], "2016", bottle: 110, shop: 48, section: "Red"),
+            w("Côtes du Rhône", "E. Guigal", "Côtes du Rhône", "France", "Red", ["Grenache", "Syrah"], "2021", bottle: 38, glass: 9, shop: 12, known: false, section: "Red"),
+            w("Pinot Noir", "Felton Road", "Central Otago", "New Zealand", "Red", ["Pinot Noir"], "2022", bottle: 98, shop: 45, section: "Red"),
+            w("Brut Réserve", "Charles Heidsieck", "Champagne", "France", "Sparkling", ["Chardonnay", "Pinot Noir", "Meunier"], "NV", bottle: 115, glass: 19, shop: 52, section: "Champagne"),
+        ]
+        shot("wl-start", phone, settle: 2.5, page(WineListFlow()))
+        shot("wl-result", CGSize(width: 402, height: 2400), settle: 3.5, page(NavigationStack { MenuResultView(scan: scan) }))
+        shot("wl-result-top", phone, settle: 3.5, page(NavigationStack { MenuResultView(scan: scan) }))
+    }
+
     /// Owner round 5 (2 Dec): profile settings and About you, the Plus sheet, a selected appellation lifted with a white edge.
     func testOwnerRound5() {
         snap("r5-margaux", settle: 4.0) { MapExplorer(mapID: "france", highlight: ["margaux"], startLayer: 2) }
