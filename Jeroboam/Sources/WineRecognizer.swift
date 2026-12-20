@@ -1600,13 +1600,13 @@ extension WineRecognizer {
         // the list's own match for this exact wine comes first: a stored price may be left over from another wine (a corrected bottle
         // used to keep the wrong wine's price and shop link)
         if let p = shop { WineDB.shared.save(w, price: p); return (p, 0) }
-        if let p = WineDB.shared.entry(for: w)?.price, !p.source.hasPrefix("Average of"), !stale(p) { return (p, 0) }
+        if let p = WineDB.shared.entry(for: w)?.price, !p.source.hasPrefix("Average of"), !stale(p), PriceRegion.suits(p) { return (p, 0) }
         // 2. the shop price list (about 70,000 wines, with the cheapest shop's link) comes first, then the shared list online
         // (a price someone's phone had to search for), then the Great wines list, then the model's own estimate
         var found: PriceInfo? = nil
         var cost = 0.0
         if let p = shop { found = p }
-        else if let p = await PriceCloud.price(for: w), !stale(p) { WineDB.shared.save(w, price: p); return (p, 0) }
+        else if let p = await PriceCloud.price(for: w), !stale(p), PriceRegion.suits(p) { WineDB.shared.save(w, price: p); return (p, 0) }
         else if let p = WineDB.greatPrice(for: w) { found = p }
         else if !livePrices {
             if let p = PriceInfo.estimate(from: w) { found = p }
@@ -1623,7 +1623,9 @@ extension WineRecognizer {
     private static func quickEstimate(for w: WineIdentity) async -> (PriceInfo?, Double) {
         guard isAvailable, !w.name.isEmpty, !w.producer.isEmpty, !DailyBudget.reached else { return (nil, 0) }
         let wine = [w.producer, w.name, w.vintage].filter { !$0.isEmpty }.joined(separator: " ")
-        let question = "Typical current retail price in US dollars of one 750 ml bottle of \(wine)\(w.region.isEmpty ? "" : " (" + w.region + ")"). Reply with only JSON: {\"low\": number, \"average\": number, \"high\": number}. Use your best estimate; never 0."
+        // in Europe the estimate is for a shop in Europe (still given in dollars; the app converts it)
+        let whereTo = PriceRegion.isEurope(PriceRegion.current) ? " at a shop in " + PriceRegion.name(PriceRegion.current!) : ""
+        let question = "Typical current retail price\(whereTo), in US dollars, of one 750 ml bottle of \(wine)\(w.region.isEmpty ? "" : " (" + w.region + ")"). Reply with only JSON: {\"low\": number, \"average\": number, \"high\": number}. Use your best estimate; never 0."
         // Gemini without a search first (owner, 2 Dec); Claude when Gemini gives no answer
         if useGemini {
             let before = DailyBudget.spent

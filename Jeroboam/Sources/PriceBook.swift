@@ -13,11 +13,32 @@ enum PriceRegion {
         case "CAD": return "CA"
         case "AUD": return "AU"
         case "NZD": return "NZ"
+        // the rest of Europe buys from European shops (owner, 20 Dec)
+        case "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "RON", "BGN", "ISK": return "EU"
         default: return nil
         }
     }
     /// The region of the currency you use (it follows the country under About you).
     static var current: String? { of(currency: Currency.code) }
+
+    /// Owner, 20 Dec: people in Europe see European shop prices and links (their own country's first); when the list only has a
+    /// US price they get an estimate instead (wine costs less in Europe). Everyone else sees US shops.
+    static let europe: Set<String> = ["UK", "EU", "CH"]
+    static func isEurope(_ r: String?) -> Bool { r.map { europe.contains($0) } ?? false }
+    /// The shop regions to look in, in order, for someone in region `r`.
+    static func order(for r: String?) -> [String] {
+        guard let r else { return ["US"] }
+        if isEurope(r) { return [r] + ["UK", "EU", "CH"].filter { $0 != r } }
+        return ["US"]
+    }
+    /// Whether a price kept earlier (on this phone or shared online) suits someone in region `r`: in Europe only European shop
+    /// prices, estimates and what you paid; anywhere else, anything.
+    static func suits(_ p: PriceInfo, _ r: String? = current) -> Bool {
+        guard isEurope(r) else { return true }
+        if p.isEstimate || p.source == "You paid" { return true }
+        if let pr = p.region { return europe.contains(pr) }
+        return ["Shops in the UK", "Shops in Europe", "Shops in Switzerland"].contains { p.source.hasPrefix($0) }
+    }
     static func name(_ r: String) -> String {
         switch r {
         case "US": return "the US"
@@ -342,8 +363,9 @@ final class PriceBook {
             return lowest(a.row) < lowest(b.row)
         }) else { return nil }
         let r = best.row
-        // shops near you first (owner, 7 Dec): a European list or bottle is priced from European shops, in euros, when the list has them
-        if let region, let local = Self.regionalPrice(r, region) {
+        // shops near you (owner, 20 Dec): Europe -> European shops (your own country first), everyone else -> US shops
+        if let (reg, local) = PriceRegion.order(for: region).lazy.compactMap({ g in Self.regionalPrice(r, g).map { (g, $0) } }).first {
+            let region = reg
             var src = "Shops in " + PriceRegion.name(region)
             if let want, let y = Int(r.vintage), y != want { src += " · \(r.vintage) vintage" }
             let v = per750(r, local.price)
@@ -351,6 +373,8 @@ final class PriceBook {
                              url: (local.link.isEmpty ? r.link : local.link).isEmpty ? nil : "https://" + (local.link.isEmpty ? r.link : local.link),
                              region: region)
         }
+        // in Europe a price from shops elsewhere (mostly American, dearer) is not shown: the estimate for Europe is used instead
+        if PriceRegion.isEurope(region) { return nil }
         var src = r.shops > 1 ? "Cheapest of \(r.shops) shops" : "Shop price"
         if let want, let y = Int(r.vintage), y != want { src += " · \(r.vintage) vintage" }
         if r.size > 0 && abs(r.size - 750) > 60 {

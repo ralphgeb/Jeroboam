@@ -97,3 +97,15 @@
 - Owner page (8 Dec): each wine and wine list shows what it cost, step by step (worker call_log, /admin/scancost). Needs the worker pasted + deployed.
 - (8 Dec) Owner changed his mind: each label scan (scan_log) and wine list (menus ip_*) now keeps the city/region/country from Cloudflare (req.cf), shown on the owner page. docs/privacy.html says so; App Privacy needs Coarse Location (Analytics, not linked). Usage rows still store no country.
 - (9 Dec) Full map: pinch/drag/+/- did nothing on some phones (owner's videos). ZoomableWineMap refitted on every size change; wobbling sizes snapped it back. Now refits only when the size changes by more than 8 pt (`fittedSize`). Not on TestFlight yet.
+
+## 20 Dec (owner round)
+- Grapes are the same raised, tappable chips everywhere (`GrapeChip` / `GrapeChipLabel` in WineCards.swift): map cards, bottle /
+  scan / tasting pages (with blend %), Wines of the world, Great wines, taste quiz result.
+- Mock exams: exam-only question banks `content/exams/l<n>.yaml` (-> course.json `levels[].exam`, `Level.exam`), mixed into the
+  exam pool: about 200 questions per level (L1 202, L2 203, L3 201, L4 268, L5 223).
+- App Store rating: Apple's pop-up (`ReviewPrompt`, AppReview.swift) after 5 good moments (lesson/exam at 80%+, saved tasting),
+  3+ days after first launch, once per version, at most every 4 months.
+- Wine lists: the result page uses the standard ScreenHeader; a list that can't be read gives its monthly scan back.
+- Shop prices by place (owner): Europe (UK, EU, CH and other European currencies) sees European shops (own country first);
+  a wine with only US prices gets the estimate (for a shop in Europe) instead. Everyone else sees US shops (`PriceRegion.order`,
+  `PriceRegion.suits` screens stored and shared prices).
