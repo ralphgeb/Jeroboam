@@ -798,7 +798,10 @@ struct LessonComplete: View {
                 .padding(.horizontal, Metrics.margin)
                 .padding(.bottom, 12)
         }
-        .onAppear { withAnimation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.1)) { appear = true } }
+        .onAppear {
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.1)) { appear = true }
+            if accuracy >= 0.8 { ReviewPrompt.goodMoment(session.isExam ? 2 : 1) }   // a good result: maybe ask for a rating
+        }
     }
 
     private var headline: String {

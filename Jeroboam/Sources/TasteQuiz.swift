@@ -238,15 +238,9 @@ struct TasteQuizView: View {
         }
         .frame(maxWidth: .infinity).padding(.top, 8)
         SectionTitle(text: "Grapes to start with")
-        GroupCard {
-            let gs = r.grapes.compactMap(matchGrape)
-            ForEach(Array(gs.enumerated()), id: \.element.id) { n, g in
-                Button { grapePage = g } label: {
-                    IconRow(title: g.name, detail: g.berry == .white ? "White grape" : "Black grape", last: n == gs.count - 1) {
-                        GrapeBadge(grape: g, size: 34, disc: false)
-                    }
-                }
-                .buttonStyle(RowPressStyle())
+        FlowLayout(spacing: 8, lineSpacing: 8) {
+            ForEach(r.grapes.compactMap(matchGrape)) { g in
+                GrapeChip(name: g.name, grape: g) { grapePage = g }
             }
         }
         if let w = TasteQuiz.classic(for: r) {

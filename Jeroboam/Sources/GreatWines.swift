@@ -696,12 +696,9 @@ struct GreatWineDetail: View {
                 if !w.grapeInfos.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         SectionTitle(text: "Grapes")
-                        HStack(spacing: 14) {
+                        FlowLayout(spacing: 8, lineSpacing: 8) {
                             ForEach(w.grapeInfos) { g in
-                                VStack(spacing: 4) {
-                                    GrapeBadge(grape: g, size: 54)
-                                    Text(g.name).font(.jero(size: 11.5, weight: .medium)).foregroundStyle(Palette.ink).lineLimit(1)
-                                }
+                                NavigationLink(value: g) { GrapeChipLabel(grape: g) }.buttonStyle(PressableStyle())
                             }
                         }
                     }

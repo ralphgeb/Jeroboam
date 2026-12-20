@@ -249,6 +249,7 @@ struct RootView: View {
                 .environment(progress)
                 .plusSheetHost()
         }
+        .modifier(ReviewPromptHost())
         .onChange(of: phase) { _, p in
             if p == .active {
                 Usage.shared.becameActive()

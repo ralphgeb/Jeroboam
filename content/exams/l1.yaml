@@ -1,0 +1,305 @@
+# Exam-only questions for Level 1 (Foundations). Never shown in lessons; mixed into the Level 1 mock exams.
+cards:
+  - choice: "What does yeast turn into alcohol during fermentation?"
+    options: [Sugar, Acid, Tannin, Water]
+    a: Sugar
+    explain: "Yeast eats the grape's sugar and turns it into alcohol and carbon dioxide. More sugar in the grape means more potential alcohol."
+  - choice: "Besides alcohol, what gas does fermentation make?"
+    options: [Carbon dioxide, Oxygen, Nitrogen, Sulfur dioxide]
+    a: Carbon dioxide
+    explain: "Fermentation gives off carbon dioxide. In still wine it escapes; in sparkling wine it is trapped to make the bubbles."
+  - tf: "A wine is called dry when almost no sugar is left after fermentation."
+    truth: true
+    explain: "Dry means the yeast fermented nearly all the sugar. It has nothing to do with how dry the wine feels in your mouth (that is tannin)."
+  - tf: "If fermentation is stopped early, the wine is sweeter and lower in alcohol."
+    truth: true
+    explain: "Stopping the yeast leaves sugar behind and less of it has become alcohol, which is how many sweet, light wines are made."
+  - choice: "Where does a red wine's color come from?"
+    options: [The grape skins, The grape juice, The oak barrel, The yeast]
+    a: The grape skins
+    explain: "The juice of almost every grape is clear. Red color is drawn from the skins while the juice soaks with them."
+  - choice: "How is most rosé made?"
+    options: ["Black grapes with brief skin contact", "White grapes aged in oak", "Red wine mixed with water", "White grapes left on their skins for months"]
+    a: "Black grapes with brief skin contact"
+    explain: "Juice from black grapes stays on the skins for a few hours to a couple of days, just long enough to turn pink."
+  - tf: "White wine can be made from black grapes."
+    truth: true
+    explain: "Because the juice is clear, black grapes pressed gently and quickly give white wine. Much Champagne is made this way from Pinot Noir."
+  - choice: "Which of these is a fortified wine?"
+    options: [Port, Prosecco, Chablis, Beaujolais]
+    a: Port
+    explain: "Fortified wines have grape spirit added. Port, Sherry and Madeira are the classic examples."
+  - choice: "What makes a wine fortified?"
+    options: ["Grape spirit is added", "It is aged for ten years", "It is made from dried grapes", "It has bubbles"]
+    a: "Grape spirit is added"
+    explain: "Adding grape spirit raises the alcohol, usually to 15–22%. In Port it is added during fermentation, which keeps the wine sweet."
+  - match: "Match each wine to its family."
+    pairs: [[Champagne, Sparkling], [Port, Fortified], [Chianti, Still]]
+    explain: "Still, sparkling and fortified are the three families of wine."
+  - choice: "Which of these is a sparkling wine?"
+    options: [Cava, Rioja, Sauternes, Sherry]
+    a: Cava
+    explain: "Cava is Spain's traditional-method sparkling wine. Rioja is a still red, Sauternes a sweet white and Sherry fortified."
+  - blank: "Tannin comes mainly from grape skins, seeds and ___."
+    answers: [stems]
+    options: [juice, sugar, yeast]
+    explain: "Tannin is in the skins, seeds and stems, and oak barrels add some too. That is why red wines, made with their skins, have far more of it than whites."
+  - choice: "A wine that feels drying and grippy on your gums has high…"
+    options: [Tannin, Acidity, Sugar, Alcohol]
+    a: Tannin
+    explain: "Tannin binds with the proteins in your saliva and leaves a dry, grippy feeling, like strong black tea."
+  - choice: "A wine that makes your mouth water has high…"
+    options: [Acidity, Tannin, Body, Sweetness]
+    a: Acidity
+    explain: "Acidity makes you salivate, like biting into a lemon. Count how long your mouth keeps watering after you swallow."
+  - tf: "A warm, burning feeling at the back of the throat points to high alcohol."
+    truth: true
+    explain: "Alcohol gives warmth. A wine at 15% feels noticeably hotter than one at 11%."
+  - choice: "What are the four steps of tasting a wine?"
+    options: ["Look, smell, taste, conclude", "Pour, chill, drink, rate", "Smell, swirl, spit, score", "Look, taste, swallow, repeat"]
+    a: "Look, smell, taste, conclude"
+    explain: "Look at the color, smell the aromas, taste the structure and flavors, then decide on quality and readiness."
+  - choice: "Why do you swirl wine in the glass?"
+    options: ["To release its aromas", "To cool it down", "To remove the sediment", "To make it sweeter"]
+    a: "To release its aromas"
+    explain: "Swirling spreads the wine over the glass and lets air in, so more aroma reaches your nose."
+  - tf: "A red wine turning brick or orange at the rim is usually an older wine."
+    truth: true
+    explain: "Reds fade from purple to ruby to garnet and then tawny with age. A brick rim is a sign of age."
+  - tf: "White wines get paler as they age."
+    truth: false
+    explain: "Whites get darker with age, from lemon to gold and then amber, as the wine slowly oxidizes."
+  - choice: "Which color is typical of a young red wine?"
+    options: [Purple, Tawny, Amber, Brown]
+    a: Purple
+    explain: "Young reds are purple to ruby. Garnet and tawny tones come with age."
+  - choice: "Which color is typical of a young, unoaked white wine?"
+    options: [Lemon, Amber, Brown, Tawny]
+    a: Lemon
+    explain: "Young unoaked whites are pale lemon. Oak, age or sweetness push them toward gold and amber."
+  - choice: "Aromas that come from the grape itself, such as fruit and flowers, are called…"
+    options: [Primary, Secondary, Tertiary, Faults]
+    a: Primary
+    explain: "Primary aromas come from the grape: fruit, flowers, herbs. Secondary ones come from winemaking, tertiary ones from age."
+  - choice: "Vanilla, toast and smoke in a wine usually come from…"
+    options: [Oak, The soil, Cold fermentation, The cork]
+    a: Oak
+    explain: "Oak barrels give vanilla, toast, smoke, cedar and spice, more so when the barrels are new."
+  - choice: "Leather, mushroom and dried fruit are which kind of aroma?"
+    options: [Tertiary, Primary, Secondary, Floral]
+    a: Tertiary
+    explain: "Tertiary aromas come with age in barrel or bottle: leather, earth, mushroom, dried fruit, nuts and honey."
+  - match: "Match each aroma to where it comes from."
+    pairs: [[Blackcurrant, The grape], [Vanilla, Oak], [Mushroom, Age]]
+    explain: "Primary aromas come from the grape, secondary from winemaking such as oak, and tertiary from age."
+  - choice: "Body in a wine describes…"
+    options: ["How heavy it feels in the mouth", "How sweet it is", "How old it is", "How dark it is"]
+    a: "How heavy it feels in the mouth"
+    explain: "Body is weight: light like skim milk, medium like whole milk, full like cream. Alcohol, sugar and extract all add to it."
+  - tf: "Higher alcohol usually makes a wine feel fuller-bodied."
+    truth: true
+    explain: "Alcohol is thicker than water, so a 15% wine feels heavier than an 11% one."
+  - choice: "The finish is…"
+    options: ["How long the flavor lasts after you swallow", "The last glass in the bottle", "The color at the rim", "The cork's condition"]
+    a: "How long the flavor lasts after you swallow"
+    explain: "A long finish, where flavors linger for many seconds, is one of the clearest signs of quality."
+  - choice: "Which of these is usually a sign of a high-quality wine?"
+    options: ["A long finish", "A very short finish", "Very high alcohol", "A deep color"]
+    a: "A long finish"
+    explain: "Balance, length, intensity and complexity are the usual marks of quality. Color and alcohol on their own say little."
+  - match: "Match each quality word to what it means."
+    pairs: [[Balance, "No part sticks out"], [Length, "Flavor lingers"], [Complexity, "Many different aromas"]]
+    explain: "Balance, length, intensity and complexity are the four things to look for when judging quality."
+  - blank: "A wine where fruit, acid, tannin and alcohol fit together is well ___."
+    answers: [balanced]
+    options: [aged, chilled, oaked]
+    explain: "In a balanced wine no part sticks out: not too sour, too bitter, too hot or too sweet."
+  - tf: "You need to swallow wine to judge its structure."
+    truth: false
+    explain: "Professional tasters spit. Acidity, tannin, body and sweetness are all felt in the mouth; only alcohol's warmth is a little clearer if you swallow."
+  - choice: "Which white grape is the main grape of Chablis?"
+    options: [Chardonnay, Sauvignon Blanc, Riesling, Pinot Grigio]
+    a: Chardonnay
+    explain: "Chablis is unoaked or lightly oaked Chardonnay from the north of Burgundy: crisp, mineral and lemony."
+  - choice: "Which grape makes white Burgundy?"
+    options: [Chardonnay, Riesling, Sauvignon Blanc, Chenin Blanc]
+    a: Chardonnay
+    explain: "White Burgundy, from Chablis to Meursault and Puligny-Montrachet, is Chardonnay."
+  - choice: "Butter and cream in a Chardonnay often come from…"
+    options: [Malolactic conversion, Cold climate, Botrytis, Carbonic maceration]
+    a: Malolactic conversion
+    explain: "Malolactic conversion turns sharp malic acid into softer lactic acid and can give buttery notes."
+  - tf: "Chardonnay tastes very different depending on climate and oak."
+    truth: true
+    explain: "Cool places give green apple and lemon; warm ones give peach and pineapple; oak adds vanilla and toast. That's why it is called a chameleon."
+  - choice: "Gooseberry, grass and passion fruit point to which grape?"
+    options: [Sauvignon Blanc, Chardonnay, Riesling, Viognier]
+    a: Sauvignon Blanc
+    explain: "Sauvignon Blanc is green and zesty: gooseberry, cut grass, green pepper, and passion fruit in warmer places like Marlborough."
+  - choice: "Sancerre is made from which grape?"
+    options: [Sauvignon Blanc, Chardonnay, Pinot Grigio, Riesling]
+    a: Sauvignon Blanc
+    explain: "Sancerre and Pouilly-Fumé in the eastern Loire are Sauvignon Blanc."
+  - choice: "Which New World region made Sauvignon Blanc famous?"
+    options: [Marlborough, Barossa Valley, Mendoza, Napa Valley]
+    a: Marlborough
+    explain: "Marlborough in New Zealand's South Island gives intense, tropical and grassy Sauvignon Blanc."
+  - tf: "Sauvignon Blanc is usually high in acidity."
+    truth: true
+    explain: "Crisp, high acidity is one of its signatures, which makes it great with goat's cheese and salads."
+  - choice: "Which grape is Germany's most famous?"
+    options: [Riesling, Chardonnay, Merlot, Sauvignon Blanc]
+    a: Riesling
+    explain: "Riesling is Germany's great grape, made from bone dry to lusciously sweet."
+  - choice: "Petrol notes in an older white wine point to which grape?"
+    options: [Riesling, Chardonnay, Sauvignon Blanc, Pinot Grigio]
+    a: Riesling
+    explain: "Aged Riesling often smells of petrol or kerosene, a much-loved sign of the grape."
+  - tf: "Riesling can be made dry or sweet."
+    truth: true
+    explain: "Riesling comes in every style, from dry (trocken) to sweet late-harvest and botrytis wines."
+  - tf: "Riesling is usually aged in new oak barrels."
+    truth: false
+    explain: "Riesling is almost always made without new oak, to keep its fresh fruit and floral aromas."
+  - choice: "Pinot Grigio and Pinot Gris are…"
+    options: ["The same grape", "Two different grapes", "A red and a white grape", "A grape and a region"]
+    a: "The same grape"
+    explain: "Same grape, two names and two styles: light and crisp as Italian Pinot Grigio, richer as Alsace Pinot Gris."
+  - choice: "Which country is best known for light, crisp Pinot Grigio?"
+    options: [Italy, Australia, Chile, Germany]
+    a: Italy
+    explain: "Northern Italy makes the light, neutral, refreshing style sold as Pinot Grigio."
+  - choice: "Which French region makes rich, spicy Pinot Gris?"
+    options: [Alsace, Bordeaux, Champagne, Provence]
+    a: Alsace
+    explain: "Alsace Pinot Gris is fuller, riper and often slightly sweet, with honey and spice."
+  - match: "Match each white grape to a typical aroma."
+    pairs: [[Sauvignon Blanc, Gooseberry], [Riesling, Lime], [Chardonnay, Peach]]
+    explain: "Sauvignon Blanc is green and gooseberry, Riesling citrus and floral, warm-climate Chardonnay stone fruit."
+  - choice: "Which aromatic white grape smells of lychee and rose?"
+    options: [Gewürztraminer, Chardonnay, Pinot Grigio, Sauvignon Blanc]
+    a: Gewürztraminer
+    explain: "Gewürztraminer is famous for lychee, rose and ginger, and is a speciality of Alsace."
+  - choice: "Which grape makes Pouilly-Fumé?"
+    options: [Sauvignon Blanc, Chardonnay, Riesling, Muscat]
+    a: Sauvignon Blanc
+    explain: "Pouilly-Fumé faces Sancerre across the Loire and is also Sauvignon Blanc."
+  - choice: "Which black grape is often called the king of reds?"
+    options: [Cabernet Sauvignon, Pinot Noir, Merlot, Grenache]
+    a: Cabernet Sauvignon
+    explain: "Cabernet Sauvignon's deep color, high tannin and ability to age earn it the title."
+  - tf: "Cabernet Sauvignon has thick skins."
+    truth: true
+    explain: "Small, thick-skinned berries give its deep color and high tannin."
+  - choice: "Which region makes famous single-varietal Cabernet Sauvignon?"
+    options: [Napa Valley, Burgundy, Mosel, Marlborough]
+    a: Napa Valley
+    explain: "Napa Valley in California is known for ripe, powerful Cabernet Sauvignon."
+  - choice: "Which grape has thin skins, light color and red-fruit aromas?"
+    options: [Pinot Noir, Syrah, Cabernet Sauvignon, Malbec]
+    a: Pinot Noir
+    explain: "Pinot Noir is thin-skinned and pale, with strawberry, raspberry and cherry, and earthy notes with age."
+  - choice: "Red Burgundy is made from which grape?"
+    options: [Pinot Noir, Merlot, Syrah, Gamay]
+    a: Pinot Noir
+    explain: "Red Burgundy, from Gevrey-Chambertin to Pommard, is Pinot Noir."
+  - tf: "Pinot Noir is one of the main grapes of Champagne."
+    truth: true
+    explain: "Champagne is mostly Chardonnay, Pinot Noir and Meunier."
+  - tf: "Pinot Noir grows best in hot climates."
+    truth: false
+    explain: "Pinot Noir is fussy and prefers cool places: Burgundy, Oregon, Central Otago."
+  - choice: "Syrah is called what in Australia?"
+    options: [Shiraz, Grenache, Malbec, Zinfandel]
+    a: Shiraz
+    explain: "Same grape: Shiraz in Australia, Syrah in France."
+  - choice: "Black pepper is a classic aroma of which grape?"
+    options: [Syrah, Pinot Noir, Merlot, Chardonnay]
+    a: Syrah
+    explain: "Cool-climate Syrah, like the northern Rhône, often smells of black pepper and dark fruit."
+  - choice: "Which French region is Syrah's home?"
+    options: [Northern Rhône, Burgundy, Champagne, Loire Valley]
+    a: Northern Rhône
+    explain: "Hermitage and Côte-Rôtie in the northern Rhône are Syrah's classic homes."
+  - choice: "Which Australian region is famous for rich Shiraz?"
+    options: [Barossa Valley, Marlborough, Mosel, Rioja]
+    a: Barossa Valley
+    explain: "The warm Barossa Valley gives ripe, powerful Shiraz with dark fruit and chocolate."
+  - match: "Match each black grape to its classic French home."
+    pairs: [[Pinot Noir, Burgundy], [Syrah, Northern Rhône], [Cabernet Sauvignon, Médoc]]
+    explain: "Burgundy for Pinot Noir, the northern Rhône for Syrah and the Médoc on Bordeaux's Left Bank for Cabernet."
+  - match: "Match each grape to a typical aroma."
+    pairs: [[Cabernet Sauvignon, Blackcurrant], [Pinot Noir, Raspberry], [Syrah, Black pepper]]
+    explain: "Cassis for Cabernet, red berries for Pinot, pepper for Syrah."
+  - tf: "Merlot ripens earlier than Cabernet Sauvignon."
+    truth: true
+    explain: "Earlier ripening lets Merlot do well on cooler clay soils like Bordeaux's Right Bank."
+  - choice: "Saint-Émilion and Pomerol are mostly planted with…"
+    options: [Merlot, Cabernet Sauvignon, Syrah, Pinot Noir]
+    a: Merlot
+    explain: "The Right Bank of Bordeaux is Merlot country, often blended with Cabernet Franc."
+  - choice: "Which grape usually has the softest tannins?"
+    options: [Merlot, Cabernet Sauvignon, Syrah, Nebbiolo]
+    a: Merlot
+    explain: "Merlot's thinner skins give rounder, softer tannins than Cabernet, Syrah or Nebbiolo."
+  - choice: "A Bordeaux blend is mainly…"
+    options: ["Cabernet Sauvignon and Merlot", "Pinot Noir and Chardonnay", "Syrah and Grenache", "Riesling and Sauvignon Blanc"]
+    a: "Cabernet Sauvignon and Merlot"
+    explain: "Red Bordeaux blends Cabernet Sauvignon and Merlot, often with Cabernet Franc and a little Petit Verdot or Malbec."
+  - tf: "Most red Bordeaux is a blend of grapes."
+    truth: true
+    explain: "Bordeaux is blended: Left Bank wines lead with Cabernet, Right Bank ones with Merlot."
+  - blank: "Thick-skinned grapes usually give wines with more color and more ___."
+    answers: [tannin]
+    options: [sugar, bubbles, sweetness]
+    explain: "Color and tannin both come from the skins, so thicker skins mean more of each."
+  - choice: "Which is the lightest-bodied red of these?"
+    options: [Pinot Noir, Syrah, Cabernet Sauvignon, Malbec]
+    a: Pinot Noir
+    explain: "Pinot Noir is light to medium bodied; the others are fuller."
+  - choice: "Which grape would you expect in a full-bodied, high-tannin red?"
+    options: [Cabernet Sauvignon, Pinot Noir, Gamay, Pinot Grigio]
+    a: Cabernet Sauvignon
+    explain: "Cabernet Sauvignon is the classic full-bodied, tannic red."
+  - choice: "Which wine is likely to be sweet?"
+    options: ["A late-harvest Riesling", "A Sancerre", "A Chablis", "A Pinot Grigio"]
+    a: "A late-harvest Riesling"
+    explain: "Late-harvest grapes are picked very ripe, with so much sugar that some is left after fermentation."
+  - tf: "Off-dry means a wine has a little noticeable sweetness."
+    truth: true
+    explain: "Off-dry sits between dry and medium: a touch of sugar you can just taste."
+  - choice: "What does a tasting note usually describe, in order?"
+    options: ["Appearance, nose, palate, conclusion", "Price, label, region, score", "Color, cork, bottle, glass", "Grape, year, maker, shop"]
+    a: "Appearance, nose, palate, conclusion"
+    explain: "A note follows the four steps: what you see, smell and taste, then your judgment."
+  - choice: "Which wine is usually served with the most bubbles?"
+    options: [Champagne, Port, Merlot, Chablis]
+    a: Champagne
+    explain: "Champagne's second fermentation in the bottle traps a lot of carbon dioxide."
+  - choice: "Which aroma family does lemon belong to?"
+    options: [Citrus fruit, Red fruit, Black fruit, Spice]
+    a: Citrus fruit
+    explain: "Lemon, lime and grapefruit are citrus aromas, common in crisp whites."
+  - choice: "Which aroma family does strawberry belong to?"
+    options: [Red fruit, Black fruit, Tropical fruit, Citrus fruit]
+    a: Red fruit
+    explain: "Strawberry, raspberry and red cherry are red fruits, typical of lighter reds like Pinot Noir."
+  - choice: "Which aroma family does blackberry belong to?"
+    options: [Black fruit, Red fruit, Stone fruit, Citrus fruit]
+    a: Black fruit
+    explain: "Blackberry, blackcurrant and black cherry are black fruits, typical of fuller reds."
+  - choice: "Peach and apricot are which kind of fruit aroma?"
+    options: [Stone fruit, Citrus fruit, Red fruit, Dried fruit]
+    a: Stone fruit
+    explain: "Peach and apricot are stone fruits, common in riper whites like Viognier and warm-climate Chardonnay."
+  - tf: "Wine can smell of things that are not grapes, like flowers or pepper."
+    truth: true
+    explain: "Fermentation and age create hundreds of aroma compounds that resemble fruit, flowers, spices and more."
+  - choice: "Pineapple and mango are which kind of aroma?"
+    options: [Tropical fruit, Red fruit, Black fruit, Earthy]
+    a: Tropical fruit
+    explain: "Tropical aromas come with warmer climates, in Chardonnay or New World Sauvignon Blanc."
+  - choice: "Which grape gives Champagne much of its freshness and citrus notes?"
+    options: [Chardonnay, Syrah, Merlot, Grenache]
+    a: Chardonnay
+    explain: "Chardonnay brings citrus, freshness and finesse; Blanc de Blancs Champagne is all Chardonnay."

@@ -179,6 +179,58 @@ struct GrapeBadge: View {
     }
 }
 
+/// A grape as a button, the same everywhere (map cards, bottle pages, wine pages): picture, name, optional
+/// share of the blend and a chevron on a raised capsule. Unknown grapes show as a plain, flat label.
+struct GrapeChip: View {
+    let name: String
+    var grape: Grape?
+    var percent: Int? = nil
+    var action: () -> Void = {}
+    var body: some View {
+        if let g = grape {
+            Button { Haptics.tap(); action() } label: {
+                HStack(spacing: 6) {
+                    GrapeBadge(grape: g, size: 22)
+                    Text(name).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Palette.wine).lineLimit(1)
+                    if let p = percent { Text("\(p)%").font(.system(size: 12.5, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.inkSoft) }
+                    Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.wine.opacity(0.7))
+                }
+                .padding(.leading, 5).padding(.trailing, 10).padding(.vertical, 5)
+                .background(Capsule().fill(Palette.card))
+                .overlay(Capsule().strokeBorder(Palette.wine.opacity(0.35), lineWidth: 1))
+                .shadow(color: Palette.wine.opacity(0.12), radius: 3, y: 1.5)
+                .contentShape(Capsule())
+            }
+            .buttonStyle(PressableStyle())
+            .accessibilityLabel("Open \(g.name)")
+        } else {
+            HStack(spacing: 5) {
+                Text(name).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Palette.inkSoft).lineLimit(1)
+                if let p = percent { Text("\(p)%").font(.system(size: 12.5, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.inkFaint) }
+            }
+            .padding(.horizontal, 11).padding(.vertical, 7)
+            .background(Capsule().fill(Palette.line.opacity(0.35)))
+        }
+    }
+}
+
+/// The chip's look without its own button, for use inside a NavigationLink.
+struct GrapeChipLabel: View {
+    let grape: Grape
+    var body: some View {
+        HStack(spacing: 6) {
+            GrapeBadge(grape: grape, size: 22)
+            Text(grape.name).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Palette.wine).lineLimit(1)
+            Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.wine.opacity(0.7))
+        }
+        .padding(.leading, 5).padding(.trailing, 10).padding(.vertical, 5)
+        .background(Capsule().fill(Palette.card))
+        .overlay(Capsule().strokeBorder(Palette.wine.opacity(0.35), lineWidth: 1))
+        .shadow(color: Palette.wine.opacity(0.12), radius: 3, y: 1.5)
+        .contentShape(Capsule())
+    }
+}
+
 /// Swipeable deck of wine cards.
 struct WineCardsScreen: View {
     @State private var filter = 0

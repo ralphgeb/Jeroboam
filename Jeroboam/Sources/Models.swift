@@ -13,6 +13,8 @@ struct Level: Decodable, Identifiable, Hashable {
     let subtitle: String
     let color: String
     let units: [Unit]
+    /// Exam-only questions (content/exams): never in lessons, mixed into this level's mock exams.
+    var exam: [Card]? = nil
     var courseUnits: [Unit] { units.filter { !$0.isStudy } }
     var studyUnits: [Unit] { units.filter(\.isStudy) }
 

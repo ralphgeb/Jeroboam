@@ -971,22 +971,11 @@ struct WineInfoCard: View {
                 }
                 .frame(height: 10)
             }
-            ForEach(Array(names.enumerated()), id: \.offset) { i, n in
-                let g = matchGrape(n)
-                Button { openGrape = g } label: {
-                    HStack(spacing: 10) {
-                        if let g { GrapeBadge(grape: g, size: 26) } else { Image(systemName: "leaf").font(.system(size: 13)).frame(width: 26) }
-                        Text(n).font(.system(size: 15, weight: .medium))
-                        Spacer(minLength: 6)
-                        if !shares.isEmpty { Text("\(shares[i])%").font(.system(size: 15, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.wine) }
-                        if g != nil { Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(Palette.inkFaint) }
-                    }
-                    .foregroundStyle(Palette.ink)
-                    .padding(.horizontal, 10).padding(.vertical, 7)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Palette.wineSoft))
+            FlowLayout(spacing: 8, lineSpacing: 8) {
+                ForEach(Array(names.enumerated()), id: \.offset) { i, n in
+                    let g = matchGrape(n)
+                    GrapeChip(name: n, grape: g, percent: shares.isEmpty ? nil : shares[i]) { openGrape = g }
                 }
-                .buttonStyle(.plain)
-                .disabled(g == nil)
             }
         }
         .scrollIndicators(.hidden)
@@ -2173,6 +2162,7 @@ struct TastingFlow: View {
         journal.upsert(entry)
         progress.award(xp: blind ? 25 : 15)
         Haptics.success()
+        ReviewPrompt.goodMoment(2)
         go(.done)   // the last page asks, at its bottom, whether to take a bottle out of the cellar
     }
 

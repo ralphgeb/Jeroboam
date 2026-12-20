@@ -74,11 +74,12 @@ enum QuizGenerator {
         return Session(title: kind.title, lessonID: nil, cards: cards)
     }
 
-    /// A mock exam for one level: 30 questions drawn at random from about 120 (20 lesson questions of that level, kept apart
-    /// from the ones you were asked last time, plus 10 freshly generated ones), so every attempt is a different exam.
+    /// A mock exam for one level: 30 questions, 20 drawn from about 200 (that level's lesson questions plus its exam-only
+    /// bank, kept apart from the ones you were asked before until all have come up) and 10 freshly generated ones.
     static func exam(level: Int, count: Int = 30) -> Session {
-        let lessons = content.course.levels.first { $0.number == level }?.courseUnits.flatMap(\.lessons) ?? []
-        let pool = lessons.flatMap { $0.cards.filter(\.isQuestion) }
+        let lv = content.course.levels.first { $0.number == level }
+        let lessons = lv?.courseUnits.flatMap(\.lessons) ?? []
+        let pool = lessons.flatMap { $0.cards.filter(\.isQuestion) } + (lv?.exam ?? []).filter(\.isQuestion)
         let want = count * 2 / 3
         let seenKey = "jero.examSeen.\(level)"
         var seen = Set(UserDefaults.standard.stringArray(forKey: seenKey) ?? [])

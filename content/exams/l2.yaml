@@ -1,0 +1,308 @@
+# Exam-only questions for Level 2 (Essentials). Never shown in lessons; mixed into the Level 2 mock exams.
+cards:
+  - choice: "Most of the world's vineyards lie between which latitudes?"
+    options: ["30° and 50°", "0° and 10°", "60° and 70°", "10° and 20°"]
+    a: "30° and 50°"
+    explain: "The wine belts run roughly 30–50° north and south of the equator, where it is warm enough to ripen grapes but has a winter for the vine to rest."
+  - tf: "Grapes grow well right on the equator."
+    truth: false
+    explain: "Near the equator there is no winter rest and it is too hot and humid, so classic wine regions sit in the two temperate belts."
+  - choice: "Which of these is an Old World wine country?"
+    options: [Italy, Chile, Australia, United States]
+    a: Italy
+    explain: "Old World means Europe and the lands around the Mediterranean, where wine has been made for thousands of years."
+  - choice: "Which of these is a New World wine country?"
+    options: [Argentina, Spain, Portugal, Germany]
+    a: Argentina
+    explain: "The New World is the Americas, South Africa, Australia, New Zealand and others where European vines came later."
+  - tf: "Old World labels usually name the place, while New World labels often name the grape."
+    truth: true
+    explain: "A French label says Sancerre; a New Zealand one says Sauvignon Blanc. Same grape, different habit."
+  - choice: "A cooler climate usually gives wines with…"
+    options: ["Higher acidity and lower alcohol", "Lower acidity and higher alcohol", "More tannin and sugar", "Darker color and more alcohol"]
+    a: "Higher acidity and lower alcohol"
+    explain: "Grapes ripen less in cool places, keeping more acid and making less sugar (so less alcohol)."
+  - choice: "A warm climate usually gives wines with…"
+    options: ["Riper fruit and more alcohol", "Green fruit and high acidity", "Less color and body", "More bubbles"]
+    a: "Riper fruit and more alcohol"
+    explain: "Warmth ripens grapes fully: more sugar, so more alcohol and body, and riper, jammier fruit."
+  - choice: "Which French region is famous for sparkling wine?"
+    options: [Champagne, Bordeaux, Rhône, Provence]
+    a: Champagne
+    explain: "Only sparkling wine from the Champagne region in northern France may be called Champagne."
+  - choice: "Which French region is best known for rosé?"
+    options: [Provence, Champagne, Alsace, Burgundy]
+    a: Provence
+    explain: "Provence in southern France is the home of pale, dry rosé."
+  - choice: "Which country does Rioja come from?"
+    options: [Spain, Italy, Portugal, France]
+    a: Spain
+    explain: "Rioja is Spain's best-known red, mostly Tempranillo."
+  - choice: "Which grape is the heart of Rioja?"
+    options: [Tempranillo, Sangiovese, Malbec, Nebbiolo]
+    a: Tempranillo
+    explain: "Tempranillo gives Rioja its red fruit; oak aging adds vanilla and leather."
+  - choice: "Chianti comes from which Italian region?"
+    options: [Tuscany, Piedmont, Veneto, Sicily]
+    a: Tuscany
+    explain: "Chianti is in Tuscany, between Florence and Siena."
+  - choice: "Which grape makes Chianti?"
+    options: [Sangiovese, Nebbiolo, Barbera, Montepulciano]
+    a: Sangiovese
+    explain: "Chianti is based on Sangiovese: sour cherry, herbs and high acidity."
+  - choice: "Barolo is made from which grape?"
+    options: [Nebbiolo, Sangiovese, Merlot, Corvina]
+    a: Nebbiolo
+    explain: "Barolo and Barbaresco in Piedmont are Nebbiolo: pale but very tannic, with rose and tar aromas."
+  - choice: "Which country is famous for Malbec?"
+    options: [Argentina, Chile, South Africa, New Zealand]
+    a: Argentina
+    explain: "Malbec came from France but found its home in Mendoza, Argentina."
+  - choice: "Mendoza is a wine region in…"
+    options: [Argentina, Chile, Spain, Australia]
+    a: Argentina
+    explain: "Mendoza, at the foot of the Andes, makes most of Argentina's wine."
+  - choice: "Port comes from which country?"
+    options: [Portugal, Spain, Italy, France]
+    a: Portugal
+    explain: "Port is made in the Douro Valley in northern Portugal."
+  - choice: "Sherry comes from which country?"
+    options: [Spain, Portugal, Italy, Greece]
+    a: Spain
+    explain: "Sherry is made around Jerez in Andalusia, southern Spain."
+  - choice: "Which wine region is in South Africa?"
+    options: [Stellenbosch, Barossa Valley, Marlborough, Mendoza]
+    a: Stellenbosch
+    explain: "Stellenbosch, near Cape Town, is South Africa's best-known wine region."
+  - match: "Match each region to its country."
+    pairs: [[Rioja, Spain], [Barossa Valley, Australia], [Marlborough, New Zealand]]
+    explain: "Rioja is in Spain, the Barossa in South Australia, and Marlborough at the top of New Zealand's South Island."
+  - match: "Match each wine to its main grape."
+    pairs: [[Chianti, Sangiovese], [Barolo, Nebbiolo], [Rioja, Tempranillo]]
+    explain: "Chianti is Sangiovese, Barolo is Nebbiolo and Rioja is mostly Tempranillo."
+  - tf: "Napa Valley is in California."
+    truth: true
+    explain: "Napa Valley, north of San Francisco, is California's most famous wine region."
+  - choice: "Which river runs through Bordeaux's wine country?"
+    options: [Gironde, Loire, Seine, Rhine]
+    a: Gironde
+    explain: "The Garonne and Dordogne join to form the Gironde estuary, which splits Bordeaux into Left and Right Banks."
+  - choice: "Acidity in a wine makes food taste…"
+    options: ["Fresher, and cuts through fat", "Sweeter", "Saltier", "More bitter"]
+    a: "Fresher, and cuts through fat"
+    explain: "Acidic wines refresh the palate and cut through rich, fatty or fried food."
+  - choice: "Sweet food makes a dry wine taste…"
+    options: ["More sour and bitter", "Sweeter", "Fruitier", "Less alcoholic"]
+    a: "More sour and bitter"
+    explain: "Sugar in food makes dry wine seem thin and sour. With dessert, the wine should be at least as sweet as the food."
+  - tf: "With a dessert, the wine should be at least as sweet as the food."
+    truth: true
+    explain: "If the food is sweeter than the wine, the wine tastes thin and sharp."
+  - choice: "Spicy food makes high-alcohol wine feel…"
+    options: ["Hotter and more burning", "Cooler and softer", "Sweeter", "Lighter"]
+    a: "Hotter and more burning"
+    explain: "Chili heat and alcohol add up. Pick lower-alcohol, off-dry wines like Riesling with spicy dishes."
+  - choice: "Which wine suits a spicy Thai curry best?"
+    options: ["Off-dry Riesling", "Big oaky Cabernet", "Vintage Port", "Tannic Barolo"]
+    a: "Off-dry Riesling"
+    explain: "A little sweetness and low alcohol calm the heat; tannin and alcohol make it worse."
+  - choice: "Why does a tannic red suit a steak?"
+    options: ["Fat and protein soften the tannin", "Steak makes wine sweeter", "Tannin adds salt", "Red meat hides acidity"]
+    a: "Fat and protein soften the tannin"
+    explain: "Protein and fat bind with tannin, so a firm Cabernet feels smoother with a steak."
+  - choice: "Which wine is a classic match with oysters?"
+    options: [Chablis, Barolo, Port, Amarone]
+    a: Chablis
+    explain: "Crisp, mineral Chablis (or Muscadet) loves oysters."
+  - choice: "Goat's cheese is a classic match with…"
+    options: [Sancerre, Port, Amarone, Shiraz]
+    a: Sancerre
+    explain: "Sancerre's high acidity matches the tang of goat's cheese, a Loire Valley pairing."
+  - choice: "Which is a classic pairing with blue Stilton?"
+    options: [Port, Pinot Grigio, Prosecco, Beaujolais]
+    a: Port
+    explain: "Sweet, strong Port balances the salt of blue cheese."
+  - tf: "Salty food makes wine seem softer and fruitier."
+    truth: true
+    explain: "Salt softens the feeling of tannin and acidity, which is why salty food is easy with most wines."
+  - blank: "First match the wine's weight to the food's ___."
+    answers: [weight]
+    options: [color, price, temperature]
+    explain: "Light dishes go with light wines, rich dishes with full-bodied wines. Then match flavors."
+  - choice: "Which wine would suit a light fish dish best?"
+    options: ["A crisp, dry white", "A full-bodied Shiraz", "Vintage Port", "A tannic Cabernet"]
+    a: "A crisp, dry white"
+    explain: "Delicate fish is overpowered by big reds; tannin can also taste metallic with fish."
+  - choice: "At what temperature are full-bodied reds best served?"
+    options: ["15–18°C (59–64°F)", "6–8°C (43–46°F)", "22–25°C (72–77°F)", "0–2°C (32–36°F)"]
+    a: "15–18°C (59–64°F)"
+    explain: "Slightly below room temperature: warmer and the alcohol sticks out, colder and the tannin feels harsh."
+  - choice: "At what temperature is sparkling wine best served?"
+    options: ["6–10°C (43–50°F)", "15–18°C (59–64°F)", "18–20°C (64–68°F)", "12–16°C (54–61°F)"]
+    a: "6–10°C (43–50°F)"
+    explain: "Well chilled keeps the bubbles fine and the wine fresh."
+  - tf: "Light reds like Beaujolais can be served lightly chilled."
+    truth: true
+    explain: "A light, fruity red is lovely at 12–14°C, cooler than a big Cabernet."
+  - tf: "Serving a white wine too cold hides its aromas."
+    truth: true
+    explain: "Very cold temperatures mute aromas and flavors, which is why fine whites are served only lightly chilled."
+  - choice: "Why do wine glasses narrow at the top?"
+    options: ["To hold the aromas in", "To keep the wine warm", "To stop spills", "To make it look full"]
+    a: "To hold the aromas in"
+    explain: "A tulip shape gathers aromas toward your nose."
+  - choice: "What is the best glass for sparkling wine?"
+    options: ["A flute or tulip", "A wide coupe", "A tumbler", "A big red wine bowl"]
+    a: "A flute or tulip"
+    explain: "A tall, narrow glass keeps the bubbles longer; a tulip also lets the aromas show."
+  - choice: "How should you open sparkling wine safely?"
+    options: ["Hold the cork and turn the bottle", "Pop the cork toward the ceiling", "Shake it first", "Pull the cork with a corkscrew"]
+    a: "Hold the cork and turn the bottle"
+    explain: "Keep a hand over the cork, point the bottle away from people, and turn the bottle slowly so the cork eases out with a sigh."
+  - choice: "How should bottles with corks be stored?"
+    options: ["Lying down", "Standing up", "Upside down in a fridge", "Near the oven"]
+    a: "Lying down"
+    explain: "Lying down keeps the cork moist so it doesn't dry, shrink and let air in."
+  - choice: "What is the ideal temperature for storing wine long term?"
+    options: ["Around 12°C (54°F)", "Around 25°C (77°F)", "Below 0°C (32°F)", "Around 20°C (68°F)"]
+    a: "Around 12°C (54°F)"
+    explain: "A steady, cool temperature around 10–15°C, dark and still, is ideal."
+  - tf: "Light and big temperature swings are bad for stored wine."
+    truth: true
+    explain: "Heat, light and swings age wine too fast and can push the cork out."
+  - choice: "A wine that smells of wet cardboard or a musty cellar is probably…"
+    options: [Corked, Oxidized, Too young, Sparkling]
+    a: Corked
+    explain: "Cork taint (TCA) gives a musty, wet-cardboard smell and flattens the fruit."
+  - choice: "A white wine that is brown and smells of bruised apple or sherry is probably…"
+    options: [Oxidized, Corked, Too cold, Unoaked]
+    a: Oxidized
+    explain: "Too much air turns a wine brown and flat, with bruised apple and nutty notes."
+  - tf: "Crystals at the bottom of a white wine mean it is faulty."
+    truth: false
+    explain: "Tartrate crystals are harmless 'wine diamonds' that form in the cold. They are not a fault."
+  - choice: "Why decant an old red wine?"
+    options: ["To separate it from its sediment", "To make it colder", "To add bubbles", "To make it sweeter"]
+    a: "To separate it from its sediment"
+    explain: "Old reds throw sediment. Pour slowly into a decanter and stop when the deposit reaches the neck."
+  - choice: "Why decant a young, tannic red?"
+    options: ["Air helps it open up", "To remove its tannin", "To cool it", "To remove the alcohol"]
+    a: "Air helps it open up"
+    explain: "Air lets a young wine's aromas open and can make it feel softer."
+  - choice: "How long does an opened bottle of still wine usually keep in the fridge, with a stopper?"
+    options: ["2–5 days", "1 hour", "3 months", "A year"]
+    a: "2–5 days"
+    explain: "Air slowly flattens it. Fortified wines keep much longer."
+  - choice: "On the 100-point scale, what does 90–94 usually mean?"
+    options: [Outstanding, Average, Flawed, Undrinkable]
+    a: Outstanding
+    explain: "90–94 is outstanding, 95–100 classic, 85–89 very good."
+  - tf: "On the 100-point scale, most scores fall between 80 and 100."
+    truth: true
+    explain: "The scale effectively starts at 50, and published scores are almost always 80 or more."
+  - choice: "Which critic popularised the 100-point scale?"
+    options: [Robert Parker, Jancis Robinson, Hugh Johnson, Steven Spurrier]
+    a: Robert Parker
+    explain: "Robert Parker's Wine Advocate made the 100-point scale famous in the 1980s."
+  - choice: "Jancis Robinson usually scores wine out of…"
+    options: ["20", "100", "10", "5"]
+    a: "20"
+    explain: "The British school, including Jancis Robinson, uses a 20-point scale."
+  - tf: "A high score guarantees you will like a wine."
+    truth: false
+    explain: "Scores measure quality as the critic sees it, not your taste. A 95-point Barolo may not suit someone who loves light whites."
+  - tf: "Wines scored 88–89 can be good value."
+    truth: true
+    explain: "Prices often jump at 90 points, so wines just below it can be great value."
+  - choice: "Where was wine first made, as far as we know?"
+    options: ["The Caucasus (Georgia)", "France", "California", "Australia"]
+    a: "The Caucasus (Georgia)"
+    explain: "Traces of wine in clay jars in Georgia date back about 8,000 years."
+  - choice: "What are Georgia's traditional clay wine jars called?"
+    options: [Qvevri, Amphorae, Barriques, Foudres]
+    a: Qvevri
+    explain: "Qvevri are big egg-shaped clay jars buried in the ground, still used today."
+  - choice: "Who spread vineyards across much of Europe?"
+    options: [The Romans, The Vikings, The Mongols, The Incas]
+    a: The Romans
+    explain: "The Romans planted vines across their empire, including in France and Germany."
+  - choice: "Who mapped and studied Burgundy's vineyards in the Middle Ages?"
+    options: [Monks, Kings, Merchants from London, Roman soldiers]
+    a: Monks
+    explain: "Benedictine and Cistercian monks studied Burgundy's plots for centuries, laying out the vineyards known today."
+  - choice: "Which country's merchants drained the Médoc's marshes?"
+    options: [The Netherlands, Spain, Italy, Germany]
+    a: The Netherlands
+    explain: "Dutch engineers drained the Médoc in the 1600s, opening up the gravel soils where Cabernet now thrives."
+  - choice: "Bordeaux sold much of its wine to England for three centuries because…"
+    options: ["Bordeaux belonged to the English crown", "England grew no grapes at all", "Wine was banned in France", "Bordeaux was Spanish"]
+    a: "Bordeaux belonged to the English crown"
+    explain: "From the marriage of Eleanor of Aquitaine and Henry II in 1152 until 1453, Bordeaux was English, and claret became England's wine."
+  - choice: "What was phylloxera?"
+    options: ["An insect that destroys vine roots", "A kind of oak barrel", "A grape variety", "A wine fault"]
+    a: "An insect that destroys vine roots"
+    explain: "This tiny aphid came from America in the 1800s and destroyed most of Europe's vineyards."
+  - choice: "How were Europe's vineyards saved from phylloxera?"
+    options: ["Grafting onto American rootstocks", "Spraying with sugar", "Planting in sand only", "Burning the vineyards"]
+    a: "Grafting onto American rootstocks"
+    explain: "American vine roots resist the insect, so European vines are grafted onto them."
+  - tf: "Phylloxera came to Europe from America."
+    truth: true
+    explain: "It arrived in the 1860s, probably on American vines brought over for study."
+  - choice: "In which year was the Bordeaux classification drawn up?"
+    options: ["1855", "1955", "1755", "1905"]
+    a: "1855"
+    explain: "It was made for the Paris Universal Exhibition of 1855 and has barely changed since."
+  - choice: "How many First Growths are there in the 1855 Médoc classification today?"
+    options: ["Five", "Two", "Ten", "Twenty"]
+    a: "Five"
+    explain: "Lafite, Latour, Margaux, Haut-Brion and, since 1973, Mouton Rothschild."
+  - tf: "Château Mouton Rothschild was promoted to First Growth in 1973."
+    truth: true
+    explain: "It is the only change to the first rank since 1855."
+  - choice: "What happened at the 1976 Judgment of Paris?"
+    options: ["Californian wines beat French ones in a blind tasting", "Champagne got its name", "Phylloxera was discovered", "Bordeaux was classified"]
+    a: "Californian wines beat French ones in a blind tasting"
+    explain: "French judges preferred a Californian Chardonnay and Cabernet to top Burgundy and Bordeaux, putting the New World on the map."
+  - choice: "Who organised the Judgment of Paris?"
+    options: [Steven Spurrier, Robert Parker, Dom Pérignon, Louis Pasteur]
+    a: Steven Spurrier
+    explain: "The English wine merchant Steven Spurrier organised the 1976 tasting."
+  - choice: "Which scientist explained how yeast makes fermentation happen?"
+    options: [Louis Pasteur, Isaac Newton, Charles Darwin, Marie Curie]
+    a: Louis Pasteur
+    explain: "In the 1860s Louis Pasteur showed that living yeast causes fermentation."
+  - match: "Match each event to its year."
+    pairs: [["Bordeaux classification", "1855"], ["Judgment of Paris", "1976"], ["Mouton made a First Growth", "1973"]]
+    explain: "The classification was drawn up in 1855, Mouton was promoted in 1973 and the Judgment of Paris took place in 1976."
+  - choice: "Which wine region is in Germany?"
+    options: [Mosel, Douro, Tokaj, Barossa]
+    a: Mosel
+    explain: "The Mosel, with steep slate slopes above the river, is famous for Riesling."
+  - choice: "Tokaji, a famous sweet wine, comes from…"
+    options: [Hungary, Austria, Greece, Portugal]
+    a: Hungary
+    explain: "Tokaji Aszú is made in Hungary from botrytised Furmint grapes."
+  - choice: "Which grape is Austria's signature white?"
+    options: [Grüner Veltliner, Albariño, Chenin Blanc, Viognier]
+    a: Grüner Veltliner
+    explain: "Grüner Veltliner, peppery and fresh, is Austria's most planted grape."
+  - choice: "Which country made Pinotage?"
+    options: [South Africa, Australia, Chile, New Zealand]
+    a: South Africa
+    explain: "Pinotage is a South African crossing of Pinot Noir and Cinsault, made in 1925."
+  - choice: "Carmenère is a signature grape of…"
+    options: [Chile, Argentina, Italy, Spain]
+    a: Chile
+    explain: "Carmenère, once lost in Bordeaux, was rediscovered in Chile's vineyards in 1994."
+  - tf: "Oregon is known for Pinot Noir."
+    truth: true
+    explain: "Oregon's cool Willamette Valley makes some of America's best Pinot Noir."
+  - choice: "Prosecco comes from which country?"
+    options: [Italy, France, Spain, Germany]
+    a: Italy
+    explain: "Prosecco is made in northeast Italy, mostly from the Glera grape."
+  - choice: "Which part of a wine label usually tells you the year the grapes were picked?"
+    options: [The vintage, The appellation, The producer, The alcohol]
+    a: The vintage
+    explain: "The vintage is the harvest year. Wines blended from several years are non-vintage (NV)."

@@ -207,14 +207,9 @@ struct WineDetailView: View {
                 if !w.grapeInfos.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         SectionTitle(text: w.grapeInfos.count == 1 ? "The grape" : "The grapes")
-                        GroupCard {
+                        FlowLayout(spacing: 8, lineSpacing: 8) {
                             ForEach(w.grapeInfos) { g in
-                                NavigationLink(value: g) {
-                                    IconRow(title: g.name, detail: g.berry == .white ? "White grape" : "Black grape", last: g == w.grapeInfos.last) {
-                                        GrapeBadge(grape: g, size: 34, disc: false)
-                                    }
-                                }
-                                .buttonStyle(RowPressStyle())
+                                NavigationLink(value: g) { GrapeChipLabel(grape: g) }.buttonStyle(PressableStyle())
                             }
                         }
                     }

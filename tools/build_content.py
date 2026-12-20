@@ -326,6 +326,45 @@ def study_units(n):
                                            "icon": "text.book.closed", "lessons": lessons}))
     return units
 
+def convert_card(c, cid, where):
+    """One YAML card -> the app's JSON card (None when it is broken)."""
+    out = {"id": cid}
+    if "learn" in c:
+        out.update(t="learn", title=c["learn"], body=c.get("body", "").strip())
+    elif "choice" in c:
+        opts = [str(o) for o in c["options"]]
+        a = str(c["a"])
+        if a not in opts:
+            err(f"{where}: answer '{a}' not in options {opts}")
+            return None
+        if len(set(opts)) != len(opts): err(f"{where}: duplicate options")
+        out.update(t="choice", q=c["choice"], options=opts, a=opts.index(a))
+    elif "blank" in c:
+        q = c["blank"]
+        answers = [str(x) for x in c["answers"]]
+        n = q.count("___")
+        if n != len(answers): err(f"{where}: {n} blanks but {len(answers)} answers")
+        opts = [str(o) for o in c.get("options", [])]
+        bank = opts + [x for x in answers if x not in opts]
+        if len(set(bank)) != len(bank): err(f"{where}: duplicate words in bank")
+        if len(bank) < len(answers) + 2: warn(f"{where}: small word bank")
+        out.update(t="blank", q=q, answers=answers, options=opts)
+    elif "tf" in c:
+        if not isinstance(c.get("truth"), bool): err(f"{where}: tf needs truth: true/false")
+        out.update(t="tf", q=c["tf"], truth=c["truth"])
+    elif "match" in c:
+        pairs = [[str(a), str(b)] for a, b in c["pairs"]]
+        lefts = [p[0] for p in pairs]; rights = [p[1] for p in pairs]
+        if len(set(lefts)) != len(lefts) or len(set(rights)) != len(rights): err(f"{where}: duplicate match items")
+        if set(lefts) & set(rights): err(f"{where}: match item on both sides")
+        out.update(t="match", q=c["match"], pairs=pairs)
+    else:
+        err(f"{where}: unknown card type {list(c.keys())}")
+        return None
+    if c.get("explain"): out["explain"] = c["explain"].strip()
+    elif out["t"] != "learn": warn(f"{where}: question without explanation")
+    return out
+
 levels_meta = load("levels.yaml")
 # unique pictures: a new cover per unit and new photos for cards that used to repeat one (see photo_assign.yaml)
 ASSIGN = load("photo_assign.yaml") if os.path.exists(os.path.join(SRC, "photo_assign.yaml")) else {}
@@ -360,41 +399,8 @@ for lv in levels_meta:
             for ci, c in enumerate(ls["cards"]):
                 cid = f"{lid}-{ci + 1}"
                 where = f"{ufile}/{ls['title']}/#{ci + 1}"
-                out = {"id": cid}
-                if "learn" in c:
-                    out.update(t="learn", title=c["learn"], body=c.get("body", "").strip())
-                elif "choice" in c:
-                    opts = [str(o) for o in c["options"]]
-                    a = str(c["a"])
-                    if a not in opts:
-                        err(f"{where}: answer '{a}' not in options {opts}")
-                        continue
-                    if len(set(opts)) != len(opts): err(f"{where}: duplicate options")
-                    out.update(t="choice", q=c["choice"], options=opts, a=opts.index(a))
-                elif "blank" in c:
-                    q = c["blank"]
-                    answers = [str(x) for x in c["answers"]]
-                    n = q.count("___")
-                    if n != len(answers): err(f"{where}: {n} blanks but {len(answers)} answers")
-                    opts = [str(o) for o in c.get("options", [])]
-                    bank = opts + [x for x in answers if x not in opts]
-                    if len(set(bank)) != len(bank): err(f"{where}: duplicate words in bank")
-                    if len(bank) < len(answers) + 2: warn(f"{where}: small word bank")
-                    out.update(t="blank", q=q, answers=answers, options=opts)
-                elif "tf" in c:
-                    if not isinstance(c.get("truth"), bool): err(f"{where}: tf needs truth: true/false")
-                    out.update(t="tf", q=c["tf"], truth=c["truth"])
-                elif "match" in c:
-                    pairs = [[str(a), str(b)] for a, b in c["pairs"]]
-                    lefts = [p[0] for p in pairs]; rights = [p[1] for p in pairs]
-                    if len(set(lefts)) != len(lefts) or len(set(rights)) != len(rights): err(f"{where}: duplicate match items")
-                    if set(lefts) & set(rights): err(f"{where}: match item on both sides")
-                    out.update(t="match", q=c["match"], pairs=pairs)
-                else:
-                    err(f"{where}: unknown card type {list(c.keys())}")
-                    continue
-                if c.get("explain"): out["explain"] = c["explain"].strip()
-                elif out["t"] != "learn": warn(f"{where}: question without explanation")
+                out = convert_card(c, cid, where)
+                if out is None: continue
                 if c.get("alt"): out["alt"] = c["alt"]
                 key = f"{ufile} | {ls['title']} | {c.get('learn', '')}"
                 if key in CARD_PHOTOS and CARD_PHOTOS[key] in photo_ids:
@@ -406,6 +412,16 @@ for lv in levels_meta:
                 card_count += 1
             unit["lessons"].append({"id": lid, "title": ls["title"], "icon": ls.get("icon"), "cards": cards})
         level["units"].append(unit)
+    # exam-only questions (content/exams/l<n>.yaml): never in lessons, mixed into that level's mock exams
+    epath = os.path.join(SRC, "exams", f"l{lv['number']}.yaml")
+    if os.path.exists(epath):
+        bank = []
+        for ci, c in enumerate(load(os.path.join("exams", f"l{lv['number']}.yaml"))["cards"]):
+            out = convert_card(c, f"x{lv['number']}-{ci + 1}", f"exams/l{lv['number']}/#{ci + 1}")
+            if out is None or out["t"] == "learn": continue
+            if not out.get("explain"): err(f"exams/l{lv['number']}/#{ci + 1}: exam question without explanation")
+            bank.append(out)
+        level["exam"] = bank
     course["levels"].append(level)
 
 # teaching audit: the right answer of every choice question should be taught somewhere in the learn cards

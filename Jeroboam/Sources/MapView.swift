@@ -1461,22 +1461,8 @@ struct MapExplorer: View {
         .accessibilityLabel(["xmark": "Close map", "plus": "Zoom in", "minus": "Zoom out"][icon] ?? "Show the whole map")
     }
 
-    /// A grape as a button: picture, name and a chevron on a raised capsule; opens the grape's page.
     private func grapeChip(_ g: Grape) -> some View {
-        Button { Haptics.tap(); openGrape = g } label: {
-            HStack(spacing: 6) {
-                GrapeBadge(grape: g, size: 22)
-                Text(g.name).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Palette.wine)
-                Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.wine.opacity(0.7))
-            }
-            .padding(.leading, 5).padding(.trailing, 10).padding(.vertical, 5)
-            .background(Capsule().fill(Palette.card))
-            .overlay(Capsule().strokeBorder(Palette.wine.opacity(0.35), lineWidth: 1))
-            .shadow(color: Palette.wine.opacity(0.12), radius: 3, y: 1.5)
-            .contentShape(Capsule())
-        }
-        .buttonStyle(PressableStyle())
-        .accessibilityLabel("Open \(g.name)")
+        GrapeChip(name: g.name, grape: g) { openGrape = g }
     }
 
     private func selectedCard(_ a: MapGeometry.Area, g: MapGeometry) -> some View {
@@ -1506,11 +1492,7 @@ struct MapExplorer: View {
                 FlowLayout(spacing: 8, lineSpacing: 8) {
                     ForEach(Array(names.prefix(6).enumerated()), id: \.offset) { _, n in
                         if let g = GrapeIndex.shared.match(n) { grapeChip(g) }
-                        else {
-                            Text(n).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Palette.inkSoft)
-                                .padding(.horizontal, 11).padding(.vertical, 7)
-                                .background(Capsule().fill(Palette.line.opacity(0.35)))
-                        }
+                        else { GrapeChip(name: n) }
                     }
                 }
             }
